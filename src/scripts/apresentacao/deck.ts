@@ -403,7 +403,7 @@ if (!embutido && import.meta.env.PROD && "serviceWorker" in navigator) {
     // a página inteira carrega de uma vez (não só a tela da frente)
     document.querySelectorAll<HTMLImageElement>("img[loading=lazy]").forEach((img) => (img.loading = "eager"));
     const paginas = ["/apresentacao", "/apresentacao?imprimir=1", "/apresentacao/apresentador", "/apresentacao/configurar"];
-    const urls = new Set<string>([...paginas, location.pathname, "/favicon.ico", "/logo.png", "/logo-negative.png"]);
+    const urls = new Set<string>([...paginas, location.pathname, "/favicon.ico", "/logo.png", "/logo-negative.png", "/logo-negative-hd.webp"]);
     performance.getEntriesByType("resource").forEach((r) => {
       const u = new URL(r.name);
       if (u.origin === location.origin) urls.add(u.pathname + u.search);

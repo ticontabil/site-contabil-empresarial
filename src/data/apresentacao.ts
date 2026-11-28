@@ -21,7 +21,7 @@ export const publicar: boolean | "restrito" = "restrito";
 
 export const geral = {
   titulo: "Apresentação Comercial · Contábil Empresarial",
-  slogan: "Tradição que se traduz em resultados.",
+  slogan: "Menos impostos, mais inovação e melhores resultados.",
   fundacao: 1984,
   // WhatsApp do botão final e do QR code. [número do Pedro — a definir]; até lá, o geral.
   whatsapp: {
@@ -83,7 +83,7 @@ export const telas = {
     ato: "abertura",
     tela: {
       sobretitulo: "PROPOSTA COMERCIAL 2026",
-      titulo: "Tradição que se traduz em resultados.",
+      titulo: "Menos impostos, mais inovação e melhores resultados", // slogan novo (Hiago, 28/11/2026), igual ao hero do /novo
       apoio: "Há mais de 40 anos do lado de quem empreende.",
       nomeGigante: "CONTÁBIL EMPRESARIAL",
     },
@@ -474,7 +474,7 @@ export const telas = {
       oferta: "Diagnóstico de Prontidão para a Reforma",
       ofertaDetalhes: ["[o que entrega: notas e cadastros, simulação do impacto, recomendação de regime]", "[prazo de entrega]", "[sem custo?]"],
       botao: "Agendar meu Diagnóstico de Prontidão",
-      assinatura: "Contábil Empresarial · Tradição que se traduz em resultados desde 1984.",
+      assinatura: "Contábil Empresarial · Menos impostos, mais inovação e melhores resultados. Desde 1984.",
     },
     fala: "O próximo passo é simples: um diagnóstico de prontidão da sua empresa para a Reforma. A gente olha as suas notas, simula o impacto e mostra com clareza o que fazer e quando. Quando a regra muda, faz diferença quem está do seu lado. Posso agendar com você?",
   },

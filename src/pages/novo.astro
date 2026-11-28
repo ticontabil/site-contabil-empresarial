@@ -45,8 +45,8 @@ const fachadas = [
   { arquivo: "fachadas/uberlandia.jpg", local: "FILIAL · UBERLÂNDIA", descricao: "Fachada da filial de Uberlândia (MG)" },
   { arquivo: "fachadas/cachoeira-dourada.jpg", local: "FILIAL · CACHOEIRA DOURADA", descricao: "Fachada da filial de Cachoeira Dourada (GO)" },
 ] as { arquivo: string | null; video?: string; local: string; descricao: string }[];
-// "Menos impostos. Mais inovação. Mais resultados." → forte / leve / itálico laranja
-const slogan = rodape.sloganNovo.split(/(?<=\.)\s+/);
+// "Menos impostos, mais inovação e melhores resultados" → forte / leve / itálico laranja
+const slogan = rodape.sloganNovo.match(/^(.*?,)\s+(.*?\se)\s+(.*)$/)?.slice(1) ?? [rodape.sloganNovo, "", ""];
 const hist = telas.historia;
 const marcos = ativos(hist.marcos);
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -58,7 +58,7 @@ const time = telas.time.tela;
 // diretores em destaque (sem "sócio-proprietário": eles preferem assim) (fotos enviadas pelo Hiago, 26/11/2026) e mais duas gestoras na faixa.
 // Só no site: a apresentação continua com a lista dela.
 const socios = [
-  { nome: "Olavo", cargo: "Diretor", foto: "gestores/olavo.jpg", enquadrar: "50% 20%" },
+  { nome: "Olavo Jr", cargo: "Diretor", foto: "gestores/olavo.jpg", enquadrar: "50% 20%" },
   { nome: "Josiney", cargo: "Diretor", foto: "gestores/josiney.jpg", enquadrar: "50% 25%" },
 ];
 const gestoresSite = [
