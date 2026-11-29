@@ -8,8 +8,8 @@ import { contato, rodape } from "../data/site";
 interface Props { slogan?: string; novo?: boolean }
 const { slogan = rodape.slogan, novo = false } = Astro.props;
 const links = novo
-  ? { servicos: "/novo#servicos", sobre: "/novo#historia", noticias: "/novo/noticias" }
-  : { servicos: "/#servicos", sobre: "/#sobre", noticias: "/noticias" };
+  ? { servicos: "/novo#servicos", sobre: "/novo#historia", noticias: "/novo/noticias", trabalhe: "/novo/trabalheconosco", privacidade: "/novo/privacidade" }
+  : { servicos: "/#servicos", sobre: "/#sobre", noticias: "/noticias", trabalhe: "/trabalheconosco", privacidade: "/privacidade" };
 ---
 
 <footer class="border-t border-border bg-background">
@@ -35,9 +35,9 @@ const links = novo
             <li><a href={links.servicos} class="hover:text-foreground transition-colors">Serviços</a></li>
             <li><a href={links.sobre} class="hover:text-foreground transition-colors">Sobre Nós</a></li>
             <li><a href={links.noticias} class="hover:text-foreground transition-colors">Notícias</a></li>
-            <li><a href="/trabalheconosco" class="hover:text-foreground transition-colors">Trabalhe Conosco</a></li>
-            <li><a href="/privacidade" class="hover:text-foreground transition-colors">Política de Privacidade</a></li>
-            <li><a href="/privacidade#cookies" data-cookies-abrir class="hover:text-foreground transition-colors">Preferências de cookies</a></li>
+            <li><a href={links.trabalhe} class="hover:text-foreground transition-colors">Trabalhe Conosco</a></li>
+            <li><a href={links.privacidade} class="hover:text-foreground transition-colors">Política de Privacidade</a></li>
+            <li><a href={`${links.privacidade}#cookies`} data-cookies-abrir class="hover:text-foreground transition-colors">Preferências de cookies</a></li>
           </ul>
         </div>
         <div>
