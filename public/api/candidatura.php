@@ -33,7 +33,8 @@ const MAX_PDF = 5 * 1024 * 1024;
 // slug => título (mesmas vagas de src/data/vagas-abertas.ts; vaga encerrada sai daqui também)
 const VAGAS = [
   'social-midia-junior' => 'Social Mídia Júnior',
-  'auxiliar-de-arquivo' => 'Auxiliar de Arquivo',
+  'auxiliar-administrativo' => 'Auxiliar Administrativo',
+  'auxiliar-de-arquivo' => 'Auxiliar Administrativo', // nome antigo da mesma vaga (formulários abertos antes da troca)
 ];
 
 function falhar(string $msg, int $status = 400): void { responderJson(['ok' => false, 'erro' => $msg], $status); exit; }

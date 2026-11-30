@@ -13,6 +13,9 @@ RewriteCond %{HTTPS} !=on [OR]
 RewriteCond %{HTTP_HOST} ^www\. [NC]
 RewriteRule ^(.*)$ https://contabilempresarial.com.br/$1 [R=301,L,NE]
 
+# ---- Vaga renomeada (30/11/2026): Auxiliar de Arquivo passou a se chamar Auxiliar Administrativo ----
+RewriteRule ^vaga-auxiliar-de-arquivo/?$ https://contabilempresarial.com.br/vaga-auxiliar-administrativo [R=301,L]
+
 # ---- Painel de acessos e arquivos internos ----
 RewriteRule ^painel/?$ painel.php [L,QSA]
 RewriteRule ^painel-config\.php$ - [F,L]

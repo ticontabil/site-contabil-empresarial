@@ -47,14 +47,14 @@ export const vagasAbertas: VagaAberta[] = [
   },
   {
     ativa: true,
-    slug: "auxiliar-de-arquivo",
-    titulo: "Auxiliar de Arquivo",
+    slug: "auxiliar-administrativo", // era auxiliar-de-arquivo até 30/11/2026 (o endereço antigo redireciona no .htaccess)
+    titulo: "Auxiliar Administrativo",
     area: "Organização e Gestão de Documentos, Arquivo e Rotinas Administrativas",
     local: "Itumbiara - GO",
     cidade: "Itumbiara",
     estado: "GO",
     publicada: "2026-11-30",
-    cartaz: "vagas/auxiliar-de-arquivo.jpg",
+    cartaz: "vagas/auxiliar-administrativo.jpg",
     responsabilidades: [
       "Organizar, classificar e arquivar documentos físicos e digitais",
       "Controlar a entrada e a saída de documentos e pastas",
