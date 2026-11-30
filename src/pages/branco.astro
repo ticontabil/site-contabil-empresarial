@@ -1,0 +1,10 @@
+---
+// /branco — versão clara (branca) do site, em teste. Página OCULTA: fora do Google (noindex), do sitemap e dos menus.
+// Mesmo conteúdo do início (PaginaInicial); as cores claras estão em styles/site-branco.css.
+import SiteNovo from "../layouts/SiteNovo.astro";
+import PaginaInicial from "../components/site-novo/PaginaInicial.astro";
+import "../styles/site-branco.css";
+---
+<SiteNovo tema="branco" indexar={false} titulo="Contábil Empresarial · Contabilidade desde 1984" descricao="Contabilidade em Itumbiara, Goiânia, Uberlândia e Cachoeira Dourada desde 1984.">
+  <PaginaInicial tema="branco" />
+</SiteNovo>

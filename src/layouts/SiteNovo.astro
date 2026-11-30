@@ -12,8 +12,8 @@ import { filiais } from "../data/secoes";
 import Medicao from "../components/Medicao.astro";
 
 // indexar = false só para páginas que não devem ir ao Google. schema: dados estruturados extras. home: inclui o FAQ.
-interface Props { titulo?: string; descricao?: string; indexar?: boolean; schema?: Record<string, unknown>[]; home?: boolean }
-const { titulo = meta.title, descricao = meta.description, indexar = true, schema = [], home = false } = Astro.props;
+interface Props { titulo?: string; descricao?: string; indexar?: boolean; schema?: Record<string, unknown>[]; home?: boolean; tema?: "escuro" | "branco" }
+const { titulo = meta.title, descricao = meta.description, indexar = true, schema = [], home = false, tema = "escuro" } = Astro.props;
 const site = Astro.site!;
 const ogImage = new URL(meta.ogImage, site).toString();
 // endereço canônico sem ".html" e sem barra no fim (o servidor serve /trabalheconosco a partir do .html)
@@ -74,7 +74,7 @@ const blocos = [org, siteSchema, ...(faqSchema ? [faqSchema] : []), ...schema];
 
 ---
 <!doctype html>
-<html lang="pt-BR" class="dark sn-html">
+<html lang="pt-BR" class:list={["dark sn-html", { "sn-branco": tema === "branco" }]}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -98,7 +98,7 @@ const blocos = [org, siteSchema, ...(faqSchema ? [faqSchema] : []), ...schema];
     <meta name="geo.placename" content="Itumbiara" />
     {indexar && blocos.map((b) => <script type="application/ld+json" set:html={JSON.stringify(b)} />)}
     <slot name="head" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content={tema === "branco" ? "#ffffff" : "#000000"} />
     <title>{titulo}</title>
     <meta name="description" content={descricao} />
     <link rel="icon" href="/favicon.ico?v=2" />

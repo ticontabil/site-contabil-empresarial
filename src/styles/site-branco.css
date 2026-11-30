@@ -1,0 +1,128 @@
+/* Versão branca do site (/branco, página oculta em teste desde 30/11/2026).
+   Mesmo conteúdo e mesmas animações do site; aqui só as cores: fundo branco, texto quase preto, cinzas
+   mais escuros para leitura e o mesmo laranja. Tudo vale só dentro de .sn-branco (html da página /branco).
+   O rodapé com a luminária (#contato) continua escuro de propósito: a lâmpada acendendo só funciona no escuro. */
+
+.sn-branco { --cinza: #5f5f5f; --cinza-claro: #f4f2ef; --tinta: #0e0e0e; --linha: #e4e2df; background: #fff; }
+.sn-branco body.sn { background: #fff; color: var(--tinta); }
+
+/* ---------------- tipografia e botões ---------------- */
+.sn-branco .sn-rotulo { color: #6b6b6b; }
+.sn-branco .sn-apoio { color: #4a4a4a; }
+.sn-branco .sn-btn { border-color: rgba(0, 0, 0, 0.18); background: rgba(255, 255, 255, 0.6); color: var(--tinta); }
+.sn-branco .sn-btn:hover { border-color: var(--tinta); background: rgba(0, 0, 0, 0.04); }
+.sn-branco .sn-btn-cheio, .sn-branco .sn-btn-cheio:hover { color: #fff; }
+.sn-branco .sn-btn-cheio { background: var(--laranja); border-color: var(--laranja); }
+.sn-branco .sn-btn-cheio:hover { background: #ff7424; border-color: #ff7424; }
+.sn-branco .sn-btn-leve { background: transparent; border-color: transparent; color: #3a3a3a; }
+.sn-branco .sn-btn-leve:hover { color: var(--tinta); border-color: rgba(0, 0, 0, 0.12); background: rgba(0, 0, 0, 0.03); }
+
+/* fumaça laranja: mais suave no branco */
+.sn-branco .sn-atmosfera .f1 { background: radial-gradient(closest-side, rgba(251, 93, 2, 0.14), rgba(251, 140, 60, 0.06) 45%, transparent 72%); }
+.sn-branco .sn-atmosfera .f2 { background: radial-gradient(closest-side, rgba(251, 120, 40, 0.12), rgba(251, 160, 90, 0.05) 50%, transparent 74%); }
+.sn-branco .sn-atmosfera .f3 { background: radial-gradient(closest-side, rgba(255, 170, 100, 0.08), transparent 70%); }
+/* granulado: escuro e bem leve */
+.sn-branco .sn-hero::after, .sn-branco .sn-servicos::after, .sn-branco .sn-numeros::after, .sn-branco .sn-unidades::after, .sn-branco .sn-perguntas::after { opacity: 0.035; filter: invert(1); }
+
+/* bordas da tela: o conteúdo some no branco (e não no preto) */
+.sn-branco .sn-borda, .sn-branco .sn-borda.clara { --borda-cor: 255, 255, 255; }
+.sn-branco .sn-salto { background: rgba(255, 255, 255, 0.94); }
+
+/* ---------------- logo, menu e mapa ---------------- */
+.sn-branco .sn-brilho { mix-blend-mode: multiply; background: linear-gradient(100deg, transparent, rgba(251, 140, 60, 0.6), transparent); }
+.sn-branco #sn-menu { background: rgba(255, 255, 255, 0.72); border-color: rgba(0, 0, 0, 0.08); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 24px 60px rgba(0, 0, 0, 0.14); }
+.sn-branco .sn-menu-lista li { border-bottom-color: rgba(0, 0, 0, 0.06); }
+.sn-branco .sn-menu-lista .t { color: #1a1a1a; }
+.sn-branco .sn-menu-lista .ic { color: #8a8a8a; }
+.sn-branco .sn-menu-lado { border-top-color: rgba(0, 0, 0, 0.08); }
+.sn-branco .sn-menu-lado ul a { color: #2a2a2a; }
+.sn-branco .sn-menu-lado ul a:hover { color: var(--laranja); }
+.sn-branco .sn-menu-lista a:hover .t, .sn-branco .sn-menu-lista a.ativo .t { color: var(--laranja); }
+.sn-branco #sn-mapa .trilho, .sn-branco.sn-clara-atual #sn-mapa .trilho { background: rgba(0, 0, 0, 0.14); }
+.sn-branco #sn-mapa i, .sn-branco.sn-clara-atual #sn-mapa i { background: #fff; border-color: #a8a8a8; }
+.sn-branco #sn-mapa li.passou i { background: #9a9a9a; border-color: #9a9a9a; }
+.sn-branco #sn-mapa li.ativo i { background: var(--laranja); border-color: var(--laranja); }
+.sn-branco #sn-mapa span { color: #8a8a8a; }
+.sn-branco #sn-mapa li.ativo span { color: var(--laranja); }
+/* mapa sobre o rodapé escuro: volta às cores do site escuro */
+.sn-branco.sn-no-fim #sn-mapa i { background: #000; border-color: #555; }
+
+/* ---------------- 1 · INÍCIO ---------------- */
+.sn-branco .sn-hero::before { background: linear-gradient(90deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.3) 55%, transparent); }
+.sn-branco .sn-degrade { background: linear-gradient(to top, #fff 30%, transparent); }
+.sn-branco .sn-hero .sn-titulo { text-shadow: 0 6px 40px rgba(255, 255, 255, 0.9); }
+.sn-branco .sn-tunel .moldura { background: #eee; box-shadow: 0 40px 100px rgba(0, 0, 0, 0.18); }
+.sn-branco .sn-visor { color: rgba(0, 0, 0, 0.7); }
+.sn-branco .sn-visor .canto { border-color: rgba(0, 0, 0, 0.55); }
+@media (max-aspect-ratio: 1/1) {
+  .sn-branco .sn-hero::before { background: linear-gradient(to top, #fff 35%, rgba(255, 255, 255, 0.35) 70%, transparent); }
+}
+/* logos dos produtos: são brancos, então ficam escuros aqui */
+.sn-branco .sn-faixa .item { filter: none; opacity: 0.7; }
+.sn-branco .sn-faixa .item img { filter: brightness(0); }
+.sn-branco .sn-faixa::before { background: radial-gradient(ellipse at 50% 50%, rgba(251, 93, 2, 0.08), transparent 70%); }
+
+/* ---------------- 2 · NOSSA HISTÓRIA ---------------- */
+.sn-branco .sn-historia .sn-fixo { background: radial-gradient(ellipse at 50% 44%, #fff7f0, #f4f2ef 70%); }
+.sn-branco .sn-historia .cartao .num { color: rgba(0, 0, 0, 0.6); }
+.sn-branco .sn-historia .cartao.contabil img { box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18); }
+.sn-branco .sn-historia .h-bloco p { color: #4a4a4a; }
+.sn-branco .sn-historia .h-bloco .h-marco, .sn-branco .sn-historia .h-bloco .h-marco + p, .sn-branco .sn-historia .h-local, .sn-branco .sn-historia .h-contador { color: var(--tinta); }
+.sn-branco .sn-historia .h-dica { color: rgba(0, 0, 0, 0.5); }
+
+/* ---------------- DESDE 1984 (vídeo): a moldura escura vira clara ---------------- */
+.sn-branco .sn-fachada .sn-fixo { background: #fff; }
+.sn-branco .sn-fachada .sn-fixo::after { background: radial-gradient(ellipse at 50% 55%, transparent 40%, rgba(255, 255, 255, 0.8) 100%), linear-gradient(to top, rgba(255, 255, 255, 0.9), transparent 45%); }
+.sn-branco .sn-fachada-texto { text-shadow: 0 20px 80px rgba(255, 255, 255, 0.6); }
+
+/* ---------------- 3 · SERVIÇOS ---------------- */
+.sn-branco .sn-servicos { background: #fff; }
+.sn-branco .sn-servicos-lista, .sn-branco .sn-servicos-lista li { border-color: var(--linha); }
+.sn-branco .sn-servicos-lista li:hover { background: linear-gradient(90deg, rgba(251, 93, 2, 0.07), transparent 70%); }
+.sn-branco .sn-servicos-lista .n, .sn-branco .sn-servicos-lista small { color: #8a8a8a; }
+.sn-branco .sn-servicos-lista .ic { background: #fff3ec; }
+.sn-branco .sn-servicos-lista p { color: #3d3d3d; }
+.sn-branco .sn-especial li { background: var(--cinza-claro); border-color: var(--linha); }
+.sn-branco .sn-especial span { color: #555; }
+
+/* ---------------- 4 · NÚMEROS ---------------- */
+.sn-branco .sn-numeros { background: var(--cinza-claro); }
+.sn-branco .sn-numeros .grade > div::after { background: #dcd9d5; }
+.sn-branco .sn-numeros .r { color: #555; }
+.sn-branco .sn-numeros .destaque { border-top-color: #dcd9d5; }
+
+/* ---------------- 5 · TIME ---------------- */
+.sn-branco .sn-time { background: #fff; }
+.sn-branco .sn-time .foto-equipe::after { background: linear-gradient(to top, rgba(255, 255, 255, 0.97) 32%, rgba(255, 255, 255, 0.55) 75%, rgba(255, 255, 255, 0.75)); }
+.sn-branco .sn-time .locais { color: #555; }
+/* cartões de vidro claro, tingidos pela própria foto */
+.sn-branco .cartao-gestora, .sn-branco .socio { background: rgba(255, 255, 255, 0.55); border-color: rgba(255, 255, 255, 0.9);
+  box-shadow: inset 0 1px 0 #fff, 0 20px 50px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(0, 0, 0, 0.05); color: var(--tinta); }
+.sn-branco .cartao-gestora .vidro img, .sn-branco .socio .vidro img { filter: blur(28px) saturate(1.4) brightness(1.35); }
+.sn-branco .cartao-gestora:hover .vidro img, .sn-branco .socio:hover .vidro img { filter: blur(28px) saturate(1.6) brightness(1.25); }
+.sn-branco .cartao-gestora::after, .sn-branco .socio::after { background: linear-gradient(160deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 40%), linear-gradient(to top, rgba(255, 255, 255, 0.5), transparent 60%); }
+.sn-branco .cartao-gestora .retrato, .sn-branco .socio .retrato { background: #e9e9e9; }
+.sn-branco .cartao-gestora .setor, .sn-branco .socio .cargo { color: rgba(0, 0, 0, 0.58); }
+.sn-branco .cartao-gestora .icone { background: rgba(255, 255, 255, 0.7); border-color: rgba(0, 0, 0, 0.06); }
+
+/* ---------------- 6 · COMO COMEÇAR (já era clara) ---------------- */
+.sn-branco .sn-comecar { background: var(--cinza-claro); }
+
+/* ---------------- 7 · UNIDADES ---------------- */
+.sn-branco .sn-unidades { background: #fff; }
+.sn-branco .unidade { background: var(--cinza-claro); border-color: var(--linha); color: var(--tinta); }
+.sn-branco .unidade::before { background: radial-gradient(closest-side, rgba(251, 93, 2, 0.18), transparent); }
+.sn-branco .unidade p { color: #555; }
+.sn-branco .unidade .waze { color: var(--tinta); }
+
+/* ---------------- 8 · PERGUNTAS ---------------- */
+.sn-branco .sn-perguntas { background: #fff; }
+.sn-branco .sn-faq, .sn-branco .sn-faq details { border-color: var(--linha); }
+.sn-branco .sn-faq .mais { border-color: #c9c6c2; }
+.sn-branco .sn-faq .mais::before, .sn-branco .sn-faq .mais::after { background: var(--tinta); }
+.sn-branco .sn-faq details p { color: #4a4a4a; }
+
+/* o que sai pelo topo afunda no BRANCO: só desfoca e some (sem escurecer, que no branco virava uma faixa preta) */
+.sn-branco.sn-v [data-sai] { filter: blur(calc(var(--sai, 0) * 10px)); opacity: calc(1 - var(--sai, 0) * 0.75); }
+/* foto da equipe atrás do Time: mais apagada, para os cartões e o título lerem bem */
+.sn-branco .sn-time .foto-equipe::after { background: linear-gradient(to top, #fff 30%, rgba(255, 255, 255, 0.78) 70%, rgba(255, 255, 255, 0.88)); }
