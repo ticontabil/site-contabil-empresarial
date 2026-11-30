@@ -69,6 +69,8 @@ const gestoresSite = [
 const comecar = telas.comoComecar.tela;
 const [ap1, ap2] = comecar.apoio.split("? ");
 // produtos — faixa passando em loop no começo do site
+// mapa da página na lateral esquerda (bolinhas com o nome de cada seção)
+const MOSTRAR_MAPA = true;
 const produtos = telas.parceiros.tela.grupos.flatMap((g) => g.parceiros);
 ---
 <SiteNovo titulo="Contábil Empresarial · Contabilidade desde 1984" descricao="Contabilidade em Itumbiara, Goiânia, Uberlândia e Cachoeira Dourada desde 1984.">
@@ -126,12 +128,15 @@ const produtos = telas.parceiros.tela.grupos.flatMap((g) => g.parceiros);
   </svg>
 
   <!-- ================= MAPA DA PÁGINA (vertical, lateral esquerda) ================= -->
-  <nav id="sn-mapa" aria-label="Mapa da página">
-    <div class="trilho" aria-hidden="true"><span class="cheio" data-cheio></span></div>
-    <ol>
-      {paginas.map((p, i) => <li><a href={`#${p.id}`} data-ir={p.id}><i aria-hidden="true"></i><span>{p.nome}</span></a></li>)}
-    </ol>
-  </nav>
+  <!-- só indica onde estamos (30/11/2026, pedido do Hiago): bolinhas + nome da seção atual, sem clique -->
+  {MOSTRAR_MAPA && (
+    <div id="sn-mapa" aria-hidden="true">
+      <div class="trilho"><span class="cheio" data-cheio></span></div>
+      <ol>
+        {paginas.map((p) => <li data-marca={p.id}><i></i><span>{p.nome}</span></li>)}
+      </ol>
+    </div>
+  )}
 
   <main id="sn-palco">
     <!-- ================= 1 · INÍCIO ================= -->

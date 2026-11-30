@@ -80,7 +80,7 @@ addEventListener("pointerdown", (e) => {
 
 // ---------------- mapa da página (vertical) + item ativo do menu ----------------
 const cheio = $("[data-cheio]");
-const nomesMapa = $$<HTMLAnchorElement>("#sn-mapa [data-ir]");
+const nomesMapa = $$("#sn-mapa [data-marca]"); // só indicador, sem clique
 const opcoes = $$<HTMLAnchorElement>("#sn-menu [data-ir]");
 function marcarPagina(k: number, fracao?: number) {
   const id = ids[k];
