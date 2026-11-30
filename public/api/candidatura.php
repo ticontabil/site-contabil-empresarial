@@ -10,7 +10,7 @@ declare(strict_types=1);
 require __DIR__ . '/_comum.php';
 
 // qualquer erro inesperado vira uma resposta JSON (e fica anotado na pasta de dados), nunca uma página em branco
-// TEMPORÁRIO (30/11/2026): o "detalhe" mostra a causa resumida para achar o problema do primeiro envio real
+// a causa fica só no arquivo erros-candidatura.log (pasta de dados), não vai para a pessoa
 register_shutdown_function(function () {
   $e = error_get_last();
   if (!$e || !in_array($e['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) return;
@@ -18,14 +18,14 @@ register_shutdown_function(function () {
   try { @file_put_contents(pastaDados() . '/erros-candidatura.log', date('c') . ' ' . $txt . "
 ", FILE_APPEND); } catch (Throwable $t) {}
   if (!headers_sent()) { http_response_code(500); header('Content-Type: application/json; charset=utf-8'); }
-  echo json_encode(['ok' => false, 'erro' => 'Não conseguimos enviar agora.', 'detalhe' => mb_substr($txt, 0, 240)], JSON_UNESCAPED_UNICODE);
+  echo json_encode(['ok' => false, 'erro' => 'Não conseguimos enviar agora.'], JSON_UNESCAPED_UNICODE);
 });
 set_exception_handler(function (Throwable $t) {
   $txt = get_class($t) . ': ' . preg_replace('#(/[^ :]+/)+#', '', $t->getMessage()) . ' (linha ' . $t->getLine() . ')';
   try { @file_put_contents(pastaDados() . '/erros-candidatura.log', date('c') . ' ' . $txt . "
 ", FILE_APPEND); } catch (Throwable $x) {}
   if (!headers_sent()) { http_response_code(500); header('Content-Type: application/json; charset=utf-8'); }
-  echo json_encode(['ok' => false, 'erro' => 'Não conseguimos enviar agora.', 'detalhe' => mb_substr($txt, 0, 240)], JSON_UNESCAPED_UNICODE);
+  echo json_encode(['ok' => false, 'erro' => 'Não conseguimos enviar agora.'], JSON_UNESCAPED_UNICODE);
 });
 
 const PARA = 'vagas@contabilempresarial.com.br';
