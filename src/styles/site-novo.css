@@ -1002,3 +1002,20 @@ body.sn { background: #000; color: #fff; font-family: var(--fonte); -webkit-font
 .vl-cartaz picture, .vl-cartaz img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
 @media (max-width: 700px) { .vl-grade { grid-template-columns: 1fr; } .vl-cartaz { aspect-ratio: 1; } }
 .nt.vg { overflow: clip; }
+
+/* confirmação da candidatura em tela cheia */
+.vg-feito { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 24px; background: rgba(0, 0, 0, 0.6);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); opacity: 0; transition: opacity 0.4s; }
+.vg-feito[hidden] { display: none !important; }
+.vg-feito.on { opacity: 1; }
+.vg-feito-caixa { max-width: 620px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 18px; transform: translateY(16px) scale(0.97);
+  transition: transform 0.6s var(--entrada); }
+.vg-feito.on .vg-feito-caixa { transform: none; }
+.vg-feito-check { width: clamp(72px, 9vw, 104px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: var(--laranja); color: #fff;
+  box-shadow: 0 0 0 10px rgba(251, 93, 2, 0.15), 0 20px 60px rgba(251, 93, 2, 0.45); }
+.vg-feito-check svg { width: 52%; height: 52%; stroke-dasharray: 30; stroke-dashoffset: 30; transition: stroke-dashoffset 0.6s 0.25s ease-out; }
+.vg-feito.on .vg-feito-check svg { stroke-dashoffset: 0; }
+.vg-feito h2 { font-size: clamp(36px, 4vw + 14px, 72px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.02; }
+.vg-feito p { color: #cfcfcf; font-size: clamp(15px, 0.4vw + 13px, 18px); line-height: 1.6; }
+.vg-feito p strong { color: #fff; }
+.vg-feito-botoes { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 6px; }

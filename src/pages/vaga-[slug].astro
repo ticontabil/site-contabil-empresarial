@@ -98,6 +98,18 @@ const vagaGoogle = {
     )}
     <p class="nt-aviso">Usamos o currículo apenas neste processo seletivo. Dúvidas: <a href="mailto:vagas@contabilempresarial.com.br">vagas@contabilempresarial.com.br</a>.</p>
   </main>
+  <!-- tela cheia de confirmação: aparece quando a candidatura chega ao servidor -->
+  <div class="vg-feito" data-feito hidden role="dialog" aria-modal="true" aria-labelledby="vg-feito-titulo">
+    <div class="vg-feito-caixa">
+      <span class="vg-feito-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg></span>
+      <h2 id="vg-feito-titulo">Candidatura realizada!</h2>
+      <p>Recebemos seu currículo para a vaga de <strong>{vaga.titulo}</strong>. Nosso RH vai analisar e, se o seu perfil combinar, entramos em contato pelo WhatsApp ou e-mail informados.</p>
+      <div class="vg-feito-botoes">
+        <a class="sn-btn sn-btn-cheio" href="/vagas-abertas">Ver as vagas <span aria-hidden="true">→</span></a>
+        <a class="sn-btn" href="/">Ir para o site</a>
+      </div>
+    </div>
+  </div>
   <div class="nt-rodape"><Footer slogan={rodape.sloganNovo} duvidas={false} /></div>
 </SiteNovo>
 
@@ -143,7 +155,11 @@ const vagaGoogle = {
       if (!r.ok || !d.ok) throw new Error("Não conseguimos enviar agora.");
       form.hidden = true;
       form.parentElement!.querySelector<HTMLElement>("[data-ok]")!.hidden = false;
-      document.querySelector("#candidatura")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      // tela grande "Candidatura realizada!"
+      const feito = document.querySelector<HTMLElement>("[data-feito]")!;
+      feito.hidden = false;
+      requestAnimationFrame(() => feito.classList.add("on"));
+      feito.querySelector<HTMLElement>("a")?.focus({ preventScroll: true });
     } catch (err) {
       aviso(`${(err as Error).message} Tente de novo em alguns minutos ou mande para vagas@contabilempresarial.com.br.`);
     } finally {
