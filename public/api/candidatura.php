@@ -94,7 +94,10 @@ if ((int) $q->fetchColumn() >= 5) falhar('Recebemos várias candidaturas deste a
 // guarda o PDF fora do alcance do navegador
 $pasta = pastaDados() . '/candidaturas/' . date('Y-m');
 if (!is_dir($pasta)) @mkdir($pasta, 0750, true);
-$base = preg_replace('/[^a-z0-9]+/', '-', strtolower(iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $nome) ?: 'candidato')) ?: 'candidato';
+// nome do arquivo sem acentos (a Hostgator não tem a extensão iconv)
+$semAcento = strtr(mb_strtolower($nome), ['á' => 'a', 'à' => 'a', 'â' => 'a', 'ã' => 'a', 'ä' => 'a', 'é' => 'e', 'è' => 'e', 'ê' => 'e', 'ë' => 'e',
+  'í' => 'i', 'ì' => 'i', 'î' => 'i', 'ï' => 'i', 'ó' => 'o', 'ò' => 'o', 'ô' => 'o', 'õ' => 'o', 'ö' => 'o', 'ú' => 'u', 'ù' => 'u', 'û' => 'u', 'ü' => 'u', 'ç' => 'c', 'ñ' => 'n']);
+$base = trim(preg_replace('/[^a-z0-9]+/', '-', $semAcento) ?? '', '-') ?: 'candidato';
 $arquivo = date('Ymd-His') . '-' . $slug . '-' . trim($base, '-') . '-' . bin2hex(random_bytes(4)) . '.pdf';
 if (!move_uploaded_file($arq['tmp_name'], $pasta . '/' . $arquivo)) falhar('Não conseguimos salvar o arquivo. Tente de novo.', 500);
 
