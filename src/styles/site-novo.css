@@ -1010,3 +1010,21 @@ body.sn { background: #000; color: #fff; font-family: var(--fonte); -webkit-font
 .vg-limite strong { color: #cfcfcf; }
 .vg-limite.ruim { color: #ff8a5c; }
 .vg-limite.bom { color: #7ddc8e; }
+
+/* ======================= BOTÃO VERSÃO PRETA / BRANCA (30/11/2026), à esquerda da logo ======================= */
+#sn-tema { --h: clamp(38px, 5vh, 54px); position: fixed; z-index: 120; top: calc(clamp(16px, 3vh, 34px) + (var(--h) - 40px) / 2);
+  right: calc(var(--pad) + var(--h) * 568 / 229 + 14px); width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  cursor: pointer; color: #fff; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.18);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: background 0.3s, border-color 0.3s, color 0.3s, transform 0.4s var(--entrada); }
+#sn-tema:hover { border-color: var(--laranja); color: var(--laranja); transform: rotate(-18deg); }
+#sn-tema:focus-visible { outline: 2px solid var(--laranja); outline-offset: 3px; }
+#sn-tema svg { grid-area: 1 / 1; transition: opacity 0.35s, transform 0.5s var(--entrada); }
+#sn-tema .lua { opacity: 0; transform: rotate(-60deg) scale(0.6); }
+.sn-branco #sn-tema { color: #111; background: rgba(255, 255, 255, 0.7); border-color: rgba(0, 0, 0, 0.14); }
+.sn-branco #sn-tema:hover { color: var(--laranja); border-color: var(--laranja); }
+.sn-branco #sn-tema .sol { opacity: 0; transform: rotate(60deg) scale(0.6); }
+.sn-branco #sn-tema .lua { opacity: 1; transform: none; }
+.sn-anima #sn-tema { opacity: 0; animation: sn-topo-entra 0.9s var(--entrada) 1.4s forwards; }
+.sn-menu-aberto #sn-tema { opacity: 0 !important; pointer-events: none; }
+/* troca de versão: o círculo novo cobre a tela; a tela antiga fica parada embaixo */
+.sn-trocando-tema::view-transition-old(root), .sn-trocando-tema::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
