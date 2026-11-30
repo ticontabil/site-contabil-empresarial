@@ -64,6 +64,7 @@ export const contato = {
   razaoSocial: "CONTABIL EMPRESARIAL ITUMBIARA LTDA",
   cnpj: "44.769.929/0001-55",
   crc: "CRC-GO 003839/0-7", // registro da empresa no Conselho Regional de Contabilidade de Goiás (confirmado pela Contábil em 24/11/2026: é o número zero)
+  crcGoiania: "CRC-GO 005057/F-1 (Goiânia)", // registro da filial de Goiânia (enviado pelo Hiago em 30/11/2026: "GO-005057/F-1")
   crcUberlandia: "CRC-MG 019226/F-1 (Uberlândia)", // registro da filial no CRC de Minas Gerais (enviado pelo Hiago em 30/11/2026: "Nº MG-019226/F-1")
   enderecos: [
     "R. Rui de Almeida, 180 - St. Central, Itumbiara - GO",
