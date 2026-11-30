@@ -582,6 +582,14 @@ if (!H) {
 }
 arrastar();
 coresDasBordas();
+// no fim da página a borda de baixo (desfoque) some, para as logos dos produtos ficarem nítidas
+(function bordaNoFim() {
+  let pedido = 0;
+  const ver = () => { pedido = 0; html.classList.toggle("sn-no-fim", scrollY + innerHeight >= html.scrollHeight - 160); };
+  addEventListener("scroll", () => { if (!pedido) pedido = requestAnimationFrame(ver); }, { passive: true });
+  addEventListener("resize", ver);
+  ver();
+})();
 
 // ---------------- celular e tablet: tela cheia no primeiro toque (mais imersão) ----------------
 // O navegador só deixa entrar em tela cheia a partir de um toque da pessoa; por isso o primeiro toque (ou

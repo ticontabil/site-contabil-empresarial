@@ -893,3 +893,19 @@ body.sn { background: #000; color: #fff; font-family: var(--fonte); -webkit-font
 .pv-texto p { margin-top: 10px; color: #a8a8a8; line-height: 1.75; font-size: clamp(15px, 0.3vw + 13px, 17px); }
 .pv-texto strong { color: #fff; font-weight: 700; }
 .pv-texto a { color: var(--laranja); text-underline-offset: 3px; }
+
+/* ======================= AJUSTES 30/11: logos do "(Ecossistema Contábil)" nítidas ======================= */
+/* a borda de baixo (desfoque + escurecido) cobria a faixa no fim da página: ali ela some */
+.sn-borda { transition: opacity 0.4s; }
+.sn-no-fim .sn-borda.base { opacity: 0; }
+/* logos em branco, nítidas no meio; o desfoque fica só nas pontas da esquerda e da direita */
+.ct-produtos .faixa { position: relative; }
+.ct-produtos .faixa::before, .ct-produtos .faixa::after { content: ""; position: absolute; top: 0; bottom: 0; width: 24%; z-index: 2; pointer-events: none;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.ct-produtos .faixa::before { left: 0; -webkit-mask-image: linear-gradient(90deg, #000 30%, transparent); mask-image: linear-gradient(90deg, #000 30%, transparent); }
+.ct-produtos .faixa::after { right: 0; -webkit-mask-image: linear-gradient(270deg, #000 30%, transparent); mask-image: linear-gradient(270deg, #000 30%, transparent); }
+.ct-produtos .faixa { -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); padding: 10px 0; }
+.ct-produtos .item { opacity: 0.9; filter: brightness(0) invert(1); transition: opacity 0.3s; }
+.ct-produtos .item > span { color: #fff; }
+.ct-produtos .item:hover { opacity: 1; }
+.ct-produtos .item img { height: clamp(28px, 3.4vh, 38px); }
