@@ -66,6 +66,7 @@ export const contato = {
   crc: "CRC-GO 003839/0-7", // registro da empresa no Conselho Regional de Contabilidade de Goiás (confirmado pela Contábil em 24/11/2026: é o número zero)
   crcGoiania: "CRC-GO 005057/F-1 (Goiânia)", // registro da filial de Goiânia (enviado pelo Hiago em 30/11/2026: "GO-005057/F-1")
   crcUberlandia: "CRC-MG 019226/F-1 (Uberlândia)", // registro da filial no CRC de Minas Gerais (enviado pelo Hiago em 30/11/2026: "Nº MG-019226/F-1")
+  crcCachoeira: "CRC-GO 004412/F-7 (Cachoeira Dourada)", // registro da filial de Cachoeira Dourada (enviado pelo Hiago em 30/11/2026: "GO-004412/F-7")
   enderecos: [
     "R. Rui de Almeida, 180 - St. Central, Itumbiara - GO",
     "Av. Cesário Alvim, 1135 - Centro, Uberlândia - MG",
