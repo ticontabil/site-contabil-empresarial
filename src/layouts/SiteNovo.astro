@@ -6,14 +6,16 @@ import "@fontsource-variable/montserrat";
 import "@fontsource-variable/montserrat/wght-italic.css";
 import "../styles/global.css";
 import "../styles/site-novo.css";
+import "../styles/site-branco.css";
 import { meta, contato, whatsapp } from "../data/site";
 import { faq } from "../data/faq";
 import { filiais } from "../data/secoes";
 import Medicao from "../components/Medicao.astro";
+import BotaoTema from "../components/site-novo/BotaoTema.astro";
 
 // indexar = false só para páginas que não devem ir ao Google. schema: dados estruturados extras. home: inclui o FAQ.
-interface Props { titulo?: string; descricao?: string; indexar?: boolean; schema?: Record<string, unknown>[]; home?: boolean; tema?: "escuro" | "branco" }
-const { titulo = meta.title, descricao = meta.description, indexar = true, schema = [], home = false, tema = "escuro" } = Astro.props;
+interface Props { titulo?: string; descricao?: string; indexar?: boolean; schema?: Record<string, unknown>[]; home?: boolean }
+const { titulo = meta.title, descricao = meta.description, indexar = true, schema = [], home = false } = Astro.props;
 const site = Astro.site!;
 const ogImage = new URL(meta.ogImage, site).toString();
 // endereço canônico sem ".html" e sem barra no fim (o servidor serve /trabalheconosco a partir do .html)
@@ -74,7 +76,7 @@ const blocos = [org, siteSchema, ...(faqSchema ? [faqSchema] : []), ...schema];
 
 ---
 <!doctype html>
-<html lang="pt-BR" class:list={["dark sn-html", { "sn-branco": tema === "branco" }]}>
+<html lang="pt-BR" class="dark sn-html">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -98,7 +100,7 @@ const blocos = [org, siteSchema, ...(faqSchema ? [faqSchema] : []), ...schema];
     <meta name="geo.placename" content="Itumbiara" />
     {indexar && blocos.map((b) => <script type="application/ld+json" set:html={JSON.stringify(b)} />)}
     <slot name="head" />
-    <meta name="theme-color" content={tema === "branco" ? "#ffffff" : "#000000"} />
+    <meta name="theme-color" content="#000000" />
     <title>{titulo}</title>
     <meta name="description" content={descricao} />
     <link rel="icon" href="/favicon.ico?v=2" />
@@ -114,10 +116,16 @@ const blocos = [org, siteSchema, ...(faqSchema ? [faqSchema] : []), ...schema];
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) document.documentElement.classList.add("sn-anima");
       // o site inteiro rola na vertical (pedido do Hiago, 25/11/2026)
       document.documentElement.classList.add("sn-v");
+      // versão branca escolhida nesta aba (cada visita nova abre na preta)
+      try { if (sessionStorage.getItem("sn-tema") === "branco") document.documentElement.classList.add("sn-branco"); } catch (e) {}
     </script>
   </head>
   <body class="sn">
     <slot />
+    <BotaoTema />
     <Medicao />
+    <script>
+      import "../scripts/tema";
+    </script>
   </body>
 </html>

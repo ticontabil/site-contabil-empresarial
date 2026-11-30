@@ -126,3 +126,79 @@
 .sn-branco.sn-v [data-sai] { filter: blur(calc(var(--sai, 0) * 10px)); opacity: calc(1 - var(--sai, 0) * 0.75); }
 /* foto da equipe atrás do Time: mais apagada, para os cartões e o título lerem bem */
 .sn-branco .sn-time .foto-equipe::after { background: linear-gradient(to top, #fff 30%, rgba(255, 255, 255, 0.78) 70%, rgba(255, 255, 255, 0.88)); }
+
+/* ======================= todas as páginas (30/11/2026): logo, notícias, vagas, trabalhe conosco, privacidade ======================= */
+/* logo colorida no lugar da branca (o mesmo <img>, trocado pelo CSS) */
+.sn-branco #sn-marca-botao img { content: url("/logo.png"); }
+.sn-branco .nt-voltar { color: #6b6b6b; }
+.sn-branco .nt-voltar:hover { color: var(--laranja); }
+
+/* notícias: busca, filtros e cartões */
+.sn-branco .nt-atualizado, .sn-branco .nt-busca svg, .sn-branco .nt-meta, .sn-branco .nt-relacionadas small { color: #7a7a7a; }
+.sn-branco .nt-busca input, .sn-branco .nt-filtros select { background: #fff; border-color: #dedbd7; color: var(--tinta); }
+.sn-branco .nt-oficiais { border-color: #dedbd7; color: #3a3a3a; }
+.sn-branco .nt-temas button { border-color: #dedbd7; color: #4a4a4a; }
+.sn-branco .nt-temas button:hover { border-color: #9a9a9a; color: var(--tinta); }
+.sn-branco .nt-temas button[aria-pressed="true"] { background: var(--laranja); border-color: var(--laranja); color: #fff; }
+.sn-branco .nt-esqueleto, .sn-branco .nt-carregando span { background: linear-gradient(100deg, #f1efec 30%, #e7e4e0 50%, #f1efec 70%); background-size: 300% 100%; }
+.sn-branco .nt-item { background: #fff; border-color: var(--linha); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04); }
+.sn-branco .nt-item:hover { border-color: var(--laranja); }
+.sn-branco .nt-foto { background: #eee; }
+.sn-branco .nt-item .resumo { color: #555; }
+.sn-branco .nt-item .fonte { color: #3a3a3a; }
+.sn-branco .nt-item:not(.com-foto) .nt-meta .n { color: #d9d6d2; }
+.sn-branco .nt-vazio, .sn-branco .nt-aviso { color: #6b6b6b; }
+.sn-branco .nt-cta { border-color: var(--linha); background: radial-gradient(ellipse 60% 120% at 100% 0%, rgba(251, 93, 2, 0.1), transparent 60%), var(--cinza-claro); }
+/* uma notícia */
+.sn-branco .nt-resumo { color: #333; }
+.sn-branco .nt-fonte-caixa { border-color: var(--linha); background: var(--cinza-claro); }
+.sn-branco .nt-fonte-caixa p { color: #4a4a4a; }
+.sn-branco .nt-endereco { color: #7a7a7a !important; }
+.sn-branco .nt-relacionadas ol, .sn-branco .nt-relacionadas li { border-color: var(--linha); }
+.sn-branco .nt-relacionadas .n { color: #9a9a9a; }
+
+/* privacidade */
+.sn-branco .pv-texto h2 { border-top-color: var(--linha); }
+.sn-branco .pv-texto h3, .sn-branco .pv-texto strong { color: var(--tinta); }
+.sn-branco .pv-texto p { color: #4a4a4a; }
+
+/* trabalhe conosco / vagas: lista de cartazes */
+.sn-branco .vl-vaga { color: var(--tinta); }
+.sn-branco .vl-cartaz, .sn-branco .tc-cartaz { border-color: var(--linha); box-shadow: 0 30px 60px rgba(0, 0, 0, 0.12); }
+.sn-branco .vl-vaga:hover .vl-cartaz { box-shadow: 0 40px 80px rgba(0, 0, 0, 0.16), 0 0 0 1px rgba(251, 93, 2, 0.4); }
+.sn-branco .vl-local, .sn-branco .vl-vazio { color: #555; }
+.sn-branco .vl-vazio a { color: var(--tinta); }
+
+/* página da vaga: detalhes, formulário, outras vagas e confirmação */
+.sn-branco .tc-vaga, .sn-branco .tc-form { background: #fff; border-color: var(--linha); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.05); }
+.sn-branco .tc-vaga:hover { border-color: #cfcbc6; }
+.sn-branco .tc-vaga .nt-meta .n { color: #d9d6d2; }
+.sn-branco .tc-vaga h3, .sn-branco .tc-form label { color: #6b6b6b; }
+.sn-branco .tc-vaga li { color: #3d3d3d; }
+.sn-branco .tc-local, .sn-branco .tc-unidades { color: #3a3a3a; }
+.sn-branco .tc-talentos { background: radial-gradient(ellipse 70% 90% at 0% 100%, rgba(251, 93, 2, 0.08), transparent 60%), #fff; }
+.sn-branco .tc-form input:not([type="file"]), .sn-branco .tc-form select { background: var(--cinza-claro); border-color: #dedbd7; color: var(--tinta); }
+.sn-branco .tc-form input::placeholder { color: #9a9a9a; }
+.sn-branco .tc-form label.erro { color: #d8480b; }
+.sn-branco .tc-arquivo-botao { border-color: #c9c6c2; color: #3a3a3a; }
+.sn-branco .tc-arquivo:hover .tc-arquivo-botao, .sn-branco .tc-arquivo:focus-within .tc-arquivo-botao { border-color: var(--laranja); color: var(--tinta); }
+.sn-branco .tc-status.ruim, .sn-branco .vg-limite.ruim, .sn-branco .tc-form label.vg-aceite.erro, .sn-branco .tc-form label.tc-arquivo.erro .tc-arquivo-botao { color: #d8480b; }
+.sn-branco .tc-status.bom, .sn-branco .vg-limite.bom { color: #1f8a3a; }
+.sn-branco .tc-nota { color: #7a7a7a; }
+.sn-branco .tc-nota a, .sn-branco .nt-aviso a, .sn-branco .vg-aceite a { color: #3a3a3a; }
+.sn-branco .vg-tags span { border-color: #dedbd7; background: var(--cinza-claro); }
+.sn-branco .vg-papel { color: #2a2a2a; }
+.sn-branco .vg-cartaz { border-color: var(--linha); }
+.sn-branco .vg-grade .vg-cartaz { box-shadow: 0 30px 60px rgba(0, 0, 0, 0.12); }
+.sn-branco .tc-form .vg-aceite { color: #555; }
+.sn-branco .vg-limite { color: #7a7a7a; }
+.sn-branco .vg-limite strong { color: #3a3a3a; }
+.sn-branco .vg-ok p:not(.sn-rotulo) { color: #4a4a4a; }
+.sn-branco .vg-outras a { background: #fff; border-color: var(--linha); color: var(--tinta); }
+.sn-branco .vg-outras a:hover { border-color: var(--laranja); }
+.sn-branco .vg-outras a span { color: #7a7a7a; }
+.sn-branco .vg-feito { background: rgba(255, 255, 255, 0.72); }
+.sn-branco .vg-feito-caixa { color: var(--tinta); }
+.sn-branco .vg-feito p { color: #4a4a4a; }
+.sn-branco .vg-feito p strong { color: var(--tinta); }
+.sn-branco .vg-tags span { color: #3a3a3a; }

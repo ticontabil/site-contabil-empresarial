@@ -76,15 +76,10 @@ const produtos = telas.parceiros.tela.grupos.flatMap((g) => g.parceiros);
 <!-- ================= LOGO + MENU (canto superior direito, como na apresentação) ================= -->
 <div id="sn-marca">
   <button type="button" id="sn-marca-botao" aria-label="Abrir o menu" aria-expanded="false" aria-controls="sn-menu">
-    <img src="/logo-negative.png" data-logo-escura="/logo-negative.png" data-logo-clara="/logo.png" alt="Contábil Empresarial" width="568" height="229" />
+    <img src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229" />
     <span class="sn-brilho" aria-hidden="true"></span>
   </button>
 </div>
-<!-- versão preta / branca (aprovada em 30/11/2026): sempre abre na preta; o botão ao lado da logo troca. Cores em site-branco.css -->
-<button type="button" id="sn-tema" aria-pressed="false" aria-label="Mudar para a versão branca" title="Mudar para a versão branca">
-  <svg class="sol" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-  <svg class="lua" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-</button>
 <!-- menu da logo: painel compacto de vidro fosco que nasce da logo -->
 <!-- botões no canto superior esquerdo, na mesma linha da logo (telas largas). Fica fora da seção para passar por cima do desfoque da borda; no celular ficam embaixo do texto -->
 <div class="sn-botoes sn-botoes-topo">
