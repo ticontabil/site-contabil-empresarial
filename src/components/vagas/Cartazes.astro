@@ -1,0 +1,26 @@
+---
+// Lista de vagas: só os cartazes, com "Vaga para …" embaixo e o botão Candidatar-se (pedido do Hiago, 30/11/2026).
+// O cartaz tem o mesmo view-transition-name da página da vaga: ao abrir, ele desliza para a esquerda.
+import Foto from "../apresentacao/Foto.astro";
+import Icone from "../apresentacao/Icone.astro";
+import { vagasAbertas, EMAIL_VAGAS } from "../../data/vagas-abertas";
+const abertas = vagasAbertas.filter((v) => v.ativa);
+---
+{abertas.length > 0 ? (
+  <div class="vl-grade">
+    {abertas.map((v) => (
+      <a class="vl-vaga" href={`/vaga-${v.slug}`}>
+        <figure class="vl-cartaz" style={`view-transition-name: cartaz-${v.slug}`}>
+          <Foto arquivo={v.cartaz} descricao={`Cartaz da vaga para ${v.titulo}`} larguras={[400, 800]} tamanho="(max-width: 700px) 90vw, 380px" carregar="eager" />
+        </figure>
+        <div class="vl-info">
+          <h2><span class="leve">Vaga para</span> {v.titulo}</h2>
+          <p class="vl-local"><Icone nome="mapa" tamanho={14} /> {v.local}</p>
+          <span class="sn-btn sn-btn-cheio">Candidatar-se <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+    ))}
+  </div>
+) : (
+  <p class="vl-vazio">No momento não temos vagas abertas. Mande seu currículo para <a href={`mailto:${EMAIL_VAGAS}`}>{EMAIL_VAGAS}</a> e ele fica no nosso banco de talentos.</p>
+)}

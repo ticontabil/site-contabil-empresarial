@@ -1,118 +1,31 @@
 ---
-// /novo/trabalheconosco — Trabalhe Conosco no design do site novo (28/11/2026).
-// Mesmo conteúdo de /trabalheconosco: vagas de src/data/vagas.ts e formulário que abre o e-mail para o RH (nada vai ao servidor).
+// /novo/trabalheconosco — no site novo, o Trabalhe Conosco é a lista de vagas: só os cartazes, cada um com
+// "Vaga para …" e o botão Candidatar-se, que abre /vaga-<slug> com os detalhes e o formulário (30/11/2026).
+// A versão pública é /vagas-abertas (mesmo conteúdo, sem senha).
 import SiteNovo from "../../layouts/SiteNovo.astro";
 import Footer from "../../components/Footer.astro";
-import Icone from "../../components/apresentacao/Icone.astro";
-import { vagas, trabalheConosco } from "../../data/vagas";
-import { contato, rodape } from "../../data/site";
-import { vagasAbertas } from "../../data/vagas-abertas";
-// vagas com página própria (30/11/2026); as antigas de vagas.ts continuam como reserva
-const abertas = [
-  ...vagasAbertas.filter((v) => v.ativa).map((v) => ({ titulo: v.titulo, local: v.local, requisitos: v.perfil?.join("; "), descricao: v.responsabilidades.join("; "), link: `/vaga-${v.slug}` })),
-  ...vagas.filter((v) => v.ativa).map((v) => ({ ...v, link: "#candidatura" })),
-];
-const pad = (n: number) => String(n).padStart(2, "0");
-const lista = (s?: string) => (s ?? "").split(";").map((t) => t.trim().replace(/\.$/, "")).filter(Boolean);
+import Cartazes from "../../components/vagas/Cartazes.astro";
+import { rodape } from "../../data/site";
 ---
-<SiteNovo titulo="Trabalhe Conosco · Contábil Empresarial" descricao="Faça parte do time da Contábil Empresarial: vagas abertas e banco de talentos.">
+<SiteNovo titulo="Trabalhe Conosco · Contábil Empresarial" descricao="Vagas abertas na Contábil Empresarial.">
+  <style slot="head" is:inline>@view-transition { navigation: auto; }</style>
   <a id="sn-marca" class="sn-marca-link" href="/novo" aria-label="Voltar ao site">
     <span id="sn-marca-botao"><img src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229" /><span class="sn-brilho" aria-hidden="true"></span></span>
   </a>
   <a class="nt-voltar" href="/novo">← Voltar ao site</a>
   <div class="sn-borda topo" aria-hidden="true"><i class="b1"></i><i class="b2"></i></div>
   <div class="sn-borda base" aria-hidden="true"><i class="b1"></i><i class="b2"></i></div>
-
-  <main class="nt tc">
+  <main class="nt vl">
     <div class="sn-atmosfera" aria-hidden="true"><span class="f1"></span><span class="f2"></span></div>
     <header class="nt-cab">
       <p class="sn-rotulo">(TRABALHE CONOSCO)</p>
       <h1 class="sn-titulo"><span class="leve">Faça parte</span> <strong>do nosso time.</strong></h1>
-      <p class="sn-apoio">{abertas.length
-        ? "Confira as vagas abertas e envie sua candidatura. Desde 1984, crescemos junto com as pessoas que trabalham aqui."
-        : "No momento não temos vagas abertas, mas você pode enviar seu currículo para o nosso banco de talentos. Quando surgir uma vaga com o seu perfil, a gente chama."}</p>
+      <p class="sn-apoio">Escolha a vaga, veja os detalhes e envie seu currículo.</p>
     </header>
-
-    <div class="tc-grade">
-      <section class="tc-vagas" aria-label="Vagas">
-        {abertas.length > 0 ? abertas.map((v, i) => (
-          <article class="tc-vaga">
-            <p class="nt-meta"><span class="n">({pad(i + 1)})</span><span class="tema">Tempo integral</span></p>
-            <h2>{v.titulo}</h2>
-            <p class="tc-local"><Icone nome="mapa" tamanho={15} /> {v.local}</p>
-            {lista(v.requisitos).length > 0 && <div><h3>Requisitos</h3><ul>{lista(v.requisitos).map((r) => <li>{r}</li>)}</ul></div>}
-            <div><h3>O que você vai fazer</h3><ul>{lista(v.descricao).map((r) => <li>{r}</li>)}</ul></div>
-            <a class="sn-btn" href={v.link}>Candidatar-se <span aria-hidden="true">→</span></a>
-          </article>
-        )) : (
-          <article class="tc-vaga tc-talentos">
-            <p class="nt-meta"><span class="n">(01)</span><span class="tema">Banco de talentos</span></p>
-            <h2>Sem vagas abertas agora</h2>
-            <ul>
-              <li>Mande seu currículo pelo formulário desta página</li>
-              <li>Ele fica guardado no nosso banco de talentos</li>
-              <li>Quando abrir uma vaga com o seu perfil, entramos em contato</li>
-            </ul>
-            <p class="tc-unidades"><Icone nome="mapa" tamanho={15} /> Goiânia, Itumbiara e Uberlândia</p>
-          </article>
-        )}
-      </section>
-
-      <section class="tc-form" id="candidatura" aria-labelledby="tc-form-titulo">
-        <h2 id="tc-form-titulo">Envie sua <strong>candidatura</strong></h2>
-        <form data-candidatura data-email={contato.emailRH} novalidate>
-          <label>Nome completo *<input name="nome" autocomplete="name" placeholder="Seu nome completo" /></label>
-          <label>Cidade *<input name="cidade" autocomplete="address-level2" placeholder="Ex.: Goiânia - GO" /></label>
-          <label>Estado civil *
-            <select name="estadoCivil">
-              <option value="">Selecione</option>
-              {trabalheConosco.estadosCivis.map((e) => <option value={e}>{e}</option>)}
-            </select>
-          </label>
-          <label class="tc-arquivo">
-            <input type="file" name="cv" accept=".pdf,.doc,.docx" />
-            <span class="tc-arquivo-botao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5" /></svg><span data-cv-nome>Escolher currículo (PDF ou Word)</span></span>
-          </label>
-          <button type="submit" class="sn-btn sn-btn-cheio">Enviar candidatura <span aria-hidden="true">→</span></button>
-          <p class="tc-status" data-status role="status" aria-live="polite"></p>
-          <p class="tc-nota">O botão abre o seu e-mail com a mensagem pronta para <a href={`mailto:${contato.emailRH}`}>{contato.emailRH}</a>. Lembre de anexar o currículo antes de enviar.</p>
-        </form>
-      </section>
-    </div>
-
-    <p class="nt-aviso">Usamos o currículo apenas no processo seletivo. Veja a nossa <a href="/novo/privacidade">Política de Privacidade</a>.</p>
+    <Cartazes />
   </main>
   <div class="nt-rodape"><Footer slogan={rodape.sloganNovo} novo /></div>
 </SiteNovo>
-
 <script>
-  import "../../scripts/site";
   import "../../scripts/tela-cheia-toque";
-  const form = document.querySelector<HTMLFormElement>("[data-candidatura]")!;
-  const status = form.querySelector<HTMLElement>("[data-status]")!;
-  const cv = form.querySelector<HTMLInputElement>('input[name="cv"]')!;
-  const cvNome = form.querySelector<HTMLElement>("[data-cv-nome]")!;
-  const textoCv = cvNome.textContent;
-  cv.addEventListener("change", () => (cvNome.textContent = cv.files?.[0]?.name || textoCv));
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const campo = (n: string) => (form.elements.namedItem(n) as HTMLInputElement | HTMLSelectElement);
-    const faltando = ["nome", "cidade", "estadoCivil"].filter((n) => !campo(n).value.trim());
-    form.querySelectorAll(".erro").forEach((el) => el.classList.remove("erro"));
-    if (faltando.length) {
-      faltando.forEach((n) => campo(n).closest("label")?.classList.add("erro"));
-      campo(faltando[0]).focus();
-      status.textContent = "Preencha os campos com * para continuar.";
-      status.className = "tc-status ruim";
-      return;
-    }
-    const assunto = encodeURIComponent("Candidatura - Trabalhe Conosco");
-    const corpo = encodeURIComponent(`Nome: ${campo("nome").value}\nCidade: ${campo("cidade").value}\nEstado Civil: ${campo("estadoCivil").value}\n\nCurrículo em anexo.`);
-    window.open(`mailto:${form.dataset.email}?subject=${assunto}&body=${corpo}`, "_blank");
-    window.dispatchEvent(new CustomEvent("medir", { detail: { evento: "candidatura" } }));
-    status.textContent = "Abrimos o seu e-mail com a mensagem pronta. Anexe o currículo e envie.";
-    status.className = "tc-status bom";
-    form.reset();
-    cvNome.textContent = textoCv;
-  });
 </script>

@@ -1,0 +1,30 @@
+---
+// /vagas-abertas — página pública com as vagas (só os cartazes). Cada uma abre /vaga-<slug> com o formulário.
+// (O endereço /vagas já é usado por outro sistema no servidor.)
+import SiteNovo from "../layouts/SiteNovo.astro";
+import Footer from "../components/Footer.astro";
+import Cartazes from "../components/vagas/Cartazes.astro";
+import { rodape } from "../data/site";
+---
+<SiteNovo titulo="Vagas abertas · Contábil Empresarial" descricao="Vagas abertas na Contábil Empresarial. Escolha a vaga e envie seu currículo pelo site." indexar>
+  <style slot="head" is:inline>@view-transition { navigation: auto; }</style>
+  <a id="sn-marca" class="sn-marca-link" href="/" aria-label="Página inicial">
+    <span id="sn-marca-botao"><img src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229" /><span class="sn-brilho" aria-hidden="true"></span></span>
+  </a>
+  <a class="nt-voltar" href="/">← Voltar ao site</a>
+  <div class="sn-borda topo" aria-hidden="true"><i class="b1"></i><i class="b2"></i></div>
+  <div class="sn-borda base" aria-hidden="true"><i class="b1"></i><i class="b2"></i></div>
+  <main class="nt vl">
+    <div class="sn-atmosfera" aria-hidden="true"><span class="f1"></span><span class="f2"></span></div>
+    <header class="nt-cab">
+      <p class="sn-rotulo">(VAGAS ABERTAS)</p>
+      <h1 class="sn-titulo"><span class="leve">Faça parte</span> <strong>do nosso time.</strong></h1>
+      <p class="sn-apoio">Escolha a vaga, veja os detalhes e envie seu currículo.</p>
+    </header>
+    <Cartazes />
+  </main>
+  <div class="nt-rodape"><Footer slogan={rodape.sloganNovo} duvidas={false} /></div>
+</SiteNovo>
+<script>
+  import "../scripts/tela-cheia-toque";
+</script>

@@ -32,26 +32,29 @@ const vagaGoogle = {
 ---
 <SiteNovo titulo={`Vaga: ${vaga.titulo} · Contábil Empresarial`} descricao={`Vaga para ${vaga.titulo} em ${vaga.local}. ${vaga.area}. Envie seu currículo pelo site.`} indexar>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(vagaGoogle)} />
+  <style slot="head" is:inline>@view-transition { navigation: auto; }</style>
   <a id="sn-marca" class="sn-marca-link" href="/" aria-label="Página inicial">
     <span id="sn-marca-botao"><img src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229" /><span class="sn-brilho" aria-hidden="true"></span></span>
   </a>
-  <a class="nt-voltar" href="/trabalheconosco">← Todas as vagas</a>
+  <a class="nt-voltar" href="/vagas-abertas">← Todas as vagas</a>
   <div class="sn-borda topo" aria-hidden="true"><i class="b1"></i><i class="b2"></i></div>
   <div class="sn-borda base" aria-hidden="true"><i class="b1"></i><i class="b2"></i></div>
 
   <main class="nt tc vg">
     <div class="sn-atmosfera" aria-hidden="true"><span class="f1"></span><span class="f2"></span></div>
-    <header class="nt-cab">
-      <p class="sn-rotulo">(VAGA ABERTA)</p>
-      <h1 class="sn-titulo"><span class="leve">Vaga para</span> <strong>{vaga.titulo}.</strong></h1>
-      <p class="sn-apoio">{vaga.area}.</p>
-      <p class="vg-tags"><span><Icone nome="mapa" tamanho={15} /> {vaga.local}</span><span><Icone nome="relogio" tamanho={15} /> Tempo integral</span></p>
-      <a class="sn-btn sn-btn-cheio vg-ir" href="#candidatura">Candidatar-se <span aria-hidden="true">↓</span></a>
-    </header>
+    <!-- cartaz à esquerda (vem deslizando da lista de vagas), detalhes no meio e o formulário à direita -->
+    <div class="vg-grade">
+      <figure class="vg-cartaz" style={`view-transition-name: cartaz-${vaga.slug}`}><Foto arquivo={vaga.cartaz} descricao={`Cartaz da vaga para ${vaga.titulo}`} larguras={[400, 800]} tamanho="300px" carregar="eager" /></figure>
 
-    <div class="tc-grade">
-      <section class="tc-vagas" aria-label="Sobre a vaga">
-        <article class="tc-vaga vg-detalhe">
+      <div class="vg-meio">
+        <header class="vg-cab">
+          <p class="sn-rotulo">(VAGA ABERTA)</p>
+          <h1 class="sn-titulo"><span class="leve">Vaga para</span> <strong>{vaga.titulo}.</strong></h1>
+          <p class="sn-apoio">{vaga.area}.</p>
+          <p class="vg-tags"><span><Icone nome="mapa" tamanho={15} /> {vaga.local}</span><span><Icone nome="relogio" tamanho={15} /> Tempo integral</span></p>
+          <a class="sn-btn sn-btn-cheio vg-ir" href="#candidatura">Candidatar-se <span aria-hidden="true">↓</span></a>
+        </header>
+        <article class="tc-vaga vg-detalhe" aria-label="Sobre a vaga">
           <div><h3>Principais responsabilidades</h3><ul>{vaga.responsabilidades.map((r) => <li>{r}</li>)}</ul></div>
           {vaga.perfil && <div><h3>Perfil desejado</h3><ul>{vaga.perfil.map((r) => <li>{r}</li>)}</ul></div>}
           <div class="vg-duas">
@@ -59,8 +62,7 @@ const vagaGoogle = {
             <div><h3>Seu papel</h3><p class="vg-papel">{vaga.papel}</p></div>
           </div>
         </article>
-        <figure class="vg-cartaz"><Foto arquivo={vaga.cartaz} descricao={`Cartaz da vaga para ${vaga.titulo}`} larguras={[480, 960]} tamanho="(max-width: 900px) 90vw, 420px" /></figure>
-      </section>
+      </div>
 
       <section class="tc-form" id="candidatura" aria-labelledby="vg-form-titulo">
         <h2 id="vg-form-titulo">Envie sua <strong>candidatura</strong></h2>
