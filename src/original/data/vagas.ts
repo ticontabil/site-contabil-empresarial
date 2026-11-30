@@ -1,25 +1,34 @@
 // Vagas da página /trabalheconosco. No original elas vêm do banco (tabela job_openings).
 // Em 23/11/2026 havia 3 vagas ativas, copiadas abaixo. Para remover todas, deixe a lista vazia: [].
 
-import { vagasAbertas } from "../../data/vagas-abertas";
-
 export type Vaga = {
   titulo: string;
   local: string;
   requisitos?: string;
   descricao: string;
-  link?: string; // página da vaga com o formulário que envia o PDF (30/11/2026)
 };
 
-// 30/11/2026: as 3 vagas de 23/11 saíram; entram as vagas abertas (Social Mídia Júnior e Auxiliar de Arquivo),
-// cada uma com página própria. O cartaz manda a pessoa para este site.
-export const vagas: Vaga[] = vagasAbertas.filter((v) => v.ativa).map((v) => ({
-  titulo: v.titulo,
-  local: v.local,
-  requisitos: v.perfil?.join("; "),
-  descricao: v.responsabilidades.join("; ") + ".",
-  link: `/vaga-${v.slug}`,
-}));
+export const vagas: Vaga[] = [
+  {
+    titulo: "Analista Fiscal",
+    local: "Goiânia - GO",
+    requisitos: "Ensino Superior completo ou em andamento em Ciências Contábeis; Experiência na função.",
+    descricao: "Apuração; Escrituração fiscal; Análise de documentação.",
+  },
+  {
+    titulo: "Analista Fiscal",
+    local: "Uberlândia - MG",
+    requisitos: "Ensino Superior completo ou em andamento em Ciências Contábeis; Experiência na função.",
+    descricao: "Apuração; Escrituração fiscal; Análise de documentação.",
+  },
+  {
+    titulo: "Auxiliar de Atendimento",
+    local: "Itumbiara - GO",
+    requisitos: "Organização e atenção aos detalhes; Experiência prévia em atendimento ao cliente (diferencial).",
+    descricao:
+      "Atendimento ao cliente via telefone e WhatsApp; Facilidade para trabalhar em equipe; Agilidade na resolução de demandas.",
+  },
+];
 
 export const trabalheConosco = {
   titulo: "Trabalhe",

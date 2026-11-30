@@ -31,7 +31,7 @@ const label = "text-sm font-medium leading-none peer-disabled:cursor-not-allowed
             <p class="text-sm text-muted-foreground mb-2 whitespace-pre-line"><strong>Requisitos:</strong> {v.requisitos}</p>
           )}
           <p class="text-sm text-muted-foreground mb-4 flex-1 whitespace-pre-line">{v.descricao}</p>
-          {v.link ? <a class={btn} href={v.link}>Candidate-se Agora</a> : <button class={btn} data-ir-form>Candidate-se Agora</button>}
+          <button class={btn} data-ir-form>Candidate-se Agora</button>
         </div>
       ))}
     </div>
