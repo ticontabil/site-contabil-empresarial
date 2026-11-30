@@ -941,3 +941,7 @@ body.sn { background: #000; color: #fff; font-family: var(--fonte); -webkit-font
 .vg [hidden], .vg-ok[hidden], .tc-form form[hidden] { display: none !important; }
 .vg-ir { align-self: flex-start; }
 .vg .tc-form { scroll-margin-top: calc(var(--topo) + 20px); }
+/* com o botão "Vagas", a linha do topo não cabe ao lado da logo em telas médias: quebra para uma 2ª linha */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .sn-botoes-topo { flex-wrap: wrap; row-gap: 2px; max-width: calc(100vw - 2 * var(--pad) - clamp(110px, 14vh, 150px) - 24px); }
+}
