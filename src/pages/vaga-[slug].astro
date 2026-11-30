@@ -76,8 +76,9 @@ const vagaGoogle = {
           <label>Cidade *<input name="cidade" autocomplete="address-level2" maxlength="80" placeholder="Ex.: Itumbiara - GO" required /></label>
           <label class="tc-arquivo">
             <input type="file" name="cv" accept="application/pdf,.pdf" required />
-            <span class="tc-arquivo-botao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5" /></svg><span data-cv-nome>Anexar currículo em PDF (até 5 MB) *</span></span>
+            <span class="tc-arquivo-botao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5" /></svg><span data-cv-nome>Anexar currículo em PDF *</span></span>
           </label>
+          <p class="vg-limite" data-cv-limite>Somente PDF, com até <strong>5 MB</strong>.</p>
           <label class="vg-aceite"><input type="checkbox" name="aceite" value="1" required /> <span>Autorizo a Contábil Empresarial a usar meus dados e currículo neste processo seletivo, conforme a <a href="/privacidade" target="_blank">Política de Privacidade</a>.</span></label>
           <button type="submit" class="sn-btn sn-btn-cheio" data-enviar>Enviar candidatura <span aria-hidden="true">→</span></button>
           <p class="tc-status" data-status role="status" aria-live="polite"></p>
@@ -123,10 +124,20 @@ const vagaGoogle = {
   const textoCv = cvNome.textContent;
   const MAX = 5 * 1024 * 1024;
   const aviso = (t: string, bom = false) => { status.textContent = t; status.className = `tc-status ${bom ? "bom" : "ruim"}`; };
+  const limite = form.querySelector<HTMLElement>("[data-cv-limite]")!;
+  const textoLimite = limite.innerHTML;
+  const tamanho = (b: number) => b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1024 / 1024).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MB`;
   cv.addEventListener("change", () => {
     const f = cv.files?.[0];
     cvNome.textContent = f ? f.name : textoCv;
     cv.closest("label")?.classList.remove("erro");
+    limite.classList.remove("ruim", "bom");
+    if (!f) { limite.innerHTML = textoLimite; return; }
+    // mostra o tamanho do arquivo escolhido e avisa na hora se passou do limite ou não é PDF
+    const pdf = /\.pdf$/i.test(f.name) || f.type === "application/pdf";
+    if (!pdf) { limite.textContent = "Esse arquivo não é PDF. Escolha o currículo em PDF."; limite.classList.add("ruim"); }
+    else if (f.size > MAX) { limite.textContent = `Esse PDF tem ${tamanho(f.size)} e o limite é 5 MB. Tente um arquivo menor (dá para comprimir em sites como ilovepdf.com).`; limite.classList.add("ruim"); }
+    else { limite.textContent = `PDF com ${tamanho(f.size)} · dentro do limite de 5 MB.`; limite.classList.add("bom"); }
   });
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
