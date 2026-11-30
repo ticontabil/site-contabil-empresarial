@@ -6,7 +6,12 @@ import Footer from "../../components/Footer.astro";
 import Icone from "../../components/apresentacao/Icone.astro";
 import { vagas, trabalheConosco } from "../../data/vagas";
 import { contato, rodape } from "../../data/site";
-const abertas = vagas.filter((v) => v.ativa);
+import { vagasAbertas } from "../../data/vagas-abertas";
+// vagas com página própria (30/11/2026); as antigas de vagas.ts continuam como reserva
+const abertas = [
+  ...vagasAbertas.filter((v) => v.ativa).map((v) => ({ titulo: v.titulo, local: v.local, requisitos: v.perfil?.join("; "), descricao: v.responsabilidades.join("; "), link: `/vaga-${v.slug}` })),
+  ...vagas.filter((v) => v.ativa).map((v) => ({ ...v, link: "#candidatura" })),
+];
 const pad = (n: number) => String(n).padStart(2, "0");
 const lista = (s?: string) => (s ?? "").split(";").map((t) => t.trim().replace(/\.$/, "")).filter(Boolean);
 ---
@@ -37,7 +42,7 @@ const lista = (s?: string) => (s ?? "").split(";").map((t) => t.trim().replace(/
             <p class="tc-local"><Icone nome="mapa" tamanho={15} /> {v.local}</p>
             {lista(v.requisitos).length > 0 && <div><h3>Requisitos</h3><ul>{lista(v.requisitos).map((r) => <li>{r}</li>)}</ul></div>}
             <div><h3>O que você vai fazer</h3><ul>{lista(v.descricao).map((r) => <li>{r}</li>)}</ul></div>
-            <a class="sn-btn" href="#candidatura">Candidatar-se <span aria-hidden="true">→</span></a>
+            <a class="sn-btn" href={v.link}>Candidatar-se <span aria-hidden="true">→</span></a>
           </article>
         )) : (
           <article class="tc-vaga tc-talentos">

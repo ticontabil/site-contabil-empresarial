@@ -5,15 +5,15 @@ import { duvidasRapidas } from "../data/faq";
 import { contato, rodape } from "../data/site";
 // o site novo (/novo) usa o mesmo rodapé, só com outro slogan
 // novo: links para as páginas do site novo (/novo), para quem está nele não cair no site atual
-interface Props { slogan?: string; novo?: boolean }
-const { slogan = rodape.slogan, novo = false } = Astro.props;
+interface Props { slogan?: string; novo?: boolean; duvidas?: boolean }
+const { slogan = rodape.slogan, novo = false, duvidas = !novo } = Astro.props;
 const links = novo
   ? { servicos: "/novo#servicos", sobre: "/novo#historia", noticias: "/novo/noticias", trabalhe: "/novo/trabalheconosco", privacidade: "/novo/privacidade" }
   : { servicos: "/#servicos", sobre: "/#sobre", noticias: "/noticias", trabalhe: "/trabalheconosco", privacidade: "/privacidade" };
 ---
 
 <footer class="border-t border-border bg-background">
-  {!novo && (
+  {duvidas && (
     <div class="container mx-auto px-4 py-12">
       <h3 class="text-xl font-bold text-center mb-6">Dúvidas <span class="text-primary">Rápidas</span></h3>
       <div class="max-w-2xl mx-auto">
@@ -21,7 +21,7 @@ const links = novo
       </div>
     </div>
   )}
-  <div class={novo ? "py-12" : "border-t border-border py-12"}>
+  <div class={duvidas ? "border-t border-border py-12" : "py-12"}>
     <div class="container mx-auto px-4">
       <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-10">
         <div>

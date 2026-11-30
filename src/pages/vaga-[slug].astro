@@ -1,0 +1,151 @@
+---
+// /vaga-<slug> — página pública de uma vaga (visual do site novo), com formulário que envia o currículo em PDF.
+// O envio vai para public/api/candidatura.php, que guarda no servidor e manda por e-mail para vagas@.
+// Aparece no Google: tem canonical, entra no sitemap e leva o JobPosting (vagas do Google).
+import SiteNovo from "../layouts/SiteNovo.astro";
+import Footer from "../components/Footer.astro";
+import Foto from "../components/apresentacao/Foto.astro";
+import Icone from "../components/apresentacao/Icone.astro";
+import { vagasAbertas, type VagaAberta } from "../data/vagas-abertas";
+import { rodape } from "../data/site";
+
+export function getStaticPaths() {
+  return vagasAbertas.filter((v) => v.ativa).map((v) => ({ params: { slug: v.slug }, props: { vaga: v } }));
+}
+const { vaga } = Astro.props as { vaga: VagaAberta };
+const outras = vagasAbertas.filter((v) => v.ativa && v.slug !== vaga.slug);
+const validade = new Date(new Date(vaga.publicada).getTime() + 60 * 864e5).toISOString().slice(0, 10);
+const vagaGoogle = {
+  "@context": "https://schema.org",
+  "@type": "JobPosting",
+  title: vaga.titulo,
+  description: `<p>${vaga.area}.</p><p><strong>Principais responsabilidades:</strong></p><ul>${vaga.responsabilidades.map((r) => `<li>${r}</li>`).join("")}</ul>${
+    vaga.perfil ? `<p><strong>Perfil desejado:</strong></p><ul>${vaga.perfil.map((r) => `<li>${r}</li>`).join("")}</ul>` : ""
+  }<p><strong>Oferecemos:</strong> ${vaga.oferecemos.join(", ")}.</p><p>${vaga.papel}</p>`,
+  datePosted: vaga.publicada,
+  validThrough: validade,
+  employmentType: "FULL_TIME",
+  directApply: true,
+  hiringOrganization: { "@type": "Organization", name: "Contábil Empresarial", sameAs: "https://contabilempresarial.com.br", logo: "https://contabilempresarial.com.br/logo.png" },
+  jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: vaga.cidade, addressRegion: vaga.estado, addressCountry: "BR" } },
+};
+---
+<SiteNovo titulo={`Vaga: ${vaga.titulo} · Contábil Empresarial`} descricao={`Vaga para ${vaga.titulo} em ${vaga.local}. ${vaga.area}. Envie seu currículo pelo site.`} indexar>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(vagaGoogle)} />
+  <a id="sn-marca" class="sn-marca-link" href="/" aria-label="Página inicial">
+    <span id="sn-marca-botao"><img src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229" /><span class="sn-brilho" aria-hidden="true"></span></span>
+  </a>
+  <a class="nt-voltar" href="/trabalheconosco">← Todas as vagas</a>
+  <div class="sn-borda topo" aria-hidden="true"><i class="b1"></i><i class="b2"></i></div>
+  <div class="sn-borda base" aria-hidden="true"><i class="b1"></i><i class="b2"></i></div>
+
+  <main class="nt tc vg">
+    <div class="sn-atmosfera" aria-hidden="true"><span class="f1"></span><span class="f2"></span></div>
+    <header class="nt-cab">
+      <p class="sn-rotulo">(VAGA ABERTA)</p>
+      <h1 class="sn-titulo"><span class="leve">Vaga para</span> <strong>{vaga.titulo}.</strong></h1>
+      <p class="sn-apoio">{vaga.area}.</p>
+      <p class="vg-tags"><span><Icone nome="mapa" tamanho={15} /> {vaga.local}</span><span><Icone nome="relogio" tamanho={15} /> Tempo integral</span></p>
+      <a class="sn-btn sn-btn-cheio vg-ir" href="#candidatura">Candidatar-se <span aria-hidden="true">↓</span></a>
+    </header>
+
+    <div class="tc-grade">
+      <section class="tc-vagas" aria-label="Sobre a vaga">
+        <article class="tc-vaga vg-detalhe">
+          <div><h3>Principais responsabilidades</h3><ul>{vaga.responsabilidades.map((r) => <li>{r}</li>)}</ul></div>
+          {vaga.perfil && <div><h3>Perfil desejado</h3><ul>{vaga.perfil.map((r) => <li>{r}</li>)}</ul></div>}
+          <div class="vg-duas">
+            <div><h3>Oferecemos</h3><ul>{vaga.oferecemos.map((r) => <li>{r}</li>)}</ul></div>
+            <div><h3>Seu papel</h3><p class="vg-papel">{vaga.papel}</p></div>
+          </div>
+        </article>
+        <figure class="vg-cartaz"><Foto arquivo={vaga.cartaz} descricao={`Cartaz da vaga para ${vaga.titulo}`} larguras={[480, 960]} tamanho="(max-width: 900px) 90vw, 420px" /></figure>
+      </section>
+
+      <section class="tc-form" id="candidatura" aria-labelledby="vg-form-titulo">
+        <h2 id="vg-form-titulo">Envie sua <strong>candidatura</strong></h2>
+        <form data-vaga-form action="/api/candidatura.php" method="post" enctype="multipart/form-data" novalidate>
+          <input type="hidden" name="vaga" value={vaga.slug} />
+          <!-- campo isca para robôs: pessoas não veem nem preenchem -->
+          <label class="vg-isca" aria-hidden="true">Site<input name="site" tabindex="-1" autocomplete="off" /></label>
+          <label>Nome completo *<input name="nome" autocomplete="name" maxlength="120" placeholder="Seu nome completo" required /></label>
+          <label>E-mail *<input name="email" type="email" autocomplete="email" maxlength="160" placeholder="voce@email.com" required /></label>
+          <label>WhatsApp *<input name="telefone" type="tel" autocomplete="tel" maxlength="30" placeholder="(64) 9 9999-9999" required /></label>
+          <label>Cidade *<input name="cidade" autocomplete="address-level2" maxlength="80" placeholder="Ex.: Itumbiara - GO" required /></label>
+          <label class="tc-arquivo">
+            <input type="file" name="cv" accept="application/pdf,.pdf" required />
+            <span class="tc-arquivo-botao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5" /></svg><span data-cv-nome>Anexar currículo em PDF (até 5 MB) *</span></span>
+          </label>
+          <label class="vg-aceite"><input type="checkbox" name="aceite" value="1" required /> <span>Autorizo a Contábil Empresarial a usar meus dados e currículo neste processo seletivo, conforme a <a href="/privacidade" target="_blank">Política de Privacidade</a>.</span></label>
+          <button type="submit" class="sn-btn sn-btn-cheio" data-enviar>Enviar candidatura <span aria-hidden="true">→</span></button>
+          <p class="tc-status" data-status role="status" aria-live="polite"></p>
+        </form>
+        <div class="vg-ok" data-ok hidden>
+          <p class="sn-rotulo">(CANDIDATURA ENVIADA)</p>
+          <h2>Recebemos seu <strong>currículo.</strong></h2>
+          <p>Obrigado pelo interesse na vaga de {vaga.titulo}. Nosso RH vai analisar e, se o seu perfil combinar, entramos em contato pelo WhatsApp ou e-mail informados.</p>
+        </div>
+      </section>
+    </div>
+
+    {outras.length > 0 && (
+      <nav class="vg-outras" aria-label="Outras vagas">
+        <p class="sn-rotulo">(OUTRAS VAGAS)</p>
+        {outras.map((o) => <a href={`/vaga-${o.slug}`}><strong>{o.titulo}</strong><span>{o.local}</span><span aria-hidden="true">→</span></a>)}
+      </nav>
+    )}
+    <p class="nt-aviso">Usamos o currículo apenas neste processo seletivo. Dúvidas: <a href="mailto:vagas@contabilempresarial.com.br">vagas@contabilempresarial.com.br</a>.</p>
+  </main>
+  <div class="nt-rodape"><Footer slogan={rodape.sloganNovo} duvidas={false} /></div>
+</SiteNovo>
+
+<script>
+  import "../scripts/tela-cheia-toque";
+  const form = document.querySelector<HTMLFormElement>("[data-vaga-form]")!;
+  const status = form.querySelector<HTMLElement>("[data-status]")!;
+  const botao = form.querySelector<HTMLButtonElement>("[data-enviar]")!;
+  const cv = form.querySelector<HTMLInputElement>('input[name="cv"]')!;
+  const cvNome = form.querySelector<HTMLElement>("[data-cv-nome]")!;
+  const textoCv = cvNome.textContent;
+  const MAX = 5 * 1024 * 1024;
+  const aviso = (t: string, bom = false) => { status.textContent = t; status.className = `tc-status ${bom ? "bom" : "ruim"}`; };
+  cv.addEventListener("change", () => {
+    const f = cv.files?.[0];
+    cvNome.textContent = f ? f.name : textoCv;
+    cv.closest("label")?.classList.remove("erro");
+  });
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const campo = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+    form.querySelectorAll(".erro").forEach((el) => el.classList.remove("erro"));
+    const faltando = ["nome", "email", "telefone", "cidade"].filter((n) => !campo(n).value.trim());
+    if (campo("email").value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(campo("email").value.trim())) faltando.push("email");
+    if ((campo("telefone").value.match(/\d/g) || []).length < 10 && campo("telefone").value.trim()) faltando.push("telefone");
+    const f = cv.files?.[0];
+    if (!f) faltando.push("cv");
+    if (faltando.length) {
+      faltando.forEach((n) => campo(n).closest("label")?.classList.add("erro"));
+      campo(faltando[0]).focus();
+      return aviso(faltando.includes("cv") && faltando.length === 1 ? "Anexe o seu currículo em PDF." : "Confira os campos marcados.");
+    }
+    if (!/\.pdf$/i.test(f!.name) && f!.type !== "application/pdf") { cv.closest("label")?.classList.add("erro"); return aviso("O currículo precisa estar em PDF."); }
+    if (f!.size > MAX) { cv.closest("label")?.classList.add("erro"); return aviso("O PDF passou de 5 MB. Tente um arquivo menor."); }
+    if (!campo("aceite").checked) { campo("aceite").closest("label")?.classList.add("erro"); return aviso("Marque a autorização para enviarmos sua candidatura."); }
+    botao.disabled = true; botao.classList.add("enviando");
+    aviso("Enviando…", true);
+    try {
+      const r = await fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
+      const d = await r.json().catch(() => ({}));
+      // erro de preenchimento (4xx com mensagem): mostra só a mensagem; falha do servidor: sugere tentar de novo
+      if (r.status < 500 && d.erro) { aviso(d.erro); return; }
+      if (!r.ok || !d.ok) throw new Error("Não conseguimos enviar agora.");
+      form.hidden = true;
+      form.parentElement!.querySelector<HTMLElement>("[data-ok]")!.hidden = false;
+      document.querySelector("#candidatura")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (err) {
+      aviso(`${(err as Error).message} Tente de novo em alguns minutos ou mande para vagas@contabilempresarial.com.br.`);
+    } finally {
+      botao.disabled = false; botao.classList.remove("enviando");
+    }
+  });
+</script>

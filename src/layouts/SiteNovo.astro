@@ -9,15 +9,20 @@ import "../styles/global.css";
 import "../styles/site-novo.css";
 import { meta } from "../data/site";
 
-interface Props { titulo?: string; descricao?: string }
-const { titulo = meta.title, descricao = meta.description } = Astro.props;
+// indexar: páginas públicas no visual novo (ex.: vagas) que devem aparecer no Google; o /novo continua escondido
+interface Props { titulo?: string; descricao?: string; indexar?: boolean }
+const { titulo = meta.title, descricao = meta.description, indexar = false } = Astro.props;
+const canonica = new URL(Astro.url.pathname.replace(/\.html$/, ""), "https://contabilempresarial.com.br").href;
 ---
 <!doctype html>
 <html lang="pt-BR" class="dark sn-html">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="robots" content="noindex, nofollow" />
+    {indexar ? <link rel="canonical" href={canonica} /> : <meta name="robots" content="noindex, nofollow" />}
+    {indexar && <meta property="og:title" content={titulo} />}
+    {indexar && <meta property="og:description" content={descricao} />}
+    <slot name="head" />
     <meta name="theme-color" content="#000000" />
     <title>{titulo}</title>
     <meta name="description" content={descricao} />
