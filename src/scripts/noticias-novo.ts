@@ -1,4 +1,4 @@
-// Ajudantes do feed de notícias do site novo (/novo/noticias e /novo/noticia).
+// Ajudantes do feed de notícias do site novo (/noticias e /novo/noticia).
 
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 

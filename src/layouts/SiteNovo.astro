@@ -1,27 +1,102 @@
 ---
-// Layout da versão nova do site (em construção em /novo, atrás de senha).
+// Layout do site (o site novo virou o principal em 30/11/2026, aprovado pelo Hiago; antes ficava em /novo).
 // Visual da apresentação (preto, laranja, Montserrat), em página que rola.
-// Usa também o global.css do site atual porque o rodapé continua o mesmo por enquanto.
-// Sem Analytics/Pixel/painel: enquanto for /novo, as visitas são só da equipe.
+// SEO, dados estruturados e medição (painel próprio + cookies) vieram do layout do site antigo (Base.astro).
 import "@fontsource-variable/montserrat";
 import "@fontsource-variable/montserrat/wght-italic.css";
 import "../styles/global.css";
 import "../styles/site-novo.css";
-import { meta } from "../data/site";
+import { meta, contato, whatsapp } from "../data/site";
+import { faq } from "../data/faq";
+import { filiais } from "../data/secoes";
+import Medicao from "../components/Medicao.astro";
 
-// indexar: páginas públicas no visual novo (ex.: vagas) que devem aparecer no Google; o /novo continua escondido
-interface Props { titulo?: string; descricao?: string; indexar?: boolean }
-const { titulo = meta.title, descricao = meta.description, indexar = false } = Astro.props;
-const canonica = new URL(Astro.url.pathname.replace(/\.html$/, ""), "https://contabilempresarial.com.br").href;
+// indexar = false só para páginas que não devem ir ao Google. schema: dados estruturados extras. home: inclui o FAQ.
+interface Props { titulo?: string; descricao?: string; indexar?: boolean; schema?: Record<string, unknown>[]; home?: boolean }
+const { titulo = meta.title, descricao = meta.description, indexar = true, schema = [], home = false } = Astro.props;
+const site = Astro.site!;
+const ogImage = new URL(meta.ogImage, site).toString();
+// endereço canônico sem ".html" e sem barra no fim (o servidor serve /trabalheconosco a partir do .html)
+const caminho = Astro.url.pathname.replace(/\.html$/, "").replace(/\/index$/, "/").replace(/(.)\/$/, "$1");
+const canonica = new URL(caminho, site).toString();
+
+// Dados estruturados (schema.org): o escritório e as três unidades. Ajuda o Google a mostrar
+// nome, endereço, telefone e mapa nas buscas locais ("contabilidade em Itumbiara" etc.).
+const partes = (e: string) => {
+  // "R. Rui de Almeida, 180 - St. Central, Itumbiara - GO" / "Av. T-63, 1296, Sala 110, Setor Bueno, Goiânia - GO"
+  const uf = e.slice(e.lastIndexOf(" - ") + 3).trim();
+  const corpo = e.slice(0, e.lastIndexOf(" - "));
+  const cidade = corpo.split(/,\s*|\s-\s/).pop()!.trim();
+  const rua = corpo.slice(0, corpo.lastIndexOf(cidade)).replace(/[,\s-]+$/, "").trim();
+  return { "@type": "PostalAddress", streetAddress: rua, addressLocality: cidade, addressRegion: uf, addressCountry: "BR" };
+};
+const telefone = "+55-64-3431-6397";
+const org = {
+  "@context": "https://schema.org",
+  "@type": "AccountingService",
+  "@id": `${site}#escritorio`,
+  name: meta.siteName,
+  legalName: contato.razaoSocial,
+  taxID: contato.cnpj,
+  url: site.toString(),
+  logo: new URL("/logo.png", site).toString(),
+  image: ogImage,
+  description: descricao,
+  foundingDate: "1984",
+  telephone: telefone,
+  email: contato.email,
+  priceRange: "$$",
+  openingHours: "Mo-Fr 08:00-18:00", // horário da matriz no Waze/Google (24/11/2026)
+  address: { ...partes(contato.enderecos[0]), postalCode: filiais.cidades[0].cep },
+  areaServed: ["Itumbiara", "Goiânia", "Uberlândia", "Goiás", "Minas Gerais"].map((n) => ({ "@type": "Place", name: n })),
+  sameAs: [meta.instagram],
+  contactPoint: [{ "@type": "ContactPoint", telephone: telefone, contactType: "customer service", areaServed: "BR", availableLanguage: "Portuguese", url: whatsapp.numero }],
+  hasMap: filiais.cidades[0].waze,
+  department: filiais.cidades.filter((f) => f.tipo === "Filial").map((f, i) => ({
+    "@type": "AccountingService",
+    "@id": `${site}#unidade-${i + 2}`,
+    name: `${meta.siteName} · ${f.cidade}`,
+    address: { "@type": "PostalAddress", ...(f.endereco ? { streetAddress: f.endereco } : {}), ...(f.cep ? { postalCode: f.cep } : {}), addressLocality: f.cidade, addressRegion: f.uf, addressCountry: "BR" },
+    ...(f.lat != null ? { geo: { "@type": "GeoCoordinates", latitude: f.lat, longitude: f.lng } } : {}),
+    hasMap: f.waze,
+    telephone: (f as any).telefone || telefone,
+    ...((f as any).horario ? { openingHours: (f as any).horario } : {}),
+    url: site.toString(),
+  })),
+};
+const siteSchema = { "@context": "https://schema.org", "@type": "WebSite", name: meta.siteName, url: site.toString(), inLanguage: "pt-BR", publisher: { "@id": `${site}#escritorio` } };
+const faqSchema = home && {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+};
+const blocos = [org, siteSchema, ...(faqSchema ? [faqSchema] : []), ...schema];
+
 ---
 <!doctype html>
 <html lang="pt-BR" class="dark sn-html">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    {indexar ? <link rel="canonical" href={canonica} /> : <meta name="robots" content="noindex, nofollow" />}
-    {indexar && <meta property="og:title" content={titulo} />}
-    {indexar && <meta property="og:description" content={descricao} />}
+    {indexar ? <meta name="robots" content="index, follow, max-image-preview:large" /> : <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonica} />
+    <meta name="format-detection" content="telephone=no" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={meta.siteName} />
+    <meta property="og:locale" content={meta.locale} />
+    <meta property="og:url" content={canonica} />
+    <meta property="og:title" content={titulo === meta.title ? meta.ogTitle : titulo} />
+    <meta property="og:description" content={titulo === meta.title ? meta.ogDescription : descricao} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={titulo === meta.title ? meta.ogTitle : titulo} />
+    <meta name="twitter:description" content={titulo === meta.title ? meta.ogDescription : descricao} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="geo.region" content="BR-GO" />
+    <meta name="geo.placename" content="Itumbiara" />
+    {indexar && blocos.map((b) => <script type="application/ld+json" set:html={JSON.stringify(b)} />)}
     <slot name="head" />
     <meta name="theme-color" content="#000000" />
     <title>{titulo}</title>
@@ -43,5 +118,6 @@ const canonica = new URL(Astro.url.pathname.replace(/\.html$/, ""), "https://con
   </head>
   <body class="sn">
     <slot />
+    <Medicao />
   </body>
 </html>

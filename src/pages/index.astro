@@ -1,26 +1,382 @@
 ---
-import Base from "../original/layouts/Base.astro";
-import Header from "../original/components/Header.astro";
-import Hero from "../original/components/Hero.astro";
-import Servicos from "../original/components/Servicos.astro";
-import ComoFunciona from "../original/components/ComoFunciona.astro";
-import Filiais from "../original/components/Filiais.astro";
-import Depoimentos from "../original/components/Depoimentos.astro";
-import AreaCliente from "../original/components/AreaCliente.astro";
-import FAQ from "../original/components/FAQ.astro";
-import Footer from "../original/components/Footer.astro";
-import WhatsAppFlutuante from "../original/components/WhatsAppFlutuante.astro";
----
+// / — página inicial (o site novo virou o principal em 30/11/2026; antes ficava em /novo, atrás de senha).
+// Computador e tablet: uma página por vez, correndo na horizontal (como a apresentação).
+// Celular: as mesmas seções, uma embaixo da outra (rolagem vertical).
+// Pedidos do Hiago: materiais/site-novo-anotacoes.md. Fim da página: clone do hero da Aligno
+// (.reanimate/aligno-rodape/spec.md) com o nosso rodapé no lugar da imagem do painel.
+import SiteNovo from "../layouts/SiteNovo.astro";
+import RodapeNovo from "../components/site-novo/RodapeNovo.astro";
+import Foto from "../components/apresentacao/Foto.astro";
+import Txt from "../components/apresentacao/Txt.astro";
+import Icone from "../components/apresentacao/Icone.astro";
+import { telas } from "../data/apresentacao.ts";
+import { ativos } from "../lib/apresentacao-telas.ts";
+import { whatsapp, rodape } from "../data/site";
+import { servicos, filiais, linkWaze } from "../data/secoes";
+import { faq } from "../data/faq";
 
-<Base>
-  <Header />
-  <Hero />
-  <Servicos />
-  <ComoFunciona />
-  <Filiais />
-  <Depoimentos />
-  <AreaCliente />
-  <FAQ />
-  <Footer />
-  <WhatsAppFlutuante />
-</Base>
+const PORTAL = "https://clientes.contabilempresarial.com.br/"; // portal do cliente (link passado pelo Hiago, 30/11/2026)
+
+// páginas na ordem: o nome aparece embaixo da linha do tempo e no menu da logo
+const paginas = [
+  { id: "inicio", nome: "Início", icone: "inicio" },
+  { id: "historia", nome: "Nossa História", icone: "relogio" },
+  { id: "desde-1984", nome: "Desde 1984", icone: "filme" },
+  { id: "servicos", nome: "Serviços", icone: "maleta" },
+  { id: "numeros", nome: "Números", icone: "numeros" },
+  { id: "time", nome: "Time", icone: "pessoal" },
+  { id: "comecar", nome: "Como Começar", icone: "bussola" },
+  { id: "unidades", nome: "Unidades", icone: "mapa" },
+  { id: "perguntas", nome: "Perguntas", icone: "pergunta" },
+  { id: "contato", nome: "Contato", icone: "whatsapp" },
+];
+const externos = [
+  { href: "/noticias", nome: "Notícias", icone: "jornal", fora: false },
+  { href: "/trabalheconosco", nome: "Trabalhe Conosco", icone: "pessoal", fora: false },
+  { href: PORTAL, nome: "Portal do Cliente", icone: "externo", fora: true },
+];
+
+const capa = telas.capa;
+// capa: fachadas das unidades (fotos enviadas pela Contábil em 26/11/2026, recortadas no formato do quadro)
+const fachadas = [
+  { arquivo: "fachadas/itumbiara.jpg", local: "MATRIZ · ITUMBIARA", descricao: "Fachada da matriz em Itumbiara (GO)" },
+  { arquivo: null, video: "matriz", local: "MATRIZ · ITUMBIARA", descricao: "Vídeo da fachada da matriz" },
+  { arquivo: "fachadas/goiania.jpg", local: "FILIAL · GOIÂNIA", descricao: "Prédio da filial de Goiânia (GO)" },
+  { arquivo: "fachadas/uberlandia.jpg", local: "FILIAL · UBERLÂNDIA", descricao: "Fachada da filial de Uberlândia (MG)" },
+  { arquivo: "fachadas/cachoeira-dourada.jpg", local: "FILIAL · CACHOEIRA DOURADA", descricao: "Fachada da filial de Cachoeira Dourada (GO)" },
+] as { arquivo: string | null; video?: string; local: string; descricao: string }[];
+// "Menos impostos, mais inovação e melhores resultados" → forte / leve / itálico laranja
+const slogan = rodape.sloganNovo.match(/^(.*?,)\s+(.*?\se)\s+(.*)$/)?.slice(1) ?? [rodape.sloganNovo, "", ""];
+const hist = telas.historia;
+const marcos = ativos(hist.marcos);
+const pad = (n: number) => String(n).padStart(2, "0");
+const deps = ativos(telas.departamentos.tela.itens);
+const especializados = servicos.itens.filter((s) => ["Contabilidade Rural", "Constituição de Holding", "Consultoria"].includes(s.titulo));
+const num = telas.numeros.tela;
+const [destA, destB] = num.destaque.split(" — ");
+const time = telas.time.tela;
+// diretores em destaque (sem "sócio-proprietário": eles preferem assim) (fotos enviadas pelo Hiago, 26/11/2026) e mais duas gestoras na faixa.
+// Só no site: a apresentação continua com a lista dela.
+const socios = [
+  { nome: "Olavo Jr", cargo: "Diretor", foto: "gestores/olavo.jpg", enquadrar: "50% 20%" },
+  { nome: "Josiney", cargo: "Diretor", foto: "gestores/josiney.jpg", enquadrar: "50% 25%" },
+];
+const gestoresSite = [
+  ...time.gestoras,
+  { nome: "Tathiana", setor: "Recursos Humanos", icone: "pessoal", foto: "gestores/tathiana.jpg", enquadrar: "50% 22%" },
+  { nome: "Kênia", setor: "Gestora de Processos", icone: "gestao", foto: "gestores/kenia.jpg", enquadrar: "50% 20%" },
+];
+const comecar = telas.comoComecar.tela;
+const [ap1, ap2] = comecar.apoio.split("? ");
+// produtos — faixa passando em loop no começo do site
+// mapa da página na lateral esquerda (bolinhas com o nome de cada seção)
+const MOSTRAR_MAPA = true;
+const produtos = telas.parceiros.tela.grupos.flatMap((g) => g.parceiros);
+---
+<SiteNovo home titulo="Contábil Empresarial · Contabilidade desde 1984" descricao="Contabilidade em Itumbiara, Goiânia, Uberlândia e Cachoeira Dourada desde 1984.">
+  <!-- ================= LOGO + MENU (canto superior direito, como na apresentação) ================= -->
+  <div id="sn-marca">
+    <button type="button" id="sn-marca-botao" aria-label="Abrir o menu" aria-expanded="false" aria-controls="sn-menu">
+      <img src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229" />
+      <span class="sn-brilho" aria-hidden="true"></span>
+    </button>
+  </div>
+  <!-- menu da logo: painel compacto de vidro fosco que nasce da logo -->
+  <!-- botões no canto superior esquerdo, na mesma linha da logo (telas largas). Fica fora da seção para passar por cima do desfoque da borda; no celular ficam embaixo do texto -->
+  <div class="sn-botoes sn-botoes-topo">
+    <a class="sn-btn sn-btn-cheio" href={whatsapp.especialista} target="_blank" rel="noopener">Falar com um especialista <span aria-hidden="true">→</span></a>
+    <a class="sn-btn sn-btn-leve" href="/noticias"><Icone nome="jornal" tamanho={14} /> Notícias</a>
+    <a class="sn-btn sn-btn-leve" href={PORTAL} target="_blank" rel="noopener"><Icone nome="externo" tamanho={14} /> Portal do Cliente</a>
+    <a class="sn-btn sn-btn-leve" href="/trabalheconosco"><Icone nome="maleta" tamanho={14} /> Vagas</a>
+  </div>
+  <div id="sn-menu" role="dialog" aria-modal="false" aria-label="Menu" aria-hidden="true">
+    <div class="sn-atmosfera" aria-hidden="true"><span class="f1"></span><span class="f2"></span></div>
+    <button type="button" class="sn-menu-fechar" aria-label="Fechar o menu"><span></span><span></span></button>
+    <nav class="sn-menu-lista" aria-label="Páginas">
+      <p class="sn-rotulo">(NAVEGUE)</p>
+      <ol>
+        {paginas.map((p, i) => (
+          <li style={`--k:${i}`}><a href={`#${p.id}`} data-ir={p.id}><span class="n">({pad(i + 1)})</span><span class="ic"><Icone nome={p.icone} tamanho={20} /></span><span class="t">{p.id === "inicio" ? "Home" : p.nome}</span></a></li>
+        ))}
+      </ol>
+    </nav>
+    <aside class="sn-menu-lado">
+      <p class="sn-rotulo">(MAIS)</p>
+      <ul>
+        {externos.map((e, i) => <li style={`--k:${i + paginas.length}`}><a href={e.href} target={e.fora ? "_blank" : undefined} rel={e.fora ? "noopener" : undefined}><span class="ic"><Icone nome={e.icone} tamanho={18} /></span>{e.nome}{e.fora && <span aria-hidden="true"> ↗</span>}</a></li>)}
+      </ul>
+      <p class="sn-rotulo">(FALE COM A GENTE)</p>
+      <a class="sn-btn sn-btn-cheio" href={whatsapp.especialista} target="_blank" rel="noopener">Falar com um especialista <span aria-hidden="true">→</span></a>
+      <p class="sn-menu-slogan">{rodape.sloganNovo}</p>
+    </aside>
+  </div>
+
+  <!-- bordas da tela: o conteúdo some no preto, desfocando, com um toque de aberração cromática
+       (referência: vídeo do app do Hiago, 26/11/2026; faixa ≈ 6% da altura em cima e embaixo) -->
+  <div class="sn-borda topo" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="ca"></i></div>
+  <div class="sn-borda base" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="ca"></i></div>
+  <svg class="sn-filtros" width="0" height="0" aria-hidden="true" focusable="false">
+    <filter id="sn-aberracao" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+      <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r" />
+      <feOffset in="r" dx="-2" dy="0" result="r2" />
+      <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g" />
+      <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b" />
+      <feOffset in="b" dx="2" dy="0" result="b2" />
+      <feBlend in="r2" in2="g" mode="screen" result="rg" />
+      <feBlend in="rg" in2="b2" mode="screen" />
+    </filter>
+  </svg>
+
+  <!-- ================= MAPA DA PÁGINA (vertical, lateral esquerda) ================= -->
+  <!-- só indica onde estamos (30/11/2026, pedido do Hiago): bolinhas + nome da seção atual, sem clique -->
+  {MOSTRAR_MAPA && (
+    <div id="sn-mapa" aria-hidden="true">
+      <div class="trilho"><span class="cheio" data-cheio></span></div>
+      <ol>
+        {paginas.map((p) => <li data-marca={p.id}><i></i><span>{p.nome}</span></li>)}
+      </ol>
+    </div>
+  )}
+
+  <main id="sn-palco">
+    <!-- ================= 1 · INÍCIO ================= -->
+    <section id="inicio" class="pg sn-hero" data-pg>
+      <div class="sn-atmosfera" aria-hidden="true"><span class="f1"></span><span class="f2"></span><span class="f3"></span></div>
+      <div class="sn-tunel" data-tunel-auto aria-hidden="true">
+        {fachadas.map((f, i) => (
+          <div class="camada" data-i={i} data-local={f.local}>
+            <div class="moldura">
+              {f.video ? (
+                <video muted loop playsinline autoplay preload="metadata" poster={`/apresentacao/video/${f.video}-poster.jpg`}>
+                  <source src={`/apresentacao/video/${f.video}.webm`} type="video/webm" />
+                  <source src={`/apresentacao/video/${f.video}.mp4`} type="video/mp4" />
+                </video>
+              ) : <Foto arquivo={f.arquivo} descricao={f.descricao} larguras={[640, 1280]} tamanho="(max-width: 900px) 80vw, 40vw" carregar={i < 2 ? "eager" : "lazy"} />}
+            </div>
+          </div>
+        ))}
+        <div class="sn-visor">
+          <i class="canto c1"></i><i class="canto c2"></i><i class="canto c3"></i><i class="canto c4"></i>
+          <span class="visor-rot" data-local-visor>({fachadas[0].local})</span>
+          <span class="visor-pe">(UNIDADE <span data-contador>01</span> / {pad(fachadas.length)})</span>
+          <span class="visor-scan"></span>
+        </div>
+      </div>
+      <div class="sn-degrade" aria-hidden="true"></div>
+      <div class="sn-hero-texto">
+        <p class="sn-rotulo rv">(CONTABILIDADE DESDE 1984)</p>
+        <!-- slogan novo no lugar de "Tradição que se traduz em resultados." (pedido do Hiago, 26/11/2026) -->
+        <h1 class="sn-titulo rv"><strong>{slogan[0]}</strong> <span class="leve">{slogan[1]}</span> <em class="acento">{slogan[2]}</em></h1>
+        <p class="sn-apoio rv"><Txt t={capa.tela.apoio} /></p>
+        <div class="sn-botoes sn-botoes-texto rv">
+          <a class="sn-btn sn-btn-cheio" href={whatsapp.especialista} target="_blank" rel="noopener">Falar com um especialista <span aria-hidden="true">→</span></a>
+          <a class="sn-btn sn-btn-leve" href="/noticias"><Icone nome="jornal" tamanho={14} /> Notícias</a>
+          <a class="sn-btn sn-btn-leve" href={PORTAL} target="_blank" rel="noopener"><Icone nome="externo" tamanho={14} /> Portal do Cliente</a>
+          <a class="sn-btn sn-btn-leve" href="/trabalheconosco"><Icone nome="maleta" tamanho={14} /> Vagas</a>
+        </div>
+      </div>
+      <div class="sn-gigante" data-ajustar aria-hidden="true"><span>{capa.tela.nomeGigante}</span></div>
+      <!-- produtos: faixa passando na horizontal, em loop -->
+      <div class="sn-faixa" aria-label={`Produtos e parceiros: ${produtos.map((p) => p.nome).join(", ")}`}>
+        <span class="nevoa esq" aria-hidden="true"></span><span class="nevoa dir" aria-hidden="true"></span>
+        <div class="moldura"><div class="trilha">
+          {[0, 1, 2, 3].map((v) => produtos.map((p) => (
+            <div class="item" aria-hidden={v > 0 ? "true" : undefined}>
+              {p.logo ? <Foto arquivo={`parceiros/${p.logo}`} descricao={p.nome} alt={p.nome} larguras={[160, 320]} tamanho="140px" carregar="eager" /> : <span>{p.nome}</span>}
+            </div>
+          )))}
+        </div></div>
+      </div>
+    </section>
+
+    <!-- ================= 2 · NOSSA HISTÓRIA (câmera pelos recortes) ================= -->
+    <section id="historia" class="pg sn-historia" data-pg data-passos={marcos.length + 1} style={`--marcos:${marcos.length}`}>
+      <div class="sn-fixo">
+        <div class="tunel-hero" aria-hidden="true">
+          {marcos.map((m, i) => (
+            <div class:list={["cartao", m.faixa, { recorte: (m.imagem as any).recorte }]} data-i={i}>
+              <span class="num">({m.data.replace(/^\d{2}\.\d{2}\./, "")})</span>
+              {m.imagem.arquivo && (m.imagem as any).recorte ? (
+                <>
+                  <div class="camada c0"><Foto arquivo={m.imagem.arquivo} descricao={m.imagem.descricao} larguras={[560, 1120]} tamanho="(max-width: 900px) 60vw, 34vw" encaixe="documento" /></div>
+                  <div class="camada c1"><Foto arquivo={m.imagem.arquivo.replace(/\.png$/, "-b1.png")} descricao="" larguras={[560]} tamanho="560px" encaixe="documento" /></div>
+                  <div class="camada c2"><Foto arquivo={m.imagem.arquivo.replace(/\.png$/, "-b2.png")} descricao="" larguras={[224]} tamanho="224px" encaixe="documento" /></div>
+                </>
+              ) : m.imagem.arquivo ? (
+                <Foto arquivo={m.imagem.arquivo} descricao={m.imagem.descricao} larguras={[520, 1040]} tamanho="34vw" encaixe="documento" />
+              ) : null}
+            </div>
+          ))}
+        </div>
+        <p class="h-topo-esq sn-rotulo">{hist.tela.rotulo}</p>
+        <div class="h-texto">
+          <div class="h-bloco h-intro ativo" data-bloco="-1">
+            <h2 class="sn-titulo"><Txt t={hist.tela.titulo} /></h2>
+            <p><Txt t={hist.tela.apoio} /></p>
+          </div>
+          {marcos.map((m, i) => (
+            <div class="h-bloco" data-bloco={i}>
+              <p class="h-marco"><span class="laranja">(<Txt t={m.data} />)</span> {m.titulo}</p>
+              <p><Txt t={m.texto} /></p>
+            </div>
+          ))}
+        </div>
+        <div class="h-local sn-rotulo"><span>{hist.tela.local}</span><span>{hist.tela.coordenadas}</span></div>
+        <div class="h-gigante" data-ajustar><span>{hist.tela.nomeGigante}</span></div>
+      </div>
+      <script type="application/json" data-moedas set:html={JSON.stringify(marcos.map((m) => m.moeda))}></script>
+    </section>
+
+    <!-- ================= 3 · DESDE 1984: a fachada antiga virando a de hoje, com a rolagem ================= -->
+    <section id="desde-1984" class="pg sn-fachada" data-pg data-video-rolagem data-quadros="82" aria-label="A fachada da Contábil, de 1984 a hoje">
+      <div class="sn-fixo">
+        <canvas aria-hidden="true"></canvas>
+        <div class="sn-fachada-texto" data-ajustar><span>DESDE 1984</span></div>
+      </div>
+    </section>
+
+    <!-- ================= 4 · SERVIÇOS ================= -->
+    <section id="servicos" class="pg sn-servicos sn-bloco" data-pg>
+      <div class="sn-atmosfera" aria-hidden="true"><span class="f1"></span><span class="f2"></span></div>
+      <div class="sn-cab">
+        <p class="sn-rotulo rv">(NOSSOS SERVIÇOS)</p>
+        <h2 class="sn-titulo rv"><strong>{telas.departamentos.tela.tituloForte}</strong> <span class="leve">{telas.departamentos.tela.tituloLeve}</span></h2>
+      </div>
+      <ol class="sn-servicos-lista">
+        {deps.map((d, i) => (
+          <li class="rv">
+            <span class="n">({pad(i + 1)})</span>
+            <span class="ic"><Icone nome={d.icone as any} tamanho={28} /></span>
+            <h3>{d.nome}</h3>
+            <p><Txt t={d.texto} /><small>{d.linhaFina}</small></p>
+          </li>
+        ))}
+      </ol>
+      <p class="sn-rotulo sn-sub rv">(TAMBÉM FAZEMOS)</p>
+      <ul class="sn-especial">
+        {especializados.map((s) => <li class="rv"><b>{s.titulo}</b><span>{s.descricao}</span></li>)}
+      </ul>
+    </section>
+
+    <!-- ================= 5 · NÚMEROS ================= -->
+    <section id="numeros" class="pg sn-numeros sn-bloco" data-pg>
+      <div class="sn-cab">
+        <p class="sn-rotulo rv">{num.rotulo}</p>
+        <h2 class="sn-titulo rv"><strong><Txt t={num.titulo} /></strong></h2>
+      </div>
+      <div class="grade" data-contagem>
+        {num.itens.map((it) => (
+          <div class="rv">
+            {"valor" in it && it.valor !== undefined ? <div class="n"><span data-contar={it.valor}>{it.valor}</span>{it.sufixo}</div> : <div class="n"><Txt t={(it as any).texto} /></div>}
+            <div class="r">{it.rotulo}</div>
+          </div>
+        ))}
+      </div>
+      <p class="destaque rv">{destA}{destB && <> — <strong>{destB}</strong></>}</p>
+    </section>
+
+    <!-- ================= 6 · TIME (gestores) ================= -->
+    <section id="time" class="pg sn-time" data-pg>
+      <div class="foto-equipe" aria-hidden="true"><Foto arquivo={time.fotoEquipe.arquivo} descricao={time.fotoEquipe.descricao} larguras={[960, 1920, 2880]} tamanho="100vw" /></div>
+      <div class="sn-cab">
+        <p class="sn-rotulo rv">{time.rotulo}</p>
+        <h2 class="sn-titulo rv"><span class="leve">Estrutura de grande.</span> <strong>Atendimento de perto.</strong></h2>
+        <p class="sn-apoio rv"><Txt t={`${time.apoio}.`} /></p>
+      </div>
+      <div class="sn-socios">
+        {socios.map((p, i) => (
+          <article class="socio rv" style={`--i:${i}`}>
+            <div class="vidro" aria-hidden="true"><Foto arquivo={p.foto} descricao="" alt="" larguras={[160]} tamanho="160px" /></div>
+            <div class="retrato" style={`--enquadrar:${p.enquadrar}`}><Foto arquivo={p.foto} descricao={`${p.nome}, ${p.cargo.toLowerCase()} da Contábil Empresarial`} larguras={[400, 800]} tamanho="(max-width: 700px) 40vw, 240px" /></div>
+            <div class="texto">
+              <p class="nome">{p.nome}</p>
+              <p class="cargo">{p.cargo}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+      <div class="faixa-gestoras" data-arrastar aria-label="Gestores: arraste para os lados">
+        <div class="trilha">
+          {[0, 1].map((v) => gestoresSite.map((g) => (
+            <article class="cartao-gestora" aria-hidden={v > 0 ? "true" : undefined}>
+              {g.foto && <div class="vidro" aria-hidden="true"><Foto arquivo={g.foto} descricao="" alt="" larguras={[160]} tamanho="160px" /></div>}
+              <div class="retrato" style={`--enquadrar:${(g as any).enquadrar ?? "50% 25%"}`}>
+                {g.foto && <Foto arquivo={g.foto} descricao={`${g.nome}, ${g.setor}`} larguras={[330, 660]} tamanho="(max-width: 700px) 60vw, 300px" />}
+              </div>
+              <div class="info">
+                <div><div class="nome">{g.nome}</div><div class="setor">{g.setor}</div></div>
+                <span class="icone"><Icone nome={g.icone as any} tamanho={20} /></span>
+              </div>
+            </article>
+          )))}
+        </div>
+      </div>
+      <p class="locais">{ativos(time.faixaLocais).map((l) => <span><Txt t={l.texto} /></span>)}</p>
+    </section>
+
+    <!-- ================= 7 · COMO COMEÇAR ================= -->
+    <section id="comecar" class="pg sn-comecar sn-bloco sn-clara" data-pg>
+      <div class="sn-cab">
+        <p class="sn-rotulo rv">{comecar.rotulo}</p>
+        <h2 class="sn-titulo rv"><strong><Txt t={comecar.titulo} /></strong></h2>
+      </div>
+      <div class="etapas" data-etapas>
+        {comecar.etapas.map((e, i) => (
+          <div class="etapa rv">
+            <div class="num">({pad(i + 1)})</div>
+            <h3>{e.nome}</h3>
+            <p><Txt t={e.texto} /></p>
+          </div>
+        ))}
+      </div>
+      <div class="sn-final rv">
+        <p>{ap2 ? <><b>{ap1}?</b> {ap2}</> : comecar.apoio}</p>
+        <a class="sn-btn sn-btn-cheio" href={whatsapp.abraEmpresa} target="_blank" rel="noopener">Falar com um especialista <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <!-- ================= 8 · UNIDADES ================= -->
+    <section id="unidades" class="pg sn-unidades sn-bloco" data-pg>
+      <div class="sn-atmosfera" aria-hidden="true"><span class="f2"></span></div>
+      <div class="sn-cab">
+        <p class="sn-rotulo rv">(NOSSAS UNIDADES)</p>
+        <h2 class="sn-titulo rv"><span class="leve">Matriz em Itumbiara.</span> <strong>Perto de você em Goiás e Minas.</strong></h2>
+        <p class="sn-apoio rv">Toque numa unidade para abrir a rota no Waze.</p>
+      </div>
+      <div class="sn-unidades-grade">
+        {filiais.cidades.map((f, i) => (
+          <a class="unidade rv" href={linkWaze(f)} target="_blank" rel="noopener" aria-label={`Abrir rota no Waze até a unidade de ${f.cidade}`}>
+            <span class="n">({pad(i + 1)})</span>
+            <span class="tipo">{f.tipo}</span>
+            <h3>{f.cidade} <small>{f.uf}</small></h3>
+            <p>{f.endereco}</p>
+            <span class="waze">Abrir no Waze <span aria-hidden="true">↗</span></span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- ================= 9 · PERGUNTAS FREQUENTES ================= -->
+    <section id="perguntas" class="pg sn-perguntas sn-bloco" data-pg>
+      <div class="sn-cab">
+        <p class="sn-rotulo rv">(PERGUNTAS FREQUENTES)</p>
+        <h2 class="sn-titulo rv"><span class="leve">Dúvidas comuns,</span> <strong>respostas diretas.</strong></h2>
+      </div>
+      <div class="sn-faq">
+        {faq.map((f, i) => (
+          <details class="rv">
+            <summary><span class="n">({pad(i + 1)})</span><span class="q">{f.q}</span><span class="mais" aria-hidden="true"></span></summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <!-- ================= 10 · CONTATO: clone do hero da Aligno, com o nosso rodapé no lugar do painel ================= -->
+    <RodapeNovo naCapa />
+  </main>
+
+  <script>
+    import "../scripts/site-novo.ts";
+  </script>
+</SiteNovo>

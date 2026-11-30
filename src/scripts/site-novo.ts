@@ -1,4 +1,4 @@
-// Site novo (/novo): o site inteiro rola na vertical (o modo horizontal saiu a pedido do Hiago em 25/11/2026).
+// Site novo (/): o site inteiro rola na vertical (o modo horizontal saiu a pedido do Hiago em 25/11/2026).
 // Mapa da página na lateral esquerda, menu da logo em tela cheia, animações que seguem a rolagem.
 import "./site"; // acordeão "Dúvidas rápidas" do rodapé (mesmo rodapé do site atual)
 import { tatilNosToques } from "./tatil";

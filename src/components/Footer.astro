@@ -3,12 +3,12 @@ import Icon from "./Icon.astro";
 import Accordion from "./Accordion.astro";
 import { duvidasRapidas } from "../data/faq";
 import { contato, rodape } from "../data/site";
-// o site novo (/novo) usa o mesmo rodapé, só com outro slogan
-// novo: links para as páginas do site novo (/novo), para quem está nele não cair no site atual
+// o site novo (/) usa o mesmo rodapé, só com outro slogan
+// novo: links para as páginas do site novo (/), para quem está nele não cair no site atual
 interface Props { slogan?: string; novo?: boolean; duvidas?: boolean }
 const { slogan = rodape.slogan, novo = false, duvidas = !novo } = Astro.props;
 const links = novo
-  ? { servicos: "/novo#servicos", sobre: "/novo#historia", noticias: "/novo/noticias", trabalhe: "/novo/trabalheconosco", privacidade: "/novo/privacidade" }
+  ? { servicos: "/#servicos", sobre: "/#historia", noticias: "/noticias", trabalhe: "/trabalheconosco", privacidade: "/privacidade" }
   : { servicos: "/#servicos", sobre: "/#sobre", noticias: "/noticias", trabalhe: "/trabalheconosco", privacidade: "/privacidade" };
 ---
 

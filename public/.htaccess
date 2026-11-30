@@ -32,10 +32,10 @@ RewriteRule ^apresentacao-portao-config\.php$ - [F,L]
 # os vídeos da fachada usados no /novo (vídeo da capa e quadros do vídeo que rola) ficam abertos; o resto da apresentação segue com senha
 RewriteRule ^apresentacao/video/(matriz(-poster\.jpg|\.mp4|\.webm)|fachada-quadros(-720)?/q[0-9]{3}\.webp)$ - [L]
 RewriteRule ^(apresentacao.*)$ apresentacao-portao.php?arquivo=$1 [L,QSA,B]
-# /novo: versão nova do site, ABERTA sem senha a pedido do Hiago (30/11/2026); continua fora do Google (noindex + robots.txt).
-# Para fechar de novo: volte a linha abaixo (portão) e apague a do novo.html.
-# RewriteRule ^(novo(?:[./].*)?)$ apresentacao-portao.php?arquivo=$1 [L,QSA,B]
-RewriteRule ^novo/?$ novo.html [L]
+# /novo: o site novo virou o principal em 30/11/2026 (aprovado pelo Hiago). Os endereços antigos do /novo
+# levam para o mesmo conteúdo na raiz (301, para links salvos e para o Google).
+RewriteRule ^novo(?:\.html)?/?$ https://contabilempresarial.com.br/ [R=301,L]
+RewriteRule ^novo/(.+?)(?:\.html)?/?$ https://contabilempresarial.com.br/$1 [R=301,L,QSA]
 
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
