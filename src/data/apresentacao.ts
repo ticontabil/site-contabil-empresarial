@@ -291,7 +291,7 @@ export const telas = {
         { nome: "Bruna", setor: "Fiscal", icone: "fiscal", foto: "gestores/bruna.jpg" as string | null, enquadrar: "50% 24%" },
         { nome: "Ana Julia", setor: "Contábil", icone: "contabil", foto: "gestores/ana-julia.jpg" as string | null, enquadrar: "35% 24%" },
         { nome: "Vanessa", setor: "Departamento Geral", icone: "gestao", foto: "gestores/vanessa.jpg" as string | null, enquadrar: "50% 30%" },
-        { nome: "Marina", setor: "Atendimento", icone: "atendimento", foto: "gestores/marina.jpg" as string | null, enquadrar: "50% 30%" },
+        { nome: "Marina", setor: "Atendimento", icone: "atendimento", foto: "gestores/marina.jpg" as string | null, enquadrar: "55% 34%" },
         { nome: "Pedro", setor: "Comercial", icone: "comercial", foto: "gestores/pedro.jpg" as string | null, enquadrar: "50% 22%" },
       ],
     },
