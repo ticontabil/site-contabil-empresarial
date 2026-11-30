@@ -3,9 +3,8 @@
 // "Vaga para …" e o botão Candidatar-se, que abre /vaga-<slug> com os detalhes e o formulário (30/11/2026).
 // A versão pública é /vagas-abertas (mesmo conteúdo, sem senha).
 import SiteNovo from "../../layouts/SiteNovo.astro";
-import Footer from "../../components/Footer.astro";
+import RodapeNovo from "../../components/site-novo/RodapeNovo.astro";
 import Cartazes from "../../components/vagas/Cartazes.astro";
-import { rodape } from "../../data/site";
 ---
 <SiteNovo titulo="Trabalhe Conosco · Contábil Empresarial" descricao="Vagas abertas na Contábil Empresarial.">
   <style slot="head" is:inline>@view-transition { navigation: auto; }</style>
@@ -24,8 +23,9 @@ import { rodape } from "../../data/site";
     </header>
     <Cartazes />
   </main>
-  <div class="nt-rodape"><Footer slogan={rodape.sloganNovo} novo /></div>
+  <RodapeNovo />
 </SiteNovo>
 <script>
   import "../../scripts/tela-cheia-toque";
+  import "../../scripts/rodape-novo";
 </script>

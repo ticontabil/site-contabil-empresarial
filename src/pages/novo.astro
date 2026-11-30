@@ -5,7 +5,7 @@
 // Pedidos do Hiago: materiais/site-novo-anotacoes.md. Fim da página: clone do hero da Aligno
 // (.reanimate/aligno-rodape/spec.md) com o nosso rodapé no lugar da imagem do painel.
 import SiteNovo from "../layouts/SiteNovo.astro";
-import Footer from "../components/Footer.astro";
+import RodapeNovo from "../components/site-novo/RodapeNovo.astro";
 import Foto from "../components/apresentacao/Foto.astro";
 import Txt from "../components/apresentacao/Txt.astro";
 import Icone from "../components/apresentacao/Icone.astro";
@@ -368,44 +368,7 @@ const produtos = telas.parceiros.tela.grupos.flatMap((g) => g.parceiros);
     </section>
 
     <!-- ================= 10 · CONTATO: clone do hero da Aligno, com o nosso rodapé no lugar do painel ================= -->
-    <section id="contato" class="pg sn-contato" data-pg data-rola>
-      <canvas class="ct-particulas" aria-hidden="true"></canvas>
-      <div class="ct-nevoa" aria-hidden="true"></div>
-      <div class="ct-escuro" aria-hidden="true"></div>
-      <div class="ct-luz" aria-hidden="true"><span class="halo"></span><span class="cone"><i></i></span><span class="miolo"></span><span class="luminaria"><b class="suporte e"></b><b class="suporte d"></b><span class="barra"></span><span class="tubo"></span></span></div>
-      <div class="ct-grade" aria-hidden="true">
-        <i class="v v1"></i><i class="v v2"></i><i class="v v3"></i><i class="v v4"></i>
-        <i class="h h1"></i><i class="h h2"></i><i class="h h3"></i>
-        <b class="p p1"></b><b class="p p2"></b><b class="p p3"></b><b class="p p4"></b>
-      </div>
-      <div class="ct-topo">
-        <!-- a logo inteira em branco: apagada no escuro; acende onde a luz do teto bate -->
-        <h2 class="ct-logo">
-          <img class="apagada" src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229" />
-          <img class="acesa" src="/logo-negative.png" alt="" aria-hidden="true" width="568" height="229" />
-          <span class="reflexo" aria-hidden="true"></span>
-        </h2>
-        <p class="ct-sub">{rodape.sloganNovo}<br />Fale com um especialista e veja o que muda na sua empresa.</p>
-        <a class="ct-botao" href={whatsapp.especialista} target="_blank" rel="noopener">Falar com um especialista</a>
-      </div>
-      <div class="ct-palco">
-        <div class="ct-brilho" aria-hidden="true"></div>
-        <div class="ct-cartao"><Footer slogan={rodape.sloganNovo} novo /></div>
-      </div>
-      <!-- nossos produtos passando embaixo do rodapé, como a fileira de logos da referência -->
-      <div class="ct-produtos">
-        <p>(Ecossistema Contábil)</p>
-        <div class="faixa" aria-label={`Produtos e parceiros: ${produtos.map((p) => p.nome).join(", ")}`}>
-          <div class="trilha">
-            {[0, 1, 2, 3].map((v) => produtos.map((p) => (
-              <div class="item" aria-hidden={v > 0 ? "true" : undefined}>
-                {p.logo ? <Foto arquivo={`parceiros/${p.logo}`} descricao={p.nome} alt={p.nome} larguras={[160, 320]} tamanho="140px" /> : <span>{p.nome}</span>}
-              </div>
-            )))}
-          </div>
-        </div>
-      </div>
-    </section>
+    <RodapeNovo naCapa />
   </main>
 
   <script>

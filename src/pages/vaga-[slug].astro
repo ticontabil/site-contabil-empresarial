@@ -3,11 +3,10 @@
 // O envio vai para public/api/candidatura.php, que guarda no servidor e manda por e-mail para vagas@.
 // Aparece no Google: tem canonical, entra no sitemap e leva o JobPosting (vagas do Google).
 import SiteNovo from "../layouts/SiteNovo.astro";
-import Footer from "../components/Footer.astro";
+import RodapeNovo from "../components/site-novo/RodapeNovo.astro";
 import Foto from "../components/apresentacao/Foto.astro";
 import Icone from "../components/apresentacao/Icone.astro";
 import { vagasAbertas, type VagaAberta } from "../data/vagas-abertas";
-import { rodape } from "../data/site";
 
 export function getStaticPaths() {
   return vagasAbertas.filter((v) => v.ativa).map((v) => ({ params: { slug: v.slug }, props: { vaga: v } }));
@@ -111,11 +110,12 @@ const vagaGoogle = {
       </div>
     </div>
   </div>
-  <div class="nt-rodape"><Footer slogan={rodape.sloganNovo} duvidas={false} /></div>
+  <RodapeNovo novo={false} />
 </SiteNovo>
 
 <script>
   import "../scripts/tela-cheia-toque";
+  import "../scripts/rodape-novo";
   const form = document.querySelector<HTMLFormElement>("[data-vaga-form]")!;
   const status = form.querySelector<HTMLElement>("[data-status]")!;
   const botao = form.querySelector<HTMLButtonElement>("[data-enviar]")!;

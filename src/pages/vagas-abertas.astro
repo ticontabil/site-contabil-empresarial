@@ -2,9 +2,8 @@
 // /vagas-abertas — página pública com as vagas (só os cartazes). Cada uma abre /vaga-<slug> com o formulário.
 // (O endereço /vagas já é usado por outro sistema no servidor.)
 import SiteNovo from "../layouts/SiteNovo.astro";
-import Footer from "../components/Footer.astro";
+import RodapeNovo from "../components/site-novo/RodapeNovo.astro";
 import Cartazes from "../components/vagas/Cartazes.astro";
-import { rodape } from "../data/site";
 ---
 <SiteNovo titulo="Vagas abertas · Contábil Empresarial" descricao="Vagas abertas na Contábil Empresarial. Escolha a vaga e envie seu currículo pelo site." indexar>
   <style slot="head" is:inline>@view-transition { navigation: auto; }</style>
@@ -23,8 +22,9 @@ import { rodape } from "../data/site";
     </header>
     <Cartazes />
   </main>
-  <div class="nt-rodape"><Footer slogan={rodape.sloganNovo} duvidas={false} /></div>
+  <RodapeNovo novo={false} />
 </SiteNovo>
 <script>
   import "../scripts/tela-cheia-toque";
+  import "../scripts/rodape-novo";
 </script>
