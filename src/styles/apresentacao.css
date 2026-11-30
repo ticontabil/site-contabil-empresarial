@@ -1161,3 +1161,17 @@ html.estatico body { touch-action: pan-x pan-y; }
 .tela.atual.capa .capa-video video, .estatico .capa .capa-video video { transform: none; }
 .capa .capa-sombra { position: absolute; inset: 0; z-index: 4; pointer-events: none;
   background: linear-gradient(90deg, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.45) 38%, rgba(0, 0, 0, 0) 70%), linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, transparent 22%); }
+
+/* Departamentos (30/11/2026): a lateral mostra só o texto do departamento atual, sem cartão.
+   Os quatro ficam no mesmo lugar; ao girar o cilindro, o antigo some e o novo sobe aparecendo. */
+.departamentos .lista-dep { display: grid; align-content: center; gap: 0; }
+.departamentos .lista-dep li { grid-area: 1 / 1; padding: 0; border-radius: 0; background: none; box-shadow: none; opacity: 0; transform: translateY(24px); filter: blur(6px); pointer-events: none;
+  transition: opacity 0.45s ease, transform 0.6s var(--entrada), filter 0.45s ease; }
+.departamentos .lista-dep li.ativo { opacity: 1; background: none; box-shadow: none; transform: none; filter: none; pointer-events: auto; transition-delay: 0.18s; }
+.departamentos .lista-dep li .desc, .departamentos .lista-dep li .fina { display: block; }
+.departamentos .lista-dep li .cat { color: var(--laranja); }
+.departamentos .lista-dep li .nome { font-size: 56px; margin-top: 6px; }
+.departamentos .lista-dep li .desc.desc-longa { font-size: 20px; line-height: 1.55; color: #2b2b2b; margin-top: 18px; max-width: 34em; }
+.palco-estreito .departamentos .lista-dep li .nome { font-size: 46px; }
+.estatico .departamentos .lista-dep { display: flex; }
+.estatico .departamentos .lista-dep li { opacity: 1; transform: none; filter: none; }
