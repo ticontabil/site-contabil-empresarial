@@ -24,7 +24,46 @@ if (!defined('LEITORES')) {
   // texto da caixinha de aceite (obrigatória; fica gravado com o cadastro); igual ao de src/data/cadastro-noticias.ts
   define('LEITORES_ACEITE_AVISOS', 'Concordo em receber da Contábil Empresarial, de vez em quando, e-mails com avisos importantes, como mudanças de prazos e de impostos. Nada de e-mail todo dia, e posso sair quando quiser.');
 
-  /** Tabela de leitores (no mesmo banco SQLite da medição, fora do alcance do navegador). */
+  // ---- DESDE 01/12/2026 O CADASTRO PEDE O WHATSAPP (não mais o e-mail) ----
+  // Sem mensagem de confirmação: o site não manda WhatsApp sozinho. Os avisos importantes saem do WhatsApp da empresa,
+  // pela planilha do painel (/painel?baixar=leitores). Quem responder SAIR a equipe tira da lista de transmissão.
+  // A estrutura do e-mail (tabela leitores, htmlAviso, links ?confirmar e ?sair) fica guardada para o futuro.
+  define('LEITORES_ACEITE_WHATS', 'Concordo em receber da Contábil Empresarial, de vez em quando, mensagens no WhatsApp com avisos importantes, como mudanças de prazos e de impostos. Nada de mensagem todo dia, e para sair é só responder SAIR.');
+
+  /** Leitores pelo WhatsApp. Número gravado só com dígitos, com 55 na frente (ex.: 5564999998888). */
+  function bancoLeitoresWhats(): PDO {
+    $db = banco();
+    $db->exec('CREATE TABLE IF NOT EXISTS leitores_whats (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      whatsapp TEXT NOT NULL UNIQUE,
+      nome TEXT NOT NULL DEFAULT "",
+      criado INTEGER NOT NULL,            -- unix
+      visto INTEGER,                      -- unix: última vez que entrou com o número
+      avisos INTEGER NOT NULL DEFAULT 1,  -- 1 = aceitou receber avisos importantes
+      aceite TEXT NOT NULL DEFAULT "",    -- texto exato que aceitou (LGPD)
+      pagina TEXT NOT NULL DEFAULT "",
+      origem TEXT NOT NULL DEFAULT ""     -- código anônimo do aparelho (limite de cadastros; não guarda o IP)
+    )');
+    return $db;
+  }
+
+  /** Número brasileiro com DDD → "55" + 10 ou 11 dígitos; null se não parecer um número válido. */
+  function normalizarWhats(string $bruto): ?string {
+    $d = preg_replace('/\D+/', '', $bruto);
+    if (strlen($d) >= 12 && substr($d, 0, 2) === '55') $d = substr($d, 2);
+    $d = ltrim($d, '0');
+    if (!preg_match('/^[1-9][1-9]\d{8,9}$/', $d)) return null;
+    if (strlen($d) === 11 && $d[2] !== '9') return null; // celular com 11 dígitos começa com 9
+    return '55' . $d;
+  }
+
+  /** 5564999998888 → (64) 99999-8888 */
+  function whatsLegivel(string $n): string {
+    $d = substr($n, 2);
+    return '(' . substr($d, 0, 2) . ') ' . substr($d, 2, -4) . '-' . substr($d, -4);
+  }
+
+  /** Tabela de leitores por e-mail (GUARDADA; no mesmo banco SQLite da medição, fora do alcance do navegador). */
   function bancoLeitores(): PDO {
     $db = banco();
     $db->exec('CREATE TABLE IF NOT EXISTS leitores (

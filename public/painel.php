@@ -65,17 +65,17 @@ button{width:100%;padding:16px;border-radius:999px;border:0;background:#e85d00;c
 
 // ---------------- leitores das notícias: planilha (CSV) para os avisos ----------------
 if (($_GET['baixar'] ?? '') === 'leitores') {
-  $so = ($_GET['so'] ?? '') === 'avisos';
-  $linhas = bancoLeitores()->query('SELECT email, nome, criado, confirmado, avisos FROM leitores' . ($so ? ' WHERE avisos = 1' : '') . ' ORDER BY criado')->fetchAll(PDO::FETCH_ASSOC);
+  // desde 01/12/2026 o cadastro pede o WhatsApp; só entra quem aceitou os avisos (a caixinha é obrigatória)
+  $linhas = bancoLeitoresWhats()->query('SELECT whatsapp, nome, criado, visto FROM leitores_whats WHERE avisos = 1 ORDER BY criado')->fetchAll(PDO::FETCH_ASSOC);
   header('Content-Type: text/csv; charset=utf-8');
-  header('Content-Disposition: attachment; filename="leitores-noticias' . ($so ? '-avisos' : '') . '-' . agoraBrasilia()->format('Y-m-d') . '.csv"');
+  header('Content-Disposition: attachment; filename="leitores-noticias-whatsapp-' . agoraBrasilia()->format('Y-m-d') . '.csv"');
   $f = fopen('php://output', 'w');
   fwrite($f, "\xEF\xBB\xBF"); // acentos certos no Excel
-  fputcsv($f, ['E-mail', 'Nome', 'Cadastro', 'Confirmou o e-mail', 'Aceita avisos'], ';');
+  fputcsv($f, ['WhatsApp', 'Nome', 'Link para conversar', 'Cadastro', 'Último acesso'], ';');
   $fmt = fn($t) => $t ? (new DateTime('@' . $t))->setTimezone(new DateTimeZone('America/Sao_Paulo'))->format('d/m/Y H:i') : '';
+  $cel = fn($v) => preg_match('/^[=+\-@]/', (string) $v) ? "'" . $v : $v; // evita fórmula no Excel
   foreach ($linhas as $l) {
-    $cel = fn($v) => preg_match('/^[=+\-@]/', (string) $v) ? "'" . $v : $v; // evita fórmula no Excel
-    fputcsv($f, [$cel($l['email']), $cel($l['nome']), $fmt((int) $l['criado']), $l['confirmado'] ? 'sim' : 'não', $l['avisos'] ? 'sim' : 'não'], ';');
+    fputcsv($f, [whatsLegivel($l['whatsapp']), $cel($l['nome']), 'https://wa.me/' . $l['whatsapp'], $fmt((int) $l['criado']), $fmt((int) $l['visto'])], ';');
   }
   exit;
 }
@@ -218,15 +218,14 @@ table.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 
     <section class="cartao"><h2>Campanhas (links com utm)</h2><p class="d">Origem / campanha dos links que vocês usam nos anúncios</p><?= barras($campanhas) ?></section>
   </div>
 
-  <?php $lt = bancoLeitores()->query('SELECT COUNT(*) t, SUM(avisos) a, SUM(confirmado IS NOT NULL) c FROM leitores')->fetch(PDO::FETCH_ASSOC); ?>
+  <?php $lt = bancoLeitoresWhats()->query('SELECT COUNT(*) t, SUM(avisos) a FROM leitores_whats')->fetch(PDO::FETCH_ASSOC); ?>
   <section class="cartao">
     <h2>Leitores cadastrados nas notícias</h2>
-    <p class="d"><?= LEITORES_LIGADO ? 'Quem deixou o e-mail para seguir lendo as notícias.' : 'O cadastro ainda está desligado no site.' ?>
-      <?= (int) $lt['t'] ?> cadastro(s), <?= (int) $lt['c'] ?> com e-mail confirmado, <?= (int) $lt['a'] ?> recebem os avisos importantes (os outros saíram pelo link do e-mail).</p>
+    <p class="d"><?= LEITORES_LIGADO ? 'Quem deixou o WhatsApp para seguir lendo as notícias.' : 'O cadastro ainda está desligado no site.' ?>
+      <?= (int) $lt['t'] ?> cadastro(s), <?= (int) $lt['a'] ?> aceitam os avisos importantes. Os avisos saem do WhatsApp da empresa (lista de transmissão: só chega para quem salvou o número da empresa). Quem responder SAIR, tire da lista.</p>
     <div class="links">
-      <a href="/painel?baixar=leitores&amp;so=avisos">Baixar planilha: quem aceita avisos</a>
-      <a href="/painel?baixar=leitores">Baixar planilha: todos os cadastros</a>
-      <a href="/painel?previa=aviso" target="_blank">Ver o modelo do e-mail de aviso</a>
+      <a href="/painel?baixar=leitores">Baixar planilha dos leitores (WhatsApp)</a>
+      <a href="/painel?previa=aviso" target="_blank">Ver o modelo do e-mail de aviso (guardado para o futuro)</a>
     </div>
   </section>
 

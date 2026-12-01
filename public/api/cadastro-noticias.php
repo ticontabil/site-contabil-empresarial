@@ -1,11 +1,10 @@
 <?php
 /**
- * Cadastro de leitores das notícias (ver _leitores.php).
- *  POST (e-mail, nome, avisos)  → e-mail novo: grava e manda UM e-mail de confirmação.
- *                                 e-mail já cadastrado (outro navegador/aparelho): libera na hora, sem novo e-mail.
- *                                 A resposta é a mesma nos dois casos (não revela quem já está cadastrado).
- *  GET ?confirmar=<token>       → marca o e-mail como confirmado.
- *  GET ?sair=<token>            → sai dos avisos importantes (link de cada aviso).
+ * Cadastro de leitores das notícias (ver _leitores.php). Desde 01/12/2026 pede o WHATSAPP.
+ *  POST (whatsapp, nome, avisos) → número novo: grava (sem mensagem de confirmação).
+ *                                  número já cadastrado (outro navegador/aparelho): libera na hora.
+ *                                  A resposta é a mesma nos dois casos (não revela quem já está cadastrado).
+ *  GET ?confirmar= / ?sair=      → GUARDADOS da versão por e-mail (tabela leitores), para o futuro.
  * Enquanto LEITORES_LIGADO for false, responde que ainda não está aberto e nada é gravado.
  */
 declare(strict_types=1);
@@ -52,49 +51,31 @@ $host = (string) parse_url($origem, PHP_URL_HOST);
 if ($origem !== '' && !preg_match('/(^|\.)contabilempresarial\.com\.br$|^localhost$|^127\.0\.0\.1$/', $host)) falhar('Envio não permitido.', 403);
 if (trim((string) ($_POST['site'] ?? '')) !== '') { responderJson(['ok' => true]); exit; } // robô
 
-$email = mb_strtolower(trim((string) ($_POST['email'] ?? '')));
+$whats = normalizarWhats((string) ($_POST['whatsapp'] ?? ''));
 $nome = mb_substr(trim((string) preg_replace('/[\x00-\x1F\x7F]+/u', ' ', (string) ($_POST['nome'] ?? ''))), 0, 80);
 $avisos = ($_POST['avisos'] ?? '') === 'sim';
 $pagina = mb_substr((string) ($_POST['pagina'] ?? ''), 0, 200);
-if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 160) falhar('Confira o e-mail: parece que falta alguma coisa.');
+if ($whats === null) falhar('Confira o número: coloque o DDD e o número do WhatsApp.');
 if (!$avisos) falhar('Marque a caixinha para continuar.');
 
-$db = bancoLeitores();
-$q = $db->prepare('SELECT id, avisos FROM leitores WHERE email = ?'); $q->execute([$email]);
+$db = bancoLeitoresWhats();
+$q = $db->prepare('SELECT id, avisos FROM leitores_whats WHERE whatsapp = ?'); $q->execute([$whats]);
 $ja = $q->fetch(PDO::FETCH_ASSOC);
 
 if ($ja) {
   // já cadastrado: libera de novo (outro navegador, outro aparelho, navegador limpo)
-  $db->prepare('UPDATE leitores SET visto = ? WHERE id = ?')->execute([time(), $ja['id']]);
-  if ($avisos && !(int) $ja['avisos']) {
-    $db->prepare('UPDATE leitores SET avisos = 1, aceite = ?, avisos_saiu = NULL WHERE id = ?')->execute([LEITORES_ACEITE_AVISOS, $ja['id']]);
-  }
+  $db->prepare('UPDATE leitores_whats SET visto = ? WHERE id = ?')->execute([time(), $ja['id']]);
+  if (!(int) $ja['avisos']) $db->prepare('UPDATE leitores_whats SET avisos = 1, aceite = ? WHERE id = ?')->execute([LEITORES_ACEITE_WHATS, $ja['id']]);
   responderJson(['ok' => true]); exit;
 }
 
 $quem = hash_hmac('sha256', (string) ($_SERVER['REMOTE_ADDR'] ?? ''), salServidor());
-$q = $db->prepare('SELECT COUNT(*) FROM leitores WHERE origem = ? AND criado > ?');
+$q = $db->prepare('SELECT COUNT(*) FROM leitores_whats WHERE origem = ? AND criado > ?');
 $q->execute([$quem, time() - 3600]);
 if ((int) $q->fetchColumn() >= 5) falhar('Recebemos vários cadastros deste aparelho agora há pouco. Tente de novo mais tarde.', 429);
 
-$token = bin2hex(random_bytes(20));
-$db->prepare('INSERT INTO leitores (email, nome, token, criado, visto, avisos, aceite, pagina, origem) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
-  ->execute([$email, $nome, $token, time(), time(), $avisos ? 1 : 0, $avisos ? LEITORES_ACEITE_AVISOS : '', $pagina, $quem]);
+$db->prepare('INSERT INTO leitores_whats (whatsapp, nome, criado, visto, avisos, aceite, pagina, origem) VALUES (?, ?, ?, ?, 1, ?, ?, ?)')
+  ->execute([$whats, $nome, time(), time(), LEITORES_ACEITE_WHATS, $pagina, $quem]);
 
-// o único e-mail automático: confirmação do endereço
-$link = LEITORES_SITE . '/api/cadastro-noticias.php?confirmar=' . $token;
-$ola = $nome !== '' ? 'Olá, ' . explode(' ', $nome)[0] . '!' : 'Olá!';
-$corpo = "$ola\r\n\r\nObrigado por se cadastrar nas notícias da Contábil Empresarial.\r\n"
-  . "Confirme o seu e-mail neste link:\r\n\r\n$link\r\n\r\n"
-  . "De vez em quando, só quando o assunto for importante (como mudanças de prazos e de impostos), mandamos um aviso por e-mail. Nada de e-mail todo dia.\r\n"
-  . "Se não quiser receber esses avisos: " . LEITORES_SITE . "/api/cadastro-noticias.php?sair=$token\r\n\r\n"
-  . "Se não foi você que fez o cadastro, é só ignorar este e-mail.\r\n\r\nContábil Empresarial · Contabilidade desde 1984\r\n";
-$cab = [
-  'From: =?UTF-8?B?' . base64_encode('Contábil Empresarial') . '?= <' . LEITORES_REMETENTE . '>',
-  'MIME-Version: 1.0',
-  'Content-Type: text/plain; charset=UTF-8',
-  'Content-Transfer-Encoding: base64',
-];
-@mail($email, '=?UTF-8?B?' . base64_encode('Confirme o seu e-mail · Notícias Contábil Empresarial') . '?=', chunk_split(base64_encode($corpo)), implode("\r\n", $cab), '-f' . LEITORES_REMETENTE);
-
+// sem mensagem de confirmação: o site não manda WhatsApp sozinho (os avisos saem do WhatsApp da empresa)
 responderJson(['ok' => true]);

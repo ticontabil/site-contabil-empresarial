@@ -1,7 +1,7 @@
 ---
-// Janela de cadastro: a pessoa lê `livres` notícia(s); na seguinte, para continuar, deixa o e-mail.
-// O navegador lembra quem já se cadastrou (localStorage). Em outro navegador ou aparelho, basta digitar o mesmo e-mail:
-// o servidor reconhece e libera na hora, sem novo e-mail. Desligada enquanto ativo for false (src/data/cadastro-noticias.ts).
+// Janela de cadastro: a pessoa lê `livres` notícia(s); na seguinte, para continuar, deixa o WhatsApp.
+// O navegador lembra quem já se cadastrou (localStorage). Em outro navegador ou aparelho, basta digitar o mesmo número:
+// o servidor reconhece e libera na hora. Desligada enquanto ativo for false (src/data/cadastro-noticias.ts).
 import { cadastroNoticias as cfg } from "../../data/cadastro-noticias";
 ---
 <div class="as-fundo" data-assinatura hidden data-ativo={cfg.ativo ? "1" : "0"} data-livres={cfg.livres}>
@@ -9,11 +9,11 @@ import { cadastroNoticias as cfg } from "../../data/cadastro-noticias";
     <form class="as-form" data-as-form novalidate>
       <p class="sn-rotulo">(NOTÍCIAS)</p>
       <h2 id="as-titulo">Continue lendo. <span class="laranja">É de graça.</span></h2>
-      <p class="as-apoio">Deixe o seu e-mail uma vez e siga lendo as notícias de tributos, Receita Federal, trabalhista e contabilidade. Já se cadastrou em outro aparelho? É só digitar o mesmo e-mail.</p>
-      <label class="as-campo"><span>Seu e-mail</span><input type="email" name="email" required autocomplete="email" inputmode="email" placeholder="voce@empresa.com.br" /></label>
+      <p class="as-apoio">Deixe o seu WhatsApp uma vez e siga lendo as notícias de tributos, Receita Federal, trabalhista e contabilidade. Já se cadastrou em outro aparelho? É só digitar o mesmo número.</p>
+      <label class="as-campo"><span>Seu WhatsApp, com DDD</span><input type="tel" name="whatsapp" required autocomplete="tel-national" inputmode="tel" maxlength="20" placeholder="(64) 99999-9999" /></label>
       <label class="as-campo"><span>Seu nome <em>(opcional)</em></span><input type="text" name="nome" autocomplete="name" maxlength="80" /></label>
       <label class="as-aceite"><input type="checkbox" name="avisos" value="sim" required /><span>{cfg.aceiteAvisos}</span></label>
-      <p class="as-nota">Usamos o seu e-mail para liberar a leitura e, só quando o assunto for importante, mandar um aviso. <a href="/privacidade" target="_blank">Política de Privacidade</a>.</p>
+      <p class="as-nota">Usamos o seu número para liberar a leitura e, só quando o assunto for importante, mandar um aviso pelo WhatsApp da Contábil Empresarial. <a href="/privacidade" target="_blank">Política de Privacidade</a>.</p>
       <input type="text" name="site" tabindex="-1" autocomplete="off" class="as-robo" aria-hidden="true" />
       <p class="as-erro" data-as-erro role="alert" hidden></p>
       <button type="submit" class="sn-btn sn-btn-cheio">Quero continuar lendo <span aria-hidden="true">→</span></button>
@@ -22,7 +22,7 @@ import { cadastroNoticias as cfg } from "../../data/cadastro-noticias";
     <div class="as-feito" data-as-feito hidden>
       <p class="sn-rotulo">(PRONTO)</p>
       <h2>Pode seguir lendo.</h2>
-      <p class="as-apoio">Se for o seu primeiro cadastro, mandamos um e-mail com um link para confirmar o endereço.</p>
+      <p class="as-apoio">Salve o nosso número (64) 3431-6397 nos seus contatos para receber os avisos importantes.</p>
       <button type="button" class="sn-btn sn-btn-cheio" data-as-fechar>Continuar lendo <span aria-hidden="true">→</span></button>
     </div>
   </div>
@@ -78,7 +78,7 @@ import { cadastroNoticias as cfg } from "../../data/cadastro-noticias";
     raiz.hidden = false;
     document.documentElement.classList.add("as-travado");
     requestAnimationFrame(() => raiz.classList.add("on"));
-    setTimeout(() => raiz.querySelector<HTMLInputElement>("input[name=email]")?.focus({ preventScroll: true }), 450);
+    setTimeout(() => raiz.querySelector<HTMLInputElement>("input[name=whatsapp]")?.focus({ preventScroll: true }), 450);
   }
   function fechar() {
     raiz.classList.remove("on");
@@ -97,14 +97,28 @@ import { cadastroNoticias as cfg } from "../../data/cadastro-noticias";
   const form = raiz.querySelector<HTMLFormElement>("[data-as-form]")!;
   const erro = raiz.querySelector<HTMLElement>("[data-as-erro]")!;
   const mostrarErro = (t: string) => { erro.textContent = t; erro.hidden = false; };
+  // número brasileiro com DDD: 10 ou 11 dígitos (aceita +55 na frente)
+  const digitos = (v: string) => { let d = v.replace(/\D/g, ""); if (d.length >= 12 && d.startsWith("55")) d = d.slice(2); return d.replace(/^0+/, ""); };
+  const numeroValido = (v: string) => { const d = digitos(v); return /^[1-9][1-9]\d{8,9}$/.test(d) && (d.length === 10 || d[2] === "9"); };
+  // vai formatando enquanto digita: (64) 99999-9999
+  const campoFone = form.querySelector<HTMLInputElement>("input[name=whatsapp]")!;
+  campoFone.addEventListener("input", () => {
+    if (/^\s*\+/.test(campoFone.value)) return; // quem digita +55 fica como digitou
+    const d = campoFone.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 11);
+    let f = d;
+    if (d.length > 2) f = `(${d.slice(0, 2)}) ${d.slice(2)}`;
+    if (d.length > 6) f = `(${d.slice(0, 2)}) ${d.slice(2, d.length === 11 ? 7 : 6)}-${d.slice(d.length === 11 ? 7 : 6)}`;
+    campoFone.value = f;
+  });
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     erro.hidden = true;
-    const email = form.querySelector<HTMLInputElement>("input[name=email]")!;
+    const fone = form.querySelector<HTMLInputElement>("input[name=whatsapp]")!;
     const aceite = form.querySelector<HTMLInputElement>("input[name=avisos]")!;
-    email.closest("label")!.classList.toggle("erro", !email.checkValidity());
+    const foneOk = numeroValido(fone.value);
+    fone.closest("label")!.classList.toggle("erro", !foneOk);
     aceite.closest("label")!.classList.toggle("erro", !aceite.checked);
-    if (!email.checkValidity()) return mostrarErro("Confira o e-mail: parece que falta alguma coisa.");
+    if (!foneOk) return mostrarErro("Confira o número: coloque o DDD e o número do WhatsApp.");
     if (!aceite.checked) return mostrarErro("Marque a caixinha para continuar.");
     const botao = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
     botao.disabled = true;
