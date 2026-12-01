@@ -1,0 +1,125 @@
+---
+// Janela de cadastro do boletim: a pessoa lê `livres` notícia(s); na seguinte, para continuar, deixa o e-mail.
+// A contagem fica no navegador (localStorage). Desligada enquanto boletim.ativo for false (ver src/data/boletim.ts).
+import { boletim } from "../../data/boletim";
+---
+<div class="as-fundo" data-assinatura hidden data-ativo={boletim.ativo ? "1" : ""} data-livres={boletim.livres}>
+  <div class="as-caixa" role="dialog" aria-modal="true" aria-labelledby="as-titulo">
+    <form class="as-form" data-as-form novalidate>
+      <p class="sn-rotulo">(BOLETIM DIÁRIO)</p>
+      <h2 id="as-titulo">Continue lendo. <span class="laranja">É de graça.</span></h2>
+      <p class="as-apoio">Deixe o seu e-mail para seguir lendo as notícias e receber, todo dia de manhã, um resumo do que saiu sobre tributos, Receita Federal, trabalhista e contabilidade.</p>
+      <label class="as-campo"><span>Seu e-mail</span><input type="email" name="email" required autocomplete="email" inputmode="email" placeholder="voce@empresa.com.br" /></label>
+      <label class="as-campo"><span>Seu nome <em>(opcional)</em></span><input type="text" name="nome" autocomplete="name" maxlength="80" /></label>
+      <label class="as-aceite"><input type="checkbox" name="aceite" value="sim" required /><span>{boletim.consentimento} <a href="/privacidade" target="_blank">Política de Privacidade</a>.</span></label>
+      <input type="text" name="site" tabindex="-1" autocomplete="off" class="as-robo" aria-hidden="true" />
+      <p class="as-erro" data-as-erro role="alert" hidden></p>
+      <button type="submit" class="sn-btn sn-btn-cheio">Quero continuar lendo <span aria-hidden="true">→</span></button>
+      <a class="as-voltar" href="/noticias">Voltar para a lista de notícias</a>
+    </form>
+    <div class="as-feito" data-as-feito hidden>
+      <p class="sn-rotulo">(QUASE LÁ)</p>
+      <h2>Confira o seu e-mail.</h2>
+      <p class="as-apoio">Mandamos um link para confirmar o cadastro. Enquanto isso, pode seguir lendo.</p>
+      <button type="button" class="sn-btn sn-btn-cheio" data-as-fechar>Continuar lendo <span aria-hidden="true">→</span></button>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .as-fundo { position: fixed; inset: 0; z-index: 90; display: flex; padding: 20px; background: rgba(0,0,0,.55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); opacity: 0; transition: opacity .4s ease; overflow-y: auto; }
+  .as-fundo.on { opacity: 1; }
+  .as-fundo[hidden], .as-fundo [hidden] { display: none !important; }
+  .as-caixa { margin: auto; width: min(560px, 100%); background: #0c0c0c; border: 1px solid #262626; border-radius: 24px; padding: clamp(26px, 5vw, 44px); color: #fff; box-shadow: 0 40px 120px rgba(0,0,0,.6); transform: translateY(24px); transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+  .as-fundo.on .as-caixa { transform: none; }
+  .as-caixa h2 { font-size: clamp(28px, 4.4vw, 40px); line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; margin: 10px 0 14px; }
+  .as-apoio { color: #c7c7c7; font-size: 16px; line-height: 1.6; margin: 0 0 24px; }
+  .as-form { display: flex; flex-direction: column; }
+  @media (max-width: 600px) { .as-apoio { font-size: 15px; } .as-fundo { padding: 86px 14px 20px; } }
+  .as-campo { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; font-size: 13px; font-weight: 600; color: #a9a9a9; }
+  .as-campo em { font-style: normal; font-weight: 400; color: #777; }
+  .as-campo input { font: inherit; font-size: 16px; font-weight: 400; color: #fff; background: #151515; border: 1px solid #2c2c2c; border-radius: 14px; padding: 14px 16px; outline: none; transition: border-color .2s; }
+  .as-campo input:focus { border-color: var(--laranja); }
+  .as-campo.erro input { border-color: #ff8a5c; }
+  .as-aceite { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.45; color: #a9a9a9; margin: 4px 0 20px; cursor: pointer; }
+  .as-aceite input { width: 18px; height: 18px; margin-top: 1px; accent-color: var(--laranja); flex: none; }
+  .as-aceite a { color: #e6e6e6; }
+  .as-aceite.erro { color: #ff8a5c; }
+  .as-robo { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .as-erro { color: #ff8a5c; font-size: 14px; margin: -6px 0 14px; }
+  .as-form .sn-btn, .as-feito .sn-btn { justify-content: center; width: 100%; }
+  .as-form .sn-btn[disabled] { opacity: .6; pointer-events: none; }
+  .as-voltar { align-self: center; margin-top: 16px; font-size: 14px; color: #a9a9a9; }
+  html.as-travado, html.as-travado body { overflow: hidden; }
+  .sn-branco .as-fundo { background: rgba(244,242,239,.6); }
+  .sn-branco .as-caixa { background: #fff; border-color: #e4e2df; color: #0e0e0e; box-shadow: 0 40px 120px rgba(0,0,0,.18); }
+  .sn-branco .as-apoio { color: #5f5f5f; }
+  .sn-branco .as-campo, .sn-branco .as-aceite, .sn-branco .as-voltar { color: #5f5f5f; }
+  .sn-branco .as-campo input { background: #f4f2ef; border-color: #e4e2df; color: #0e0e0e; }
+  .sn-branco .as-aceite a { color: #3a3a3a; }
+  .sn-branco .as-erro, .sn-branco .as-aceite.erro { color: #d8480b; }
+  @media (prefers-reduced-motion: reduce) { .as-fundo, .as-caixa { transition: none; } }
+</style>
+
+<script>
+  const raiz = document.querySelector<HTMLElement>("[data-assinatura]")!;
+  const previa = new URLSearchParams(location.search).has("previa-assinatura");
+  const ativo = raiz.dataset.ativo === "1";
+  const livres = Number(raiz.dataset.livres || 1);
+  const id = new URLSearchParams(location.search).get("id") || "";
+  const ler = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const gravar = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch {} };
+
+  function abrir() {
+    raiz.hidden = false;
+    document.documentElement.classList.add("as-travado");
+    requestAnimationFrame(() => raiz.classList.add("on"));
+    setTimeout(() => raiz.querySelector<HTMLInputElement>("input[name=email]")?.focus({ preventScroll: true }), 450);
+  }
+  function fechar() {
+    raiz.classList.remove("on");
+    document.documentElement.classList.remove("as-travado");
+    setTimeout(() => (raiz.hidden = true), 400);
+  }
+
+  if (previa) abrir();
+  else if (ativo && id && ler("nt-assinante") !== "1") {
+    let lidas: string[] = [];
+    try { lidas = JSON.parse(ler("nt-lidas") || "[]"); } catch {}
+    if (!lidas.includes(id)) { lidas.push(id); gravar("nt-lidas", JSON.stringify(lidas.slice(-200))); }
+    if (lidas.indexOf(id) >= livres) abrir();
+  }
+
+  const form = raiz.querySelector<HTMLFormElement>("[data-as-form]")!;
+  const erro = raiz.querySelector<HTMLElement>("[data-as-erro]")!;
+  const mostrarErro = (t: string) => { erro.textContent = t; erro.hidden = false; };
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    erro.hidden = true;
+    const email = form.querySelector<HTMLInputElement>("input[name=email]")!;
+    const aceite = form.querySelector<HTMLInputElement>("input[name=aceite]")!;
+    email.closest("label")!.classList.toggle("erro", !email.checkValidity());
+    aceite.closest("label")!.classList.toggle("erro", !aceite.checked);
+    if (!email.checkValidity()) return mostrarErro("Confira o e-mail: parece que falta alguma coisa.");
+    if (!aceite.checked) return mostrarErro("Marque a caixinha para confirmar que quer receber as notícias.");
+    const botao = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
+    botao.disabled = true;
+    let ok = previa; // na prévia não envia nada: só mostra como fica
+    if (!previa) {
+      const dados = new FormData(form);
+      dados.set("pagina", location.pathname + location.search);
+      try {
+        const r = await fetch("/api/assinatura.php", { method: "POST", body: dados });
+        const j = await r.json();
+        ok = !!j.ok;
+        if (!ok) mostrarErro(j.erro || "Não conseguimos cadastrar agora. Tente de novo.");
+      } catch { mostrarErro("Não conseguimos cadastrar agora. Confira a internet e tente de novo."); }
+    }
+    botao.disabled = false;
+    if (!ok) return;
+    if (!previa) gravar("nt-assinante", "1");
+    form.hidden = true;
+    raiz.querySelector<HTMLElement>("[data-as-feito]")!.hidden = false;
+  });
+  raiz.querySelector("[data-as-fechar]")!.addEventListener("click", fechar);
+</script>
