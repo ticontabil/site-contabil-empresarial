@@ -3,6 +3,7 @@
 import "./site"; // acordeão "Dúvidas rápidas" do rodapé (mesmo rodapé do site atual)
 import { tatilNosToques } from "./tatil";
 import { contato } from "./rodape-novo";
+import { telaCheiaEmTodoToque } from "./tela-cheia";
 
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
 const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
@@ -502,17 +503,9 @@ arrastar();
   ver();
 })();
 
-// ---------------- celular e tablet: tela cheia no primeiro toque (mais imersão) ----------------
-// O navegador só deixa entrar em tela cheia a partir de um toque da pessoa; por isso o primeiro toque (ou
-// o primeiro arraste) já pede a tela cheia. iPhone não permite tela cheia em páginas; iPad e Android sim.
-(function telaCheiaNoToque() {
-  if (!matchMedia("(pointer: coarse)").matches) return;
-  // celular e tablet: todo toque pede a tela cheia de novo se ela não estiver ligada (o navegador só deixa
-  // a partir de um toque; o iPhone não deixa páginas ficarem em tela cheia: lá vale "Adicionar à Tela de Início")
-  const pedir = () => telaCheia(true);
-  addEventListener("touchend", pedir, { passive: true });
-  addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse") pedir(); });
-})();
+// ---------------- celular e tablet: tela cheia em todo toque (regras em tela-cheia.ts) ----------------
+// quem desligou de propósito com os dois toques na logo não é puxado de volta
+telaCheiaEmTodoToque(() => !saiuPelaLogo);
 
 tatilNosToques();
 
