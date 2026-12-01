@@ -5,6 +5,7 @@
  */
 declare(strict_types=1);
 require __DIR__ . '/api/_comum.php';
+require __DIR__ . '/api/_leitores.php';
 
 header('X-Robots-Tag: noindex, nofollow');
 header('X-Frame-Options: DENY');
@@ -59,6 +60,23 @@ input{width:100%;font:600 28px inherit;letter-spacing:.4em;text-align:center;pad
 button{width:100%;padding:16px;border-radius:999px;border:0;background:#e85d00;color:#fff;font:700 16px inherit;cursor:pointer}.erro{color:#fca5a5;font-size:14px}</style></head>
 <body><main><img src="/logo-negative.png" alt="Contábil Empresarial"><h1>Painel de acessos</h1><?php if ($msg) echo '<p class="erro" role="alert">' . $h($msg) . '</p>'; ?>
 <form method="post" autocomplete="off"><input name="pin" type="password" inputmode="numeric" pattern="[0-9]*" aria-label="Senha" autofocus required><br><br><button>Entrar</button></form></main></body></html><?php
+  exit;
+}
+
+// ---------------- leitores das notícias: planilha (CSV) para os avisos ----------------
+if (($_GET['baixar'] ?? '') === 'leitores') {
+  $so = ($_GET['so'] ?? '') === 'avisos';
+  $linhas = bancoLeitores()->query('SELECT email, nome, criado, confirmado, avisos FROM leitores' . ($so ? ' WHERE avisos = 1' : '') . ' ORDER BY criado')->fetchAll(PDO::FETCH_ASSOC);
+  header('Content-Type: text/csv; charset=utf-8');
+  header('Content-Disposition: attachment; filename="leitores-noticias' . ($so ? '-avisos' : '') . '-' . agoraBrasilia()->format('Y-m-d') . '.csv"');
+  $f = fopen('php://output', 'w');
+  fwrite($f, "\xEF\xBB\xBF"); // acentos certos no Excel
+  fputcsv($f, ['E-mail', 'Nome', 'Cadastro', 'Confirmou o e-mail', 'Aceita avisos'], ';');
+  $fmt = fn($t) => $t ? (new DateTime('@' . $t))->setTimezone(new DateTimeZone('America/Sao_Paulo'))->format('d/m/Y H:i') : '';
+  foreach ($linhas as $l) {
+    $cel = fn($v) => preg_match('/^[=+\-@]/', (string) $v) ? "'" . $v : $v; // evita fórmula no Excel
+    fputcsv($f, [$cel($l['email']), $cel($l['nome']), $fmt((int) $l['criado']), $l['confirmado'] ? 'sim' : 'não', $l['avisos'] ? 'sim' : 'não'], ';');
+  }
   exit;
 }
 
@@ -185,6 +203,17 @@ table.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 
     <section class="cartao"><h2>Rotas abertas no Waze</h2><p class="d">Cliques nas unidades da página inicial</p><?= barras($rotas) ?></section>
     <section class="cartao"><h2>Campanhas (links com utm)</h2><p class="d">Origem / campanha dos links que vocês usam nos anúncios</p><?= barras($campanhas) ?></section>
   </div>
+
+  <?php $lt = bancoLeitores()->query('SELECT COUNT(*) t, SUM(avisos) a, SUM(confirmado IS NOT NULL) c FROM leitores')->fetch(PDO::FETCH_ASSOC); ?>
+  <section class="cartao">
+    <h2>Leitores cadastrados nas notícias</h2>
+    <p class="d"><?= LEITORES_LIGADO ? 'Quem deixou o e-mail para seguir lendo as notícias.' : 'O cadastro ainda está desligado no site.' ?>
+      <?= (int) $lt['t'] ?> cadastro(s), <?= (int) $lt['c'] ?> com e-mail confirmado, <?= (int) $lt['a'] ?> aceitam receber avisos importantes.</p>
+    <div class="links">
+      <a href="/painel?baixar=leitores&amp;so=avisos">Baixar planilha: quem aceita avisos</a>
+      <a href="/painel?baixar=leitores">Baixar planilha: todos os cadastros</a>
+    </div>
+  </section>
 
   <section class="cartao">
     <h2>Google e Meta</h2>

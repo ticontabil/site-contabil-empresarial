@@ -2,7 +2,7 @@
 // /novo/noticia?id=… — uma notícia no design do site novo: resumo publicado pela fonte e botão para a matéria original.
 import SiteNovo from "../layouts/SiteNovo.astro";
 import Footer from "../components/Footer.astro";
-import AssinaturaNoticias from "../components/site-novo/AssinaturaNoticias.astro";
+import CadastroNoticias from "../components/site-novo/CadastroNoticias.astro";
 import { whatsapp, rodape } from "../data/site";
 ---
 <SiteNovo titulo="Notícia · Contábil Empresarial" descricao="Resumo da notícia e link para a matéria original.">
@@ -42,7 +42,7 @@ import { whatsapp, rodape } from "../data/site";
     <p class="nt-vazio" data-erro hidden>Não encontramos essa notícia. Ela pode ter saído da lista. <a href="/noticias">Ver as notícias mais recentes</a>.</p>
   </main>
   <div class="nt-rodape"><Footer slogan={rodape.sloganNovo} novo /></div>
-  <AssinaturaNoticias />
+  <CadastroNoticias />
 </SiteNovo>
 
 <script>
