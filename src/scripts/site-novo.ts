@@ -447,19 +447,7 @@ function etapas() {
 }
 
 // ======================= celular: blocos afundam no preto e desfocam ao passar pelo topo =======================
-// bordas da tela: o véu de cada borda acompanha a cor da seção que está passando por ela (preto ou cinza-claro)
-function coresDasBordas() {
-  const topo = $(".sn-borda.topo"), base = $(".sn-borda.base");
-  if (!topo || !base) return;
-  const claras = $$(".sn-clara");
-  const ver = () => {
-    const naBorda = (y: number) => claras.some((c) => { const r = c.getBoundingClientRect(); return r.top <= y && r.bottom >= y; });
-    topo.classList.toggle("clara", naBorda(20));
-    base.classList.toggle("clara", naBorda(innerHeight - 20));
-  };
-  addEventListener("scroll", () => requestAnimationFrame(ver), { passive: true });
-  ver();
-}
+// bordas da tela: agora em src/scripts/bordas.ts (todas as páginas, versão escura e branca)
 
 function afundarNoPreto() {
   const alvos = $$(".sn-bloco .sn-cab, .sn-bloco .rv, .sn-time .sn-cab");
@@ -505,7 +493,6 @@ if (!H) {
   afundarNoPreto();
 }
 arrastar();
-coresDasBordas();
 // no fim da página a borda de baixo (desfoque) some, para as logos dos produtos ficarem nítidas
 (function bordaNoFim() {
   let pedido = 0;
