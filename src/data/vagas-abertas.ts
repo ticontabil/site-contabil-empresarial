@@ -81,23 +81,22 @@ export const vagasAbertas: VagaAberta[] = [
     cidade: "Goiânia",
     estado: "GO",
     publicada: "2026-12-01",
-    cartaz: "vagas/consultor-comercial-goiania.jpg", // cartaz "Estamos Contratando" (PJ), enviado pelo Hiago em 01/12/2026
+    cartaz: "vagas/consultor-comercial-goiania.jpg", // cartaz "Vaga Comercial Goiânia" (crachá), enviado pelo Hiago em 01/12/2026
     pj: true,
     responsabilidades: [
       "Prospectar novos clientes para os serviços contábeis",
       "Realizar contatos por telefone, WhatsApp, e-mail e visitas comerciais",
-      "Identificar oportunidades de negócio e apresentar as soluções da empresa",
-      "Elaborar propostas comerciais e acompanhar as negociações",
-      "Manter o relacionamento e o acompanhamento dos leads até o fechamento do contrato",
+      "Identificar oportunidades de negócio e apresentar soluções da empresa",
+      "Elaborar propostas comerciais e acompanhar negociações",
+      "Manter relacionamento e acompanhamento dos leads até o fechamento do contrato",
     ],
     perfil: [
       "Experiência na área comercial, vendas ou atendimento",
       "Boa comunicação e habilidade de negociação",
       "Proatividade e foco em resultados",
       "Meio de transporte próprio",
-      "Diferencial: experiência comercial em bancos, cooperativas ou consórcios",
     ],
-    oferecemos: ["Contrato como Pessoa Jurídica (PJ)", "Remuneração a combinar"],
-    papel: "Levar as soluções da Contábil Empresarial a novas empresas em Goiânia e acompanhar cada negociação até o fechamento. Quer fazer parte?",
+    oferecemos: ["Modalidade Pessoa Jurídica", "Salário a combinar"],
+    papel: "Levar a nossa tradição até novos clientes e fechar parcerias que geram resultado. Quer fazer parte?",
   },
 ];
