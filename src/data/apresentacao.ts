@@ -421,6 +421,12 @@ export const telas = {
       pilares: ["Compromisso", "Excelência", "Confiança"],
       pilaresTexto: "são os pilares que sustentam a nossa história.",
       foto: { arquivo: "matriz-fachada.jpg", descricao: "Entrada da matriz em Itumbiara, com a placa da Contábil" } as Foto,
+      // Filiais (pedido do Pedro, 01/12/2026): mesmas fachadas do site, numa faixa sobre a foto da matriz
+      filiais: [
+        { arquivo: "fachadas/goiania.jpg", local: "Goiânia (GO)", descricao: "Prédio da filial de Goiânia (GO)" },
+        { arquivo: "fachadas/uberlandia.jpg", local: "Uberlândia (MG)", descricao: "Fachada da filial de Uberlândia (MG)" },
+        { arquivo: "fachadas/cachoeira-dourada.jpg", local: "Cachoeira Dourada (GO)", descricao: "Fachada da filial de Cachoeira Dourada (GO)" },
+      ],
     },
     fala: "A Contábil nasceu em 1984, com o Dr. Geraldo. Cresceu com o Olavo e hoje está com a nova geração, o Olavo Júnior e o Josiney. São mais de 40 anos e mais de 700 clientes, do comércio aos serviços.",
   },
@@ -525,7 +531,7 @@ export const telas = {
         { nome: "Ponto Aqui", rede: "@pontoaquibr", logo: "pontoaqui.png" as string | null },
         { nome: "Conecta Pessoas RH", rede: "@conecta_rhbr", logo: "conecta-pessoas.png" as string | null },
         { nome: "Emmit Fácil", rede: "@emmitfacil_", logo: "emmit-facil.png" as string | null },
-        { nome: "Nexxo BPO", rede: "@nexxo_bpo", logo: "nexxo-bpo.png" as string | null },
+        { nome: "Nexxo BPO", rede: "@nexxobpo", logo: "nexxo-bpo.png" as string | null },
         { nome: "Contábil Cast", rede: "YouTube · @contabil.empresarial", logo: "contabil-cast.png" as string | null },
         { nome: "Capacita Contabilidade", rede: "@capacitacontabilidade", logo: null as string | null },
       ],

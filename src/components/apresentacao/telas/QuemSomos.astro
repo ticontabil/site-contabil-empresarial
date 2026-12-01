@@ -1,5 +1,5 @@
 ---
-// Quem Somos (proposta comercial): texto da proposta à esquerda, fachada da matriz à direita.
+// Quem Somos (proposta comercial): texto da proposta à esquerda, fachada da matriz à direita com as filiais embaixo.
 import Tela from "../Tela.astro";
 import Titulo from "../Titulo.astro";
 import Foto from "../Foto.astro";
@@ -16,6 +16,15 @@ const destaqueTexto = destaque.replace("{clientes}", String(numeroClientes.valor
   <div class="qs-foto abre-linha" aria-hidden="true">
     <Foto arquivo={t.foto.arquivo} descricao={t.foto.descricao} larguras={[960, 1440]} tamanho="46vw" />
     <span class="qs-selo">DESDE 1984</span>
+    <span class="qs-matriz">MATRIZ · ITUMBIARA (GO)</span>
+    <ul class="qs-filiais">
+      {t.filiais.map((f, i) => (
+        <li class:list={["entra", `d${i + 3}`]}>
+          <Foto arquivo={f.arquivo} descricao={f.descricao} larguras={[320, 640]} tamanho="14vw" />
+          <span>FILIAL · {f.local}</span>
+        </li>
+      ))}
+    </ul>
   </div>
   <div class="qs-texto">
     <p class="rotulo entra">{t.rotulo}</p>
