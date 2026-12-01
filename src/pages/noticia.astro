@@ -1,5 +1,6 @@
 ---
-// /novo/noticia?id=… — uma notícia no design do site novo: resumo publicado pela fonte e botão para a matéria original.
+// /noticia?id=… — uma notícia no design do site novo. Fontes que autorizam reproduzir (Receita, Fazenda, Agência Brasil,
+// Agência Senado, Agência Câmara e CFC): texto completo, com crédito e licença (api/noticia-texto.php). As outras: resumo e link.
 import SiteNovo from "../layouts/SiteNovo.astro";
 import RodapeNovo from "../components/site-novo/RodapeNovo.astro";
 import CadastroNoticias from "../components/site-novo/CadastroNoticias.astro";
@@ -21,9 +22,11 @@ import { whatsapp } from "../data/site";
       <h1 class="nt-titulo" data-titulo></h1>
       <div data-capa></div>
       <p class="nt-resumo" data-resumo></p>
+      <div class="nt-corpo" data-corpo hidden></div>
       <div class="nt-fonte-caixa">
         <p class="sn-rotulo">(FONTE)</p>
-        <p>Matéria publicada por <strong data-fonte></strong><span data-oficial hidden> · fonte oficial</span>.</p>
+        <p data-credito>Matéria publicada por <strong data-fonte></strong><span data-oficial hidden> · fonte oficial</span>.</p>
+        <p class="nt-licenca" data-licenca hidden></p>
         <a data-link target="_blank" rel="noopener" class="sn-btn sn-btn-cheio">Ler a matéria completa <span aria-hidden="true">↗</span></a>
         <p class="nt-endereco" data-endereco></p>
       </div>
@@ -50,7 +53,28 @@ import { whatsapp } from "../data/site";
   import "../scripts/site";
   import "../scripts/tela-cheia-toque";
   import { fotoNoticia, quando, esc } from "../scripts/noticias-novo";
-  type Noticia = { id: string; titulo: string; resumo: string; link: string; data: string; fonte: string; oficial: boolean; tema: string; imagem?: string; credito?: string };
+  type Noticia = { id: string; titulo: string; resumo: string; link: string; data: string; fonte: string; fonteId?: string; oficial: boolean; tema: string; imagem?: string; credito?: string };
+  // fontes que autorizam reproduzir o texto completo (mesma lista de public/api/noticia-texto.php)
+  const COMPLETAS = ["receita", "fazenda", "agenciabrasil", "senado", "camara", "cfc"];
+  type Texto = { ok: boolean; html?: string; licenca?: string; licencaLink?: string };
+  function textoCompleto(n: Noticia) {
+    if (!n.fonteId || !COMPLETAS.includes(n.fonteId)) return;
+    fetch(`/api/noticia-texto.php?id=${encodeURIComponent(n.id)}`).then((r) => r.json()).then((t: Texto) => {
+      if (!t.ok || !t.html) return;
+      const corpo = $("[data-corpo]");
+      corpo.innerHTML = t.html;
+      // a foto de abertura da matéria já aparece como capa: não repete
+      const primeiro = corpo.firstElementChild;
+      if (primeiro?.tagName === "FIGURE" && $("[data-capa]").querySelector("img")) primeiro.remove();
+      corpo.hidden = false;
+      $("[data-resumo]").hidden = true;
+      $("[data-credito]").innerHTML = `Texto reproduzido de <strong>${esc(n.fonte)}</strong>${n.oficial ? " · fonte oficial" : ""}.`;
+      const lic = $("[data-licenca]");
+      lic.innerHTML = esc(t.licenca || "") + (t.licencaLink ? ` <a href="${esc(t.licencaLink)}" target="_blank" rel="noopener">Ver a licença</a>.` : "");
+      lic.hidden = false;
+      $<HTMLAnchorElement>("[data-link]").innerHTML = `Ver a matéria original <span aria-hidden="true">↗</span>`;
+    }).catch(() => {});
+  }
   const raiz = document.querySelector<HTMLElement>("[data-noticia]")!;
   const $ = <T extends HTMLElement>(s: string) => raiz.querySelector<T>(s)!;
   const id = new URLSearchParams(location.search).get("id") || "";
@@ -75,6 +99,7 @@ import { whatsapp } from "../data/site";
       $("[data-relacionadas]").innerHTML = rel.map((r, i) => `<li><span class="n">(${String(i + 1).padStart(2, "0")})</span><a href="/noticia?id=${encodeURIComponent(r.id)}">${esc(r.titulo)}</a><small>${esc(r.fonte)}</small></li>`).join("");
       $("[data-relacionadas-bloco]").hidden = false;
     }
+    textoCompleto(n);
     $("[data-conteudo]").hidden = false;
     requestAnimationFrame(() => $("[data-conteudo]").classList.add("on"));
   }

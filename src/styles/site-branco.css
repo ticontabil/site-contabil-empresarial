@@ -151,6 +151,11 @@
 .sn-branco .nt-cta { border-color: var(--linha); background: radial-gradient(ellipse 60% 120% at 100% 0%, rgba(251, 93, 2, 0.1), transparent 60%), var(--cinza-claro); }
 /* uma notícia */
 .sn-branco .nt-resumo { color: #333; }
+.sn-branco .nt-corpo { color: #2e2e2e; }
+.sn-branco .nt-corpo h2, .sn-branco .nt-corpo h3, .sn-branco .nt-corpo h4, .sn-branco .nt-corpo strong { color: #0e0e0e; }
+.sn-branco .nt-corpo blockquote { color: #4a4a4a; }
+.sn-branco .nt-corpo figcaption, .sn-branco .nt-licenca { color: #6b6b6b !important; }
+.sn-branco .nt-corpo td, .sn-branco .nt-corpo th { border-color: #dedbd7; }
 .sn-branco .nt-fonte-caixa { border-color: var(--linha); background: var(--cinza-claro); }
 .sn-branco .nt-fonte-caixa p { color: #4a4a4a; }
 .sn-branco .nt-endereco { color: #7a7a7a !important; }

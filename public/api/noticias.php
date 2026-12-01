@@ -1,7 +1,8 @@
 <?php
 /**
  * Notícias de contabilidade e tributos, reunidas de fontes oficiais e especializadas.
- * O site mostra SÓ título, resumo curto, data e o link para a matéria original (decisão de 24/11/2026).
+ * Na lista: título, resumo curto, data e link. Na página da notícia, as fontes que autorizam reproduzir mostram o texto
+ * completo (api/noticia-texto.php, decisão de 01/12/2026); as outras continuam só com resumo e link.
  * Atualiza sozinho de dois jeitos:
  *  - tarefa agendada do cPanel (cron), a cada 15 minutos: php /home/<usuario>/public_html/api/noticias.php
  *    (pela linha de comando sempre busca de novo, então o visitante encontra tudo pronto);

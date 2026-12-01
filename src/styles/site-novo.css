@@ -631,6 +631,25 @@ body.sn { background: #000; color: #fff; font-family: var(--fonte); -webkit-font
 .nt-titulo { font-size: clamp(28px, 2.6vw + 14px, 56px); font-weight: 700; line-height: 1.08; letter-spacing: -0.03em; overflow-wrap: anywhere; }
 .nt-artigo .nt-foto { border-radius: 24px; aspect-ratio: 16 / 9; }
 .nt-resumo { font-size: clamp(17px, 0.5vw + 14px, 22px); line-height: 1.6; color: #cfcfcf; font-weight: 300; overflow-wrap: anywhere; }
+/* texto completo das fontes que autorizam reproduzir (01/12/2026) */
+.nt-corpo { font-size: clamp(17px, 0.35vw + 15px, 20px); line-height: 1.75; color: #d6d6d6; font-weight: 300; overflow-wrap: anywhere; max-width: 760px; }
+.nt-corpo > * + * { margin-top: 1.05em; }
+.nt-corpo h2, .nt-corpo h3, .nt-corpo h4 { color: #fff; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; margin-top: 1.6em; }
+.nt-corpo h2 { font-size: 1.35em; } .nt-corpo h3 { font-size: 1.18em; } .nt-corpo h4 { font-size: 1.05em; }
+.nt-corpo strong { color: #fff; font-weight: 600; }
+.nt-corpo a { color: var(--laranja); text-decoration: underline; text-underline-offset: 3px; }
+.nt-corpo ul, .nt-corpo ol { padding-left: 1.3em; display: grid; gap: 0.45em; }
+.nt-corpo ul { list-style: disc; } .nt-corpo ol { list-style: decimal; }
+.nt-corpo li::marker { color: var(--laranja); }
+.nt-corpo blockquote { border-left: 3px solid var(--laranja); padding: 0.2em 0 0.2em 1.1em; color: #bdbdbd; font-style: italic; }
+.nt-corpo img { display: block; width: 100%; height: auto; border-radius: 18px; }
+.nt-corpo figure { margin: 1.6em 0; }
+.nt-corpo figcaption { font-size: 13px; line-height: 1.5; color: #8a8a8a; margin-top: 8px; }
+.nt-corpo table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 14px; line-height: 1.4; max-width: 100%; }
+.nt-corpo td, .nt-corpo th { border: 1px solid #2c2c2c; padding: 8px 10px; vertical-align: top; }
+.nt-corpo td p, .nt-corpo th p { margin: 0; }
+.nt-licenca { font-size: 13px; line-height: 1.5; color: #8a8a8a !important; }
+.nt-licenca a { color: inherit; text-decoration: underline; }
 .nt-fonte-caixa { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: clamp(22px, 3vw, 36px); border-radius: 24px; border: 1px solid #262626; background: #0b0b0b; }
 .nt-fonte-caixa p { color: #bdbdbd; }
 .nt-endereco { font-size: 12px; color: #6f6f6f !important; word-break: break-all; }
