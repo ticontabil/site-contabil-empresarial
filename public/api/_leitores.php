@@ -39,6 +39,7 @@ if (!defined('LEITORES')) {
       nome TEXT NOT NULL DEFAULT "",
       criado INTEGER NOT NULL,            -- unix
       visto INTEGER,                      -- unix: última vez que entrou com o número
+      confirmado INTEGER,                 -- unix: o dono do número respondeu "Sim" no WhatsApp (só então recebe avisos); NULL = ainda não
       avisos INTEGER NOT NULL DEFAULT 1,  -- 1 = aceitou receber avisos importantes
       aceite TEXT NOT NULL DEFAULT "",    -- texto exato que aceitou (LGPD)
       pagina TEXT NOT NULL DEFAULT "",
