@@ -6,6 +6,6 @@ export const cadastroNoticias = {
   ativo: false,
   /** quantas notícias a pessoa lê livre; na seguinte aparece a janela pedindo o e-mail */
   livres: 1,
-  /** caixinha OPCIONAL de avisos; mesmo texto de LEITORES_ACEITE_AVISOS em _leitores.php (fica gravado, LGPD) */
-  aceiteAvisos: "Quero receber por e-mail avisos importantes da Contábil Empresarial, como mudanças de prazos e de impostos, de vez em quando. Posso sair quando quiser.",
+  /** caixinha OBRIGATÓRIA: a pessoa concorda em receber avisos importantes de vez em quando; mesmo texto de LEITORES_ACEITE_AVISOS em _leitores.php (fica gravado, LGPD) */
+  aceiteAvisos: "Concordo em receber da Contábil Empresarial, de vez em quando, e-mails com avisos importantes, como mudanças de prazos e de impostos. Nada de e-mail todo dia, e posso sair quando quiser.",
 };

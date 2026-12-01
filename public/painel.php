@@ -80,6 +80,20 @@ if (($_GET['baixar'] ?? '') === 'leitores') {
   exit;
 }
 
+// ---------------- prévia do e-mail de aviso (modelo; nada é enviado) ----------------
+if (($_GET['previa'] ?? '') === 'aviso') {
+  $cache = json_decode((string) @file_get_contents(pastaDados() . '/noticias.json'), true);
+  $exemplo = array_slice($cache['itens'] ?? [], 0, 2);
+  header('Content-Type: text/html; charset=utf-8');
+  echo str_replace('{{SAIR}}', '#', htmlAviso(
+    'Exemplo: prazo importante muda em janeiro',
+    "Este é um exemplo de como fica o aviso que mandamos só quando o assunto é importante.
+
+Aqui vai o texto do aviso, em poucas linhas: o que mudou, quem é afetado e até quando é preciso agir.",
+    $exemplo));
+  exit;
+}
+
 // ---------------- dados ----------------
 $dias = in_array((int) ($_GET['dias'] ?? 30), [7, 30, 90, 365], true) ? (int) ($_GET['dias'] ?? 30) : 30;
 $fim = agoraBrasilia();
@@ -208,10 +222,11 @@ table.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 
   <section class="cartao">
     <h2>Leitores cadastrados nas notícias</h2>
     <p class="d"><?= LEITORES_LIGADO ? 'Quem deixou o e-mail para seguir lendo as notícias.' : 'O cadastro ainda está desligado no site.' ?>
-      <?= (int) $lt['t'] ?> cadastro(s), <?= (int) $lt['c'] ?> com e-mail confirmado, <?= (int) $lt['a'] ?> aceitam receber avisos importantes.</p>
+      <?= (int) $lt['t'] ?> cadastro(s), <?= (int) $lt['c'] ?> com e-mail confirmado, <?= (int) $lt['a'] ?> recebem os avisos importantes (os outros saíram pelo link do e-mail).</p>
     <div class="links">
       <a href="/painel?baixar=leitores&amp;so=avisos">Baixar planilha: quem aceita avisos</a>
       <a href="/painel?baixar=leitores">Baixar planilha: todos os cadastros</a>
+      <a href="/painel?previa=aviso" target="_blank">Ver o modelo do e-mail de aviso</a>
     </div>
   </section>
 

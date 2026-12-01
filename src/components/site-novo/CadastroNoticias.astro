@@ -12,8 +12,8 @@ import { cadastroNoticias as cfg } from "../../data/cadastro-noticias";
       <p class="as-apoio">Deixe o seu e-mail uma vez e siga lendo as notícias de tributos, Receita Federal, trabalhista e contabilidade. Já se cadastrou em outro aparelho? É só digitar o mesmo e-mail.</p>
       <label class="as-campo"><span>Seu e-mail</span><input type="email" name="email" required autocomplete="email" inputmode="email" placeholder="voce@empresa.com.br" /></label>
       <label class="as-campo"><span>Seu nome <em>(opcional)</em></span><input type="text" name="nome" autocomplete="name" maxlength="80" /></label>
-      <label class="as-aceite"><input type="checkbox" name="avisos" value="sim" /><span>{cfg.aceiteAvisos} <em>(opcional)</em></span></label>
-      <p class="as-nota">Usamos o seu e-mail só para liberar a leitura e confirmar o cadastro. <a href="/privacidade" target="_blank">Política de Privacidade</a>.</p>
+      <label class="as-aceite"><input type="checkbox" name="avisos" value="sim" required /><span>{cfg.aceiteAvisos}</span></label>
+      <p class="as-nota">Usamos o seu e-mail para liberar a leitura e, só quando o assunto for importante, mandar um aviso. <a href="/privacidade" target="_blank">Política de Privacidade</a>.</p>
       <input type="text" name="site" tabindex="-1" autocomplete="off" class="as-robo" aria-hidden="true" />
       <p class="as-erro" data-as-erro role="alert" hidden></p>
       <button type="submit" class="sn-btn sn-btn-cheio">Quero continuar lendo <span aria-hidden="true">→</span></button>
@@ -101,8 +101,11 @@ import { cadastroNoticias as cfg } from "../../data/cadastro-noticias";
     e.preventDefault();
     erro.hidden = true;
     const email = form.querySelector<HTMLInputElement>("input[name=email]")!;
+    const aceite = form.querySelector<HTMLInputElement>("input[name=avisos]")!;
     email.closest("label")!.classList.toggle("erro", !email.checkValidity());
+    aceite.closest("label")!.classList.toggle("erro", !aceite.checked);
     if (!email.checkValidity()) return mostrarErro("Confira o e-mail: parece que falta alguma coisa.");
+    if (!aceite.checked) return mostrarErro("Marque a caixinha para continuar.");
     const botao = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
     botao.disabled = true;
     let ok = previa; // na prévia não envia nada: só mostra como fica

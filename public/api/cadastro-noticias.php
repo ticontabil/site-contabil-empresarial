@@ -57,6 +57,7 @@ $nome = mb_substr(trim((string) preg_replace('/[\x00-\x1F\x7F]+/u', ' ', (string
 $avisos = ($_POST['avisos'] ?? '') === 'sim';
 $pagina = mb_substr((string) ($_POST['pagina'] ?? ''), 0, 200);
 if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 160) falhar('Confira o e-mail: parece que falta alguma coisa.');
+if (!$avisos) falhar('Marque a caixinha para continuar.');
 
 $db = bancoLeitores();
 $q = $db->prepare('SELECT id, avisos FROM leitores WHERE email = ?'); $q->execute([$email]);
@@ -85,8 +86,8 @@ $link = LEITORES_SITE . '/api/cadastro-noticias.php?confirmar=' . $token;
 $ola = $nome !== '' ? 'Olá, ' . explode(' ', $nome)[0] . '!' : 'Olá!';
 $corpo = "$ola\r\n\r\nObrigado por se cadastrar nas notícias da Contábil Empresarial.\r\n"
   . "Confirme o seu e-mail neste link:\r\n\r\n$link\r\n\r\n"
-  . ($avisos ? "Você pediu para receber avisos importantes de vez em quando. Para sair: " . LEITORES_SITE . "/api/cadastro-noticias.php?sair=$token\r\n\r\n"
-             : "Não vamos mandar outros e-mails para você.\r\n\r\n")
+  . "De vez em quando, só quando o assunto for importante (como mudanças de prazos e de impostos), mandamos um aviso por e-mail. Nada de e-mail todo dia.\r\n"
+  . "Se não quiser receber esses avisos: " . LEITORES_SITE . "/api/cadastro-noticias.php?sair=$token\r\n\r\n"
   . "Se não foi você que fez o cadastro, é só ignorar este e-mail.\r\n\r\nContábil Empresarial · Contabilidade desde 1984\r\n";
 $cab = [
   'From: =?UTF-8?B?' . base64_encode('Contábil Empresarial') . '?= <' . LEITORES_REMETENTE . '>',
