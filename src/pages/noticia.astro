@@ -1,9 +1,9 @@
 ---
 // /novo/noticia?id=… — uma notícia no design do site novo: resumo publicado pela fonte e botão para a matéria original.
 import SiteNovo from "../layouts/SiteNovo.astro";
-import Footer from "../components/Footer.astro";
+import RodapeNovo from "../components/site-novo/RodapeNovo.astro";
 import CadastroNoticias from "../components/site-novo/CadastroNoticias.astro";
-import { whatsapp, rodape } from "../data/site";
+import { whatsapp } from "../data/site";
 ---
 <SiteNovo titulo="Notícia · Contábil Empresarial" descricao="Resumo da notícia e link para a matéria original.">
   <a id="sn-marca" class="sn-marca-link" href="/" aria-label="Voltar ao site">
@@ -41,11 +41,12 @@ import { whatsapp, rodape } from "../data/site";
     </article>
     <p class="nt-vazio" data-erro hidden>Não encontramos essa notícia. Ela pode ter saído da lista. <a href="/noticias">Ver as notícias mais recentes</a>.</p>
   </main>
-  <div class="nt-rodape"><Footer slogan={rodape.sloganNovo} novo /></div>
+  <RodapeNovo />
   <CadastroNoticias />
 </SiteNovo>
 
 <script>
+  import "../scripts/rodape-novo";
   import "../scripts/site";
   import "../scripts/tela-cheia-toque";
   import { fotoNoticia, quando, esc } from "../scripts/noticias-novo";

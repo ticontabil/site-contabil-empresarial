@@ -202,3 +202,8 @@
 .sn-branco .vg-feito p { color: #4a4a4a; }
 .sn-branco .vg-feito p strong { color: var(--tinta); }
 .sn-branco .vg-tags span { color: #3a3a3a; }
+
+/* rodapé com a luminária: continua escuro na versão branca (texto e botão claros; a borda de baixo escurece quando ele aparece) */
+.sn-branco .sn-contato { color: #fff; }
+.sn-branco .sn-contato .ct-botao { color: #fff; }
+.sn-branco:has(.sn-contato.entrou) .sn-borda.base { --borda-cor: 7, 6, 5; }

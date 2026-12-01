@@ -3,8 +3,8 @@
 // Mesmo conteúdo de /noticias: título + resumo publicados pela fonte e link para a matéria original.
 // Notícia sem foto fica só com texto (sem capa "vazia"); com foto (fontes oficiais), mostra a foto com crédito.
 import SiteNovo from "../layouts/SiteNovo.astro";
-import Footer from "../components/Footer.astro";
-import { whatsapp, rodape } from "../data/site";
+import RodapeNovo from "../components/site-novo/RodapeNovo.astro";
+import { whatsapp } from "../data/site";
 ---
 <SiteNovo titulo="Notícias · Contábil Empresarial" descricao="Notícias de contabilidade e impostos, de fontes oficiais e confiáveis.">
   <a id="sn-marca" class="sn-marca-link" href="/" aria-label="Voltar ao site">
@@ -50,10 +50,11 @@ import { whatsapp, rodape } from "../data/site";
     </aside>
     <p class="nt-aviso">As notícias são de responsabilidade das fontes citadas. A Contábil Empresarial mostra o título e o resumo publicados por elas, com o link para a matéria original.</p>
   </main>
-  <div class="nt-rodape"><Footer slogan={rodape.sloganNovo} novo /></div>
+  <RodapeNovo />
 </SiteNovo>
 
 <script>
+  import "../scripts/rodape-novo";
   import "../scripts/site";
   import "../scripts/tela-cheia-toque";
   import { fotoNoticia, quando, esc } from "../scripts/noticias-novo";
