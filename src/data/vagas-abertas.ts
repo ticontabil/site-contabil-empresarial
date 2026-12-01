@@ -17,6 +17,7 @@ export type VagaAberta = {
   perfil?: string[];
   oferecemos: string[];
   papel: string;
+  pj?: boolean; // contrato como Pessoa Jurídica (no Google: CONTRACTOR em vez de FULL_TIME)
 };
 
 export const EMAIL_VAGAS = "vagas@contabilempresarial.com.br";
@@ -70,5 +71,33 @@ export const vagasAbertas: VagaAberta[] = [
     ],
     oferecemos: ["Salário fixo", "Benefícios"],
     papel: "Manter tudo no lugar para que nossas equipes encontrem o que precisam, na hora certa. Quer fazer parte?",
+  },
+  {
+    ativa: true,
+    slug: "consultor-comercial-goiania",
+    titulo: "Consultor Comercial",
+    area: "Vendas e Relacionamento com Clientes, Prospecção e Novos Negócios",
+    local: "Goiânia - GO",
+    cidade: "Goiânia",
+    estado: "GO",
+    publicada: "2026-12-01",
+    cartaz: "vagas/consultor-comercial-goiania.jpg", // cartaz "Estamos Contratando" (PJ), enviado pelo Hiago em 01/12/2026
+    pj: true,
+    responsabilidades: [
+      "Prospectar novos clientes para os serviços contábeis",
+      "Realizar contatos por telefone, WhatsApp, e-mail e visitas comerciais",
+      "Identificar oportunidades de negócio e apresentar as soluções da empresa",
+      "Elaborar propostas comerciais e acompanhar as negociações",
+      "Manter o relacionamento e o acompanhamento dos leads até o fechamento do contrato",
+    ],
+    perfil: [
+      "Experiência na área comercial, vendas ou atendimento",
+      "Boa comunicação e habilidade de negociação",
+      "Proatividade e foco em resultados",
+      "Meio de transporte próprio",
+      "Diferencial: experiência comercial em bancos, cooperativas ou consórcios",
+    ],
+    oferecemos: ["Contrato como Pessoa Jurídica (PJ)", "Remuneração a combinar"],
+    papel: "Levar as soluções da Contábil Empresarial a novas empresas em Goiânia e acompanhar cada negociação até o fechamento. Quer fazer parte?",
   },
 ];

@@ -23,7 +23,7 @@ const vagaGoogle = {
   }<p><strong>Oferecemos:</strong> ${vaga.oferecemos.join(", ")}.</p><p>${vaga.papel}</p>`,
   datePosted: vaga.publicada,
   validThrough: validade,
-  employmentType: "FULL_TIME",
+  employmentType: vaga.pj ? "CONTRACTOR" : "FULL_TIME",
   directApply: true,
   hiringOrganization: { "@type": "Organization", name: "Contábil Empresarial", sameAs: "https://contabilempresarial.com.br", logo: "https://contabilempresarial.com.br/logo.png" },
   jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: vaga.cidade, addressRegion: vaga.estado, addressCountry: "BR" } },
@@ -50,7 +50,7 @@ const vagaGoogle = {
           <p class="sn-rotulo">(VAGA ABERTA)</p>
           <h1 class="sn-titulo"><span class="leve">Vaga para</span> <strong>{vaga.titulo}.</strong></h1>
           <p class="sn-apoio">{vaga.area}.</p>
-          <p class="vg-tags"><span><Icone nome="mapa" tamanho={15} /> {vaga.local}</span><span><Icone nome="relogio" tamanho={15} /> Tempo integral</span></p>
+          <p class="vg-tags"><span><Icone nome="mapa" tamanho={15} /> {vaga.local}</span><span><Icone nome="relogio" tamanho={15} /> {vaga.pj ? "Pessoa Jurídica (PJ)" : "Tempo integral"}</span></p>
           <a class="sn-btn sn-btn-cheio vg-ir" href="#candidatura">Candidatar-se <span aria-hidden="true">↓</span></a>
         </header>
         <article class="tc-vaga vg-detalhe" aria-label="Sobre a vaga">
