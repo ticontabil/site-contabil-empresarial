@@ -8,7 +8,7 @@
  * Modelo do e-mail de aviso: htmlAviso() abaixo; prévia em /painel?previa=aviso.
  * Quem já se cadastrou e abre o site em outro navegador ou aparelho só digita o mesmo e-mail:
  * é reconhecido na hora, sem novo e-mail de confirmação.
- * PRONTO, MAS DESLIGADO: LEITORES_LIGADO = false aqui e ativo: false em src/data/cadastro-noticias.ts.
+ * LIGADO em 01/12/2026 (pelo WhatsApp), só coletando os números. Para desligar: LEITORES_LIGADO = false aqui e ativo: false em src/data/cadastro-noticias.ts.
  */
 declare(strict_types=1);
 require_once __DIR__ . '/_comum.php';
@@ -16,7 +16,7 @@ require_once __DIR__ . '/_comum.php';
 if (!defined('LEITORES')) {
   define('LEITORES', 1);
 
-  define('LEITORES_LIGADO', false);     // muda para true só quando a empresa decidir começar
+  define('LEITORES_LIGADO', true);      // ligado em 01/12/2026: só coletar os números (avisos virão depois, pela API do WhatsApp)
   define('LEITORES_SITE', 'https://contabilempresarial.com.br');
   define('LEITORES_WHATSAPP', 'https://wa.me/556434316397');
   // caixa que manda os e-mails (confirmação e avisos): CRIAR no cPanel antes de ligar
