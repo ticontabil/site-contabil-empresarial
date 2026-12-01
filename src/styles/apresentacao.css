@@ -1192,3 +1192,17 @@ html.estatico body { touch-action: pan-x pan-y; }
 .palco-estreito .departamentos .lista-dep li .nome { font-size: 46px; }
 .estatico .departamentos .lista-dep { display: flex; }
 .estatico .departamentos .lista-dep li { opacity: 1; transform: none; filter: none; }
+
+/* Departamentos (01/12/2026): o texto fica POR CIMA dos cartões que giram.
+   Atrás do texto, uma camada de desfoque que começa suave à esquerda: o cartão que chega vai sumindo sem atrapalhar a leitura. */
+.departamentos .lista-dep { position: relative; z-index: 2; }
+.departamentos .lista-dep::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  top: -80px; bottom: -80px; left: -180px; right: 0;
+  background: linear-gradient(90deg, rgba(242, 242, 242, 0) 0%, rgba(242, 242, 242, 0.72) 180px, rgba(242, 242, 242, 0.88) 100%);
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 180px), linear-gradient(180deg, transparent 0, #000 80px, #000 calc(100% - 80px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 180px), linear-gradient(180deg, transparent 0, #000 80px, #000 calc(100% - 80px), transparent 100%);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+.estatico .departamentos .lista-dep::before { display: none; }
