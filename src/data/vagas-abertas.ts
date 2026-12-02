@@ -24,7 +24,7 @@ export const EMAIL_VAGAS = "vagas@contabilempresarial.com.br";
 
 export const vagasAbertas: VagaAberta[] = [
   {
-    ativa: true,
+    ativa: false, // retirada em 02/12/2026: o cartaz estava errado; vai entrar outra vaga no lugar
     slug: "social-midia-junior",
     titulo: "Social Mídia Júnior",
     area: "Captação de Conteúdo Digital, Marketing e Comunicação",
