@@ -73,6 +73,7 @@ const vagaGoogle = {
           <label>E-mail *<input name="email" type="email" autocomplete="email" maxlength="160" placeholder="voce@email.com" required /></label>
           <label>WhatsApp *<input name="telefone" type="tel" autocomplete="tel" maxlength="30" placeholder="(64) 9 9999-9999" required /></label>
           <label>Cidade *<input name="cidade" autocomplete="address-level2" maxlength="80" placeholder="Ex.: Itumbiara - GO" required /></label>
+          {vaga.portfolio && <label><span>Link do portfólio <span class="vg-opcional">(se tiver)</span></span><input name="portfolio" type="text" inputmode="url" autocomplete="url" maxlength="300" placeholder="Instagram, YouTube, Drive, Behance…" /></label>}
           <label class="tc-arquivo">
             <input type="file" name="cv" accept="application/pdf,.pdf" required />
             <span class="tc-arquivo-botao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5" /></svg><span data-cv-nome>Anexar currículo em PDF *</span></span>

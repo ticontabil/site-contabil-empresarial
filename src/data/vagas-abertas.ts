@@ -18,6 +18,7 @@ export type VagaAberta = {
   oferecemos: string[];
   papel: string;
   pj?: boolean; // contrato como Pessoa Jurídica (no Google: CONTRACTOR em vez de FULL_TIME)
+  portfolio?: boolean; // o formulário ganha um campo (opcional) para o link do portfólio
 };
 
 export const EMAIL_VAGAS = "vagas@contabilempresarial.com.br";
@@ -98,5 +99,31 @@ export const vagasAbertas: VagaAberta[] = [
     ],
     oferecemos: ["Modalidade Pessoa Jurídica", "Salário a combinar"],
     papel: "Levar a nossa tradição até novos clientes e fechar parcerias que geram resultado. Quer fazer parte?",
+  },
+  {
+    ativa: true,
+    slug: "video-maker-junior",
+    titulo: "Vídeo Maker Júnior",
+    area: "Captação e Criação de Conteúdo, Marketing e Comunicação",
+    local: "Itumbiara - GO",
+    cidade: "Itumbiara",
+    estado: "GO",
+    publicada: "2026-12-02",
+    cartaz: "vagas/video-maker-junior.jpg", // enviado pelo Hiago em 02/12/2026 (no lugar da vaga de Social Mídia)
+    portfolio: true,
+    responsabilidades: [
+      "Fotografar e filmar a rotina da empresa",
+      "Criar textos e legendas para as redes sociais",
+      "Gerenciar e postar no Instagram (Feed, Reels e Stories)",
+      "Fazer edições simples de fotos e vídeos",
+      "Sugerir ideias de conteúdo",
+    ],
+    perfil: [
+      "Saber gravar vídeos e tirar boas fotos",
+      "Saber escrever e criar textos para redes sociais",
+      "Ter noção de gestão de redes sociais",
+    ],
+    oferecemos: ["Salário: 1 salário mínimo", "Salário fixo", "Benefícios"],
+    papel: "Mostrar quem somos por trás das câmeras e fortalecer nossa marca. Envie seu currículo com o link do seu portfólio. Quer fazer parte?",
   },
 ];

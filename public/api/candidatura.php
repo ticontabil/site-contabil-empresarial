@@ -32,7 +32,7 @@ const PARA = 'vagas@contabilempresarial.com.br';
 const MAX_PDF = 5 * 1024 * 1024;
 // slug => título (mesmas vagas de src/data/vagas-abertas.ts; vaga encerrada sai daqui também)
 const VAGAS = [
-  'social-midia-junior' => 'Social Mídia Júnior',
+  'video-maker-junior' => 'Vídeo Maker Júnior',
   'auxiliar-administrativo' => 'Auxiliar Administrativo',
   'auxiliar-de-arquivo' => 'Auxiliar Administrativo', // nome antigo da mesma vaga (formulários abertos antes da troca)
 ];
@@ -69,6 +69,12 @@ if (mb_strlen($nome) < 3 || $cidade === '') falhar('Preencha nome e cidade.');
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) falhar('Confira o seu e-mail.');
 if (strlen(preg_replace('/\D/', '', $telefone) ?? '') < 10) falhar('Confira o seu WhatsApp com DDD.');
 if (($_POST['aceite'] ?? '') !== '1') falhar('Marque a autorização para enviarmos sua candidatura.');
+// link do portfólio (opcional; só a vaga de Vídeo Maker pede): endereço da internet, com https:// se a pessoa não pôs
+$portfolio = texto('portfolio', 300);
+if ($portfolio !== '') {
+  if (!preg_match('#^https?://#i', $portfolio)) $portfolio = 'https://' . $portfolio;
+  if (!filter_var($portfolio, FILTER_VALIDATE_URL) || !preg_match('#^https?://[^\s/]+\.[^\s/]+#i', $portfolio)) falhar('Confira o link do portfólio (ex.: instagram.com/seuperfil).');
+}
 
 // currículo: PDF de verdade (assinatura %PDF e tipo detectado), até 5 MB
 $arq = $_FILES['cv'] ?? null;
@@ -87,6 +93,9 @@ $db->exec('CREATE TABLE IF NOT EXISTS candidaturas (
   ts INTEGER NOT NULL, vaga TEXT NOT NULL, nome TEXT NOT NULL, email TEXT NOT NULL, telefone TEXT NOT NULL, cidade TEXT NOT NULL,
   arquivo TEXT NOT NULL, origem TEXT NOT NULL, email_enviado INTEGER NOT NULL DEFAULT 0
 )');
+// coluna do portfólio (02/12/2026) em bancos criados antes
+$cols = array_column($db->query('PRAGMA table_info(candidaturas)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+if (!in_array('portfolio', $cols, true)) $db->exec('ALTER TABLE candidaturas ADD COLUMN portfolio TEXT NOT NULL DEFAULT ""');
 $quem = hash_hmac('sha256', (string) ($_SERVER['REMOTE_ADDR'] ?? ''), salServidor());
 $q = $db->prepare('SELECT COUNT(*) FROM candidaturas WHERE origem = ? AND ts > ?');
 $q->execute([$quem, time() - 3600]);
@@ -102,14 +111,16 @@ $base = trim(preg_replace('/[^a-z0-9]+/', '-', $semAcento) ?? '', '-') ?: 'candi
 $arquivo = date('Ymd-His') . '-' . $slug . '-' . trim($base, '-') . '-' . bin2hex(random_bytes(4)) . '.pdf';
 if (!move_uploaded_file($arq['tmp_name'], $pasta . '/' . $arquivo)) falhar('Não conseguimos salvar o arquivo. Tente de novo.', 500);
 
-$ins = $db->prepare('INSERT INTO candidaturas (ts, vaga, nome, email, telefone, cidade, arquivo, origem) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
-$ins->execute([time(), $slug, $nome, $email, $telefone, $cidade, date('Y-m') . '/' . $arquivo, $quem]);
+$ins = $db->prepare('INSERT INTO candidaturas (ts, vaga, nome, email, telefone, cidade, arquivo, origem, portfolio) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
+$ins->execute([time(), $slug, $nome, $email, $telefone, $cidade, date('Y-m') . '/' . $arquivo, $quem, $portfolio]);
 $id = (int) $db->lastInsertId();
 
 // e-mail para o RH com o PDF anexado
 $quando = (new DateTime('now', new DateTimeZone('America/Sao_Paulo')))->format('d/m/Y H:i');
 $corpo = "Nova candidatura pelo site\n\n"
-  . "Vaga: $vaga\nNome: $nome\nE-mail: $email\nWhatsApp: $telefone\nCidade: $cidade\nRecebida em: $quando\n\n"
+  . "Vaga: $vaga\nNome: $nome\nE-mail: $email\nWhatsApp: $telefone\nCidade: $cidade\n"
+  . ($portfolio !== '' ? "Portfólio: $portfolio\n" : '')
+  . "Recebida em: $quando\n\n"
   . "O currículo está em anexo. A pessoa autorizou o uso dos dados neste processo seletivo.\n"
   . "Responda este e-mail para falar direto com ela.\n";
 $limite = 'ce-' . bin2hex(random_bytes(12));

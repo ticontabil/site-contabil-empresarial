@@ -871,6 +871,7 @@ body.sn { background: #000; color: #fff; font-family: var(--fonte); -webkit-font
 .tc-form input::placeholder { color: #5e5e5e; }
 .tc-form input:focus, .tc-form select:focus { border-color: var(--laranja); }
 .tc-form label.erro { color: #ff8a5c; }
+.tc-form .vg-opcional { text-transform: none; letter-spacing: 0; font-weight: 400; opacity: 0.8; }
 .tc-form label.erro input, .tc-form label.erro select { border-color: #ff5a1f; }
 .tc-arquivo input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .tc-arquivo-botao { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 18px; border-radius: 16px; border: 1px dashed #3a3a3a; color: #cfcfcf;
