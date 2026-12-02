@@ -7,8 +7,9 @@
 
 /** Página de abertura, antes da apresentação. */
 export const abertura = {
-  saudacao: "Seja bem-vinda,",
-  nome: "Tathiana",
+  // nome e tratamento vêm de /apresentacao/integracao-configurar (salvos no aparelho); sem nome, fica assim:
+  saudacao: "Seja bem-vindo",
+  nome: "ao time",
   rotulo: "(INTEGRAÇÃO DE NOVOS COLABORADORES)",
   botao: "Iniciar apresentação",
   dica: "Use as setas do teclado para passar as telas",

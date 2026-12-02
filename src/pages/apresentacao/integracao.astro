@@ -43,6 +43,7 @@ const lista = telasIntegracao();
       </button>
       <div id="marca-menu">
         <button type="button" class="marca-opcao" data-ir-inicio aria-label="Voltar ao início da apresentação"><Icone nome="inicio" tamanho={30} /></button>
+        <a class="marca-opcao" href="/apresentacao/integracao-configurar" aria-label="Configurar a integração (nome de quem chega)"><Icone nome="ajustes" tamanho={30} /></a>
       </div>
     </div>
     <div id="progresso" aria-hidden="true">
@@ -57,9 +58,10 @@ const lista = telasIntegracao();
   <div id="inicio" role="dialog" aria-modal="true" aria-labelledby="inicio-titulo">
     <div class="in-luz" aria-hidden="true"></div>
     <img class="in-logo" src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229" />
+    <a class="in-config" href="/apresentacao/integracao-configurar"><Icone nome="ajustes" tamanho={20} /><span>Configurar</span></a>
     <div class="in-centro">
       <p class="in-rotulo">{abertura.rotulo}</p>
-      <h1 id="inicio-titulo" class="in-titulo"><span class="leve">{abertura.saudacao}</span> <strong>{abertura.nome}.</strong></h1>
+      <h1 id="inicio-titulo" class="in-titulo"><span class="leve" data-saudacao>{abertura.saudacao}</span> <strong data-nome>{abertura.nome}.</strong></h1>
       <button type="button" class="in-botao" data-iniciar autofocus>{abertura.botao} <span aria-hidden="true">→</span></button>
       <p class="in-dica"><span class="in-tecla" aria-hidden="true">←</span><span class="in-tecla" aria-hidden="true">→</span>{abertura.dica}</p>
     </div>

@@ -1,0 +1,97 @@
+---
+// /apresentacao/integracao-configurar — a Tathiana coloca o nome de quem está chegando antes de apresentar.
+// A tela de abertura passa a dizer "Seja bem-vinda, Fulana." e a capa também usa o nome.
+// Salvo só neste aparelho (localStorage); nada vai para o servidor. Aberta pela engrenagem do menu da logo
+// e pelo atalho na tela de abertura.
+import Apresentacao from "../../layouts/Apresentacao.astro";
+import Icone from "../../components/apresentacao/Icone.astro";
+---
+<Apresentacao titulo="Configurar integração · Contábil Empresarial">
+  <style is:global>
+    html, body { overflow: auto; height: auto; min-height: 100%; background: #0a0a0a; }
+    .ic { max-width: 900px; margin: 0 auto; padding: 40px 24px 80px; }
+    .ic-topo { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .ic-topo img { height: 52px; width: auto; }
+    .ic-voltar { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; background: #1a1a1a; color: #fff; border: 1px solid #2a2a2a; }
+    .ic-rotulo { margin-top: 40px; font-size: 14px; font-weight: 600; letter-spacing: 0.22em; color: #9a9a9a; }
+    .ic h1 { font-size: clamp(30px, 5vw, 44px); font-weight: 700; letter-spacing: -0.02em; margin-top: 10px; }
+    .ic .sub { color: #a0a0a0; font-size: 17px; line-height: 1.5; margin-top: 10px; max-width: 640px; }
+    .ic form { margin-top: 34px; display: grid; gap: 24px; }
+    .ic label, .ic legend { display: flex; flex-direction: column; gap: 10px; font-size: 13px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #9a9a9a; }
+    .ic fieldset { border: 0; }
+    .ic input[type="text"] { font: 500 26px/1.3 var(--fonte); color: #fff; background: #151515; border: 1.5px solid #2c2c2c; border-radius: 16px; padding: 18px 20px; outline: none; transition: border-color 0.2s; width: 100%; letter-spacing: 0; text-transform: none; }
+    .ic input[type="text"]:focus { border-color: #fb5d02; }
+    .ic-opcoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+    .ic-opcoes label { flex-direction: row; align-items: center; gap: 0; letter-spacing: 0; text-transform: none; }
+    .ic-opcoes input { position: absolute; opacity: 0; pointer-events: none; }
+    .ic-opcoes span { display: inline-flex; padding: 16px 26px; border-radius: 999px; border: 1.5px solid #2c2c2c; background: #151515; color: #c7c7c7; font-size: 19px; font-weight: 600; cursor: pointer; transition: background 0.2s, border-color 0.2s, color 0.2s; }
+    .ic-opcoes input:checked + span { background: #fb5d02; border-color: #fb5d02; color: #fff; }
+    .ic-opcoes input:focus-visible + span { outline: 2px solid #fff; outline-offset: 3px; }
+    .ic-previa { border-radius: 24px; padding: clamp(28px, 5vw, 48px); background: radial-gradient(circle at 50% 120%, rgba(251, 93, 2, 0.3), transparent 60%), #0d0d0d; border: 1px solid #262626; text-align: center; }
+    .ic-previa p { font-size: 12px; font-weight: 600; letter-spacing: 0.24em; color: #8a8a8a; }
+    .ic-previa h2 { margin-top: 14px; font-size: clamp(32px, 6vw, 60px); line-height: 1.05; letter-spacing: -0.04em; font-weight: 200; }
+    .ic-previa h2 strong { display: block; font-weight: 700; color: #fb5d02; }
+    .ic-acoes { display: flex; flex-wrap: wrap; gap: 14px; }
+    .ic .botao { display: inline-flex; align-items: center; gap: 12px; padding: 18px 28px; border-radius: 999px; font-size: 18px; font-weight: 700; background: #1c1c1c; color: #fff; border: 1px solid #2c2c2c; text-decoration: none; cursor: pointer; }
+    .ic .botao.principal { background: #fb5d02; border-color: #fb5d02; }
+    .ic .botao.leve { background: transparent; color: #a0a0a0; }
+    .ic .nota { margin-top: 30px; font-size: 14px; color: #6e6e6e; line-height: 1.5; }
+  </style>
+  <main class="ic">
+    <div class="ic-topo">
+      <img src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229" />
+      <a class="ic-voltar" href="/apresentacao/integracao" aria-label="Voltar para a apresentação"><Icone nome="inicio" tamanho={26} /></a>
+    </div>
+    <p class="ic-rotulo">(INTEGRAÇÃO DE NOVOS COLABORADORES)</p>
+    <h1>Quem vamos receber hoje?</h1>
+    <p class="sub">O nome aparece na tela de abertura e na capa da apresentação. Fica salvo neste computador até você trocar.</p>
+
+    <form data-form>
+      <label>Nome da pessoa
+        <input type="text" name="nome" maxlength="40" autocomplete="off" placeholder="Ex.: Maria Clara" />
+      </label>
+      <fieldset>
+        <legend>Tratamento</legend>
+        <div class="ic-opcoes">
+          <label><input type="radio" name="tratamento" value="a" /><span>Seja bem-vinda</span></label>
+          <label><input type="radio" name="tratamento" value="o" checked /><span>Seja bem-vindo</span></label>
+        </div>
+      </fieldset>
+      <div class="ic-previa" aria-live="polite">
+        <p>COMO VAI APARECER</p>
+        <h2><span data-previa-saudacao>Seja bem-vindo</span> <strong data-previa-nome>ao time.</strong></h2>
+      </div>
+      <div class="ic-acoes">
+        <button type="submit" class="botao principal">Salvar e abrir a apresentação <span aria-hidden="true">→</span></button>
+        <button type="button" class="botao leve" data-limpar>Limpar nome</button>
+      </div>
+    </form>
+    <p class="nota">Sem nome, a abertura mostra "Seja bem-vindo ao time."</p>
+  </main>
+  <script>
+    import { lerPessoa, salvarPessoa, bemVindo, type Pessoa } from "../../scripts/apresentacao/pessoa.ts";
+    const form = document.querySelector<HTMLFormElement>("[data-form]")!;
+    const campoNome = form.elements.namedItem("nome") as HTMLInputElement;
+    const atual = lerPessoa();
+    campoNome.value = atual.nome;
+    form.querySelector<HTMLInputElement>(`input[name=tratamento][value="${atual.tratamento}"]`)!.checked = true;
+    const ler = (): Pessoa => ({
+      nome: campoNome.value.trim().replace(/\s+/g, " ").slice(0, 40),
+      tratamento: (form.querySelector<HTMLInputElement>("input[name=tratamento]:checked")?.value === "a" ? "a" : "o"),
+    });
+    const previa = () => {
+      const p = ler();
+      document.querySelector("[data-previa-saudacao]")!.textContent = `Seja ${bemVindo(p)}${p.nome ? "," : ""}`;
+      document.querySelector("[data-previa-nome]")!.textContent = p.nome ? `${p.nome}.` : "ao time.";
+    };
+    form.addEventListener("input", previa);
+    previa();
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      salvarPessoa(ler());
+      location.href = "/apresentacao/integracao";
+    });
+    form.querySelector("[data-limpar]")!.addEventListener("click", () => { campoNome.value = ""; salvarPessoa(ler()); previa(); campoNome.focus(); });
+    campoNome.focus();
+  </script>
+</Apresentacao>
