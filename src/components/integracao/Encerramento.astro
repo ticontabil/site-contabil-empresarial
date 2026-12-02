@@ -1,0 +1,18 @@
+---
+// Encerramento: agradecimento sobre a foto da equipe.
+import Tela from "../apresentacao/Tela.astro";
+import Titulo from "../apresentacao/Titulo.astro";
+import Foto from "../apresentacao/Foto.astro";
+import { encerramento as t } from "../../data/integracao.ts";
+import type { TelaAtiva } from "../../lib/apresentacao-telas.ts";
+const { info } = Astro.props as { info: TelaAtiva };
+---
+<Tela info={info}>
+  <div class="en-foto" aria-hidden="true"><Foto arquivo={t.foto.arquivo} descricao={t.foto.descricao} larguras={[960, 1920]} tamanho="100vw" /></div>
+  <div class="en-texto">
+    <p class="rotulo entra">{t.rotulo}</p>
+    <Titulo t={t.titulo} class="entra d2" />
+    {t.textos.map((p, i) => <p class:list={["apoio entra", i ? "d4" : "d3"]}>{p}</p>)}
+  </div>
+  <blockquote class="en-frase entra d5">“{t.frase}”</blockquote>
+</Tela>

@@ -1,0 +1,23 @@
+---
+// Convênios: os parceiros com desconto em folha.
+import Tela from "../apresentacao/Tela.astro";
+import Titulo from "../apresentacao/Titulo.astro";
+import Foto from "../apresentacao/Foto.astro";
+import { convenios as t } from "../../data/integracao.ts";
+import type { TelaAtiva } from "../../lib/apresentacao-telas.ts";
+const { info } = Astro.props as { info: TelaAtiva };
+---
+<Tela info={info}>
+  <div class="cv-texto">
+    <p class="rotulo entra">{t.rotulo}</p>
+    <Titulo t={t.titulo} class="entra d2" />
+    <p class="apoio entra d3">{t.apoio}</p>
+  </div>
+  <ul class="cv-logos">
+    {t.parceiros.map((p, i) => (
+      <li style={`--i:${i}`} title={p.nome}>
+        <Foto arquivo={`convenios/${p.logo}`} descricao={p.nome} alt={p.nome} larguras={[200, 400]} tamanho="200px" />
+      </li>
+    ))}
+  </ul>
+</Tela>

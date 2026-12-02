@@ -15,7 +15,7 @@ const palco = document.getElementById("palco") as HTMLElement;
 // Telas que o Pedro desligou na configuração saem antes de tudo (numeração, progresso e PDF se ajustam).
 // Se ele desligou todas por engano, mostra todas.
 {
-  const ocultas = lerOcultas();
+  const ocultas = lerOcultas(palco.dataset.telasOcultas);
   const todas = [...document.querySelectorAll<HTMLElement>("#palco > .tela")];
   if (todas.some((t) => !ocultas.has(t.dataset.chave || ""))) todas.forEach((t) => ocultas.has(t.dataset.chave || "") && t.remove());
 }
@@ -59,7 +59,7 @@ canal?.addEventListener("message", (e) => {
   // o Pedro mudou as telas na configuração: recarrega já com a nova seleção
   if (m?.tipo === "telas") location.reload();
 });
-addEventListener("storage", (e) => e.key === CHAVE_TELAS && location.reload());
+addEventListener("storage", (e) => e.key === (palco.dataset.telasOcultas || CHAVE_TELAS) && location.reload());
 // iframes do modo apresentador recebem a posição por postMessage
 if (embutido) {
   addEventListener("message", (e) => {
@@ -105,8 +105,9 @@ function ir(novaTela: number, novoPasso = 0, remoto = false) {
 }
 let iniciado = false;
 
-const avancar = () => (passo < passos[tela] ? ir(tela, passo + 1) : tela < total - 1 && ir(tela + 1, 0));
-const voltar = () => (passo > 0 ? ir(tela, passo - 1) : tela > 0 && ir(tela - 1, passos[tela - 1]));
+const travado = () => html.classList.contains("com-inicio"); // página de abertura na frente (integração)
+const avancar = () => travado() ? undefined : (passo < passos[tela] ? ir(tela, passo + 1) : tela < total - 1 && ir(tela + 1, 0));
+const voltar = () => travado() ? undefined : (passo > 0 ? ir(tela, passo - 1) : tela > 0 && ir(tela - 1, passos[tela - 1]));
 
 /** Carrega as imagens da tela atual e das 2 seguintes. */
 function antecipar() {
@@ -137,6 +138,7 @@ function mostrarBuffer() {
 }
 
 function abrirApresentador() {
+  if (palco.dataset.semApresentador !== undefined) return; // a integração do RH não tem modo apresentador
   window.open(`/apresentacao/apresentador${q.get("rascunho") === "1" ? "?rascunho=1" : ""}`, "contabil-apresentador", "popup,width=1440,height=900");
 }
 
@@ -351,7 +353,12 @@ const semPreloader = embutido || html.classList.contains("estatico") || !preload
 function abrirApresentacao() {
   if (!iniciado) ir(embutido ? 0 : lerHash(), 0, false);
 }
-if (semPreloader) {
+const abertura = document.getElementById("inicio");
+if (abertura && html.classList.contains("com-inicio")) {
+  // integração: a primeira tela só entra quando a pessoa clica em "Iniciar apresentação"
+  preloader?.remove();
+  abertura.addEventListener("iniciar", () => setTimeout(abrirApresentacao, 350), { once: true });
+} else if (semPreloader) {
   preloader?.remove();
   abrirApresentacao();
 } else {

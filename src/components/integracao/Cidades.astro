@@ -1,0 +1,26 @@
+---
+// Cidades onde atuamos: as quatro fachadas, a matriz primeiro.
+import Tela from "../apresentacao/Tela.astro";
+import Titulo from "../apresentacao/Titulo.astro";
+import Foto from "../apresentacao/Foto.astro";
+import Icone from "../apresentacao/Icone.astro";
+import { cidades as t } from "../../data/integracao.ts";
+import type { TelaAtiva } from "../../lib/apresentacao-telas.ts";
+const { info } = Astro.props as { info: TelaAtiva };
+---
+<Tela info={info}>
+  <p class="rotulo entra">{t.rotulo}</p>
+  <Titulo t={t.titulo} class="entra d2" />
+  <ul class="ci-lista">
+    {t.lista.map((c, i) => (
+      <li class:list={["ci-cartao entra", `d${i + 2}`, { matriz: c.tipo === "MATRIZ" }]}>
+        <div class="ci-foto"><Foto arquivo={c.foto} descricao={`Unidade de ${c.nome}`} larguras={[480, 960]} tamanho="24vw" /></div>
+        <div class="ci-info">
+          <span class="ci-tipo"><Icone nome="mapa" tamanho={20} />{c.tipo}</span>
+          <b>{c.nome}</b>
+          <span class="ci-uf">{c.uf}</span>
+        </div>
+      </li>
+    ))}
+  </ul>
+</Tela>

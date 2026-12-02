@@ -1,0 +1,23 @@
+---
+// Conduta e convivência: a lista e, no passo 1, a regra de ouro.
+import Tela from "../apresentacao/Tela.astro";
+import Titulo from "../apresentacao/Titulo.astro";
+import { conduta as t } from "../../data/integracao.ts";
+import type { TelaAtiva } from "../../lib/apresentacao-telas.ts";
+const { info } = Astro.props as { info: TelaAtiva };
+---
+<Tela info={info}>
+  <div class="cd-lado">
+    <p class="rotulo entra">{t.rotulo}</p>
+    <Titulo t={t.titulo} class="entra d2" />
+  </div>
+  <ul class="cd-lista">
+    {t.itens.map((it, i) => (
+      <li class="entra" style={`transition-delay:${0.55 + i * 0.1}s`}><span class="cd-ponto" aria-hidden="true"></span>{it}</li>
+    ))}
+  </ul>
+  <div class="cd-ouro" data-passo="1">
+    <p class="rotulo">(A REGRA DE OURO)</p>
+    <p class="cd-frase">{t.regraDeOuro}</p>
+  </div>
+</Tela>

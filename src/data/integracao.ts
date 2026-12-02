@@ -1,0 +1,179 @@
+// ============================================================================
+// Apresentação de integração do RH (/apresentacao/integracao), para cada pessoa admitida.
+// Fonte das telas novas: PDF "Seja muito bem-vindo ao time" do RH (recebido em 02/12/2026).
+// Até Missão/Visão/Valores, as telas são as da apresentação comercial (src/data/apresentacao.ts).
+// Regra: nada inventado. Mudou uma regra, um benefício ou um convênio? Troque aqui.
+// ============================================================================
+
+/** Página de abertura, antes da apresentação. */
+export const abertura = {
+  saudacao: "Seja bem-vinda,",
+  nome: "Tathiana",
+  rotulo: "(INTEGRAÇÃO DE NOVOS COLABORADORES)",
+  botao: "Iniciar apresentação",
+  dica: "Use as setas do teclado para passar as telas",
+};
+
+/** Rótulo do contador da barra de progresso. */
+export const atosRh = {
+  boasVindas: "(BOAS-VINDAS)",
+  diaADia: "(NO DIA A DIA)",
+  beneficios: "(BENEFÍCIOS)",
+  fim: "(OBRIGADO)",
+};
+
+/** Capa (mesmo visual da comercial, com texto de boas-vindas). */
+export const capa = {
+  sobretitulo: "BOAS-VINDAS",
+  titulo: "Seja bem-vindo, agora você faz parte do time e da nossa história",
+  apoio: "Estamos muito felizes que você tenha se juntado a nós.",
+  nomeGigante: "CONTÁBIL EMPRESARIAL",
+};
+
+export const cidades = {
+  rotulo: "(ONDE ATUAMOS)",
+  titulo: "Quatro cidades. Um time só.",
+  lista: [
+    { nome: "Itumbiara", uf: "GO", tipo: "MATRIZ", foto: "fachadas/itumbiara.jpg" },
+    { nome: "Uberlândia", uf: "MG", tipo: "FILIAL", foto: "fachadas/uberlandia.jpg" },
+    { nome: "Goiânia", uf: "GO", tipo: "FILIAL", foto: "fachadas/goiania.jpg" },
+    { nome: "Cachoeira Dourada", uf: "GO", tipo: "FILIAL", foto: "fachadas/cachoeira-dourada.jpg" },
+  ],
+};
+
+/**
+ * Organograma (página 10 do PDF). Fotos em src/assets/apresentacao/gestores (todos assinaram o termo de uso de imagem).
+ * nivel: 0 direção, 1 gerência geral, 2 apoio à gestão (ao lado da gerência), 3 gestores de cada setor.
+ */
+export const organograma = {
+  rotulo: "(ESTRUTURA ORGANIZACIONAL)",
+  titulo: "Quem é quem. Na Contábil.",
+  pessoas: [
+    { nivel: 0, nome: "Olavo Mateus Jr", cargo: "Contador", foto: "gestores/olavo.jpg", enquadrar: "50% 25%" },
+    { nivel: 0, nome: "Josiney Mateus", cargo: "Contador", foto: "gestores/josiney.jpg", enquadrar: "50% 25%" },
+    { nivel: 1, nome: "Márcio Silva", cargo: "Gerente Geral", foto: "gestores/marcio.jpg", enquadrar: "50% 22%", icone: "gestao" },
+    { nivel: 2, nome: "Kênia Mara", cargo: "Gestora de Processos", foto: "gestores/kenia.jpg", enquadrar: "50% 25%", icone: "ajustes" },
+    { nivel: 2, nome: "Tathiana Oliveira", cargo: "Recursos Humanos", foto: "gestores/tathiana.jpg", enquadrar: "50% 25%", icone: "pessoal" },
+    { nivel: 3, nome: "Bruna Miranda", cargo: "Gestora Fiscal", foto: "gestores/bruna.jpg", enquadrar: "50% 24%", icone: "fiscal" },
+    { nivel: 3, nome: "Ana Júlia", cargo: "Gestora Contábil", foto: "gestores/ana-julia.jpg", enquadrar: "35% 24%", icone: "contabil" },
+    { nivel: 3, nome: "Michelly", cargo: "Gestora de Legalização", foto: "gestores/michele.jpg", enquadrar: "50% 30%", icone: "legalizacao" },
+    { nivel: 3, nome: "Naiara", cargo: "Gestora do Depto. Pessoal", foto: "gestores/naiara.jpg", enquadrar: "50% 22%", icone: "pessoal" },
+    { nivel: 3, nome: "Marina", cargo: "Gestora de Atendimento", foto: "gestores/marina.jpg", enquadrar: "55% 34%", icone: "atendimento" },
+    { nivel: 3, nome: "Pedro Vanin", cargo: "Gestor Comercial", foto: "gestores/pedro.jpg", enquadrar: "50% 22%", icone: "comercial" },
+  ],
+  /** Uma legenda por passo (o último passo acende o time inteiro). */
+  legendas: [
+    { titulo: "Direção", texto: "Os sócios Olavo Júnior e Josiney, contadores, estão à frente da Contábil." },
+    { titulo: "Gerência geral", texto: "Abaixo da direção, o Márcio é o gerente geral." },
+    { titulo: "Processos e RH", texto: "Ao lado da gerência: a Kênia, gestora de processos, e a Tathiana, de Recursos Humanos." },
+    { titulo: "Gestores de cada setor", texto: "Cada setor tem o seu gestor: Fiscal, Contábil, Legalização, Departamento Pessoal, Atendimento e Comercial." },
+    { titulo: "O time de gestão", texto: "São essas as pessoas que você vai encontrar no dia a dia." },
+  ],
+};
+
+export const horario = {
+  rotulo: "(PONTUALIDADE)",
+  titulo: "O tempo é valioso. Respeite e registre o ponto corretamente.",
+  itens: [
+    { numero: "08h às 18h", texto: "Horário de trabalho, de segunda a sexta-feira." },
+    { numero: "1h30", texto: "De intervalo para o almoço." },
+    { numero: "15 min", texto: "De intervalo para o lanche da tarde." },
+    { numero: "até 2h", texto: "De horas extras por dia, somente com autorização do gestor." },
+    { numero: "24h", texto: "Prazo para anexar atestados e declarações no sistema de ponto e entregar ao Departamento Pessoal." },
+  ],
+};
+
+export const uniforme = {
+  rotulo: "(APRESENTAÇÃO PESSOAL)",
+  titulo: "Uniforme. É obrigatório.",
+  itens: [
+    { titulo: "Camisa", texto: "Fornecida pela empresa." },
+    { titulo: "Calça preta", texto: "Jeans ou social." },
+    { titulo: "Calçado", texto: "Sapato fechado ou sandália presa ao calcanhar." },
+    { titulo: "Homens", texto: "Barba feita e cabelo curto." },
+    { titulo: "Sábados", texto: "Quando houver expediente, a camisa de uniforme não é obrigatória." },
+  ],
+};
+
+export const regimento = {
+  rotulo: "(REGIMENTO INTERNO)",
+  titulo: "Os nossos mandamentos. Pilares do nosso ambiente de trabalho.",
+  itens: [
+    { titulo: "Tratamento justo", texto: "Respeito aos seus colegas e à hierarquia é fundamental." },
+    { titulo: "Cuidado com o patrimônio", texto: "Zelar pelos materiais, equipamentos e recursos da empresa é responsabilidade de todos." },
+    { titulo: "Uso da internet", texto: "De forma consciente e profissional, sujeito a monitoramento conforme as normas internas e a legislação." },
+    { titulo: "Confidencialidade", texto: "Manter o sigilo das informações internas e dos dados da empresa e dos clientes." },
+    { titulo: "Promoções", texto: "O crescimento profissional é baseado no desempenho, nas competências e nos resultados." },
+    { titulo: "Ética financeira", texto: "É proibido aceitar vantagens ou benefícios indevidos." },
+    { titulo: "Direitos e deveres", texto: "Cumprir a CLT, o contrato de trabalho e as normas internas, respeitando os direitos e deveres de todos." },
+  ],
+};
+
+export const conduta = {
+  rotulo: "(CONDUTA E CONVIVÊNCIA)",
+  titulo: "Como a gente convive. Todos os dias.",
+  itens: [
+    "Comunicação sempre respeitosa, profissional e sem apelidos.",
+    "Evite falar alto.",
+    "Mantenha o seu espaço e as áreas comuns limpos e organizados.",
+    "Traga a sua garrafinha: evite descartáveis.",
+    "Mudou endereço, estado civil ou teve filhos? Informe ao Departamento Pessoal.",
+    "Período de experiência: 45 dias, prorrogável por mais 45.",
+    "Proibido álcool, cigarro e relações amorosas no ambiente de trabalho.",
+  ],
+  regraDeOuro: "Trate os outros como gostaria de ser tratado.",
+};
+
+export const programa5s = {
+  rotulo: "(PROGRAMA 5S)",
+  titulo: "Melhorar sempre. Um senso de cada vez.",
+  apoio: "O Programa 5S visa melhorar continuamente a nossa cultura organizacional.",
+  sensos: [
+    { n: "1S", nome: "Utilização", texto: "Manter no espaço de trabalho somente o necessário." },
+    { n: "2S", nome: "Ordenação", texto: "Organizar o espaço de trabalho de forma eficaz." },
+    { n: "3S", nome: "Limpeza", texto: "Ambiente limpo, mente limpa." },
+    { n: "4S", nome: "Normatização", texto: "Padronização de normas é a chave." },
+    { n: "5S", nome: "Autodisciplina", texto: "Seja proativo e responsável." },
+  ],
+};
+
+export const beneficios = {
+  rotulo: "(BENEFÍCIOS)",
+  titulo: "Cuidar de você. Também faz parte.",
+  nota: "Todos podem ser solicitados após o período de experiência.",
+  itens: [
+    { nome: "Uniben", valor: "Valor conforme a idade" },
+    { nome: "Uniodonto", valor: "R$ 34,99" },
+    { nome: "Odonto Prev", valor: "R$ 24,95" },
+  ],
+};
+
+export const convenios = {
+  rotulo: "(CONVÊNIOS)",
+  titulo: "Vantagens na cidade. Com desconto em folha.",
+  apoio: "Convênios exclusivos para os nossos colaboradores, com desconto direto em folha de pagamento junto aos nossos parceiros.",
+  parceiros: [
+    { nome: "HeimBurger Hamburgueria", logo: "heimburger.png" },
+    { nome: "Bonzai Sushi Bar", logo: "bonzai.png" },
+    { nome: "Paparazzi Café", logo: "paparazzi.png" },
+    { nome: "Casarão Bar e Pizzaria", logo: "casarao.png" },
+    { nome: "Drogaria Santa Rita", logo: "santa-rita.png" },
+    { nome: "Drogarias Ultra Popular", logo: "ultra-popular.png" },
+    { nome: "Unconventional", logo: "unconventional.png" },
+    { nome: "Diverse", logo: "diverse.png" },
+    { nome: "Rede de Postos Express", logo: "express.png" },
+    { nome: "Açaiteria do Zé", logo: "acaiteria-do-ze.png" },
+    { nome: "Estação Açaí", logo: "estacao-acai.png" },
+  ],
+};
+
+export const encerramento = {
+  rotulo: "(OBRIGADO)",
+  titulo: "Obrigado por se juntar a nós.",
+  textos: [
+    "Sua presença aqui amplia as nossas capacidades e nos enche de entusiasmo.",
+    "Juntos, podemos criar um ambiente de trabalho mais eficiente e agradável.",
+  ],
+  frase: "Não espere por oportunidades, crie-as. O sucesso é construído a cada passo, com dedicação, coragem e perseverança.",
+  foto: { arquivo: "video/equipe-matriz.jpg", descricao: "Equipe da matriz em Itumbiara" },
+};

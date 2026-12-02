@@ -1,0 +1,23 @@
+---
+// Programa 5S: um senso por passo.
+import Tela from "../apresentacao/Tela.astro";
+import Titulo from "../apresentacao/Titulo.astro";
+import { programa5s as t } from "../../data/integracao.ts";
+import type { TelaAtiva } from "../../lib/apresentacao-telas.ts";
+const { info } = Astro.props as { info: TelaAtiva };
+---
+<Tela info={info} tema="clara">
+  <p class="rotulo entra">{t.rotulo}</p>
+  <Titulo t={t.titulo} class="entra d2" />
+  <p class="apoio entra d3">{t.apoio}</p>
+  <ol class="s5-lista">
+    {t.sensos.map((s, i) => (
+      <li class:list={[{ "entra d4": i === 0 }]} data-passo={i > 0 ? i : undefined} data-foco={i}>
+        <span class="s5-n">{s.n}</span>
+        <span class="s5-rot">SENSO DE</span>
+        <b>{s.nome}</b>
+        <p>{s.texto}</p>
+      </li>
+    ))}
+  </ol>
+</Tela>

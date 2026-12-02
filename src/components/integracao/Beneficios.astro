@@ -1,0 +1,23 @@
+---
+// Benefícios: os três planos e quando pedir.
+import Tela from "../apresentacao/Tela.astro";
+import Titulo from "../apresentacao/Titulo.astro";
+import { beneficios as t } from "../../data/integracao.ts";
+import type { TelaAtiva } from "../../lib/apresentacao-telas.ts";
+const { info } = Astro.props as { info: TelaAtiva };
+const coracao = `<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>`;
+---
+<Tela info={info} tema="clara">
+  <p class="rotulo entra">{t.rotulo}</p>
+  <Titulo t={t.titulo} class="entra d2" />
+  <ul class="bn-lista">
+    {t.itens.map((b, i) => (
+      <li class="entra" style={`transition-delay:${0.7 + i * 0.15}s`}>
+        <span class="bn-ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={coracao} /></span>
+        <b>{b.nome}</b>
+        <span class="bn-valor">{b.valor}</span>
+      </li>
+    ))}
+  </ul>
+  <p class="bn-nota entra d5"><span aria-hidden="true">→</span> {t.nota}</p>
+</Tela>

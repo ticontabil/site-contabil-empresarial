@@ -1,0 +1,80 @@
+---
+// /apresentacao/integracao — apresentação de boas-vindas do RH para cada pessoa admitida.
+// Mesma senha, motor e visual da apresentação comercial. Antes das telas, a página de abertura
+// ("Seja bem-vinda, Tathiana" + Iniciar apresentação). Textos em src/data/integracao.ts.
+import Apresentacao from "../../layouts/Apresentacao.astro";
+import Icone from "../../components/apresentacao/Icone.astro";
+import Capa from "../../components/apresentacao/telas/Capa.astro";
+import QuemSomos from "../../components/apresentacao/telas/QuemSomos.astro";
+import Time from "../../components/apresentacao/telas/Time.astro";
+import Missao from "../../components/apresentacao/telas/Missao.astro";
+import Cidades from "../../components/integracao/Cidades.astro";
+import Organograma from "../../components/integracao/Organograma.astro";
+import Horario from "../../components/integracao/Horario.astro";
+import Uniforme from "../../components/integracao/Uniforme.astro";
+import Regimento from "../../components/integracao/Regimento.astro";
+import Conduta from "../../components/integracao/Conduta.astro";
+import Programa5s from "../../components/integracao/Programa5s.astro";
+import Beneficios from "../../components/integracao/Beneficios.astro";
+import Convenios from "../../components/integracao/Convenios.astro";
+import Encerramento from "../../components/integracao/Encerramento.astro";
+import { abertura, capa } from "../../data/integracao.ts";
+import { telasIntegracao } from "../../lib/integracao-telas.ts";
+import "../../styles/integracao.css";
+
+const componentes: Record<string, any> = {
+  capa: Capa, quemSomos: QuemSomos, time: Time, missao: Missao,
+  rhCidades: Cidades, rhOrganograma: Organograma, rhHorario: Horario, rhUniforme: Uniforme, rhRegimento: Regimento,
+  rhConduta: Conduta, rh5s: Programa5s, rhBeneficios: Beneficios, rhConvenios: Convenios, rhEncerramento: Encerramento,
+};
+const lista = telasIntegracao();
+---
+<Apresentacao titulo="Integração · Contábil Empresarial" descricao="Boas-vindas aos novos colaboradores da Contábil Empresarial.">
+  <div id="palco" data-total={lista.length} data-telas-ocultas="contabil-integracao-telas-ocultas" data-sem-apresentador>
+    {lista.map((info) => {
+      const C = componentes[info.chave];
+      return info.chave === "capa" ? <C info={info} dados={capa} /> : <C info={info} />;
+    })}
+    <div id="marca">
+      <button type="button" id="marca-botao" aria-label="Menu da apresentação" aria-expanded="false" aria-controls="marca-menu">
+        <img class="marca-escura" src="/logo-negative.png" alt="" width="568" height="229" />
+        <img class="marca-clara" src="/logo.png" alt="" width="568" height="229" />
+        <span class="marca-brilho" aria-hidden="true"></span>
+      </button>
+      <div id="marca-menu">
+        <button type="button" class="marca-opcao" data-ir-inicio aria-label="Voltar ao início da apresentação"><Icone nome="inicio" tamanho={30} /></button>
+      </div>
+    </div>
+    <div id="progresso" aria-hidden="true">
+      <span id="contador"></span>
+      <div class="trilho"><div class="preenchido"></div></div>
+    </div>
+    <div id="tela-preta"></div>
+    <div id="ir-para" aria-hidden="true"></div>
+  </div>
+
+  <!-- página de abertura: some no clique (ou Enter / seta), entra em tela cheia e começa na capa -->
+  <div id="inicio" role="dialog" aria-modal="true" aria-labelledby="inicio-titulo">
+    <div class="in-luz" aria-hidden="true"></div>
+    <img class="in-logo" src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229" />
+    <div class="in-centro">
+      <p class="in-rotulo">{abertura.rotulo}</p>
+      <h1 id="inicio-titulo" class="in-titulo"><span class="leve">{abertura.saudacao}</span> <strong>{abertura.nome}.</strong></h1>
+      <button type="button" class="in-botao" data-iniciar autofocus>{abertura.botao} <span aria-hidden="true">→</span></button>
+      <p class="in-dica"><span class="in-tecla" aria-hidden="true">←</span><span class="in-tecla" aria-hidden="true">→</span>{abertura.dica}</p>
+    </div>
+    <p class="in-rodape">DESDE 1984 · CONTÁBIL EMPRESARIAL</p>
+  </div>
+
+  <p id="anuncio" class="sr-only" aria-live="polite"></p>
+  <div id="gire" role="dialog" aria-label="Gire o celular">
+    <span class="icone-gire"><Icone nome="gire" tamanho={72} /></span>
+    <p>Gire o celular para ver a apresentação</p>
+    <button type="button" id="ver-em-pe">Ver versão em pé</button>
+  </div>
+  <button type="button" id="botao-imprimir" hidden style="position:fixed;right:20px;top:20px;z-index:300;background:#fb5d02;color:#fff;border-radius:999px;padding:12px 22px;font-weight:700">Imprimir / salvar PDF</button>
+  <script>
+    import "../../scripts/apresentacao/inicio.ts";
+    import "../../scripts/apresentacao/deck.ts";
+  </script>
+</Apresentacao>

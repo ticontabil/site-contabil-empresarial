@@ -1,0 +1,21 @@
+---
+// Regimento interno: os mandamentos em cartões; cada passo acende um.
+import Tela from "../apresentacao/Tela.astro";
+import Titulo from "../apresentacao/Titulo.astro";
+import { regimento as t } from "../../data/integracao.ts";
+import type { TelaAtiva } from "../../lib/apresentacao-telas.ts";
+const { info } = Astro.props as { info: TelaAtiva };
+---
+<Tela info={info}>
+  <p class="rotulo entra">{t.rotulo}</p>
+  <Titulo t={t.titulo} class="entra d2" />
+  <ol class="rg-lista">
+    {t.itens.map((it, i) => (
+      <li class="rg-cartao entra" data-foco={i} style={`--d:${0.6 + i * 0.1}s`}>
+        <span class="rg-n">{String(i + 1).padStart(2, "0")}</span>
+        <b>{it.titulo}</b>
+        <p>{it.texto}</p>
+      </li>
+    ))}
+  </ol>
+</Tela>

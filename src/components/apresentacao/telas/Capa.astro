@@ -4,8 +4,9 @@ import Txt from "../Txt.astro";
 import Video from "../Video.astro";
 import { telas } from "../../../data/apresentacao.ts";
 import type { TelaAtiva } from "../../../lib/apresentacao-telas.ts";
-const { info } = Astro.props as { info: TelaAtiva };
-const d = telas.capa;
+// `dados` troca só os textos (a integração do RH usa a mesma capa com texto de boas-vindas)
+const { info, dados } = Astro.props as { info: TelaAtiva; dados?: typeof telas.capa.tela };
+const d = dados ? { ...telas.capa, tela: dados } : telas.capa;
 // contraste de pesos, igual ao hero do /novo: "Menos impostos," forte / "mais inovação e" leve / "melhores resultados" laranja
 // (se o título não tiver vírgula e " e ", cai no jeito antigo: 1ª palavra forte, meio leve, última laranja)
 const partes = d.tela.titulo.match(/^(.*?,)\s+(.*?\se)\s+(.*)$/)?.slice(1);

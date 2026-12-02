@@ -1,0 +1,67 @@
+---
+// Organograma feito do zero: um nível por passo, com as linhas se desenhando entre as pessoas.
+// Área fixa de 1400×760 (as coordenadas das linhas são px dentro dela).
+import Tela from "../apresentacao/Tela.astro";
+import Titulo from "../apresentacao/Titulo.astro";
+import Foto from "../apresentacao/Foto.astro";
+import Icone from "../apresentacao/Icone.astro";
+import { organograma as t } from "../../data/integracao.ts";
+import type { TelaAtiva } from "../../lib/apresentacao-telas.ts";
+const { info } = Astro.props as { info: TelaAtiva };
+
+const C = 700; // centro
+const Y = [92, 332, 332, 612]; // centro da foto de cada nível
+const TAM = [150, 140, 120, 116]; // diâmetro da foto de cada nível
+const por = (n: number) => t.pessoas.filter((p) => p.nivel === n);
+const gest = por(3).map((_, i, a) => C + (i - (a.length - 1) / 2) * 230);
+const xs: Record<number, number[]> = { 0: [C - 200, C + 200], 1: [C], 2: [C - 370, C + 370], 3: gest };
+const nos = [0, 1, 2, 3].flatMap((n) => por(n).map((p, i) => ({ ...p, x: xs[n][i], y: Y[n], tam: TAM[n], i })));
+const r = (n: number) => TAM[n] / 2;
+const ramo = 530; // linha horizontal que distribui para os gestores
+const linhas: { d: string; passo: number; tracejada?: boolean }[] = [
+  // entra com a tela: liga os dois sócios
+  { d: `M${C - 200 + r(0)} ${Y[0]} H${C + 200 - r(0)}`, passo: 0 },
+  // passo 1: desce até a gerência
+  { d: `M${C} ${Y[0]} V${Y[1] - r(1)}`, passo: 1 },
+  // passo 2: para os lados (processos e RH)
+  { d: `M${C - r(1)} ${Y[1]} H${C - 370 + r(2)}`, passo: 2, tracejada: true },
+  { d: `M${C + r(1)} ${Y[1]} H${C + 370 - r(2)}`, passo: 2, tracejada: true },
+  // passo 3: desce da gerência, abre para os lados e desce até cada gestor
+  { d: `M${C} ${Y[1] + r(1) + 78} V${ramo}`, passo: 3 },
+  { d: `M${C} ${ramo} H${gest[0]} V${Y[3] - r(3)}`, passo: 3 },
+  { d: `M${C} ${ramo} H${gest[gest.length - 1]} V${Y[3] - r(3)}`, passo: 3 },
+  ...gest.slice(1, -1).map((x) => ({ d: `M${x} ${ramo} V${Y[3] - r(3)}`, passo: 3 })),
+];
+---
+<Tela info={info}>
+  <div class="og-topo">
+    <div>
+      <p class="rotulo entra">{t.rotulo}</p>
+      <Titulo t={t.titulo} class="entra d2" />
+    </div>
+    <div class="og-legendas entra d3" aria-live="polite">
+      {t.legendas.map((l, i) => (
+        <p class="og-leg" data-l={i}><span class="og-leg-n">{String(i + 1).padStart(2, "0")} · {l.titulo}</span>{l.texto}</p>
+      ))}
+    </div>
+  </div>
+  <div class="og">
+    <svg class="og-linhas" viewBox="0 0 1400 760" aria-hidden="true">
+      {linhas.map((l) => (
+        <path d={l.d} pathLength="1" class:list={["og-l", { tracejada: l.tracejada }]} data-og={l.passo} />
+      ))}
+    </svg>
+    {nos.map((p) => (
+      <div class="og-no" data-nivel={p.nivel} data-og={p.nivel} style={`left:${p.x}px;top:${p.y - p.tam / 2}px;--tam:${p.tam}px;--i:${p.i}`}>
+        <div class="og-corpo">
+          <div class="og-foto" style={`--enquadrar:${p.enquadrar}`}>
+            <div class="og-recorte"><Foto arquivo={p.foto} descricao={`${p.nome}, ${p.cargo}`} larguras={[240, 480]} tamanho="160px" /></div>
+            {p.icone && <span class="og-ico"><Icone nome={p.icone} tamanho={p.nivel === 3 ? 18 : 20} /></span>}
+          </div>
+          <b>{p.nome}</b>
+          <span>{p.cargo}</span>
+        </div>
+      </div>
+    ))}
+  </div>
+</Tela>

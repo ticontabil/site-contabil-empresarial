@@ -1,0 +1,22 @@
+---
+// Pontualidade: os números do dia a dia, um por passo (o atual fica aceso).
+import Tela from "../apresentacao/Tela.astro";
+import Titulo from "../apresentacao/Titulo.astro";
+import Icone from "../apresentacao/Icone.astro";
+import { horario as t } from "../../data/integracao.ts";
+import type { TelaAtiva } from "../../lib/apresentacao-telas.ts";
+const { info } = Astro.props as { info: TelaAtiva };
+---
+<Tela info={info}>
+  <span class="hr-relogio" aria-hidden="true"><Icone nome="relogio" tamanho={560} /></span>
+  <p class="rotulo entra">{t.rotulo}</p>
+  <Titulo t={t.titulo} class="entra d2" />
+  <ol class="hr-lista">
+    {t.itens.map((it, i) => (
+      <li class:list={[{ "entra d3": i === 0 }]} data-passo={i > 0 ? i : undefined} data-foco={i}>
+        <b>{it.numero}</b>
+        <p>{it.texto}</p>
+      </li>
+    ))}
+  </ol>
+</Tela>
