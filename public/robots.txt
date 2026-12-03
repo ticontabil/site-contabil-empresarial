@@ -4,6 +4,7 @@ Allow: /
 Disallow: /apresentacao
 Disallow: /integracao
 Disallow: /comercial
+Disallow: /escala
 Disallow: /painel
 Disallow: /api/
 
