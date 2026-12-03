@@ -3,6 +3,7 @@ User-agent: *
 Allow: /
 Disallow: /apresentacao
 Disallow: /integracao
+Disallow: /comercial
 Disallow: /painel
 Disallow: /api/
 
