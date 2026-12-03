@@ -18,7 +18,7 @@ import Programa5s from "../../components/integracao/Programa5s.astro";
 import Beneficios from "../../components/integracao/Beneficios.astro";
 import Convenios from "../../components/integracao/Convenios.astro";
 import Encerramento from "../../components/integracao/Encerramento.astro";
-import { abertura, capa } from "../../data/integracao.ts";
+import { abertura, capa, quemSomosFoto } from "../../data/integracao.ts";
 import { telasIntegracao } from "../../lib/integracao-telas.ts";
 import "../../styles/integracao.css";
 
@@ -33,7 +33,9 @@ const lista = telasIntegracao();
   <div id="palco" data-total={lista.length} data-telas-ocultas="contabil-integracao-telas-ocultas" data-sem-apresentador>
     {lista.map((info) => {
       const C = componentes[info.chave];
-      return info.chave === "capa" ? <C info={info} dados={capa} /> : <C info={info} />;
+      if (info.chave === "capa") return <C info={info} dados={capa} />;
+      if (info.chave === "quemSomos") return <C info={info} semFiliais foto={quemSomosFoto} />;
+      return <C info={info} />;
     })}
     <div id="marca">
       <button type="button" id="marca-botao" aria-label="Menu da apresentação" aria-expanded="false" aria-controls="marca-menu">

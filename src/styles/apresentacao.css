@@ -239,6 +239,10 @@ a { color: inherit; }
 .faixa-gestoras { position: absolute; left: 0; right: 0; bottom: 170px; z-index: 11; overflow: hidden; }
 .faixa-gestoras .trilha { display: flex; gap: 28px; width: max-content; animation: rolar 40s linear infinite; padding-left: 28px; }
 .faixa-gestoras:hover .trilha { animation-play-state: paused; }
+/* arrastável (faixa-arrastar.ts): o script move a trilha no lugar da animação */
+.faixa-gestoras.arrastavel { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.faixa-gestoras.arrastavel.arrastando { cursor: grabbing; }
+.faixa-gestoras.arrastavel .trilha { animation: none !important; will-change: transform; }
 @keyframes rolar { to { transform: translateX(-50%); } }
 .cartao-gestora { width: 330px; background: #141414; border: 1px solid #262626; border-radius: 22px; padding: 14px; flex: none; }
 .cartao-gestora .retrato { height: 330px; border-radius: 14px; overflow: hidden; }

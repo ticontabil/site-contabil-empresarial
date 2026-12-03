@@ -3,6 +3,7 @@
 // versão em pé, impressão e cache para uso sem internet.
 import { iniciarEfeitos } from "./efeitos.ts";
 import { lerOcultas, CHAVE_TELAS } from "./escolha.ts";
+import { iniciarFaixasArrastaveis } from "./faixa-arrastar.ts";
 
 const html = document.documentElement;
 const q = new URLSearchParams(location.search);
@@ -224,7 +225,7 @@ if (!embutido) {
   // - arrastar o dedo para a esquerda/direita (em qualquer lugar): pula a TELA inteira, sem passar
   //   pelas animações de cada passo.
   let x0 = 0, y0 = 0, t0 = 0, ignorar = false, ativo = false;
-  const fora = (el: EventTarget | null) => !!(el as Element)?.closest?.("a, button, input, [data-cilindro], [data-preco], #marca, #gire");
+  const fora = (el: EventTarget | null) => !!(el as Element)?.closest?.("a, button, input, [data-cilindro], [data-preco], #marca, #gire, .faixa-gestoras");
   addEventListener("pointerdown", (e) => {
     if (!e.isPrimary) return;
     ativo = true; x0 = e.clientX; y0 = e.clientY; t0 = e.timeStamp; ignorar = fora(e.target);
@@ -344,6 +345,7 @@ if (html.classList.contains("imprimir") && botaoImprimir) {
 
 // ---------------- Início ----------------
 iniciarEfeitos(telas, (t, p) => ir(t, p));
+iniciarFaixasArrastaveis();
 
 // ---------------- Pré-loader ----------------
 // Monta a logo peça por peça (PreloaderLogo.astro) enquanto carregam a fonte e as imagens da primeira tela (mínimo 2,9 s,

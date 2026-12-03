@@ -5,26 +5,29 @@ import Titulo from "../Titulo.astro";
 import Foto from "../Foto.astro";
 import { telas, numeroClientes } from "../../../data/apresentacao.ts";
 import type { TelaAtiva } from "../../../lib/apresentacao-telas.ts";
-const { info } = Astro.props as { info: TelaAtiva };
+// Integração do RH: sem a faixa das filiais (as cidades têm tela própria) e com a foto da fachada em alta.
+const { info, semFiliais = false, foto } = Astro.props as { info: TelaAtiva; semFiliais?: boolean; foto?: { arquivo: string; descricao: string } };
 const t = telas.quemSomos.tela;
+const fotoPrincipal = foto ?? t.foto;
 // "mais de {clientes} clientes em mais de 5 regiões do Brasil" fica em negrito, como na proposta
 const [antesDestaque, resto] = t.hoje.split("mais de {clientes}");
 const [destaque, depois] = ("mais de {clientes}" + resto).split(", com cases");
 const destaqueTexto = destaque.replace("{clientes}", String(numeroClientes.valor));
 ---
 <Tela info={info}>
-  <div class="qs-foto abre-linha" aria-hidden="true">
-    <Foto arquivo={t.foto.arquivo} descricao={t.foto.descricao} larguras={[960, 1440]} tamanho="46vw" />
+  <div class:list={["qs-foto abre-linha", { "sem-filiais": semFiliais }]} aria-hidden="true">
+    {/* foto larga recortada na coluna: precisa da largura da tela inteira para ficar nítida */}
+    <Foto arquivo={fotoPrincipal.arquivo} descricao={fotoPrincipal.descricao} larguras={foto ? [1920, 2560, 3200] : [960, 1440]} tamanho={foto ? "100vw" : "46vw"} />
     <span class="qs-selo">DESDE 1984</span>
     <span class="qs-matriz">MATRIZ · ITUMBIARA (GO)</span>
-    <ul class="qs-filiais">
+    {!semFiliais && <ul class="qs-filiais">
       {t.filiais.map((f, i) => (
         <li class:list={["entra", `d${i + 3}`]}>
           <Foto arquivo={f.arquivo} descricao={f.descricao} larguras={[320, 640]} tamanho="14vw" />
           <span>FILIAL · {f.local}</span>
         </li>
       ))}
-    </ul>
+    </ul>}
   </div>
   <div class="qs-texto">
     <p class="rotulo entra">{t.rotulo}</p>

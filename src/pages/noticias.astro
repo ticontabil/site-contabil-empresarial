@@ -95,6 +95,13 @@ import { whatsapp } from "../data/site";
       </div>
     </article>`;
   }
+  function desenharFontes(escolhida: string) {
+    if (!dados) return;
+    const fontes = dados.fontes.filter((f) => !oficiais.checked || f.oficial);
+    const todas = oficiais.checked ? "Todas as fontes oficiais" : "Todas as fontes";
+    selFonte.innerHTML = `<option value="">${todas}</option>` + fontes.map((f) => `<option value="${esc(f.id)}">${esc(f.nome)}</option>`).join("");
+    selFonte.value = fontes.some((f) => f.id === escolhida) ? escolhida : "";
+  }
   function desenhar() {
     if (!dados) return;
     const termo = sem(busca.value.trim());
@@ -114,6 +121,8 @@ import { whatsapp } from "../data/site";
   let t: number | undefined;
   busca.addEventListener("input", () => { clearTimeout(t); t = window.setTimeout(() => { mostrando = POR_PAGINA; desenhar(); }, 180); });
   busca.addEventListener("change", salvarEstado);
+  // "Só fontes oficiais" também limpa a lista de fontes: ficam só as oficiais (e a escolhida, se não for oficial, volta para "Todas")
+  oficiais.addEventListener("change", () => desenharFontes(selFonte.value));
   [selFonte, oficiais].forEach((el) => el.addEventListener("change", () => { mostrando = POR_PAGINA; desenhar(); salvarEstado(); }));
   mais.addEventListener("click", () => { mostrando += POR_PAGINA; desenhar(); });
   fetch("/api/noticias.php", { headers: { Accept: "application/json" } })
@@ -121,8 +130,7 @@ import { whatsapp } from "../data/site";
     .then((d: Dados) => {
       dados = d;
       try { sessionStorage.setItem("noticias", JSON.stringify(d)); } catch {}
-      selFonte.innerHTML = `<option value="">Todas as fontes</option>` + d.fontes.map((f) => `<option value="${esc(f.id)}">${esc(f.nome)}</option>`).join("");
-      selFonte.value = q.get("fonte") || "";
+      desenharFontes(q.get("fonte") || "");
       if (d.atualizado) atualizado.textContent = `(Atualizado ${quando(d.atualizado)} · ${d.itens.length} notícias de ${d.fontes.length} fontes)`;
       desenharTemas(); desenhar();
     })

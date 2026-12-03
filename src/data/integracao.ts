@@ -31,6 +31,10 @@ export const capa = {
   nomeGigante: "CONTÁBIL EMPRESARIAL",
 };
 
+/** Quem somos: mesma tela da comercial, sem a faixa das filiais e com a fachada em alta resolução
+ *  ("Contábil Empresarial/Fachada.jpg", 8160×4592, reduzida para 3200 px). */
+export const quemSomosFoto = { arquivo: "matriz-fachada-hd.jpg", descricao: "Entrada da matriz em Itumbiara, com a placa da Contábil sobre a porta" };
+
 export const cidades = {
   rotulo: "(ONDE ATUAMOS)",
   titulo: "Quatro cidades. Um time só.",
@@ -57,6 +61,7 @@ export const organograma = {
     { nivel: 2, nome: "Tathiana Oliveira", cargo: "Recursos Humanos", foto: "gestores/tathiana.jpg", enquadrar: "50% 25%", icone: "pessoal" },
     { nivel: 3, nome: "Bruna Miranda", cargo: "Gestora Fiscal", foto: "gestores/bruna.jpg", enquadrar: "50% 24%", icone: "fiscal" },
     { nivel: 3, nome: "Ana Júlia", cargo: "Gestora Contábil", foto: "gestores/ana-julia.jpg", enquadrar: "35% 24%", icone: "contabil" },
+    { nivel: 3, nome: "Vanessa", cargo: "Gestora do Depto. Geral", foto: "gestores/vanessa.jpg", enquadrar: "50% 30%", icone: "gestao" },
     { nivel: 3, nome: "Michelly", cargo: "Gestora de Legalização", foto: "gestores/michele.jpg", enquadrar: "50% 30%", icone: "legalizacao" },
     { nivel: 3, nome: "Naiara", cargo: "Gestora do Depto. Pessoal", foto: "gestores/naiara.jpg", enquadrar: "50% 22%", icone: "pessoal" },
     { nivel: 3, nome: "Marina", cargo: "Gestora de Atendimento", foto: "gestores/marina.jpg", enquadrar: "55% 34%", icone: "atendimento" },
@@ -67,7 +72,7 @@ export const organograma = {
     { titulo: "Direção", texto: "Os sócios Olavo Júnior e Josiney, contadores, estão à frente da Contábil." },
     { titulo: "Gerência geral", texto: "Abaixo da direção, o Márcio é o gerente geral." },
     { titulo: "Processos e RH", texto: "Ao lado da gerência: a Kênia, gestora de processos, e a Tathiana, de Recursos Humanos." },
-    { titulo: "Gestores de cada setor", texto: "Cada setor tem o seu gestor: Fiscal, Contábil, Legalização, Departamento Pessoal, Atendimento e Comercial." },
+    { titulo: "Gestores de cada setor", texto: "Cada setor tem o seu gestor: Fiscal, Contábil, Departamento Geral, Legalização, Departamento Pessoal, Atendimento e Comercial." },
     { titulo: "O time de gestão", texto: "São essas as pessoas que você vai encontrar no dia a dia." },
   ],
 };
@@ -92,7 +97,6 @@ export const uniforme = {
     { titulo: "Calça preta", texto: "Jeans ou social." },
     { titulo: "Calçado", texto: "Sapato fechado ou sandália presa ao calcanhar." },
     { titulo: "Homens", texto: "Barba feita e cabelo curto." },
-    { titulo: "Sábados", texto: "Quando houver expediente, a camisa de uniforme não é obrigatória." },
   ],
 };
 

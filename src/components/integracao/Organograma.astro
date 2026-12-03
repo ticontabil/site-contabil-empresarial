@@ -13,7 +13,9 @@ const C = 700; // centro
 const Y = [92, 332, 332, 612]; // centro da foto de cada nível
 const TAM = [150, 140, 120, 116]; // diâmetro da foto de cada nível
 const por = (n: number) => t.pessoas.filter((p) => p.nivel === n);
-const gest = por(3).map((_, i, a) => C + (i - (a.length - 1) / 2) * 230);
+// espaço entre gestores: 230px, ou menos quando são muitos (cabem em 1230px)
+const passoG = (n: number) => (n > 1 ? Math.min(230, 1230 / (n - 1)) : 0);
+const gest = por(3).map((_, i, a) => C + (i - (a.length - 1) / 2) * passoG(a.length));
 const xs: Record<number, number[]> = { 0: [C - 200, C + 200], 1: [C], 2: [C - 370, C + 370], 3: gest };
 const nos = [0, 1, 2, 3].flatMap((n) => por(n).map((p, i) => ({ ...p, x: xs[n][i], y: Y[n], tam: TAM[n], i })));
 const r = (n: number) => TAM[n] / 2;
