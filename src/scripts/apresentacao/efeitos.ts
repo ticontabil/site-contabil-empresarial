@@ -428,7 +428,7 @@ function timecode(tela: HTMLElement) {
   tela.addEventListener("saiu", () => cancelAnimationFrame(raf));
 }
 
-/** Chave dos valores que o Pedro salva em /apresentacao/configurar (só naquele aparelho). */
+/** Chave dos valores que o Pedro salva em /comercial/configurar (só naquele aparelho). */
 export const CHAVE_VALORES = "contabil-apresentacao-valores";
 
 /**
@@ -498,7 +498,7 @@ function investimento(tela: HTMLElement) {
 }
 
 /**
- * Tela de observações: aplica o enquadramento salvo em /apresentacao/configurar (mesmo registro dos valores).
+ * Tela de observações: aplica o enquadramento salvo em /comercial/configurar (mesmo registro dos valores).
  * Enquadramento vazio esconde o quadro.
  */
 function observacoes(tela: HTMLElement) {

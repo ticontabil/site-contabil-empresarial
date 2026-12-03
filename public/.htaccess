@@ -8,7 +8,7 @@ RewriteEngine On
 # Só para visitas (GET/HEAD) às páginas do site. As outras aplicações da public_html (chamados, chat,
 # evolution, portal etc.) e a validação do SSL (.well-known) ficam de fora, para não quebrar integrações.
 RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
-RewriteCond %{REQUEST_URI} !^/(aquisicao|auditoriafiscal|chamados|chat|comercial|evolution|legalizacaocontabil|link|links|malotes|marketingcontabil|ouvidoria|portal|reinf|requisicao|status|vagas|\.well-known)(/|$)
+RewriteCond %{REQUEST_URI} !^/(aquisicao|auditoriafiscal|chamados|chat|evolution|legalizacaocontabil|link|links|malotes|marketingcontabil|ouvidoria|portal|reinf|requisicao|status|vagas|\.well-known)(/|$)
 RewriteCond %{HTTPS} !=on [OR]
 RewriteCond %{HTTP_HOST} ^www\. [NC]
 RewriteRule ^(.*)$ https://contabilempresarial.com.br/$1 [R=301,L,NE]
@@ -34,9 +34,16 @@ RewriteRule (^|/)\.(?!well-known) - [F,L]
 RewriteRule ^apresentacao-portao\.php$ - [L]
 RewriteRule ^\.portao-chave\.php$ - [F,L]
 RewriteRule ^apresentacao-portao-config\.php$ - [F,L]
+# endereços antigos das apresentações (03/12/2026): a comercial virou /comercial e a do RH /integracao
+RewriteRule ^apresentacao(?:\.html)?/?$ /comercial [R=301,L,QSA]
+RewriteRule ^apresentacao/(configurar|apresentador)(?:\.html)?/?$ /comercial/$1 [R=301,L,QSA]
+RewriteRule ^apresentacao/integracao(?:-configurar)?(?:\.html)?/?$ /integracao [R=301,L,QSA]
 # os vídeos da fachada usados no /novo (vídeo da capa e quadros do vídeo que rola) ficam abertos; o resto da apresentação segue com senha
 RewriteRule ^apresentacao/video/(matriz(-poster\.jpg|\.mp4|\.webm)|fachada-quadros(-720)?/q[0-9]{3}\.webp)$ - [L]
 RewriteRule ^(apresentacao.*)$ apresentacao-portao.php?arquivo=$1 [L,QSA,B]
+# /comercial (apresentação do Pedro) e /integracao (RH): mesma senha, pelo mesmo portão
+RewriteRule ^(comercial(?:/(?:configurar|apresentador))?(?:\.html)?)/?$ apresentacao-portao.php?arquivo=$1 [L,QSA,B]
+RewriteRule ^(integracao(?:\.html)?)/?$ apresentacao-portao.php?arquivo=$1 [L,QSA,B]
 # /novo: o site novo virou o principal em 30/11/2026 (aprovado pelo Hiago). Os endereços antigos do /novo
 # levam para o mesmo conteúdo na raiz (301, para links salvos e para o Google).
 RewriteRule ^novo(?:\.html)?/?$ https://contabilempresarial.com.br/ [R=301,L]

@@ -1,26 +1,26 @@
 ---
-// /apresentacao/integracao — apresentação de boas-vindas do RH para cada pessoa admitida.
+// /integracao — apresentação de boas-vindas do RH para cada pessoa admitida.
 // Mesma senha, motor e visual da apresentação comercial. Antes das telas, a página de abertura
 // ("Seja bem-vinda, Tathiana" + Iniciar apresentação). Textos em src/data/integracao.ts.
-import Apresentacao from "../../layouts/Apresentacao.astro";
-import Icone from "../../components/apresentacao/Icone.astro";
-import Capa from "../../components/apresentacao/telas/Capa.astro";
-import QuemSomos from "../../components/apresentacao/telas/QuemSomos.astro";
-import Time from "../../components/apresentacao/telas/Time.astro";
-import Missao from "../../components/apresentacao/telas/Missao.astro";
-import Cidades from "../../components/integracao/Cidades.astro";
-import Organograma from "../../components/integracao/Organograma.astro";
-import Horario from "../../components/integracao/Horario.astro";
-import Uniforme from "../../components/integracao/Uniforme.astro";
-import Regimento from "../../components/integracao/Regimento.astro";
-import Conduta from "../../components/integracao/Conduta.astro";
-import Programa5s from "../../components/integracao/Programa5s.astro";
-import Beneficios from "../../components/integracao/Beneficios.astro";
-import Convenios from "../../components/integracao/Convenios.astro";
-import Encerramento from "../../components/integracao/Encerramento.astro";
-import { abertura, capa, quemSomosFoto } from "../../data/integracao.ts";
-import { telasIntegracao } from "../../lib/integracao-telas.ts";
-import "../../styles/integracao.css";
+import Apresentacao from "../layouts/Apresentacao.astro";
+import Icone from "../components/apresentacao/Icone.astro";
+import Capa from "../components/apresentacao/telas/Capa.astro";
+import QuemSomos from "../components/apresentacao/telas/QuemSomos.astro";
+import Time from "../components/apresentacao/telas/Time.astro";
+import Missao from "../components/apresentacao/telas/Missao.astro";
+import Cidades from "../components/integracao/Cidades.astro";
+import Organograma from "../components/integracao/Organograma.astro";
+import Horario from "../components/integracao/Horario.astro";
+import Uniforme from "../components/integracao/Uniforme.astro";
+import Regimento from "../components/integracao/Regimento.astro";
+import Conduta from "../components/integracao/Conduta.astro";
+import Programa5s from "../components/integracao/Programa5s.astro";
+import Beneficios from "../components/integracao/Beneficios.astro";
+import Convenios from "../components/integracao/Convenios.astro";
+import Encerramento from "../components/integracao/Encerramento.astro";
+import { abertura, capa, quemSomosFoto } from "../data/integracao.ts";
+import { telasIntegracao } from "../lib/integracao-telas.ts";
+import "../styles/integracao.css";
 
 const componentes: Record<string, any> = {
   capa: Capa, quemSomos: QuemSomos, time: Time, missao: Missao,
@@ -45,7 +45,7 @@ const lista = telasIntegracao();
       </button>
       <div id="marca-menu">
         <button type="button" class="marca-opcao" data-ir-inicio aria-label="Voltar ao início da apresentação"><Icone nome="inicio" tamanho={30} /></button>
-        <a class="marca-opcao" href="/apresentacao/integracao-configurar" aria-label="Configurar a integração (nome de quem chega)"><Icone nome="ajustes" tamanho={30} /></a>
+        <a class="marca-opcao" href="/integracao" aria-label="Voltar à abertura para trocar o nome de quem chega"><Icone nome="ajustes" tamanho={30} /></a>
       </div>
     </div>
     <div id="progresso" aria-hidden="true">
@@ -56,17 +56,26 @@ const lista = telasIntegracao();
     <div id="ir-para" aria-hidden="true"></div>
   </div>
 
-  <!-- página de abertura: some no clique (ou Enter / seta), entra em tela cheia e começa na capa -->
+  <!-- página de abertura (o único endereço da integração): a Tathiana coloca o nome de quem chega, o título
+       muda na hora ("Seja bem-vinda, Fulana.") e o play entra em tela cheia e começa na capa -->
   <div id="inicio" role="dialog" aria-modal="true" aria-labelledby="inicio-titulo">
     <div class="in-luz" aria-hidden="true"></div>
     <img class="in-logo" src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229" />
-    <a class="in-config" href="/apresentacao/integracao-configurar"><Icone nome="ajustes" tamanho={20} /><span>Configurar</span></a>
-    <div class="in-centro">
+    <form class="in-centro" data-in-form>
       <p class="in-rotulo">{abertura.rotulo}</p>
       <h1 id="inicio-titulo" class="in-titulo"><span class="leve" data-saudacao>{abertura.saudacao}</span> <strong data-nome>{abertura.nome}.</strong></h1>
-      <button type="button" class="in-botao" data-iniciar autofocus>{abertura.botao} <span aria-hidden="true">→</span></button>
+      <div class="in-ajuste">
+        <label class="in-campo"><span class="sr-only">Nome de quem está chegando</span>
+          <input type="text" name="nome" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Nome de quem está chegando" />
+        </label>
+        <div class="in-opcoes" role="radiogroup" aria-label="Tratamento">
+          <label><input type="radio" name="tratamento" value="a" /><span>bem-vinda</span></label>
+          <label><input type="radio" name="tratamento" value="o" checked /><span>bem-vindo</span></label>
+        </div>
+      </div>
+      <button type="submit" class="in-botao" data-iniciar><span class="in-play" aria-hidden="true"><Icone nome="play" tamanho={18} /></span>{abertura.botao}</button>
       <p class="in-dica"><span class="in-tecla" aria-hidden="true">←</span><span class="in-tecla" aria-hidden="true">→</span>{abertura.dica}</p>
-    </div>
+    </form>
     <p class="in-rodape">DESDE 1984 · CONTÁBIL EMPRESARIAL</p>
   </div>
 
@@ -78,7 +87,7 @@ const lista = telasIntegracao();
   </div>
   <button type="button" id="botao-imprimir" hidden style="position:fixed;right:20px;top:20px;z-index:300;background:#fb5d02;color:#fff;border-radius:999px;padding:12px 22px;font-weight:700">Imprimir / salvar PDF</button>
   <script>
-    import "../../scripts/apresentacao/inicio.ts";
-    import "../../scripts/apresentacao/deck.ts";
+    import "../scripts/apresentacao/inicio.ts";
+    import "../scripts/apresentacao/deck.ts";
   </script>
 </Apresentacao>

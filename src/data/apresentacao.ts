@@ -1,5 +1,5 @@
 // ============================================================================
-// Conteúdo da apresentação comercial (/apresentacao).
+// Conteúdo da apresentação comercial (/comercial).
 // Fonte: ROTEIRO-apresentacao.md (copiado em 23/11/2026).
 //
 // COMO EDITAR
@@ -452,7 +452,7 @@ export const telas = {
 
   investimento: {
     // Um plano, um valor (como na apresentação atual da Contábil). O Pedro pode trocar nome, texto e valores
-    // na página de configuração (/apresentacao/configurar); o que ele salvar vale só naquele aparelho.
+    // na página de configuração (/comercial/configurar); o que ele salvar vale só naquele aparelho.
     // Na tela: arrastar o dedo sobre o preço risca o valor; tocar no preço riscado mostra o valor com desconto.
     ativo: true,
     ato: "ato3",
@@ -492,7 +492,7 @@ export const telas = {
       titulo: "Observações da proposta",
       responsabilidade: "A condução dos serviços sobre demandas são de inteira responsabilidade do cliente, ficando a Contábil Empresarial responsável por fornecer a documentação a partir de solicitação da empresa.",
       exemplo: "Exemplo: cadastros bancários, documentos para licitação e editais.",
-      // Enquadramento: muda em cada proposta. O Pedro troca em /apresentacao/configurar (vazio = o quadro some).
+      // Enquadramento: muda em cada proposta. O Pedro troca em /comercial/configurar (vazio = o quadro some).
       enquadramento: "Abertura de duas empresas no valor de R$ 2.102,00.",
       enquadramentoDetalhe: "Empresa I Simples Nacional; Empresa II Lucro Presumido.",
       extrasTitulo: "Não estão inclusos nos honorários mensais",

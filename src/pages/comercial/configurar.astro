@@ -1,5 +1,5 @@
 ---
-// /apresentacao/configurar — o Pedro troca nome do plano, texto e valores que aparecem na tela de investimento.
+// /comercial/configurar — o Pedro troca nome do plano, texto e valores que aparecem na tela de investimento.
 // Fica salvo só neste aparelho (localStorage); nada vai para servidor. Aberta pelo ícone de engrenagem no menu da logo.
 import Apresentacao from "../../layouts/Apresentacao.astro";
 import Icone from "../../components/apresentacao/Icone.astro";
@@ -93,7 +93,7 @@ const emPreparacao = import.meta.env.PROD && !publicar && import.meta.env.PUBLIC
       <main class="cfg">
         <div class="cfg-topo">
           <img src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229" />
-          <a class="cfg-voltar" href="/apresentacao" aria-label="Voltar para a apresentação"><Icone nome="inicio" tamanho={24} /></a>
+          <a class="cfg-voltar" href="/comercial" aria-label="Voltar para a apresentação"><Icone nome="inicio" tamanho={24} /></a>
         </div>
         <h1>Valores da apresentação</h1>
         <p class="sub">O que você salvar aqui aparece nas telas de investimento e de observações. Vale só neste aparelho e funciona sem internet.</p>
@@ -145,7 +145,7 @@ const emPreparacao = import.meta.env.PROD && !publicar && import.meta.env.PUBLIC
         </section>
         <p class="nota" id="cfg-offline"></p>
         <p class="nota"><b>Tela cheia sempre no iPad:</b> abra a apresentação no Safari, toque em Compartilhar (quadrado com seta) → <b>Adicionar à Tela de Início</b>. Pelo ícone que aparece, ela abre como app, já em tela cheia e sem a barra do Safari (pede a senha uma vez). No navegador comum, o primeiro toque na apresentação já coloca em tela cheia; fechar os dedos (pinça) sai.</p>
-        <p class="nota"><a href="/apresentacao?sair=1" style="color:#9a9a9a">Bloquear este aparelho</a> — pede a senha de novo na próxima vez (use se emprestar o tablet).</p>
+        <p class="nota"><a href="/comercial?sair=1" style="color:#9a9a9a">Bloquear este aparelho</a> — pede a senha de novo na próxima vez (use se emprestar o tablet).</p>
         <p class="nota">Na tela de investimento: arraste o dedo sobre o preço para riscar. Toque no preço riscado para mostrar o valor com desconto. Toque de novo para voltar. No teclado ou passador, a tecla R faz o mesmo.</p>
       </main>
       <nav class="cfg-barra" aria-label="Telas escolhidas">
@@ -154,8 +154,8 @@ const emPreparacao = import.meta.env.PROD && !publicar && import.meta.env.PUBLIC
           {listaTelas.map((t) => <button type="button" class="cfg-ponto on" data-chave={t.chave} title={t.titulo} aria-label={`Tela ${t.numero}: ${t.titulo}`}>{t.numero}</button>)}
         </div>
         <div class="cfg-barra-acoes">
-          <a class="botao" id="cfg-pdf" href="/apresentacao?imprimir=1&auto=1" target="_blank" rel="noopener"><Icone nome="legalizacao" tamanho={20} /> Exportar PDF</a>
-          <a class="botao principal" id="cfg-apresentar" href="/apresentacao#01"><Icone nome="inicio" tamanho={20} /> Apresentar</a>
+          <a class="botao" id="cfg-pdf" href="/comercial?imprimir=1&auto=1" target="_blank" rel="noopener"><Icone nome="legalizacao" tamanho={20} /> Exportar PDF</a>
+          <a class="botao principal" id="cfg-apresentar" href="/comercial#01"><Icone nome="inicio" tamanho={20} /> Apresentar</a>
         </div>
       </nav>
       <script type="application/json" id="cfg-padrao" set:html={JSON.stringify({ padrao, telaPreco, listaTelas })}></script>
@@ -210,7 +210,7 @@ const emPreparacao = import.meta.env.PROD && !publicar && import.meta.env.PUBLIC
           if (!form.reportValidity() || !salvar()) return;
           const depois = ((e as SubmitEvent).submitter as HTMLElement | null)?.dataset.depois;
           avisar("Salvo.");
-          location.href = depois === "inicio" ? "/apresentacao#01" : `/apresentacao#${telaPreco}`;
+          location.href = depois === "inicio" ? "/comercial#01" : `/comercial#${telaPreco}`;
         });
         document.getElementById("cfg-restaurar")!.addEventListener("click", () => {
           // volta ao original, mas mantém o último valor com desconto que o Pedro usou

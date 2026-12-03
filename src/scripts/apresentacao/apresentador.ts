@@ -16,8 +16,8 @@ const extra = q.get("rascunho") === "1" ? "&rascunho=1" : "";
 
 const atual = document.getElementById("ap-atual") as HTMLIFrameElement;
 const proxima = document.getElementById("ap-proxima") as HTMLIFrameElement;
-atual.src = `/apresentacao?embed=1${extra}`;
-proxima.src = `/apresentacao?embed=1${extra}`;
+atual.src = `/comercial?embed=1${extra}`;
+proxima.src = `/comercial?embed=1${extra}`;
 
 let tela = 0, passo = 0;
 

@@ -1,29 +1,29 @@
 ---
-// /apresentacao — apresentação comercial (página oculta: noindex, fora do menu e do sitemap).
-import PreloaderLogo from "../../components/apresentacao/PreloaderLogo.astro";
-import Apresentacao from "../../layouts/Apresentacao.astro";
-import Icone from "../../components/apresentacao/Icone.astro";
-import Capa from "../../components/apresentacao/telas/Capa.astro";
-import Reforma from "../../components/apresentacao/telas/Reforma.astro";
-import Datas from "../../components/apresentacao/telas/Datas.astro";
-import Impacto from "../../components/apresentacao/telas/Impacto.astro";
-import Virada from "../../components/apresentacao/telas/Virada.astro";
-import Historia from "../../components/apresentacao/telas/Historia.astro";
-import Numeros from "../../components/apresentacao/telas/Numeros.astro";
-import Time from "../../components/apresentacao/telas/Time.astro";
-import Departamentos from "../../components/apresentacao/telas/Departamentos.astro";
-import Preparacao from "../../components/apresentacao/telas/Preparacao.astro";
-import Parceiros from "../../components/apresentacao/telas/Parceiros.astro";
-import Resultados from "../../components/apresentacao/telas/Resultados.astro";
-import ComoComecar from "../../components/apresentacao/telas/ComoComecar.astro";
-import ProximoPasso from "../../components/apresentacao/telas/ProximoPasso.astro";
-import Investimento from "../../components/apresentacao/telas/Investimento.astro";
-import QuemSomos from "../../components/apresentacao/telas/QuemSomos.astro";
-import Missao from "../../components/apresentacao/telas/Missao.astro";
-import Observacoes from "../../components/apresentacao/telas/Observacoes.astro";
-import Obrigado from "../../components/apresentacao/telas/Obrigado.astro";
-import { publicar } from "../../data/apresentacao.ts";
-import { telasAtivas } from "../../lib/apresentacao-telas.ts";
+// /comercial — apresentação comercial (página oculta: noindex, fora do menu e do sitemap).
+import PreloaderLogo from "../components/apresentacao/PreloaderLogo.astro";
+import Apresentacao from "../layouts/Apresentacao.astro";
+import Icone from "../components/apresentacao/Icone.astro";
+import Capa from "../components/apresentacao/telas/Capa.astro";
+import Reforma from "../components/apresentacao/telas/Reforma.astro";
+import Datas from "../components/apresentacao/telas/Datas.astro";
+import Impacto from "../components/apresentacao/telas/Impacto.astro";
+import Virada from "../components/apresentacao/telas/Virada.astro";
+import Historia from "../components/apresentacao/telas/Historia.astro";
+import Numeros from "../components/apresentacao/telas/Numeros.astro";
+import Time from "../components/apresentacao/telas/Time.astro";
+import Departamentos from "../components/apresentacao/telas/Departamentos.astro";
+import Preparacao from "../components/apresentacao/telas/Preparacao.astro";
+import Parceiros from "../components/apresentacao/telas/Parceiros.astro";
+import Resultados from "../components/apresentacao/telas/Resultados.astro";
+import ComoComecar from "../components/apresentacao/telas/ComoComecar.astro";
+import ProximoPasso from "../components/apresentacao/telas/ProximoPasso.astro";
+import Investimento from "../components/apresentacao/telas/Investimento.astro";
+import QuemSomos from "../components/apresentacao/telas/QuemSomos.astro";
+import Missao from "../components/apresentacao/telas/Missao.astro";
+import Observacoes from "../components/apresentacao/telas/Observacoes.astro";
+import Obrigado from "../components/apresentacao/telas/Obrigado.astro";
+import { publicar } from "../data/apresentacao.ts";
+import { telasAtivas } from "../lib/apresentacao-telas.ts";
 
 const componentes = {
   capa: Capa, reforma: Reforma, datas: Datas, impacto: Impacto, virada: Virada,
@@ -58,7 +58,7 @@ const emPreparacao = import.meta.env.PROD && !publicar && import.meta.env.PUBLIC
           </button>
           <div id="marca-menu">
             <button type="button" class="marca-opcao" data-ir-inicio aria-label="Voltar ao início da apresentação"><Icone nome="inicio" tamanho={30} /></button>
-            <a class="marca-opcao" href="/apresentacao/configurar" aria-label="Configurar valores"><Icone nome="ajustes" tamanho={30} /></a>
+            <a class="marca-opcao" href="/comercial/configurar" aria-label="Configurar valores"><Icone nome="ajustes" tamanho={30} /></a>
           </div>
         </div>
         <div id="progresso" aria-hidden="true">
@@ -85,7 +85,7 @@ const emPreparacao = import.meta.env.PROD && !publicar && import.meta.env.PUBLIC
       </div>
       <button type="button" id="botao-imprimir" hidden style="position:fixed;right:20px;top:20px;z-index:300;background:#fb5d02;color:#fff;border-radius:999px;padding:12px 22px;font-weight:700">Imprimir / salvar PDF</button>
       <script>
-        import "../../scripts/apresentacao/deck.ts";
+        import "../scripts/apresentacao/deck.ts";
       </script>
     </>
   )}

@@ -9,7 +9,7 @@ const html = document.documentElement;
 const q = new URLSearchParams(location.search);
 
 if (q.get("modo") === "apresentador") {
-  location.replace(`/apresentacao/apresentador${q.get("rascunho") === "1" ? "?rascunho=1" : ""}${location.hash}`);
+  location.replace(`/comercial/apresentador${q.get("rascunho") === "1" ? "?rascunho=1" : ""}${location.hash}`);
 }
 
 const palco = document.getElementById("palco") as HTMLElement;
@@ -140,7 +140,7 @@ function mostrarBuffer() {
 
 function abrirApresentador() {
   if (palco.dataset.semApresentador !== undefined) return; // a integração do RH não tem modo apresentador
-  window.open(`/apresentacao/apresentador${q.get("rascunho") === "1" ? "?rascunho=1" : ""}`, "contabil-apresentador", "popup,width=1440,height=900");
+  window.open(`/comercial/apresentador${q.get("rascunho") === "1" ? "?rascunho=1" : ""}`, "contabil-apresentador", "popup,width=1440,height=900");
 }
 
 function alternarTelaCheia() {
@@ -407,11 +407,13 @@ if (html.classList.contains("estatico")) {
 // ---------------- Sem internet: na primeira visita guarda TUDO (telas, imagens, vídeos, configuração, PDF) ----------------
 // Depois disso o Pedro apresenta, muda valores e escolhe telas sem conexão.
 if (!embutido && import.meta.env.PROD && "serviceWorker" in navigator) {
-  navigator.serviceWorker.register("/apresentacao-sw.js", { scope: "/apresentacao" }).then(async (reg) => {
+  // cada apresentação guarda só as próprias páginas: /comercial (Pedro) ou /integracao (RH)
+  const ehRh = location.pathname.startsWith("/integracao");
+  navigator.serviceWorker.register("/apresentacao-sw.js", { scope: ehRh ? "/integracao" : "/comercial" }).then(async (reg) => {
     await new Promise((r) => setTimeout(r, 2500)); // depois de a primeira tela aparecer
     // a página inteira carrega de uma vez (não só a tela da frente)
     document.querySelectorAll<HTMLImageElement>("img[loading=lazy]").forEach((img) => (img.loading = "eager"));
-    const paginas = ["/apresentacao", "/apresentacao?imprimir=1", "/apresentacao/apresentador", "/apresentacao/configurar"];
+    const paginas = ehRh ? ["/integracao"] : ["/comercial", "/comercial?imprimir=1", "/comercial/apresentador", "/comercial/configurar"];
     const urls = new Set<string>([...paginas, location.pathname, "/favicon.ico", "/logo.png", "/logo-negative.png", "/logo-negative-hd.webp"]);
     performance.getEntriesByType("resource").forEach((r) => {
       const u = new URL(r.name);

@@ -1,7 +1,7 @@
 <?php
 /**
  * Portão da apresentação (Hostgator / Apache + PHP).
- * O .htaccess manda TODO pedido que começa com /apresentacao para este arquivo. Sem a senha, nada da
+ * O .htaccess manda para este arquivo os pedidos de /comercial (Pedro), /integracao (RH) e /apresentacao*. Sem a senha, nada da
  * apresentação sai do servidor: nem a página, nem os vídeos, nem o modo apresentador ou a configuração.
  * Com a senha certa, o aparelho recebe um cookie assinado que vale 30 dias (e a apresentação continua
  * funcionando sem internet pelo cache do próprio aparelho).
@@ -84,7 +84,7 @@ function limparTentativas(): void { @unlink(arquivoTentativas()); }
 $pedido = (string) ($_GET['arquivo'] ?? 'apresentacao');
 $pedido = trim(str_replace('\\', '/', $pedido), '/');
 // /novo = versão nova do site em construção (mesma senha da apresentação até virar a página principal)
-if ($pedido === '' || strpos($pedido, '..') !== false || !preg_match('#^(apresentacao|novo)[A-Za-z0-9/_.\-]*$#', $pedido)) {
+if ($pedido === '' || strpos($pedido, '..') !== false || !preg_match('#^(apresentacao|novo|integracao|comercial)[A-Za-z0-9/_.\-]*$#', $pedido)) {
   http_response_code(404);
   exit;
 }
@@ -92,7 +92,7 @@ if ($pedido === '' || strpos($pedido, '..') !== false || !preg_match('#^(apresen
 // sair (bloquear este aparelho)
 if (isset($_GET['sair'])) {
   gravarCookie('', time() - 3600, $https);
-  header('Location: ' . (strpos($pedido, 'novo') === 0 ? '/novo' : '/apresentacao'), true, 303);
+  header('Location: ' . (strpos($pedido, 'novo') === 0 ? '/novo' : (strpos($pedido, 'integracao') === 0 ? '/integracao' : '/comercial')), true, 303);
   exit;
 }
 
@@ -108,8 +108,9 @@ if (!$semSenha && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_PO
     limparTentativas();
     $expira = time() + VALIDADE;
     gravarCookie($expira . '.' . assinatura($expira), $expira, $https);
-    $volta = (string) ($_SERVER['REQUEST_URI'] ?? '/apresentacao');
-    if (strpos($volta, '/apresentacao') !== 0 && strpos($volta, '/novo') !== 0) $volta = '/apresentacao';
+    // volta para a página que pediu a senha (só endereços das apresentações)
+    $volta = (string) ($_SERVER['REQUEST_URI'] ?? '/comercial');
+    if (!preg_match('#^/(comercial|integracao|apresentacao|novo)([/?.\#]|$)#', $volta)) $volta = '/comercial';
     header('Location: ' . $volta, true, 303);
     exit;
   } else {
@@ -122,7 +123,7 @@ if (!$semSenha && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_PO
 if (!liberado()) {
   cabecalhosBase();
   header('Cache-Control: no-store');
-  $ehPagina = strpos((string) ($_SERVER['HTTP_ACCEPT'] ?? ''), 'text/html') !== false || preg_match('#^(apresentacao(/configurar|/apresentador)?|novo)(\.html)?$#', $pedido);
+  $ehPagina = strpos((string) ($_SERVER['HTTP_ACCEPT'] ?? ''), 'text/html') !== false || preg_match('#^(comercial(/configurar|/apresentador)?|novo|integracao)(\.html)?$#', $pedido);
   if (!$ehPagina) { http_response_code(401); exit; }
   http_response_code(401);
   mostrarPortao($erro);
@@ -147,7 +148,7 @@ $ext = strtolower(pathinfo($arquivo, PATHINFO_EXTENSION));
 cabecalhosBase();
 header('Content-Type: ' . ($tipos[$ext] ?? 'application/octet-stream'));
 header('Cache-Control: ' . ($ext === 'html' || $ext === 'js' ? 'private, no-cache' : 'private, max-age=86400'));
-if (basename($arquivo) === 'apresentacao-sw.js') header('Service-Worker-Allowed: /apresentacao');
+if (basename($arquivo) === 'apresentacao-sw.js') header('Service-Worker-Allowed: /');
 header('Accept-Ranges: bytes');
 
 $tamanho = filesize($arquivo);

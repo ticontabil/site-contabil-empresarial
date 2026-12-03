@@ -2,7 +2,7 @@
 #   Actions > "Publicar na Hostgator (FTP)" > Run workflow
 # Precisa dos secrets em Settings > Secrets and variables > Actions:
 #   FTP_SERVER, FTP_USERNAME, FTP_PASSWORD  (e opcionalmente FTP_REMOTE_DIR, padrão ./public_html/)
-#   APRESENTACAO_PIN  (senha da página /apresentacao; só números). Vai para o servidor como sal + HMAC,
+#   APRESENTACAO_PIN  (senha das apresentações /comercial e /integracao; só números). Vai para o servidor como sal + HMAC,
 #                     nunca em texto puro e nunca no repositório.
 #
 # Modo "simular" (padrão): conecta no FTP e só LISTA o que seria enviado, sem gravar nada.

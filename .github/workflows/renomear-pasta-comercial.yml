@@ -1,0 +1,50 @@
+# Uso único (03/12/2026, pedido do Hiago): a apresentação do Pedro passa a ficar em /comercial, mas no
+# servidor já existe uma pasta antiga "comercial" (de outro sistema; a listagem pública aparece vazia).
+# Este envio renomeia essa pasta para "comercial-antigo", sem apagar nada. Depois, o envio normal do site
+# cria a pasta "comercial" nova com a apresentação.
+#
+# Modo "listar" (padrão): só mostra o que tem dentro da pasta (inclusive arquivos ocultos). Não muda nada.
+# Modo "renomear": renomeia. Exige digitar RENOMEAR. Se "comercial-antigo" já existir, para sem mexer.
+# Usa os mesmos secrets do FTP do envio do site (FTP_SERVER, FTP_USERNAME, FTP_PASSWORD, FTP_REMOTE_DIR).
+name: Renomear a pasta antiga /comercial (uso único)
+
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: 'listar = só mostra o conteúdo; renomear = comercial -> comercial-antigo'
+        type: choice
+        options: [listar, renomear]
+        default: listar
+      confirmar:
+        description: 'Para o modo renomear, digite RENOMEAR'
+        required: false
+
+jobs:
+  pasta:
+    if: ${{ inputs.modo == 'listar' || inputs.confirmar == 'RENOMEAR' }}
+    runs-on: ubuntu-latest
+    concurrency: deploy-hostgator
+    steps:
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+      - name: ${{ inputs.modo == 'renomear' && 'Renomear comercial -> comercial-antigo' || 'Listar a pasta comercial' }}
+        env:
+          SERVIDOR: ${{ secrets.FTP_SERVER }}
+          USUARIO: ${{ secrets.FTP_USERNAME }}
+          SENHA: ${{ secrets.FTP_PASSWORD }}
+          PASTA: ${{ secrets.FTP_REMOTE_DIR || './public_html/' }}
+          MODO: ${{ inputs.modo }}
+        run: |
+          set -eu
+          conectar() { lftp -c "set ftp:ssl-force true; set ftp:ssl-protect-data true; open -u \"$USUARIO\",\"$SENHA\" \"$SERVIDOR\"; cd \"$PASTA\"; $1"; }
+          echo "== Conteúdo de comercial (com ocultos) =="
+          conectar "cls -la comercial/" || { echo "::error::Não achei a pasta comercial."; exit 1; }
+          if [ "$MODO" = "renomear" ]; then
+            if conectar "cls -d comercial-antigo" >/dev/null 2>&1; then
+              echo "::error::Já existe comercial-antigo no servidor. Nada foi mudado."; exit 1
+            fi
+            conectar "mv comercial comercial-antigo"
+            echo "== Depois =="
+            conectar "cls -d comercial-antigo comercial" || true
+            echo "Pasta renomeada para comercial-antigo."
+          fi

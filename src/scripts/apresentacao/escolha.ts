@@ -1,4 +1,4 @@
-// Telas que o Pedro escolheu NÃO mostrar (página /apresentacao/configurar). Guardado só no aparelho.
+// Telas que o Pedro escolheu NÃO mostrar (página /comercial/configurar). Guardado só no aparelho.
 // Guarda as ocultas (e não as visíveis) para que uma tela nova apareça sozinha.
 export const CHAVE_TELAS = "contabil-apresentacao-telas-ocultas";
 

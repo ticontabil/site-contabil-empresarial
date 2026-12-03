@@ -1,5 +1,5 @@
 // ============================================================================
-// Apresentação de integração do RH (/apresentacao/integracao), para cada pessoa admitida.
+// Apresentação de integração do RH (/integracao), para cada pessoa admitida.
 // Fonte das telas novas: PDF "Seja muito bem-vindo ao time" do RH (recebido em 02/12/2026).
 // Até Missão/Visão/Valores, as telas são as da apresentação comercial (src/data/apresentacao.ts).
 // Regra: nada inventado. Mudou uma regra, um benefício ou um convênio? Troque aqui.
@@ -7,7 +7,7 @@
 
 /** Página de abertura, antes da apresentação. */
 export const abertura = {
-  // nome e tratamento vêm de /apresentacao/integracao-configurar (salvos no aparelho); sem nome, fica assim:
+  // nome e tratamento: a Tathiana preenche na própria abertura (salvos no aparelho); sem nome, fica assim:
   saudacao: "Seja bem-vindo",
   nome: "ao time",
   rotulo: "(INTEGRAÇÃO DE NOVOS COLABORADORES)",

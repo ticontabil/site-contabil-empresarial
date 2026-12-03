@@ -1,5 +1,5 @@
 // Quem está sendo recebido na integração do RH: nome e tratamento (bem-vinda / bem-vindo).
-// Configurado em /apresentacao/integracao-configurar e salvo só neste aparelho (nada vai para o servidor).
+// Configurado na abertura de /integracao e salvo só neste aparelho (nada vai para o servidor).
 export const CHAVE_PESSOA = "contabil-integracao-pessoa";
 
 export type Pessoa = { nome: string; tratamento: "a" | "o" };
