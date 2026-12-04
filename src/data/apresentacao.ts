@@ -288,7 +288,7 @@ export const telas = {
         { nome: "Márcio", setor: "Gerente Geral", icone: "gestao", foto: "gestores/marcio.jpg" as string | null, enquadrar: "50% 22%" },
         { nome: "Michele", setor: "Legalização", icone: "legalizacao", foto: "gestores/michele.jpg" as string | null, enquadrar: "50% 30%" },
         { nome: "Naiara", setor: "Departamento Pessoal", icone: "pessoal", foto: "gestores/naiara.jpg" as string | null, enquadrar: "50% 22%" },
-        { nome: "Bruna", setor: "Fiscal", icone: "fiscal", foto: "gestores/bruna.jpg" as string | null, enquadrar: "50% 24%" },
+        { nome: "Ludmilla", setor: "Fiscal", icone: "fiscal", foto: "gestores/ludmilla.jpg" as string | null, enquadrar: "50% 28%" }, // no lugar da Bruna desde 04/12/2026
         { nome: "Ana Julia", setor: "Contábil", icone: "contabil", foto: "gestores/ana-julia.jpg" as string | null, enquadrar: "35% 24%" },
         { nome: "Vanessa", setor: "Departamento Geral", icone: "gestao", foto: "gestores/vanessa.jpg" as string | null, enquadrar: "50% 30%" },
         { nome: "Marina", setor: "Atendimento", icone: "atendimento", foto: "gestores/marina.jpg" as string | null, enquadrar: "55% 34%" },

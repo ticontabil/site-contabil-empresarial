@@ -59,7 +59,7 @@ export const organograma = {
     { nivel: 1, nome: "Márcio Silva", cargo: "Gerente Geral", foto: "gestores/marcio.jpg", enquadrar: "50% 22%", icone: "gestao" },
     { nivel: 2, nome: "Kênia Mara", cargo: "Gestora de Processos", foto: "gestores/kenia.jpg", enquadrar: "50% 25%", icone: "ajustes" },
     { nivel: 2, nome: "Tathiana Oliveira", cargo: "Recursos Humanos", foto: "gestores/tathiana.jpg", enquadrar: "50% 25%", icone: "pessoal" },
-    { nivel: 3, nome: "Bruna Miranda", cargo: "Gestora Fiscal", foto: "gestores/bruna.jpg", enquadrar: "50% 24%", icone: "fiscal" },
+    { nivel: 3, nome: "Ludmilla", cargo: "Gestora Fiscal", foto: "gestores/ludmilla.jpg", enquadrar: "50% 28%", icone: "fiscal" }, // no lugar da Bruna Miranda desde 04/12/2026
     { nivel: 3, nome: "Ana Júlia", cargo: "Gestora Contábil", foto: "gestores/ana-julia.jpg", enquadrar: "35% 24%", icone: "contabil" },
     { nivel: 3, nome: "Vanessa", cargo: "Gestora do Depto. Geral", foto: "gestores/vanessa.jpg", enquadrar: "50% 30%", icone: "gestao" },
     { nivel: 3, nome: "Michelly", cargo: "Gestora de Legalização", foto: "gestores/michele.jpg", enquadrar: "50% 30%", icone: "legalizacao" },
