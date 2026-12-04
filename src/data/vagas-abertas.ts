@@ -48,7 +48,7 @@ export const vagasAbertas: VagaAberta[] = [
     papel: "Mostrar quem somos por trás das câmeras e fortalecer nossa marca. Quer fazer parte?",
   },
   {
-    ativa: true,
+    ativa: false, // retirada em 04/12/2026, a pedido do Hiago
     slug: "auxiliar-administrativo", // era auxiliar-de-arquivo até 30/11/2026 (o endereço antigo redireciona no .htaccess)
     titulo: "Auxiliar Administrativo",
     area: "Organização e Gestão de Documentos, Arquivo e Rotinas Administrativas",

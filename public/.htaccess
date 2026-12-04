@@ -14,9 +14,10 @@ RewriteCond %{HTTP_HOST} ^www\. [NC]
 RewriteRule ^(.*)$ https://contabilempresarial.com.br/$1 [R=301,L,NE]
 
 # ---- Vaga renomeada (30/11/2026): Auxiliar de Arquivo passou a se chamar Auxiliar Administrativo ----
-RewriteRule ^vaga-auxiliar-de-arquivo/?$ https://contabilempresarial.com.br/vaga-auxiliar-administrativo [R=301,L]
+# vaga de Auxiliar Administrativo retirada em 04/12/2026: o link dela (e o antigo, de Auxiliar de Arquivo) vai para a lista de vagas
+RewriteRule ^vaga-auxiliar-(?:de-arquivo|administrativo)(?:\.html)?/?$ https://contabilempresarial.com.br/vagas-abertas [R=302,L]
 # vaga de Social Mídia Júnior retirada em 02/12/2026 (temporário): quem tiver o link vai para a lista de vagas
-RewriteRule ^vaga-social-midia-junior/?$ https://contabilempresarial.com.br/vagas-abertas [R=302,L]
+RewriteRule ^vaga-social-midia-junior(?:\.html)?/?$ https://contabilempresarial.com.br/vagas-abertas [R=302,L]
 
 # ---- /branco: a versão branca virou o botão ao lado da logo no início (30/11/2026) ----
 RewriteRule ^branco(?:\.html)?/?$ https://contabilempresarial.com.br/ [R=301,L]
