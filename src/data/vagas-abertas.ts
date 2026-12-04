@@ -123,7 +123,7 @@ export const vagasAbertas: VagaAberta[] = [
       "Saber escrever e criar textos para redes sociais",
       "Ter noção de gestão de redes sociais",
     ],
-    oferecemos: ["Salário: 1 salário mínimo", "Salário fixo", "Benefícios"],
+    oferecemos: ["Salário: 1 salário mínimo", "Benefícios"], // cartaz corrigido em 04/12/2026: saiu o "Salário fixo"
     papel: "Mostrar quem somos por trás das câmeras e fortalecer nossa marca. Envie seu currículo com o link do seu portfólio. Quer fazer parte?",
   },
 ];
