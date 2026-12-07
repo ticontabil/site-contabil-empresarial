@@ -209,6 +209,23 @@
 .rh5s[data-passo-atual="0"] [data-foco="0"] :is(p, .s5-rot), .rh5s[data-passo-atual="1"] [data-foco="1"] :is(p, .s5-rot), .rh5s[data-passo-atual="2"] [data-foco="2"] :is(p, .s5-rot),
 .rh5s[data-passo-atual="3"] [data-foco="3"] :is(p, .s5-rot), .rh5s[data-passo-atual="4"] [data-foco="4"] :is(p, .s5-rot) { color: #c7c7c7; }
 
+/* ======================= T.I. · Abertura do bloco ======================= */
+.tiAbertura .topo { position: absolute; left: 120px; top: 120px; z-index: 10; }
+.tiAbertura .selo-giro { top: 170px; }
+.tiAbertura .ab-bloco { position: absolute; left: 120px; right: 420px; bottom: 380px; z-index: 10; }
+.tiAbertura .titulo { font-size: 104px; line-height: 1; letter-spacing: -0.04em; }
+.tiAbertura .apoio { margin-top: 28px; font-size: 30px; max-width: 980px; color: #e0e0e0; }
+.ab-temas { list-style: none; margin-top: 40px; display: flex; flex-wrap: wrap; gap: 14px; }
+.ab-temas li { display: inline-flex; align-items: center; gap: 12px; padding: 12px 24px 12px 14px; border-radius: 999px; border: 1px solid #333; background: rgba(14, 14, 14, 0.7); font-size: 22px; font-weight: 600; }
+.ab-temas span { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: var(--laranja); color: #fff; font-size: 15px; letter-spacing: 0.04em; }
+.tiAbertura .degrade-base { position: absolute; inset: auto 0 0 0; height: 520px; background: linear-gradient(to top, #000 30%, transparent); z-index: 5; pointer-events: none; }
+.tiAbertura .nome-gigante {
+  position: absolute; left: 110px; right: 110px; bottom: 84px; z-index: 10;
+  font-weight: 700; color: var(--laranja); line-height: 0.82; letter-spacing: -0.045em; white-space: nowrap; font-size: 200px;
+}
+.palco-estreito .tiAbertura .ab-bloco { right: 120px; bottom: 330px; }
+.palco-estreito .tiAbertura .titulo { font-size: 88px; }
+
 /* ======================= T.I. · Seus acessos ======================= */
 .ac-fundo { position: absolute; right: -40px; top: 190px; color: #fff; opacity: 0.05; pointer-events: none; }
 .tiAcessos .titulo { margin-top: 26px; font-size: 58px; }

@@ -1,0 +1,29 @@
+---
+// T.I. · Abertura do bloco (TECNOLOGIA): tela de entrada do tema, com os mesmos efeitos da capa
+// (linha de luz, selo girando, título palavra por palavra e o nome gigante em laranja na base).
+import Tela from "../apresentacao/Tela.astro";
+import Txt from "../apresentacao/Txt.astro";
+import { aberturaTi as t } from "../../data/integracao.ts";
+import type { TelaAtiva } from "../../lib/apresentacao-telas.ts";
+const { info } = Astro.props as { info: TelaAtiva };
+---
+<Tela info={info}>
+  <span class="risco-luz" aria-hidden="true"></span>
+  <p class="topo rotulo entra">{t.rotulo}</p>
+  <div class="selo-giro entra d3" aria-hidden="true">
+    <svg viewBox="0 0 200 200" class="giro">
+      <defs><path id="giro-ti" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
+      <text><textPath href="#giro-ti" textLength="488">{t.giro}</textPath></text>
+    </svg>
+    <span class="seta">→</span>
+  </div>
+  <div class="ab-bloco">
+    <h2 class="titulo entra"><strong>{t.forte}</strong> <span class="leve">{t.leve}</span> <em class="acento">{t.acento}</em></h2>
+    <p class="apoio entra d2"><Txt t={t.apoio} /></p>
+    <ol class="ab-temas entra d4">
+      {t.temas.map((tema, i) => <li><span>{String(i + 1).padStart(2, "0")}</span>{tema}</li>)}
+    </ol>
+  </div>
+  <div class="degrade-base" aria-hidden="true"></div>
+  <div class="nome-gigante entra d3" data-ajustar-largura><span>{t.nomeGigante}</span></div>
+</Tela>

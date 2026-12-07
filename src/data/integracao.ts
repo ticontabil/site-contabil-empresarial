@@ -189,6 +189,19 @@ export const encerramento = {
 // Textos montados pela T.I. a partir da estrutura atual da Contábil: revisar com a T.I. antes de mudar.
 // ---------------------------------------------------------------------------
 
+/** Abertura do bloco: só anuncia o tema e o que vem nas três telas seguintes. */
+export const aberturaTi = {
+  rotulo: "(TECNOLOGIA)",
+  titulo: "Tecnologia no seu dia a dia",
+  forte: "Tecnologia",
+  leve: "no seu",
+  acento: "dia a dia",
+  apoio: "O que você precisa saber para trabalhar com segurança e tranquilidade.",
+  temas: ["Seus acessos", "Segurança digital", "Suporte de T.I."],
+  giro: "TECNOLOGIA · SEGURANÇA · SUPORTE · ",
+  nomeGigante: "TECNOLOGIA",
+};
+
 export const acessos = {
   rotulo: "(SEUS ACESSOS)",
   titulo: "Tudo pronto para você. É só entrar.",

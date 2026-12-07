@@ -20,6 +20,7 @@ const itens: Item[] = [
   { chave: "rh5s", ato: rh.atosRh.diaADia, titulo: rh.programa5s.titulo, passos: rh.programa5s.sensos.length - 1 },
   { chave: "rhBeneficios", ato: rh.atosRh.beneficios, titulo: rh.beneficios.titulo, passos: 0 },
   { chave: "rhConvenios", ato: rh.atosRh.beneficios, titulo: rh.convenios.titulo, passos: 0 },
+  { chave: "tiAbertura", ato: rh.atosRh.tecnologia, titulo: rh.aberturaTi.titulo, passos: 0 },
   { chave: "tiAcessos", ato: rh.atosRh.tecnologia, titulo: rh.acessos.titulo, passos: rh.acessos.itens.length - 1 },
   { chave: "tiSeguranca", ato: rh.atosRh.tecnologia, titulo: rh.seguranca.titulo, passos: rh.seguranca.itens.length - 1 },
   { chave: "tiSuporte", ato: rh.atosRh.tecnologia, titulo: rh.suporte.titulo, passos: 1 },
