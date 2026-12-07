@@ -1,0 +1,23 @@
+---
+// T.I. · Segurança digital: cartões que entram juntos; cada passo acende um.
+import Tela from "../apresentacao/Tela.astro";
+import Titulo from "../apresentacao/Titulo.astro";
+import Icone from "../apresentacao/Icone.astro";
+import { seguranca as t } from "../../data/integracao.ts";
+import type { TelaAtiva } from "../../lib/apresentacao-telas.ts";
+const { info } = Astro.props as { info: TelaAtiva };
+---
+<Tela info={info} tema="clara">
+  <span class="sg-escudo entra" aria-hidden="true"><Icone nome="escudo" tamanho={620} /></span>
+  <p class="rotulo entra">{t.rotulo}</p>
+  <Titulo t={t.titulo} class="entra d2" />
+  <ol class="sg-lista">
+    {t.itens.map((it, i) => (
+      <li class="sg-cartao entra" data-foco={i} style={`--d:${0.6 + i * 0.1}s`}>
+        <span class="sg-n">{String(i + 1).padStart(2, "0")}</span>
+        <b>{it.titulo}</b>
+        <p>{it.texto}</p>
+      </li>
+    ))}
+  </ol>
+</Tela>

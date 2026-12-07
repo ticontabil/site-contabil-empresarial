@@ -1,0 +1,28 @@
+---
+// T.I. · Suporte: quando abrir um chamado e, no passo 1, o endereço dos chamados em destaque.
+import Tela from "../apresentacao/Tela.astro";
+import Titulo from "../apresentacao/Titulo.astro";
+import Icone from "../apresentacao/Icone.astro";
+import { suporte as t } from "../../data/integracao.ts";
+import type { TelaAtiva } from "../../lib/apresentacao-telas.ts";
+const { info } = Astro.props as { info: TelaAtiva };
+---
+<Tela info={info}>
+  <div class="sp-lado">
+    <p class="rotulo entra">{t.rotulo}</p>
+    <Titulo t={t.titulo} class="entra d2" />
+  </div>
+  <ul class="sp-lista">
+    {t.itens.map((it, i) => (
+      <li class="entra" style={`transition-delay:${0.55 + i * 0.1}s`}><span class="cd-ponto" aria-hidden="true"></span>{it}</li>
+    ))}
+  </ul>
+  <div class="sp-chamado" data-passo="1">
+    <span class="sp-ico" aria-hidden="true"><Icone nome="atendimento" tamanho={44} /></span>
+    <div>
+      <p class="rotulo">{t.chamadosRotulo}</p>
+      <p class="sp-endereco">{t.chamadosEndereco}</p>
+      <p class="sp-frase">{t.frase}</p>
+    </div>
+  </div>
+</Tela>

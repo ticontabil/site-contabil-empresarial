@@ -1,0 +1,23 @@
+---
+// T.I. · Seus acessos: um acesso por passo (o atual fica aceso), com o ícone grande ao fundo.
+import Tela from "../apresentacao/Tela.astro";
+import Titulo from "../apresentacao/Titulo.astro";
+import Icone from "../apresentacao/Icone.astro";
+import { acessos as t } from "../../data/integracao.ts";
+import type { TelaAtiva } from "../../lib/apresentacao-telas.ts";
+const { info } = Astro.props as { info: TelaAtiva };
+---
+<Tela info={info}>
+  <span class="ac-fundo" aria-hidden="true"><Icone nome="computador" tamanho={600} /></span>
+  <p class="rotulo entra">{t.rotulo}</p>
+  <Titulo t={t.titulo} class="entra d2" />
+  <ol class="ac-lista">
+    {t.itens.map((it, i) => (
+      <li class:list={[{ "entra d3": i === 0 }]} data-passo={i > 0 ? i : undefined} data-foco={i}>
+        <span class="ac-ico"><Icone nome={it.icone} tamanho={30} /></span>
+        <b>{it.nome}</b>
+        <p>{it.texto}</p>
+      </li>
+    ))}
+  </ol>
+</Tela>

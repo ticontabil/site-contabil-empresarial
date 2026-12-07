@@ -19,6 +19,7 @@ export const abertura = {
 export const atosRh = {
   boasVindas: "(BOAS-VINDAS)",
   diaADia: "(NO DIA A DIA)",
+  tecnologia: "(TECNOLOGIA)",
   beneficios: "(BENEFÍCIOS)",
   fim: "(OBRIGADO)",
 };
@@ -181,4 +182,49 @@ export const encerramento = {
   ],
   frase: "Não espere por oportunidades, crie-as. O sucesso é construído a cada passo, com dedicação, coragem e perseverança.",
   foto: { arquivo: "video/equipe-matriz.jpg", descricao: "Equipe da matriz em Itumbiara" },
+};
+
+// ---------------------------------------------------------------------------
+// Bloco (TECNOLOGIA): três telas da T.I. para quem chega (acrescentado em 07/12/2026).
+// Textos montados pela T.I. a partir da estrutura atual da Contábil: revisar com a T.I. antes de mudar.
+// ---------------------------------------------------------------------------
+
+export const acessos = {
+  rotulo: "(SEUS ACESSOS)",
+  titulo: "Tudo pronto para você. É só entrar.",
+  itens: [
+    { icone: "computador", nome: "Usuário da rede", texto: "O seu login do computador, criado pela T.I. É pessoal e dá acesso ao computador e às pastas da rede." },
+    { icone: "email", nome: "E-mail", texto: "O seu endereço @contabilempresarial.com.br, para falar com clientes e colegas." },
+    { icone: "chat", nome: "Chat interno", texto: "chat.contabilempresarial.com.br: a conversa do dia a dia entre os setores." },
+    { icone: "pasta", nome: "Pasta da rede", texto: "Os arquivos dos clientes ficam na rede (unidade T:), sempre no padrão do Arquivo Digital." },
+    { icone: "nuvem", nome: "Nuvem", texto: "nuvem.contabilempresarial.net.br: consulta e download dos arquivos fora do escritório, para quem tiver acesso liberado." },
+  ],
+};
+
+export const seguranca = {
+  rotulo: "(SEGURANÇA DIGITAL)",
+  titulo: "Cuidar dos dados. É dever de todos.",
+  itens: [
+    { titulo: "Senha é pessoal", texto: "Não compartilhe e não anote em papel. Use uma senha forte, só sua." },
+    { titulo: "Saiu da mesa? Bloqueie", texto: "Tecla Windows + L. O computador fica protegido em um segundo." },
+    { titulo: "Desconfie de e-mails", texto: "Links, anexos e pedidos urgentes de senha ou pagamento: na dúvida, não clique." },
+    { titulo: "Só programas autorizados", texto: "Instalar programas é com a T.I. Nada de baixar por conta própria." },
+    { titulo: "Sigilo dos dados", texto: "Dados de clientes são protegidos pela LGPD. Nada de enviar para e-mail ou WhatsApp pessoal." },
+    { titulo: "Avise na hora", texto: "Clicou em algo estranho? Fale com a T.I. imediatamente: quanto antes, menor o estrago." },
+  ],
+};
+
+export const suporte = {
+  rotulo: "(SUPORTE DE T.I.)",
+  titulo: "Algo deu errado. Abra um chamado.",
+  itens: [
+    "Esqueceu a senha ou precisa redefini-la.",
+    "Computador, impressora ou internet com problema.",
+    "Precisa de acesso a uma pasta, a um sistema ou a um programa.",
+    "Recebeu um e-mail ou uma mensagem suspeita.",
+    "Equipamento novo, troca ou manutenção.",
+  ],
+  chamadosRotulo: "(CHAMADOS)",
+  chamadosEndereco: "chamados.contabilempresarial.com.br",
+  frase: "Na dúvida, não clique. Abra um chamado.",
 };
