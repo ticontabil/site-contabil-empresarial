@@ -1,6 +1,7 @@
 ---
 // T.I. · Abertura do bloco (TECNOLOGIA): tela de entrada do tema, com os mesmos efeitos da capa
 // (linha de luz, selo girando, título palavra por palavra e o nome gigante em laranja na base).
+// O nome gigante é dimensionado só por CSS (unidade cqw), para não cortar se a janela mudar de tamanho.
 import Tela from "../apresentacao/Tela.astro";
 import Txt from "../apresentacao/Txt.astro";
 import { aberturaTi as t } from "../../data/integracao.ts";
@@ -25,5 +26,5 @@ const { info } = Astro.props as { info: TelaAtiva };
     </ol>
   </div>
   <div class="degrade-base" aria-hidden="true"></div>
-  <div class="nome-gigante entra d3" data-ajustar-largura><span>{t.nomeGigante}</span></div>
+  <div class="nome-gigante entra d3"><span>{t.nomeGigante}</span></div>
 </Tela>

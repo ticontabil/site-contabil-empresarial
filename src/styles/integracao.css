@@ -221,10 +221,14 @@
 .tiAbertura .degrade-base { position: absolute; inset: auto 0 0 0; height: 520px; background: linear-gradient(to top, #000 30%, transparent); z-index: 5; pointer-events: none; }
 .tiAbertura .nome-gigante {
   position: absolute; left: 110px; right: 110px; bottom: 84px; z-index: 10;
-  font-weight: 700; color: var(--laranja); line-height: 0.82; letter-spacing: -0.045em; white-space: nowrap; font-size: 200px;
+  font-weight: 700; color: var(--laranja); line-height: 0.82; letter-spacing: -0.045em; white-space: nowrap;
+  /* 100cqw = largura da tela sem o recuo de 120px de cada lado; +20px = espaço entre left/right 110px. ÷ 6,52 = largura de "TECNOLOGIA" em 1em, com folga */
+  font-size: calc((100cqw + 20px) * 0.151);
 }
+.tiAbertura { container-type: inline-size; }
 .palco-estreito .tiAbertura .ab-bloco { right: 120px; bottom: 330px; }
 .palco-estreito .tiAbertura .titulo { font-size: 88px; }
+.palco-estreito .tiAbertura .nome-gigante { font-size: calc((100cqw - 40px) * 0.151); } /* aqui o recuo da tela é de 90px */
 
 /* ======================= T.I. · Seus acessos ======================= */
 .ac-fundo { position: absolute; right: -40px; top: 190px; color: #fff; opacity: 0.05; pointer-events: none; }
