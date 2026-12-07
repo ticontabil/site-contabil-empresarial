@@ -256,9 +256,12 @@
 }
 .sp-ico { flex: none; width: 96px; height: 96px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #000; color: #fff; }
 .sp-chamado .rotulo { color: #000; }
-.sp-endereco { margin-top: 6px; font-size: 54px; line-height: 1.1; font-weight: 700; letter-spacing: -0.03em; }
+.sp-chamado > div { flex: 1; min-width: 0; }
+.sp-endereco { margin-top: 6px; font-size: 50px; overflow-wrap: anywhere; line-height: 1.1; font-weight: 700; letter-spacing: -0.03em; }
 .sp-frase { margin-top: 8px; font-size: 26px; font-weight: 500; }
 .tiSuporte[data-passo-atual="1"] .sp-lista { opacity: 0.25; }
+.palco-estreito .sp-chamado { left: 90px; right: 90px; gap: 32px; padding: 36px 44px; }
+.palco-estreito .sp-endereco { font-size: 40px; }
 
 /* ======================= Benefícios ======================= */
 .rhBeneficios .titulo { margin-top: 26px; font-size: 62px; }
