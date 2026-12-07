@@ -197,7 +197,6 @@ export const acessos = {
     { icone: "email", nome: "E-mail", texto: "O seu endereço @contabilempresarial.com.br, para falar com clientes e colegas." },
     { icone: "chat", nome: "Chat interno", texto: "chat.contabilempresarial.com.br: a conversa do dia a dia entre os setores." },
     { icone: "pasta", nome: "Pasta da rede", texto: "Os arquivos dos clientes ficam na rede (unidade T:), sempre no padrão do Arquivo Digital." },
-    { icone: "nuvem", nome: "Nuvem", texto: "nuvem.contabilempresarial.net.br: consulta e download dos arquivos fora do escritório, para quem tiver acesso liberado." },
   ],
 };
 
@@ -209,7 +208,7 @@ export const seguranca = {
     { titulo: "Saiu da mesa? Bloqueie", texto: "Tecla Windows + L. O computador fica protegido em um segundo." },
     { titulo: "Desconfie de e-mails", texto: "Links, anexos e pedidos urgentes de senha ou pagamento: na dúvida, não clique." },
     { titulo: "Só programas autorizados", texto: "Instalar programas é com a T.I. Nada de baixar por conta própria." },
-    { titulo: "Sigilo dos dados", texto: "Dados de clientes são protegidos pela LGPD. Nada de enviar para e-mail ou WhatsApp pessoal." },
+    { titulo: "Sigilo e monitoramento", texto: "Dados de clientes são protegidos pela LGPD: nada de enviar para e-mail ou WhatsApp pessoal. Os computadores têm o WorkMonitor, que acompanha em tempo real tudo o que é feito na máquina." },
     { titulo: "Avise na hora", texto: "Clicou em algo estranho? Fale com a T.I. imediatamente: quanto antes, menor o estrago." },
   ],
 };
