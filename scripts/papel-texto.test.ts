@@ -27,3 +27,10 @@ test("texto próprio limitado a 400 e sem espaços sobrando", () => {
 test("escolha fora da lista cai na frase 1", () => {
   assert.equal(mensagemPapel(9, "", "o"), papel.frases[0]("o"));
 });
+
+test("texto próprio: no máximo uma quebra seguida e 6 quebras no total", () => {
+  assert.equal(mensagemPapel("minha", "a\n\n\nb", "o"), "a\nb");
+  const m = mensagemPapel("minha", Array.from({ length: 12 }, (_, i) => `linha ${i}`).join("\n\n"), "o");
+  assert.ok((m.match(/\n/g) || []).length <= 6);
+  assert.match(m, /linha 11/); // o que passa de 6 quebras vira espaço, sem perder texto
+});

@@ -9,9 +9,13 @@ const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julh
 /** "08 de Dezembro", como na arte (sem o ano). */
 export const dataPapel = (d: Date) => `${String(d.getDate()).padStart(2, "0")} de ${MESES[d.getMonth()]}`;
 
-/** Limpa o texto próprio: tira espaços sobrando (mantém as quebras de linha) e corta em 400. */
-export const limparPropria = (s: string) =>
-  s.replace(/[ \t]+/g, " ").replace(/ *\n */g, "\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, papel.minhaMax);
+/** Limpa o texto próprio: tira espaços sobrando, deixa no máximo uma quebra seguida e 6 no total
+ *  (as que passam viram espaço) e corta em 400. Assim a logo nunca sai da folha. */
+export function limparPropria(s: string) {
+  let n = 0;
+  return s.replace(/[ \t]+/g, " ").replace(/ *\r?\n\s*/g, "\n").trim()
+    .replace(/\n/g, () => (++n <= 6 ? "\n" : " ")).slice(0, papel.minhaMax);
+}
 
 /** A mensagem que vai no papel. Texto próprio vazio ou escolha inválida: frase 1. */
 export function mensagemPapel(escolha: Escolha, propria: string, t: "a" | "o"): string {

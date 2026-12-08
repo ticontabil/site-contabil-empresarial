@@ -182,6 +182,7 @@ if (!embutido) {
   let ultimoPasso = -Infinity;
   addEventListener("wheel", (e) => {
     if (html.classList.contains("estatico")) return;
+    if ((e.target as Element | null)?.closest?.("#papel-central")) return; // a central do papel rola sozinha
     e.preventDefault();
     if (e.timeStamp - ultimoEvento > 300) gestoUsado = false; // começou um gesto novo
     ultimoEvento = e.timeStamp;
@@ -225,7 +226,7 @@ if (!embutido) {
   // - arrastar o dedo para a esquerda/direita (em qualquer lugar): pula a TELA inteira, sem passar
   //   pelas animações de cada passo.
   let x0 = 0, y0 = 0, t0 = 0, ignorar = false, ativo = false;
-  const fora = (el: EventTarget | null) => !!(el as Element)?.closest?.("a, button, input, [data-cilindro], [data-preco], #marca, #gire, .faixa-gestoras");
+  const fora = (el: EventTarget | null) => !!(el as Element)?.closest?.("a, button, input, [data-cilindro], [data-preco], #marca, #gire, .faixa-gestoras, #papel-central");
   addEventListener("pointerdown", (e) => {
     if (!e.isPrimary) return;
     ativo = true; x0 = e.clientX; y0 = e.clientY; t0 = e.timeStamp; ignorar = fora(e.target);

@@ -356,7 +356,7 @@
 /* a central (janela) */
 #papel-central {
   width: min(1180px, 94vw); max-height: 92vh; padding: 0; border: 1px solid #2c2c2c; border-radius: 24px;
-  background: #0e0e0e; color: #fff; font-family: var(--fonte); overflow: auto;
+  background: #0e0e0e; color: #fff; font-family: var(--fonte); overflow: auto; touch-action: pan-y; overscroll-behavior: contain;
 }
 #papel-central::backdrop { background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(6px); }
 .pc-caixa { padding: 28px 32px 32px; }

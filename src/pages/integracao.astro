@@ -98,8 +98,8 @@ const lista = telasIntegracao();
   </div>
   <button type="button" id="botao-imprimir" hidden style="position:fixed;right:20px;top:20px;z-index:300;background:#fb5d02;color:#fff;border-radius:999px;padding:12px 22px;font-weight:700">Imprimir / salvar PDF</button>
   <script>
+    import "../scripts/apresentacao/papel.ts"; // primeiro: o teclado da central tem prioridade
     import "../scripts/apresentacao/inicio.ts";
     import "../scripts/apresentacao/deck.ts";
-    import "../scripts/apresentacao/papel.ts";
   </script>
 </Apresentacao>

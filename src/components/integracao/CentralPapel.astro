@@ -4,10 +4,10 @@
 import { papel } from "../../data/integracao.ts";
 ---
 <dialog id="papel-central" aria-labelledby="pc-titulo">
-  <form method="dialog" class="pc-caixa" data-pc-form>
+  <form class="pc-caixa" data-pc-form>
     <div class="pc-topo">
       <h2 id="pc-titulo">Papel de boas-vindas</h2>
-      <button type="submit" class="pc-fechar" value="fechar" aria-label="Fechar">×</button>
+      <button type="button" class="pc-fechar" data-pc-fechar aria-label="Fechar">×</button>
     </div>
     <div class="pc-corpo">
       <fieldset class="pc-frases">

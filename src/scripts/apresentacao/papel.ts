@@ -74,7 +74,15 @@ function imprimir() {
   const logo = folha?.querySelector("img");
   Promise.all([document.fonts.ready, logo && !logo.complete ? logo.decode().catch(() => {}) : null]).then(() => print());
 }
-addEventListener("afterprint", () => html.classList.remove("imprimindo-papel"));
+// some o modo "só o papel" depois de imprimir (afterprint não dispara em todo navegador)
+const sairImpressao = () => html.classList.remove("imprimindo-papel");
+addEventListener("afterprint", sairImpressao);
+matchMedia("print").addEventListener?.("change", (e) => { if (!e.matches) sairImpressao(); });
+addEventListener("focus", sairImpressao);
+
+// com a central aberta, o teclado é só dela: nada chega na abertura (inicio.ts) nem no motor (deck.ts),
+// mesmo que o foco tenha ido parar no body. Registrado antes dos dois (papel.ts é importado primeiro).
+addEventListener("keydown", (e) => { if (dialogo?.open && e.key !== "Escape") e.stopImmediatePropagation(); }, true);
 
 if (dialogo && form) {
   form.addEventListener("input", (e) => {
@@ -92,8 +100,8 @@ if (dialogo && form) {
     if (texto.disabled) { marcar("frase", "minha"); preencher(); texto.focus(); }
   });
   dialogo.querySelector("[data-pc-imprimir]")?.addEventListener("click", imprimir);
-  // o teclado da central não passa tela da apresentação
-  dialogo.addEventListener("keydown", (e) => { if (e.key !== "Escape") e.stopPropagation(); });
+  form.addEventListener("submit", (e) => e.preventDefault()); // Enter num rádio não fecha a janela
+  dialogo.querySelector("[data-pc-fechar]")?.addEventListener("click", () => dialogo.close());
   // clique fora da caixa fecha
   dialogo.addEventListener("click", (e) => { if (e.target === dialogo) dialogo.close(); });
   document.querySelectorAll("[data-abrir-papel]").forEach((b) =>
