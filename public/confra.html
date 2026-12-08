@@ -92,8 +92,12 @@
   .videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:clamp(16px,3vw,32px);justify-items:center}
   .video-caixa{margin:0;width:100%;max-width:calc(78vh * 9 / 16)}
   .video-caixa video{display:block;width:100%;aspect-ratio:9/16;height:auto;border-radius:16px;background:#000;box-shadow:0 30px 80px rgba(0,0,0,.5)}
-  .video-caixa figcaption{display:flex;justify-content:space-between;gap:12px;margin-top:12px;font-weight:700;font-size:15px}
-  .video-caixa figcaption span{font-weight:400;font-size:13px;color:var(--mute)}
+  .video-caixa figcaption{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;font-weight:700;font-size:15px}
+  .video-caixa .tit{display:flex;flex-direction:column;line-height:1.25}
+  .video-caixa .tit span{font-weight:400;font-size:13px;color:var(--mute)}
+  .qual{display:inline-flex;padding:3px;border-radius:999px;background:#1c1c1c;border:1px solid var(--line);flex:none}
+  .qual button{padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;color:var(--mute);transition:background .2s,color .2s}
+  .qual button[aria-pressed="true"]{background:var(--accent);color:#fff}
   .ver-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
   .ver-topo .cont{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
   .ver-topo .dir{display:flex;align-items:center;gap:8px}
@@ -374,22 +378,52 @@ SECOES.forEach((s, si) => {
   galeria.appendChild(sec);
 });
 // vídeos (no fim da página): assistir sem opção de baixar (sem botão, sem menu do botão direito, sem "salvar vídeo" nos controles).
-// Os dois novos estão em 4K (2160×3840); quando um começa a tocar, os outros pausam.
+// Os dois novos têm duas versões: 4K (2160×3840) e Full HD (1080×1920, bem mais leve). Quem assiste escolhe no botão
+// embaixo do vídeo; a escolha fica guardada no aparelho e troca sem perder o ponto em que o vídeo estava.
+// Quando um vídeo começa a tocar, os outros pausam.
 const VIDEOS = [
-  { arq: 'melhores-momentos', titulo: 'Melhores momentos', dur: '1min44', poster: 'melhores-momentos-poster.jpg' },
-  { arq: 'empresa-vs-confra', titulo: 'Na empresa vs confra', dur: '1min03', poster: 'empresa-vs-confra-poster.jpg' },
+  { arq: 'melhores-momentos', fhd: 'melhores-momentos-fullhd', titulo: 'Melhores momentos', dur: '1min44', poster: 'melhores-momentos-poster.jpg' },
+  { arq: 'empresa-vs-confra', fhd: 'empresa-vs-confra-fullhd', titulo: 'Na empresa vs confra', dur: '1min03', poster: 'empresa-vs-confra-poster.jpg' },
   { arq: 'confra', titulo: 'O vídeo da confra', dur: '1min31', poster: 'poster.jpg' },
 ];
+let qualidade = '4k'; // começa em 4K, como foi pedido
+try { qualidade = localStorage.getItem('confra-qualidade') === 'fhd' ? 'fhd' : '4k'; } catch (e) {}
+const arquivoDe = v => `${BASE}video/${v.fhd && qualidade === 'fhd' ? v.fhd : v.arq}.mp4`;
 menu.insertAdjacentHTML('beforeend', `<a href="#video">Vídeos<span>${VIDEOS.length}</span></a>`);
 galeria.insertAdjacentHTML('beforeend', `<section id="video"><div class="cab"><h2>Os vídeos</h2><span class="n">${VIDEOS.length} vídeos</span></div>
-  <div class="videos">${VIDEOS.map(v => `<figure class="video-caixa"><video controls playsinline preload="metadata" poster="${BASE}video/${v.poster}"
-    controlslist="nodownload noremoteplayback" disablepictureinpicture disableremoteplayback>
-    <source src="${BASE}video/${v.arq}.mp4" type="video/mp4"></video><figcaption>${v.titulo}<span>${v.dur}</span></figcaption></figure>`).join('')}</div></section>`);
+  <div class="videos">${VIDEOS.map((v, i) => `<figure class="video-caixa"><video data-i="${i}" controls playsinline preload="metadata" poster="${BASE}video/${v.poster}"
+    controlslist="nodownload noremoteplayback" disablepictureinpicture disableremoteplayback src="${arquivoDe(v)}"></video>
+    <figcaption><span class="tit">${v.titulo}<span>${v.dur}</span></span>${v.fhd ? `<span class="qual" role="group" aria-label="Qualidade do vídeo">
+      <button type="button" data-q="fhd">Full HD</button><button type="button" data-q="4k">4K</button></span>` : ''}</figcaption></figure>`).join('')}</div></section>`);
 const videos = [...galeria.querySelectorAll('video')];
 videos.forEach(v => {
   v.addEventListener('contextmenu', e => e.preventDefault());
   v.addEventListener('play', () => videos.forEach(o => { if (o !== v) o.pause(); }));
 });
+function marcarQualidade() {
+  galeria.querySelectorAll('.qual button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.q === qualidade)));
+}
+function trocarQualidade(q, origem) {
+  if (q === qualidade) return;
+  qualidade = q;
+  try { localStorage.setItem('confra-qualidade', q); } catch (e) {}
+  marcarQualidade();
+  videos.forEach(v => {
+    const info = VIDEOS[+v.dataset.i];
+    if (!info.fhd) return;
+    const novo = new URL(arquivoDe(info), location.href).href;
+    if (v.src === novo) return;
+    const t = v.currentTime, tocando = !v.paused && !v.ended;
+    v.src = novo;
+    if (t > 0 || tocando) {
+      v.addEventListener('loadedmetadata', () => { v.currentTime = t; if (tocando && v === origem) v.play().catch(() => {}); }, { once: true });
+    }
+  });
+}
+galeria.querySelectorAll('.qual button').forEach(b => b.addEventListener('click', () => {
+  trocarQualidade(b.dataset.q, b.closest('figure').querySelector('video'));
+}));
+marcarQualidade();
 $('#todasDica').textContent = `${lista.length} fotos · cerca de 23 MB`;
 
 // ---------- aviso ----------
