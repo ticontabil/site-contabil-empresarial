@@ -24,13 +24,14 @@
   .barra img{width:150px;height:auto;display:block}
   .sair{font-size:13px;color:var(--mute);text-decoration:none;padding:8px 2px}
   .sair:hover{color:var(--ink)}
-  .hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);align-items:center;gap:clamp(24px,5vw,72px)}
-  .arte{position:relative}
+  .hero{position:relative;display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);align-items:center;gap:clamp(24px,5vw,72px)}
+  .arte{position:relative;order:-1}
+  .so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .logo-confra{display:block;width:100%;height:auto}
   @media (max-width:860px){.hero{grid-template-columns:1fr}.arte{order:-1;max-width:420px}}
   .rotulo{position:relative;font-size:12px;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:var(--accent-2)}
   h1{position:relative;font-size:clamp(40px,8vw,84px);font-weight:700;line-height:1;letter-spacing:-.03em;margin:12px 0 16px}
-  .sub{position:relative;color:var(--mute);font-size:clamp(15px,1.6vw,17px);max-width:56ch}
+  .sub{position:relative;color:var(--ink);font-size:clamp(24px,3vw,40px);font-weight:700;line-height:1.15;letter-spacing:-.02em;max-width:18ch}
   .acoes{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:28px}
   .btn{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:15px;padding:14px 22px;border-radius:999px;background:var(--accent);color:#fff;transition:background .2s,transform .2s}
   .btn:hover{background:#ff6d16}
@@ -110,8 +111,7 @@
     </div>
     <div class="hero">
     <div class="texto">
-    <p class="rotulo">Confraternização 2026</p>
-    <h1>Tardezinha</h1>
+    <h1 class="so-leitor">Tardezinha · Confraternização 2026</h1>
     <p class="sub">Um ano de resultados merece ser celebrado do jeito certo.</p>
     <div class="acoes">
       <button class="btn" id="todas" type="button">
@@ -335,14 +335,6 @@ const $ = s => document.querySelector(s);
 // ---------- monta a galeria ----------
 const lista = []; // todas as fotos em ordem, para o visualizador
 const menu = $('#menu'), galeria = $('#galeria');
-// vídeo: assistir sem opção de baixar (sem botão, sem menu do botão direito, sem "salvar vídeo" nos controles)
-menu.insertAdjacentHTML('beforeend', '<a href="#video">Vídeo<span>1</span></a>');
-galeria.insertAdjacentHTML('beforeend', `<section id="video"><div class="cab"><h2>O vídeo</h2><span class="n">1min31</span></div>
-  <div class="video-caixa"><video controls playsinline preload="metadata" poster="${BASE}video/poster.jpg"
-    controlslist="nodownload noremoteplayback" disablepictureinpicture disableremoteplayback>
-    <source src="${BASE}video/confra.mp4" type="video/mp4"></video></div></section>`);
-const video = galeria.querySelector('video');
-video.addEventListener('contextmenu', e => e.preventDefault());
 SECOES.forEach((s, si) => {
   const idSec = 'secao-' + (si + 1);
   menu.insertAdjacentHTML('beforeend', `<a href="#${idSec}">${s.t}<span>${s.f.length}</span></a>`);
@@ -364,6 +356,14 @@ SECOES.forEach((s, si) => {
   });
   galeria.appendChild(sec);
 });
+// vídeo (no fim da página): assistir sem opção de baixar (sem botão, sem menu do botão direito, sem "salvar vídeo" nos controles)
+menu.insertAdjacentHTML('beforeend', '<a href="#video">Vídeo<span>1</span></a>');
+galeria.insertAdjacentHTML('beforeend', `<section id="video"><div class="cab"><h2>O vídeo</h2><span class="n">1min31</span></div>
+  <div class="video-caixa"><video controls playsinline preload="metadata" poster="${BASE}video/poster.jpg"
+    controlslist="nodownload noremoteplayback" disablepictureinpicture disableremoteplayback>
+    <source src="${BASE}video/confra.mp4" type="video/mp4"></video></div></section>`);
+const video = galeria.querySelector('video');
+video.addEventListener('contextmenu', e => e.preventDefault());
 $('#todasDica').textContent = `${lista.length} fotos · cerca de 22 MB`;
 
 // ---------- aviso ----------
