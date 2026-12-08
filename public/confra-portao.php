@@ -93,7 +93,7 @@ function limparTentativas(): void { @unlink(arquivoTentativas()); }
 // ---------- pedido ----------
 // Só a página e as fotos (miniatura .webp e foto .jpg). Qualquer outra coisa: 404.
 $pedido = trim(str_replace('\\', '/', (string) ($_GET['arquivo'] ?? 'confra')), '/');
-if (!preg_match('#^(confra(\.html)?|fotos-confra/(mini/IMG_[0-9]{3,5}\.webp|foto/IMG_[0-9]{3,5}\.jpg|video/(confra\.mp4|poster\.jpg)))$#', $pedido)) {
+if (!preg_match('#^(confra(\.html)?|fotos-confra/(mini/IMG_[0-9]{3,5}\.webp|foto/IMG_[0-9]{3,5}\.jpg|video/[a-z-]{1,40}\.(mp4|jpg)))$#', $pedido)) {
   http_response_code(404);
   exit;
 }

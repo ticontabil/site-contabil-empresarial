@@ -83,13 +83,17 @@
   .ver.aberto{display:flex}
   /* o fundo preto e os botões aparecem aos poucos; a foto "cresce" a partir da miniatura (ver abrir/fechar no script) */
   .ver::before{content:"";position:absolute;inset:0;background:#000;opacity:0;transition:opacity .32s ease}
-  .ver.visivel::before{opacity:1}
+  .ver.visivel::before{opacity:var(--fundo,1)}
+  .ver.arrastando::before{transition:none}
   .ver-topo,.ver-rodape,.seta{transition:opacity .25s ease;opacity:0}
   .ver.visivel .ver-topo,.ver.visivel .ver-rodape,.ver.visivel .seta{opacity:1}
   .ver-topo,.ver-rodape{position:relative}
   /* vídeo da confra (vertical) */
-  .video-caixa{display:flex;justify-content:center}
-  .video-caixa video{display:block;width:min(100%,calc(78vh * 9 / 16));aspect-ratio:9/16;height:auto;border-radius:16px;background:#000;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  .videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:clamp(16px,3vw,32px);justify-items:center}
+  .video-caixa{margin:0;width:100%;max-width:calc(78vh * 9 / 16)}
+  .video-caixa video{display:block;width:100%;aspect-ratio:9/16;height:auto;border-radius:16px;background:#000;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  .video-caixa figcaption{display:flex;justify-content:space-between;gap:12px;margin-top:12px;font-weight:700;font-size:15px}
+  .video-caixa figcaption span{font-weight:400;font-size:13px;color:var(--mute)}
   .ver-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
   .ver-topo .cont{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
   .ver-topo .dir{display:flex;align-items:center;gap:8px}
@@ -97,7 +101,9 @@
   .ico:hover{background:rgba(255,255,255,.16)}
   .ico svg{width:20px;height:20px}
   .ver-topo .btn{padding:11px 18px;font-size:14px}
-  .palco{position:relative;flex:1;min-height:0;touch-action:pan-y}
+  .palco{position:relative;flex:1;min-height:0;touch-action:none;cursor:grab;overflow:hidden}
+  .palco.arrastando{cursor:grabbing}
+  #vizinha{pointer-events:none}
   /* a foto cabe inteira na área entre o topo e a legenda, sem cortar, em qualquer tela */
   .palco img{position:absolute;inset:0 72px;margin:auto;max-width:calc(100% - 144px);max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:6px;transform-origin:0 0;user-select:none;-webkit-user-drag:none}
   @media (max-width:700px){.palco img{inset:0 8px;max-width:calc(100% - 16px)}}
@@ -326,6 +332,7 @@ isjAOqziAAAAAElFTkSuQmCC"/>
   </div>
   <div class="palco" id="palco">
     <img id="grande" alt="">
+    <img id="vizinha" alt="" aria-hidden="true" hidden>
     <button class="ico seta ant" id="ant" type="button" aria-label="Foto anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
     <button class="ico seta prox" id="prox" type="button" aria-label="Próxima foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
   </div>
@@ -334,7 +341,7 @@ isjAOqziAAAAAElFTkSuQmCC"/>
 <div class="aviso" id="aviso" role="status"></div>
 
 <script>
-const SECOES = [{"t":"A turma toda","f":[["IMG_0889",2400,1800],["IMG_0888",2400,1800]]},{"t":"A tarde","f":[["IMG_8294",1600,2400],["IMG_8298",2400,1600],["IMG_8300",2400,1600],["IMG_8323",2400,1600],["IMG_8325",1600,2400],["IMG_8331",2400,1600],["IMG_8334",2400,1600],["IMG_8335",2400,1600],["IMG_8342",1600,2400],["IMG_8343",1600,2400],["IMG_8345",2400,1600],["IMG_8349",2400,1600],["IMG_8351",2400,1600],["IMG_8352",2400,1600],["IMG_8354",2400,1600],["IMG_8355",2400,1600],["IMG_8361",1600,2400],["IMG_8362",2400,1600],["IMG_8365",2400,1600],["IMG_8366",2400,1600],["IMG_8377",2400,1600],["IMG_8425",2400,1600],["IMG_8426",2400,1600],["IMG_8427",2400,1600],["IMG_8454",2400,1600],["IMG_8467",2400,1600],["IMG_8473",2400,1600],["IMG_8477",2400,1600],["IMG_8499",2400,1600],["IMG_8504",1600,2400]]},{"t":"Destaques do ano","f":[["IMG_8483",2400,1600],["IMG_8490",2400,1600],["IMG_8496",2400,1600],["IMG_8509",2400,1600]]},{"t":"Fotos engraçadas","f":[["IMG_8439",2400,1600],["IMG_8510",2400,1600]]},{"t":"Detalhes","f":[["IMG_8463",2400,1600],["IMG_8464",2400,1600]]}];
+const SECOES = [{"t":"A tarde","f":[["IMG_8294",1600,2400],["IMG_8298",2400,1600],["IMG_8300",2400,1600],["IMG_8323",2400,1600],["IMG_8325",1600,2400],["IMG_8331",2400,1600],["IMG_8334",2400,1600],["IMG_8335",2400,1600],["IMG_8342",1600,2400],["IMG_8343",1600,2400],["IMG_8345",2400,1600],["IMG_8349",2400,1600],["IMG_8351",2400,1600],["IMG_8352",2400,1600],["IMG_8355",2400,1600],["IMG_8361",1600,2400],["IMG_8362",2400,1600],["IMG_8366",2400,1600],["IMG_8377",2400,1600],["IMG_8425",2400,1600],["IMG_8426",2400,1600],["IMG_8427",2400,1600],["IMG_8454",2400,1600],["IMG_8467",2400,1600],["IMG_8473",2400,1600],["IMG_8477",2400,1600],["IMG_8499",2400,1600],["IMG_8504",1600,2400]]},{"t":"Destaques do ano","f":[["IMG_8483",2400,1600],["IMG_8490",2400,1600],["IMG_8496",2400,1600],["IMG_8509",2400,1600]]},{"t":"Fotos engraçadas","f":[["IMG_8439",2400,1600],["IMG_8510",2400,1600]]},{"t":"Detalhes","f":[["IMG_8463",2400,1600],["IMG_8464",2400,1600]]},{"t":"A turma toda","f":[["IMG_0889",2400,1800],["IMG_0888",2400,1800]]}];
 const BASE = '/fotos-confra/';
 const mini = id => BASE + 'mini/' + id + '.webp';
 const foto = id => BASE + 'foto/' + id + '.jpg';
@@ -366,14 +373,21 @@ SECOES.forEach((s, si) => {
   });
   galeria.appendChild(sec);
 });
-// vídeo (no fim da página): assistir sem opção de baixar (sem botão, sem menu do botão direito, sem "salvar vídeo" nos controles)
-menu.insertAdjacentHTML('beforeend', '<a href="#video">Vídeo<span>1</span></a>');
-galeria.insertAdjacentHTML('beforeend', `<section id="video"><div class="cab"><h2>O vídeo</h2><span class="n">1min31</span></div>
-  <div class="video-caixa"><video controls playsinline preload="metadata" poster="${BASE}video/poster.jpg"
+// vídeos (no fim da página): assistir sem opção de baixar (sem botão, sem menu do botão direito, sem "salvar vídeo" nos controles).
+// Os dois novos estão em 4K (2160×3840); quando um começa a tocar, os outros pausam.
+const VIDEOS = [
+  { arq: 'confra', titulo: 'O vídeo da confra', dur: '1min31', poster: 'poster.jpg' },
+];
+menu.insertAdjacentHTML('beforeend', `<a href="#video">Vídeos<span>${VIDEOS.length}</span></a>`);
+galeria.insertAdjacentHTML('beforeend', `<section id="video"><div class="cab"><h2>Os vídeos</h2><span class="n">${VIDEOS.length} vídeos</span></div>
+  <div class="videos">${VIDEOS.map(v => `<figure class="video-caixa"><video controls playsinline preload="metadata" poster="${BASE}video/${v.poster}"
     controlslist="nodownload noremoteplayback" disablepictureinpicture disableremoteplayback>
-    <source src="${BASE}video/confra.mp4" type="video/mp4"></video></div></section>`);
-const video = galeria.querySelector('video');
-video.addEventListener('contextmenu', e => e.preventDefault());
+    <source src="${BASE}video/${v.arq}.mp4" type="video/mp4"></video><figcaption>${v.titulo}<span>${v.dur}</span></figcaption></figure>`).join('')}</div></section>`);
+const videos = [...galeria.querySelectorAll('video')];
+videos.forEach(v => {
+  v.addEventListener('contextmenu', e => e.preventDefault());
+  v.addEventListener('play', () => videos.forEach(o => { if (o !== v) o.pause(); }));
+});
 $('#todasDica').textContent = `${lista.length} fotos · cerca de 23 MB`;
 
 // ---------- aviso ----------
@@ -479,10 +493,10 @@ function miniaturaDe(i) { return document.querySelectorAll('.item .abrir img')[i
 function deslocamento(de, para) {
   return `translate(${de.left - para.left}px, ${de.top - para.top}px) scale(${de.width / para.width}, ${de.height / para.height})`;
 }
-function mostrar(i, direcao = 0) {
+function mostrar(i, srcInicial) {
   atual = (i + lista.length) % lista.length;
   const f = lista[atual];
-  grande.src = mini(f.id); // aparece na hora com a miniatura, depois troca pela grande
+  grande.src = srcInicial || mini(f.id); // aparece na hora com a miniatura, depois troca pela grande
   const g = new Image();
   g.onload = () => { if (lista[atual] === f) grande.src = g.src; };
   g.src = foto(f.id);
@@ -490,9 +504,6 @@ function mostrar(i, direcao = 0) {
   $('#cont').textContent = `${atual + 1} / ${lista.length}`;
   $('#legenda').textContent = f.secao;
   [atual + 1, atual - 1].forEach(j => { const p = lista[(j + lista.length) % lista.length]; new Image().src = foto(p.id); });
-  if (direcao && !semMovimento) {
-    grande.animate([{ opacity: 0, transform: `translateX(${direcao * 40}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: EASE });
-  }
 }
 let animando = false;
 async function abrir(i) {
@@ -525,31 +536,116 @@ function fechar() {
   const m = miniaturaDe(atual), alvo = m && m.getBoundingClientRect();
   const naTela = alvo && alvo.bottom > 0 && alvo.top < innerHeight;
   const a = naTela
-    ? grande.animate([{ transform: 'none' }, { transform: deslocamento(alvo, grande.getBoundingClientRect()), borderRadius: '14px' }], { duration: 340, easing: EASE, fill: 'forwards' })
-    : grande.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease-in', fill: 'forwards' });
-  a.onfinish = () => { terminar(); a.cancel(); };
+    ? grande.animate([{ transform: grande.style.transform || 'none' }, { transform: deslocamento(alvo, grande.getBoundingClientRect()), borderRadius: '14px' }], { duration: 340, easing: EASE, fill: 'forwards' })
+    : grande.animate([{ transform: grande.style.transform || 'none', opacity: 1 }, { transform: grande.style.transform || 'none', opacity: 0 }], { duration: 240, easing: 'ease-in', fill: 'forwards' });
+  ver.classList.remove('arrastando'); ver.style.removeProperty('--fundo');
+  a.onfinish = () => { grande.style.transform = ''; terminar(); a.cancel(); };
 }
 $('#fechar').addEventListener('click', fechar);
-$('#ant').addEventListener('click', () => mostrar(atual - 1, -1));
-$('#prox').addEventListener('click', () => mostrar(atual + 1, 1));
+$('#ant').addEventListener('click', () => deslizar(-1));
+$('#prox').addEventListener('click', () => deslizar(1));
 $('#baixarAtual').addEventListener('click', () => baixarUma(lista[atual].id));
-$('#palco').addEventListener('click', e => { if (e.target.id === 'palco') fechar(); });
+$('#palco').addEventListener('click', e => { if (arrastou) { arrastou = false; return; } if (e.target.id === 'palco') fechar(); });
 document.addEventListener('keydown', e => {
   if (!ver.classList.contains('aberto')) return;
   if (e.key === 'Escape') fechar();
-  else if (e.key === 'ArrowLeft') mostrar(atual - 1, -1);
-  else if (e.key === 'ArrowRight') mostrar(atual + 1, 1);
+  else if (e.key === 'ArrowLeft') deslizar(-1);
+  else if (e.key === 'ArrowRight') deslizar(1);
 });
-// arrastar para o lado no celular
-let x0 = null, y0 = null;
-$('#palco').addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
-$('#palco').addEventListener('touchend', e => {
-  if (x0 === null) return;
-  const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
-  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) mostrar(atual + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
-  else if (dy > 90 && Math.abs(dy) > Math.abs(dx)) fechar();
-  x0 = null;
+// ---------- arrastar, como a galeria do celular ----------
+// A foto acompanha o dedo (ou o mouse); a próxima já vem entrando pelo lado. Soltando depois de 1/4 da tela, ou com um
+// movimento rápido, passa de foto; senão volta para o lugar. Arrastar para baixo vai apagando o fundo e, soltando, fecha.
+const palco = $('#palco'), viz = $('#vizinha');
+const SUAVE = 'cubic-bezier(.22,.8,.25,1)';
+const largura = () => palco.clientWidth + 24;
+let arrasto = null, arrastou = false, dirViz = 0;
+function prepararVizinha(dir) {
+  if (dirViz === dir) return;
+  dirViz = dir;
+  const p = lista[(atual + dir + lista.length) % lista.length];
+  viz.dataset.id = p.id;
+  viz.src = mini(p.id);
+  const g = new Image();
+  g.onload = () => { if (viz.dataset.id === p.id) viz.src = g.src; };
+  g.src = foto(p.id);
+  viz.hidden = false;
+}
+function esconderVizinha() { viz.hidden = true; viz.style.transform = ''; dirViz = 0; }
+function deslizar(dir, dx = 0) {
+  if (animando) return;
+  if (semMovimento) { esconderVizinha(); grande.style.transform = ''; return mostrar(atual + dir); }
+  animando = true;
+  prepararVizinha(dir);
+  const W = largura();
+  const ops = { duration: Math.max(200, 380 * (1 - Math.abs(dx) / W)), easing: SUAVE, fill: 'forwards' };
+  const a1 = grande.animate([{ transform: `translateX(${dx}px)` }, { transform: `translateX(${-dir * W}px)` }], ops);
+  const a2 = viz.animate([{ transform: `translateX(${dx + dir * W}px)` }, { transform: 'translateX(0)' }], ops);
+  a2.onfinish = () => {
+    mostrar(atual + dir, viz.src);
+    grande.style.transform = '';
+    a1.cancel(); a2.cancel(); esconderVizinha();
+    animando = false;
+  };
+}
+function voltarAoLugar() {
+  const ops = { duration: 260, easing: SUAVE };
+  const W = largura();
+  const de = grande.style.transform || 'none';
+  grande.style.transform = '';
+  grande.animate([{ transform: de }, { transform: 'none' }], ops);
+  if (!viz.hidden) {
+    const dv = viz.style.transform || 'none';
+    const a = viz.animate([{ transform: dv }, { transform: `translateX(${dirViz * W}px)` }], ops);
+    a.onfinish = esconderVizinha;
+  }
+  ver.classList.remove('arrastando'); ver.style.removeProperty('--fundo');
+}
+palco.addEventListener('pointerdown', e => {
+  if (animando || e.button > 0 || (e.target !== grande && e.target !== palco)) return;
+  arrasto = { x0: e.clientX, y0: e.clientY, t0: performance.now(), eixo: null, dx: 0, dy: 0, id: e.pointerId };
 });
+palco.addEventListener('pointermove', e => {
+  if (!arrasto || e.pointerId !== arrasto.id) return;
+  const dx = e.clientX - arrasto.x0, dy = e.clientY - arrasto.y0;
+  if (!arrasto.eixo) {
+    if (Math.hypot(dx, dy) < 8) return;
+    arrasto.eixo = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    palco.setPointerCapture(e.pointerId);
+    palco.classList.add('arrastando');
+    ver.classList.add('arrastando');
+  }
+  arrasto.dx = dx; arrasto.dy = dy;
+  if (arrasto.eixo === 'x') {
+    const dir = dx < 0 ? 1 : -1;
+    prepararVizinha(dir);
+    grande.style.transform = `translateX(${dx}px)`;
+    viz.style.transform = `translateX(${dx + dir * largura()}px)`;
+  } else {
+    const y = Math.max(dy, 0), k = Math.min(y / 400, 1);
+    grande.style.transform = `translateY(${y}px) scale(${1 - k * 0.25})`;
+    ver.style.setProperty('--fundo', String(1 - k * 0.75));
+  }
+});
+function soltar(e) {
+  if (!arrasto || e.pointerId !== arrasto.id) return;
+  const { eixo, dx, dy, t0 } = arrasto;
+  arrasto = null;
+  palco.classList.remove('arrastando');
+  if (!eixo) return;
+  arrastou = true; setTimeout(() => { arrastou = false; }, 50);
+  const dt = Math.max(performance.now() - t0, 1);
+  if (e.type === 'pointercancel') return voltarAoLugar();
+  if (eixo === 'x') {
+    const rapido = Math.abs(dx) / dt > 0.5 && Math.abs(dx) > 30;
+    if (Math.abs(dx) > largura() * 0.25 || rapido) { ver.classList.remove('arrastando'); deslizar(dx < 0 ? 1 : -1, dx); }
+    else voltarAoLugar();
+  } else {
+    if (dy > 120 || (dy > 40 && dy / dt > 0.6)) fechar();
+    else voltarAoLugar();
+  }
+}
+palco.addEventListener('pointerup', soltar);
+palco.addEventListener('pointercancel', soltar);
 </script>
 </body>
 </html>
