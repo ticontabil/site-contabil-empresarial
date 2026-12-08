@@ -240,3 +240,15 @@ export const suporte = {
   chamadosEndereco: "chamados.contabilempresarial.com.br",
   frase: "Na dúvida, não clique. Abra um chamado.",
 };
+
+/** Papel de boas-vindas (A4 deitado, arte do Hiago de 08/12/2026): as frases que a Tathiana pode escolher
+ *  na central. "t" é o tratamento: "a" (bem-vinda) ou "o" (bem-vindo). A 4ª frase da lista original saiu. */
+export const papel = {
+  frases: [
+    (_t: "a" | "o") => "Hoje começa uma nova etapa, e ficamos felizes que ela seja aqui com a gente. Pergunte, aprenda e conte com o time: seu lugar já está pronto.",
+    (_t: "a" | "o") => "Desde 1984, a Contábil Empresarial cresce com pessoas que chegam para somar. Agora você faz parte dessa história. Que seja um caminho de aprendizado, parceria e conquistas.",
+    (_t: "a" | "o") => "Que bom ter você aqui! Cada pessoa que chega traz um jeito novo de enxergar as coisas, e a gente quer conhecer o seu. Não tenha receio de perguntar: aqui ninguém caminha sozinho.",
+    (t: "a" | "o") => `Todo primeiro dia tem um pouco de ansiedade e muita novidade. Respire fundo: você está cercad${t} de pessoas dispostas a ajudar. Seja muito bem-vind${t} à nossa equipe.`,
+  ],
+  minhaMax: 400,
+};
