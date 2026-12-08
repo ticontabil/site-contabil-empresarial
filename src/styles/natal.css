@@ -1,0 +1,29 @@
+/* ======================= NATAL (dez/2026): gorro do Papai Noel na logo, em todas as páginas =======================
+   Arte: "Foto de perfil - Contábil.psd" (gorro recortado em public/natal/gorro.webp). Posição tirada do PSD: o centro do
+   gorro fica em 57,9% da largura da logo, a barra branca 18,5% abaixo do topo dela, e ele tem 111% da altura da logo.
+   Onde a logo fica colada na borda da tela, --natal-espaco (o espaço livre acima dela) diminui o gorro só o necessário.
+   Para tirar depois do Natal: apagar este arquivo, os imports dele, o bloco "NATAL" de public/confra.html e public/natal. */
+#sn-marca { --natal-espaco: clamp(16px, 3vh, 34px); }
+#marca { --natal-espaco: 52px; } /* apresentações: a logo fica a 52px do topo do palco */
+#sn-marca::before, .ct-logo::before, #marca::before, .natal::before { content: ""; position: absolute; z-index: 2; pointer-events: none;
+  left: 57.9%; bottom: 81.5%; translate: -50% 0; aspect-ratio: 300 / 230; width: auto;
+  height: min(111%, calc(var(--natal-espaco, 999px) + 18.5% - 3px));
+  background: url("/natal/gorro.webp") center / contain no-repeat;
+  transform-origin: 40% 88%; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35)); }
+/* entrada: cai do alto, quica e assenta; depois balança de leve a cada 7s; ao passar o mouse dá um pulinho */
+#sn-marca::before, #marca::before, .natal::before { opacity: 0; animation: natal-cai 1s cubic-bezier(0.3, 0, 0.3, 1) 0.4s forwards, natal-balanca 7s ease-in-out 3s infinite; }
+.sn-anima #sn-marca::before { animation-delay: 1.5s, 4.5s; }
+#sn-marca:hover::before, #marca:hover::before, .natal:hover::before { animation: natal-pulo 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); opacity: 1; }
+.sn-menu-aberto #sn-marca::before { opacity: 0 !important; transition: opacity 0.2s; }
+@keyframes natal-cai {
+  0% { opacity: 0; transform: translateY(-70%) rotate(-18deg); }
+  35% { opacity: 1; }
+  60% { transform: translateY(4%) rotate(3deg) scale(1.04, 0.94); }
+  78% { transform: translateY(-6%) rotate(-2deg) scale(0.98, 1.03); }
+  100% { opacity: 1; transform: none; } }
+@keyframes natal-balanca { 0%, 82%, 100% { transform: none; } 87% { transform: rotate(-5deg); } 92% { transform: rotate(3deg); } 96% { transform: rotate(-1deg); } }
+@keyframes natal-pulo { 0% { transform: none; } 40% { transform: translateY(-14%) rotate(-7deg); } 100% { transform: none; } }
+/* rodapé do site: o gorro fica no escuro com a logo e acende junto com a luz */
+.ct-logo::before { opacity: 0.25; transition: opacity 0.06s; }
+.sn-contato.luz-on .ct-logo::before { opacity: 1; animation: natal-balanca 7s ease-in-out 1s infinite; }
+@media (prefers-reduced-motion: reduce) { #sn-marca::before, .ct-logo::before, #marca::before, .natal::before { animation: none !important; opacity: 1; } }

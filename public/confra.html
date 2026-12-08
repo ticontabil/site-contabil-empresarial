@@ -22,6 +22,16 @@
     background:radial-gradient(closest-side,rgba(251,93,2,.22),rgba(143,53,1,.07) 50%,transparent 72%);pointer-events:none}
   .barra{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:clamp(36px,7vw,72px)}
   .barra img{width:150px;height:auto;display:block}
+  /* NATAL (dez/2026): gorro do Papai Noel na logo, igual ao resto do site (src/styles/natal.css). Apagar depois do Natal. */
+  .natal{position:relative;display:block;width:150px}
+  .natal::before{content:"";position:absolute;z-index:2;pointer-events:none;left:57.9%;bottom:81.5%;translate:-50% 0;aspect-ratio:300/230;height:min(111%,calc(clamp(28px,6vw,64px) + 18.5% - 3px));
+    background:url("/natal/gorro.webp") center/contain no-repeat;transform-origin:40% 88%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35));
+    opacity:0;animation:natal-cai 1s cubic-bezier(.3,0,.3,1) .4s forwards,natal-balanca 7s ease-in-out 3s infinite}
+  .natal:hover::before{animation:natal-pulo .6s cubic-bezier(.34,1.56,.64,1);opacity:1}
+  @keyframes natal-cai{0%{opacity:0;transform:translateY(-70%) rotate(-18deg)}35%{opacity:1}60%{transform:translateY(4%) rotate(3deg) scale(1.04,.94)}78%{transform:translateY(-6%) rotate(-2deg) scale(.98,1.03)}100%{opacity:1;transform:none}}
+  @keyframes natal-balanca{0%,82%,100%{transform:none}87%{transform:rotate(-5deg)}92%{transform:rotate(3deg)}96%{transform:rotate(-1deg)}}
+  @keyframes natal-pulo{0%{transform:none}40%{transform:translateY(-14%) rotate(-7deg)}100%{transform:none}}
+  @media (prefers-reduced-motion:reduce){.natal::before{animation:none;opacity:1}}
   .sair{font-size:13px;color:var(--mute);text-decoration:none;padding:8px 2px}
   .sair:hover{color:var(--ink)}
   .hero{position:relative;display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);align-items:center;gap:clamp(24px,5vw,72px)}
@@ -106,7 +116,7 @@
 <header class="topo">
   <div class="wrap">
     <div class="barra">
-      <img src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229">
+      <span class="natal"><img src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229"></span>
       <a class="sair" href="/confra?sair=1">Sair</a>
     </div>
     <div class="hero">
