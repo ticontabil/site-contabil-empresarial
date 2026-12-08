@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b0b0b">
+<title>Fotos da confra · Contábil Empresarial</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+  :root{--bg:#0b0b0b;--card:#161616;--line:#262626;--ink:#f4f4f4;--mute:#9a9a9a;--accent:#fb5d02;--accent-2:#ff8a3d}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--bg);color-scheme:dark;scrollbar-color:#3a3a3a var(--bg)}
+  body{color:var(--ink);font-family:Montserrat,Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.5;min-height:100vh;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+  .wrap{width:min(1280px,100% - 32px);margin-inline:auto}
+
+  /* topo */
+  .topo{position:relative;overflow:hidden;padding:clamp(28px,6vw,64px) 0 clamp(28px,5vw,48px);border-bottom:1px solid var(--line)}
+  .topo::before{content:"";position:absolute;inset:-40% -10% auto auto;width:70vmax;height:70vmax;border-radius:50%;
+    background:radial-gradient(closest-side,rgba(251,93,2,.22),rgba(143,53,1,.07) 50%,transparent 72%);pointer-events:none}
+  .barra{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:clamp(36px,7vw,72px)}
+  .barra img{width:150px;height:auto;display:block}
+  .sair{font-size:13px;color:var(--mute);text-decoration:none;padding:8px 2px}
+  .sair:hover{color:var(--ink)}
+  .rotulo{position:relative;font-size:12px;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:var(--accent-2)}
+  h1{position:relative;font-size:clamp(40px,8vw,84px);font-weight:700;line-height:1;letter-spacing:-.03em;margin:12px 0 16px}
+  .sub{position:relative;color:var(--mute);font-size:clamp(15px,1.6vw,17px);max-width:56ch}
+  .acoes{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:28px}
+  .btn{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:15px;padding:14px 22px;border-radius:999px;background:var(--accent);color:#fff;transition:background .2s,transform .2s}
+  .btn:hover{background:#ff6d16}
+  .btn:active{transform:scale(.97)}
+  .btn[disabled]{opacity:.75;cursor:progress}
+  .btn svg{width:18px;height:18px;flex:none}
+  .dica{font-size:13px;color:var(--mute)}
+
+  /* seções */
+  nav.ir{position:sticky;top:0;z-index:5;background:rgba(11,11,11,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  nav.ir .wrap{display:flex;gap:6px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
+  nav.ir a{flex:none;text-decoration:none;font-size:14px;font-weight:600;color:var(--mute);padding:8px 14px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+  nav.ir a:hover{color:var(--ink);border-color:#3a3a3a}
+  nav.ir a span{color:#666;font-weight:500;margin-left:4px}
+  section{padding:clamp(32px,5vw,56px) 0 8px;scroll-margin-top:56px}
+  .cab{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:18px}
+  h2{font-size:clamp(22px,3vw,30px);font-weight:700;letter-spacing:-.02em}
+  .cab .n{color:var(--mute);font-size:14px;white-space:nowrap}
+
+  /* grade em colunas (mantém o formato de cada foto) */
+  .grade{columns:3 300px;column-gap:12px}
+  @media (max-width:600px){.grade{columns:2;column-gap:8px}.item{margin-bottom:8px;border-radius:10px}.baixar1{width:34px;height:34px;right:6px;bottom:6px}}
+  .item{position:relative;break-inside:avoid;margin-bottom:12px;border-radius:14px;overflow:hidden;background:var(--card)}
+  .item button.abrir{display:block;width:100%}
+  .item img{display:block;width:100%;height:auto;transition:transform .5s cubic-bezier(.2,.7,.2,1),opacity .4s;opacity:0}
+  .item img.ok{opacity:1}
+  .item:hover img{transform:scale(1.03)}
+  .baixar1{position:absolute;right:10px;bottom:10px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+    background:rgba(0,0,0,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;opacity:0;transition:opacity .2s,background .2s}
+  .baixar1 svg{width:18px;height:18px}
+  .item:hover .baixar1,.baixar1:focus-visible{opacity:1}
+  .baixar1:hover{background:var(--accent)}
+  @media (hover:none){.baixar1{opacity:1}}
+
+  footer{padding:56px 0 calc(40px + env(safe-area-inset-bottom));color:#666;font-size:13px;text-align:center}
+
+  /* visualizador */
+  .ver{position:fixed;inset:0;z-index:20;background:#000;display:none;flex-direction:column}
+  .ver.aberto{display:flex}
+  .ver-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+  .ver-topo .cont{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+  .ver-topo .dir{display:flex;align-items:center;gap:8px}
+  .ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08)}
+  .ico:hover{background:rgba(255,255,255,.16)}
+  .ico svg{width:20px;height:20px}
+  .ver-topo .btn{padding:11px 18px;font-size:14px}
+  .palco{position:relative;flex:1;min-height:0;display:grid;place-items:center;padding:0 12px;touch-action:pan-y}
+  .palco img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;user-select:none;-webkit-user-drag:none;transition:opacity .2s}
+  .seta{position:absolute;top:50%;transform:translateY(-50%)}
+  .seta.ant{left:12px}.seta.prox{right:12px}
+  @media (max-width:700px){.seta{display:none}.ver-topo .btn span{display:none}}
+  .ver-rodape{padding:10px 14px calc(14px + env(safe-area-inset-bottom));text-align:center;font-size:13px;color:#777}
+
+  .aviso{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:30;background:#1c1c1c;border:1px solid #333;
+    padding:12px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:calc(100% - 32px);text-align:center}
+  .aviso.mostra{opacity:1;transform:translate(-50%,0)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="wrap">
+    <div class="barra">
+      <img src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229">
+      <a class="sair" href="/confra?sair=1">Sair</a>
+    </div>
+    <p class="rotulo">Confraternização 2026</p>
+    <h1>Tardezinha</h1>
+    <p class="sub">As fotos da nossa confra, de 5 de dezembro. Toque numa foto para ver grande e baixar, ou baixe todas de uma vez.</p>
+    <div class="acoes">
+      <button class="btn" id="todas" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
+        <span id="todasTxt">Baixar todas</span>
+      </button>
+      <span class="dica" id="todasDica"></span>
+    </div>
+  </div>
+</header>
+
+<nav class="ir" aria-label="Seções"><div class="wrap" id="menu"></div></nav>
+<main class="wrap" id="galeria"></main>
+<footer>Uso interno da Contábil Empresarial · por favor, não publique fotos dos colegas sem combinar com eles.</footer>
+
+<div class="ver" id="ver" role="dialog" aria-modal="true" aria-label="Foto">
+  <div class="ver-topo">
+    <span class="cont" id="cont"></span>
+    <div class="dir">
+      <button class="btn" id="baixarAtual" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
+        <span>Baixar</span>
+      </button>
+      <button class="ico" id="fechar" type="button" aria-label="Fechar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="palco" id="palco">
+    <img id="grande" alt="">
+    <button class="ico seta ant" id="ant" type="button" aria-label="Foto anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
+    <button class="ico seta prox" id="prox" type="button" aria-label="Próxima foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+  </div>
+  <p class="ver-rodape" id="legenda"></p>
+</div>
+<div class="aviso" id="aviso" role="status"></div>
+
+<script>
+const SECOES = [{"t":"A tarde","f":[["IMG_8294",1600,2400],["IMG_8298",2400,1600],["IMG_8300",2400,1600],["IMG_8323",2400,1600],["IMG_8325",1600,2400],["IMG_8331",2400,1600],["IMG_8334",2400,1600],["IMG_8335",2400,1600],["IMG_8342",1600,2400],["IMG_8343",1600,2400],["IMG_8345",2400,1600],["IMG_8349",2400,1600],["IMG_8351",2400,1600],["IMG_8352",2400,1600],["IMG_8354",2400,1600],["IMG_8355",2400,1600],["IMG_8361",1600,2400],["IMG_8362",2400,1600],["IMG_8365",2400,1600],["IMG_8366",2400,1600],["IMG_8377",2400,1600],["IMG_8425",2400,1600],["IMG_8426",2400,1600],["IMG_8427",2400,1600],["IMG_8440",2400,1600],["IMG_8454",2400,1600],["IMG_8467",2400,1600],["IMG_8477",2400,1600],["IMG_8499",2400,1600],["IMG_8504",1600,2400]]},{"t":"Destaques do ano","f":[["IMG_8473",2400,1600],["IMG_8483",2400,1600],["IMG_8490",2400,1600],["IMG_8496",2400,1600],["IMG_8509",2400,1600]]},{"t":"Fotos engraçadas","f":[["IMG_8439",2400,1600],["IMG_8510",2400,1600]]},{"t":"Detalhes","f":[["IMG_8463",2400,1600],["IMG_8464",2400,1600]]}];
+const BASE = '/fotos-confra/';
+const mini = id => BASE + 'mini/' + id + '.webp';
+const foto = id => BASE + 'foto/' + id + '.jpg';
+const nomeArquivo = id => 'Confra-2026-' + id.replace('IMG_', '') + '.jpg';
+const ICO_BAIXAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>';
+const $ = s => document.querySelector(s);
+
+// ---------- monta a galeria ----------
+const lista = []; // todas as fotos em ordem, para o visualizador
+const menu = $('#menu'), galeria = $('#galeria');
+SECOES.forEach((s, si) => {
+  const idSec = 'secao-' + (si + 1);
+  menu.insertAdjacentHTML('beforeend', `<a href="#${idSec}">${s.t}<span>${s.f.length}</span></a>`);
+  const sec = document.createElement('section');
+  sec.id = idSec;
+  sec.innerHTML = `<div class="cab"><h2>${s.t}</h2><span class="n">${s.f.length} foto${s.f.length > 1 ? 's' : ''}</span></div><div class="grade"></div>`;
+  const grade = sec.querySelector('.grade');
+  s.f.forEach(([id, w, h]) => {
+    const i = lista.push({ id, w, h, secao: s.t }) - 1;
+    const el = document.createElement('div');
+    el.className = 'item';
+    el.innerHTML = `<button class="abrir" type="button" aria-label="Ver foto ${i + 1}"><img src="${mini(id)}" width="${w}" height="${h}" loading="lazy" decoding="async" alt=""></button>
+      <button class="baixar1" type="button" aria-label="Baixar esta foto">${ICO_BAIXAR}</button>`;
+    const img = el.querySelector('img');
+    if (img.complete) img.classList.add('ok'); else img.addEventListener('load', () => img.classList.add('ok'));
+    el.querySelector('.abrir').addEventListener('click', () => abrir(i));
+    el.querySelector('.baixar1').addEventListener('click', () => baixarUma(id));
+    grade.appendChild(el);
+  });
+  galeria.appendChild(sec);
+});
+$('#todasDica').textContent = `${lista.length} fotos · cerca de 22 MB`;
+
+// ---------- aviso ----------
+let tAviso;
+function avisar(txt) {
+  const a = $('#aviso'); a.textContent = txt; a.classList.add('mostra');
+  clearTimeout(tAviso); tAviso = setTimeout(() => a.classList.remove('mostra'), 3200);
+}
+
+// ---------- baixar uma foto ----------
+// No celular, abre o menu de compartilhar (dá para "Salvar imagem" direto na galeria).
+// No computador, baixa o arquivo.
+const ehCelular = matchMedia('(hover:none) and (pointer:coarse)').matches;
+function salvarBlob(blob, nome) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+async function baixarUma(id) {
+  try {
+    const r = await fetch(foto(id), { credentials: 'same-origin' });
+    if (!r.ok) throw new Error(r.status);
+    const blob = await r.blob();
+    const arq = new File([blob], nomeArquivo(id), { type: 'image/jpeg' });
+    if (ehCelular && navigator.canShare && navigator.canShare({ files: [arq] })) {
+      try { await navigator.share({ files: [arq] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    salvarBlob(blob, nomeArquivo(id));
+  } catch (e) {
+    if (String(e.message) === '401') { location.reload(); return; }
+    avisar('Não deu para baixar agora. Tente de novo.');
+  }
+}
+
+// ---------- baixar todas (zip montado no próprio navegador) ----------
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function montarZip(arquivos) { // arquivos: [{nome, dados: Uint8Array}] — sem compressão (JPG já é comprimido)
+  const enc = new TextEncoder(), partes = [], central = [];
+  let pos = 0;
+  const agora = new Date(2026, 11, 5, 18, 0, 0);
+  const hora = (agora.getHours() << 11) | (agora.getMinutes() << 5) | (agora.getSeconds() >> 1);
+  const data = ((agora.getFullYear() - 1980) << 9) | ((agora.getMonth() + 1) << 5) | agora.getDate();
+  for (const a of arquivos) {
+    const nome = enc.encode(a.nome), crc = crc32(a.dados), tam = a.dados.length;
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+    lh.setUint16(10, hora, true); lh.setUint16(12, data, true); lh.setUint32(14, crc, true);
+    lh.setUint32(18, tam, true); lh.setUint32(22, tam, true); lh.setUint16(26, nome.length, true); lh.setUint16(28, 0, true);
+    partes.push(lh.buffer, nome, a.dados);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+    ch.setUint16(10, 0, true); ch.setUint16(12, hora, true); ch.setUint16(14, data, true); ch.setUint32(16, crc, true);
+    ch.setUint32(20, tam, true); ch.setUint32(24, tam, true); ch.setUint16(28, nome.length, true);
+    ch.setUint32(42, pos, true);
+    central.push(ch.buffer, nome);
+    pos += 30 + nome.length + tam;
+  }
+  const tamCentral = central.reduce((s, p) => s + p.byteLength, 0);
+  const fim = new DataView(new ArrayBuffer(22));
+  fim.setUint32(0, 0x06054b50, true); fim.setUint16(8, arquivos.length, true); fim.setUint16(10, arquivos.length, true);
+  fim.setUint32(12, tamCentral, true); fim.setUint32(16, pos, true);
+  return new Blob([...partes, ...central, fim.buffer], { type: 'application/zip' });
+}
+$('#todas').addEventListener('click', async () => {
+  const btn = $('#todas'), txt = $('#todasTxt');
+  btn.disabled = true;
+  try {
+    const arquivos = [];
+    let feitos = 0;
+    const fila = lista.slice();
+    async function trabalhador() {
+      while (fila.length) {
+        const f = fila.shift();
+        const r = await fetch(foto(f.id), { credentials: 'same-origin' });
+        if (r.status === 401) { location.reload(); throw new Error('401'); }
+        if (!r.ok) throw new Error(r.status);
+        const pasta = f.secao.normalize('NFD').replace(/[̀-ͯ]/g, '');
+        arquivos.push({ ordem: lista.indexOf(f), nome: `Fotos da confra 2026/${pasta}/${nomeArquivo(f.id)}`, dados: new Uint8Array(await r.arrayBuffer()) });
+        txt.textContent = `Preparando… ${++feitos} de ${lista.length}`;
+      }
+    }
+    await Promise.all([trabalhador(), trabalhador(), trabalhador(), trabalhador()]);
+    arquivos.sort((a, b) => a.ordem - b.ordem);
+    salvarBlob(montarZip(arquivos), 'Fotos da confra 2026.zip');
+    txt.textContent = 'Pronto!';
+    avisar('O arquivo .zip com todas as fotos foi baixado.');
+  } catch (e) {
+    avisar('Não deu para baixar todas agora. Tente de novo.');
+  } finally {
+    setTimeout(() => { btn.disabled = false; txt.textContent = 'Baixar todas'; }, 2500);
+  }
+});
+
+// ---------- visualizador ----------
+const ver = $('#ver'), grande = $('#grande');
+let atual = 0, focoAntes = null;
+function mostrar(i) {
+  atual = (i + lista.length) % lista.length;
+  const f = lista[atual];
+  grande.style.opacity = .35;
+  grande.src = mini(f.id); // aparece na hora com a miniatura, depois troca pela grande
+  const g = new Image();
+  g.onload = () => { if (lista[atual] === f) { grande.src = g.src; grande.style.opacity = 1; } };
+  g.src = foto(f.id);
+  grande.alt = `Foto ${atual + 1} de ${lista.length}`;
+  $('#cont').textContent = `${atual + 1} / ${lista.length}`;
+  $('#legenda').textContent = f.secao;
+  [atual + 1, atual - 1].forEach(j => { const p = lista[(j + lista.length) % lista.length]; new Image().src = foto(p.id); });
+}
+function abrir(i) {
+  focoAntes = document.activeElement;
+  ver.classList.add('aberto'); document.body.style.overflow = 'hidden';
+  mostrar(i); $('#fechar').focus();
+}
+function fechar() {
+  ver.classList.remove('aberto'); document.body.style.overflow = '';
+  if (focoAntes) focoAntes.focus();
+}
+$('#fechar').addEventListener('click', fechar);
+$('#ant').addEventListener('click', () => mostrar(atual - 1));
+$('#prox').addEventListener('click', () => mostrar(atual + 1));
+$('#baixarAtual').addEventListener('click', () => baixarUma(lista[atual].id));
+$('#palco').addEventListener('click', e => { if (e.target.id === 'palco') fechar(); });
+document.addEventListener('keydown', e => {
+  if (!ver.classList.contains('aberto')) return;
+  if (e.key === 'Escape') fechar();
+  else if (e.key === 'ArrowLeft') mostrar(atual - 1);
+  else if (e.key === 'ArrowRight') mostrar(atual + 1);
+});
+// arrastar para o lado no celular
+let x0 = null, y0 = null;
+$('#palco').addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+$('#palco').addEventListener('touchend', e => {
+  if (x0 === null) return;
+  const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) mostrar(atual + (dx < 0 ? 1 : -1));
+  else if (dy > 90 && Math.abs(dy) > Math.abs(dx)) fechar();
+  x0 = null;
+});
+</script>
+</body>
+</html>

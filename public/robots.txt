@@ -5,6 +5,8 @@ Disallow: /apresentacao
 Disallow: /integracao
 Disallow: /comercial
 Disallow: /escala
+Disallow: /confra
+Disallow: /fotos-confra/
 Disallow: /painel
 Disallow: /api/
 

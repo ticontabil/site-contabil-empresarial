@@ -9,3 +9,6 @@ dist/
 dist-previa/
 .ferramentas/
 dados-site/
+
+# Fotos da confra: NÃO vão para o GitHub (o repositório é público). Sobem direto no servidor, em public_html/fotos-confra/
+public/fotos-confra/

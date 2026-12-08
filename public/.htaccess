@@ -51,6 +51,12 @@ RewriteRule ^(comercial(?:/(?:configurar|apresentador))?(?:\.html)?)/?$ apresent
 RewriteRule ^(integracao(?:\.html)?)/?$ apresentacao-portao.php?arquivo=$1 [L,QSA,B]
 # /escala (ferramenta de escala do RH, em teste): tem nomes e salários, então passa pela mesma senha
 RewriteRule ^(escala(?:\.html)?)/?$ apresentacao-portao.php?arquivo=$1 [L,QSA,B]
+# ---- Fotos da confraternização (08/12/2026): /confra e as fotos em /fotos-confra/ ----
+# Senha PRÓPRIA (vai para todo mundo da empresa), separada da senha das apresentações e do /escala.
+RewriteRule ^confra-portao\.php$ - [L]
+RewriteRule ^confra-portao-config\.php$ - [F,L]
+RewriteRule ^(confra(?:\.html)?)/?$ confra-portao.php?arquivo=$1 [L,QSA,B]
+RewriteRule ^(fotos-confra/.*)$ confra-portao.php?arquivo=$1 [L,QSA,B]
 # /novo: o site novo virou o principal em 30/11/2026 (aprovado pelo Hiago). Os endereços antigos do /novo
 # levam para o mesmo conteúdo na raiz (301, para links salvos e para o Google).
 RewriteRule ^novo(?:\.html)?/?$ https://contabilempresarial.com.br/ [R=301,L]

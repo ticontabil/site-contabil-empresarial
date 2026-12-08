@@ -2,6 +2,7 @@
 #   Actions > "Publicar na Hostgator (FTP)" > Run workflow
 # Precisa dos secrets em Settings > Secrets and variables > Actions:
 #   FTP_SERVER, FTP_USERNAME, FTP_PASSWORD  (e opcionalmente FTP_REMOTE_DIR, padrão ./public_html/)
+#   CONFRA_SENHA      (senha das fotos da confra, /confra; letras e números). Também vai só como sal + HMAC.
 #   APRESENTACAO_PIN  (senha das apresentações /comercial e /integracao; só números). Vai para o servidor como sal + HMAC,
 #                     nunca em texto puro e nunca no repositório.
 #
@@ -48,6 +49,18 @@ jobs:
           fi
           node -e 'const c=require("crypto");const sal=c.randomBytes(16).toString("hex");const pin=process.env.PIN.replace(/[^0-9]/g,"");const h=c.createHmac("sha256",sal).update(pin).digest("hex");require("fs").writeFileSync("dist/apresentacao-portao-config.php","<?php return [\"sal\" => \""+sal+"\", \"hash\" => \""+h+"\"];"+String.fromCharCode(10));'
           echo "Senha da apresentação configurada."
+      - name: Senha das fotos da confra (gera confra-portao-config.php a partir do secret)
+        env:
+          SENHA: ${{ secrets.CONFRA_SENHA }}
+          MODO: ${{ inputs.modo }}
+        run: |
+          if [ -z "$SENHA" ]; then
+            if [ "$MODO" = "enviar" ]; then echo "::error::Falta o secret CONFRA_SENHA (senha das fotos da confra)."; exit 1; fi
+            echo "::warning::Sem CONFRA_SENHA: na simulação segue sem a senha (o /confra ficaria fechado)."; exit 0
+          fi
+          # mesma normalização do confra-portao.php: minúsculas, sem acento, só letras e números
+          node -e 'const c=require("crypto");const s=process.env.SENHA.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");if(s.length<4){console.error("senha curta demais");process.exit(1)}const sal=c.randomBytes(16).toString("hex");const h=c.createHmac("sha256",sal).update(s).digest("hex");require("fs").writeFileSync("dist/confra-portao-config.php","<?php return [\"sal\" => \""+sal+"\", \"hash\" => \""+h+"\"];"+String.fromCharCode(10));'
+          echo "Senha das fotos da confra configurada."
       - name: ${{ inputs.modo == 'enviar' && 'Enviar dist/ por FTP' || 'Simular envio (nada é gravado)' }}
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
