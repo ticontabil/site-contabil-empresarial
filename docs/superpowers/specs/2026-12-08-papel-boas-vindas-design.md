@@ -24,7 +24,8 @@ uma pequena central: o nome é escrito uma vez e serve para as duas coisas.
   arte e da fonte).
 - Abaixo, a frase escolhida (Montserrat 700, centralizada), a logo, "Com carinho / equipe da contábil empresarial"
   no canto esquerdo e a data do dia da impressão ("08 de Dezembro") no direito.
-- O nome da pessoa não entra no papel (a arte não tem). A metade de cima fica livre, como na arte.
+- O nome de quem chega entra acima do título (Montserrat 700, 30pt), pedido do Hiago em 08/12/2026. Ele vem do
+  campo da abertura e também pode ser trocado na central; os dois ficam iguais.
 - Na impressão aparece só o papel.
 
 **As frases** (a opção 4 da lista original foi descartada pelo Hiago; ficam estas 4)

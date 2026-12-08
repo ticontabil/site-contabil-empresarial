@@ -12,6 +12,8 @@ const folha = document.querySelector<HTMLElement>("#papel .pb-folha");
 const previa = dialogo?.querySelector<HTMLElement>("[data-pc-previa]");
 const texto = form?.elements.namedItem("propria") as HTMLTextAreaElement | null;
 const conta = dialogo?.querySelector<HTMLElement>("[data-pc-conta]");
+const campoNome = form?.elements.namedItem("nome") as HTMLInputElement | null;
+const limparNome = (s: string) => s.trim().replace(/\s+/g, " ").slice(0, 40);
 const formInicio = document.querySelector<HTMLFormElement>("#inicio [data-in-form]");
 
 const marcado = (nome: string) => form?.querySelector<HTMLInputElement>(`input[name=${nome}]:checked`)?.value;
@@ -34,6 +36,7 @@ function preencher() {
   const v = marcado("frase");
   const escolha: Escolha = v === "minha" ? "minha" : Number(v) || 0;
   const propria = texto?.value || "";
+  folha.querySelector("[data-papel-nome]")!.textContent = limparNome(campoNome?.value || "");
   folha.querySelectorAll<SVGPathElement>("[data-papel-titulo]").forEach((p) => p.toggleAttribute("hidden", p.dataset.papelTitulo !== t));
   folha.querySelector("[data-papel-frase]")!.textContent = mensagemPapel(escolha, propria, t);
   folha.querySelector("[data-papel-data]")!.textContent = dataPapel(new Date());
@@ -62,7 +65,9 @@ function abrir() {
   const { escolha, propria } = lerEscolha();
   marcar("frase", String(escolha));
   if (texto) texto.value = propria;
-  marcar("tratamento", pessoaAtual().tratamento);
+  const p = pessoaAtual();
+  if (campoNome) campoNome.value = p.nome;
+  marcar("tratamento", p.tratamento);
   preencher();
   dialogo.showModal();
   escalarPrevia(); // a largura só existe com a janela aberta
@@ -87,12 +92,16 @@ addEventListener("keydown", (e) => { if (dialogo?.open && e.key !== "Escape") e.
 if (dialogo && form) {
   form.addEventListener("input", (e) => {
     const t = preencher();
-    // trocou o título aqui: vale também para a abertura e para a capa
-    if ((e.target as HTMLInputElement).name === "tratamento" && t) {
-      const p = pessoaAtual();
-      salvarPessoa({ ...p, tratamento: t });
+    // trocou o nome ou o título aqui: vale também para a abertura e para a capa
+    const campo = (e.target as HTMLInputElement).name;
+    if ((campo === "tratamento" || campo === "nome") && t) {
+      const nome = limparNome(campoNome?.value || "");
+      salvarPessoa({ nome, tratamento: t });
       const r = formInicio?.querySelector<HTMLInputElement>(`input[name=tratamento][value="${t}"]`);
-      if (r && formInicio) { r.checked = true; formInicio.dispatchEvent(new Event("input")); }
+      const n = formInicio?.elements.namedItem("nome") as HTMLInputElement | null;
+      if (r) r.checked = true;
+      if (n) n.value = campoNome?.value.slice(0, 40) || "";
+      formInicio?.dispatchEvent(new Event("input"));
     }
   });
   // clicar no campo já escolhe "Escrever a minha"
