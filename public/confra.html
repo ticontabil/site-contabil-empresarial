@@ -376,6 +376,8 @@ SECOES.forEach((s, si) => {
 // vídeos (no fim da página): assistir sem opção de baixar (sem botão, sem menu do botão direito, sem "salvar vídeo" nos controles).
 // Os dois novos estão em 4K (2160×3840); quando um começa a tocar, os outros pausam.
 const VIDEOS = [
+  { arq: 'melhores-momentos', titulo: 'Melhores momentos', dur: '1min44', poster: 'melhores-momentos-poster.jpg' },
+  { arq: 'empresa-vs-confra', titulo: 'Na empresa vs confra', dur: '1min03', poster: 'empresa-vs-confra-poster.jpg' },
   { arq: 'confra', titulo: 'O vídeo da confra', dur: '1min31', poster: 'poster.jpg' },
 ];
 menu.insertAdjacentHTML('beforeend', `<a href="#video">Vídeos<span>${VIDEOS.length}</span></a>`);
