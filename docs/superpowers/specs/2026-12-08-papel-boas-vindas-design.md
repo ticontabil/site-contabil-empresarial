@@ -13,7 +13,7 @@ uma pequena central: o nome é escrito uma vez e serve para as duas coisas.
 **Abertura de /integracao (a central)**
 - Continuam lá o nome de quem chega e a escolha entre "bem-vinda" e "bem-vindo".
 - Ao lado de **Iniciar apresentação** entra o botão **Papel de boas-vindas**. Ele abre uma janela (a central) com
-  as 3 frases aprovadas e a opção "Escrever a minha" (texto livre, até 400 caracteres), uma prévia do papel e o
+  as 4 frases aprovadas e a opção "Escrever a minha" (texto livre, até 400 caracteres), uma prévia do papel e o
   botão **Imprimir**. A escolha fica salva no aparelho.
 - No menu da logo, durante a apresentação, entra também a opção de abrir essa janela.
 
@@ -27,13 +27,15 @@ uma pequena central: o nome é escrito uma vez e serve para as duas coisas.
 - O nome da pessoa não entra no papel (a arte não tem). A metade de cima fica livre, como na arte.
 - Na impressão aparece só o papel.
 
-**As frases** (a opção 4 foi descartada pelo Hiago; ficam 1, 2 e 3)
+**As frases** (a opção 4 da lista original foi descartada pelo Hiago; ficam estas 4)
 1. Hoje começa uma nova etapa, e ficamos felizes que ela seja aqui com a gente. Pergunte, aprenda e conte com o
    time: seu lugar já está pronto.
 2. Desde 1984, a Contábil Empresarial cresce com pessoas que chegam para somar. Agora você faz parte dessa
    história. Que seja um caminho de aprendizado, parceria e conquistas.
 3. Que bom ter você aqui! Cada pessoa que chega traz um jeito novo de enxergar as coisas, e a gente quer conhecer
    o seu. Não tenha receio de perguntar: aqui ninguém caminha sozinho.
+4. Todo primeiro dia tem um pouco de ansiedade e muita novidade. Respire fundo: você está cercada de pessoas
+   dispostas a ajudar. Seja muito bem-vinda à nossa equipe. (Os femininos viram masculinos com "bem-vindo".)
 
 ## Regras
 
