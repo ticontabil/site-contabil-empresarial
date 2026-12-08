@@ -59,7 +59,8 @@ jobs:
             echo "::warning::Sem CONFRA_SENHA: na simulação segue sem a senha (o /confra ficaria fechado)."; exit 0
           fi
           # mesma normalização do confra-portao.php: minúsculas, sem acento, só letras e números
-          node -e 'const c=require("crypto");const s=process.env.SENHA.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");if(s.length<4){console.error("senha curta demais");process.exit(1)}const sal=c.randomBytes(16).toString("hex");const h=c.createHmac("sha256",sal).update(s).digest("hex");require("fs").writeFileSync("dist/confra-portao-config.php","<?php return [\"sal\" => \""+sal+"\", \"hash\" => \""+h+"\"];"+String.fromCharCode(10));'
+          # sal fixo para a mesma senha: o arquivo não muda a cada envio e quem já entrou continua entrando (só cai se a senha mudar)
+          node -e 'const c=require("crypto");const s=process.env.SENHA.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");if(s.length<4){console.error("senha curta demais");process.exit(1)}const sal=c.createHash("sha256").update("ce-confra-sal|"+s).digest("hex").slice(0,32);const h=c.createHmac("sha256",sal).update(s).digest("hex");require("fs").writeFileSync("dist/confra-portao-config.php","<?php return [\"sal\" => \""+sal+"\", \"hash\" => \""+h+"\"];"+String.fromCharCode(10));'
           echo "Senha das fotos da confra configurada."
       - name: ${{ inputs.modo == 'enviar' && 'Enviar dist/ por FTP' || 'Simular envio (nada é gravado)' }}
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
