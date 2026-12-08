@@ -1,0 +1,22 @@
+---
+// Papel de boas-vindas (arte do Hiago, "Boas vindas.ai" de 08/12/2026), em A4 deitado.
+// Medidas em pt, iguais às da arte. A frase, o título (bem-vinda/bem-vindo) e a data são preenchidos por
+// src/scripts/apresentacao/papel.ts. Só aparece na impressão (e, em miniatura, na prévia da central).
+import { tracoVindo, tracoVinda, tracoPincel } from "../../data/papel-tracos.ts";
+import { papel } from "../../data/integracao.ts";
+---
+<div id="papel" aria-hidden="true">
+  <div class="pb-folha">
+    <svg class="pb-arte" viewBox="0 0 841.89 595.28" aria-hidden="true">
+      <path data-papel-titulo="o" d={tracoVindo} />
+      <path data-papel-titulo="a" d={tracoVinda} hidden />
+      <path d={tracoPincel} />
+    </svg>
+    <div class="pb-miolo">
+      <p class="pb-frase" data-papel-frase>{papel.frases[0]("o")}</p>
+      <img src="/logo.png" alt="Contábil Empresarial" width="568" height="229" />
+    </div>
+    <p class="pb-ass"><span>Com carinho</span><b>equipe da contábil empresarial</b></p>
+    <p class="pb-data" data-papel-data></p>
+  </div>
+</div>

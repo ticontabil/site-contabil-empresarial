@@ -22,6 +22,8 @@ import Suporte from "../components/integracao/Suporte.astro";
 import Beneficios from "../components/integracao/Beneficios.astro";
 import Convenios from "../components/integracao/Convenios.astro";
 import Encerramento from "../components/integracao/Encerramento.astro";
+import PapelBoasVindas from "../components/integracao/PapelBoasVindas.astro";
+import CentralPapel from "../components/integracao/CentralPapel.astro";
 import { abertura, capa, quemSomosFoto } from "../data/integracao.ts";
 import { telasIntegracao } from "../lib/integracao-telas.ts";
 import "../styles/integracao.css";
@@ -51,6 +53,7 @@ const lista = telasIntegracao();
       <div id="marca-menu">
         <button type="button" class="marca-opcao" data-ir-inicio aria-label="Voltar ao início da apresentação"><Icone nome="inicio" tamanho={30} /></button>
         <a class="marca-opcao" href="/integracao" aria-label="Voltar à abertura para trocar o nome de quem chega"><Icone nome="ajustes" tamanho={30} /></a>
+        <button type="button" class="marca-opcao" data-abrir-papel aria-label="Imprimir o papel de boas-vindas"><Icone nome="impressora" tamanho={30} /></button>
       </div>
     </div>
     <div id="progresso" aria-hidden="true">
@@ -79,11 +82,14 @@ const lista = telasIntegracao();
         </div>
       </div>
       <button type="submit" class="in-botao" data-iniciar><span class="in-play" aria-hidden="true"><Icone nome="play" tamanho={18} /></span>{abertura.botao}</button>
+      <button type="button" class="in-papel" data-abrir-papel><Icone nome="impressora" tamanho={18} />{abertura.papel}</button>
       <p class="in-dica"><span class="in-tecla" aria-hidden="true">←</span><span class="in-tecla" aria-hidden="true">→</span>{abertura.dica}</p>
     </form>
     <p class="in-rodape">DESDE 1984 · CONTÁBIL EMPRESARIAL</p>
   </div>
 
+  <CentralPapel />
+  <PapelBoasVindas />
   <p id="anuncio" class="sr-only" aria-live="polite"></p>
   <div id="gire" role="dialog" aria-label="Gire o celular">
     <span class="icone-gire"><Icone nome="gire" tamanho={72} /></span>
@@ -94,5 +100,6 @@ const lista = telasIntegracao();
   <script>
     import "../scripts/apresentacao/inicio.ts";
     import "../scripts/apresentacao/deck.ts";
+    import "../scripts/apresentacao/papel.ts";
   </script>
 </Apresentacao>

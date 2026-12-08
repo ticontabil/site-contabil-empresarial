@@ -1,0 +1,102 @@
+// Central do papel de boas-vindas (/integracao): escolher a mensagem, ver a prévia e imprimir.
+// Abre por qualquer [data-abrir-papel] (botão da abertura e opção do menu da logo).
+// A escolha fica só neste aparelho. Na impressão, html.imprimindo-papel mostra só o #papel.
+import { lerPessoa, salvarPessoa, type Pessoa } from "./pessoa.ts";
+import { dataPapel, mensagemPapel, lerEscolha, salvarEscolha, type Escolha } from "./papel-texto.ts";
+import { papel as dados } from "../../data/integracao.ts";
+
+const html = document.documentElement;
+const dialogo = document.getElementById("papel-central") as HTMLDialogElement | null;
+const form = dialogo?.querySelector<HTMLFormElement>("[data-pc-form]");
+const folha = document.querySelector<HTMLElement>("#papel .pb-folha");
+const previa = dialogo?.querySelector<HTMLElement>("[data-pc-previa]");
+const texto = form?.elements.namedItem("propria") as HTMLTextAreaElement | null;
+const conta = dialogo?.querySelector<HTMLElement>("[data-pc-conta]");
+const formInicio = document.querySelector<HTMLFormElement>("#inicio [data-in-form]");
+
+const marcado = (nome: string) => form?.querySelector<HTMLInputElement>(`input[name=${nome}]:checked`)?.value;
+const marcar = (nome: string, valor: string) => {
+  const r = form?.querySelector<HTMLInputElement>(`input[name=${nome}][value="${valor}"]`);
+  if (r) r.checked = true;
+};
+
+/** Tratamento atual: o da abertura (se ainda está na tela), senão o salvo no aparelho. */
+function pessoaAtual(): Pessoa {
+  const p = lerPessoa();
+  const r = formInicio?.querySelector<HTMLInputElement>("input[name=tratamento]:checked");
+  const nome = (formInicio?.elements.namedItem("nome") as HTMLInputElement | null)?.value;
+  return { nome: nome !== undefined ? nome.trim().slice(0, 40) : p.nome, tratamento: r ? (r.value === "a" ? "a" : "o") : p.tratamento };
+}
+
+function preencher() {
+  if (!folha || !form) return;
+  const t = marcado("tratamento") === "a" ? "a" : "o";
+  const v = marcado("frase");
+  const escolha: Escolha = v === "minha" ? "minha" : Number(v) || 0;
+  const propria = texto?.value || "";
+  folha.querySelectorAll<SVGPathElement>("[data-papel-titulo]").forEach((p) => p.toggleAttribute("hidden", p.dataset.papelTitulo !== t));
+  folha.querySelector("[data-papel-frase]")!.textContent = mensagemPapel(escolha, propria, t);
+  folha.querySelector("[data-papel-data]")!.textContent = dataPapel(new Date());
+  // as frases da lista também mudam de gênero (a 4ª)
+  form.querySelectorAll<HTMLInputElement>("input[name=frase]").forEach((r) => {
+    if (r.value !== "minha") r.nextElementSibling!.textContent = dados.frases[Number(r.value)](t);
+  });
+  if (texto) texto.disabled = escolha !== "minha";
+  if (conta && texto) conta.textContent = `${texto.value.length}/${dados.minhaMax}`;
+  if (previa) {
+    previa.replaceChildren(folha.cloneNode(true));
+    escalarPrevia();
+  }
+  salvarEscolha({ escolha, propria });
+  return t;
+}
+
+/** A miniatura ocupa a largura da prévia (a folha tem 841.89pt = 1122.5px). */
+function escalarPrevia() {
+  if (previa?.clientWidth) previa.style.setProperty("--k", String(previa.clientWidth / (841.89 * 96 / 72)));
+}
+addEventListener("resize", escalarPrevia);
+
+function abrir() {
+  if (!dialogo || !form) return;
+  const { escolha, propria } = lerEscolha();
+  marcar("frase", String(escolha));
+  if (texto) texto.value = propria;
+  marcar("tratamento", pessoaAtual().tratamento);
+  preencher();
+  dialogo.showModal();
+  escalarPrevia(); // a largura só existe com a janela aberta
+}
+
+function imprimir() {
+  preencher();
+  html.classList.add("imprimindo-papel");
+  const logo = folha?.querySelector("img");
+  Promise.all([document.fonts.ready, logo && !logo.complete ? logo.decode().catch(() => {}) : null]).then(() => print());
+}
+addEventListener("afterprint", () => html.classList.remove("imprimindo-papel"));
+
+if (dialogo && form) {
+  form.addEventListener("input", (e) => {
+    const t = preencher();
+    // trocou o título aqui: vale também para a abertura e para a capa
+    if ((e.target as HTMLInputElement).name === "tratamento" && t) {
+      const p = pessoaAtual();
+      salvarPessoa({ ...p, tratamento: t });
+      const r = formInicio?.querySelector<HTMLInputElement>(`input[name=tratamento][value="${t}"]`);
+      if (r && formInicio) { r.checked = true; formInicio.dispatchEvent(new Event("input")); }
+    }
+  });
+  // clicar no campo já escolhe "Escrever a minha"
+  texto?.parentElement?.addEventListener("pointerdown", () => {
+    if (texto.disabled) { marcar("frase", "minha"); preencher(); texto.focus(); }
+  });
+  dialogo.querySelector("[data-pc-imprimir]")?.addEventListener("click", imprimir);
+  // o teclado da central não passa tela da apresentação
+  dialogo.addEventListener("keydown", (e) => { if (e.key !== "Escape") e.stopPropagation(); });
+  // clique fora da caixa fecha
+  dialogo.addEventListener("click", (e) => { if (e.target === dialogo) dialogo.close(); });
+  document.querySelectorAll("[data-abrir-papel]").forEach((b) =>
+    b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); document.getElementById("marca")?.classList.remove("aberto"); abrir(); }),
+  );
+}

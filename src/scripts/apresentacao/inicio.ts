@@ -56,6 +56,7 @@ if (inicio) {
     // captura: chega antes do teclado do motor. Escrevendo o nome, só o Enter dá o play (pelo submit).
     addEventListener("keydown", (e) => {
       if (!html.classList.contains("com-inicio")) return;
+      if ((e.target as Element | null)?.closest?.("#papel-central")) return; // central do papel aberta: o teclado é dela
       const escrevendo = (e.target as Element | null)?.matches?.("input"); // no nome ou nas opções: as setas são do campo
       if (!escrevendo && !e.ctrlKey && !e.metaKey && !e.altKey && ["ArrowRight", "ArrowDown", "PageDown"].includes(e.key)) {
         e.preventDefault(); comecar();

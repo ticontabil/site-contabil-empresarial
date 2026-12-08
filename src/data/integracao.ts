@@ -12,6 +12,7 @@ export const abertura = {
   nome: "ao time",
   rotulo: "(INTEGRAÇÃO DE NOVOS COLABORADORES)",
   botao: "Iniciar apresentação",
+  papel: "Papel de boas-vindas",
   dica: "Use as setas do teclado para passar as telas",
 };
 

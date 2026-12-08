@@ -1,0 +1,35 @@
+---
+// Central do papel de boas-vindas: a Tathiana escolhe a mensagem, vê a prévia e imprime.
+// Abre pelo botão da abertura e pelo menu da logo. Lógica em src/scripts/apresentacao/papel.ts.
+import { papel } from "../../data/integracao.ts";
+---
+<dialog id="papel-central" aria-labelledby="pc-titulo">
+  <form method="dialog" class="pc-caixa" data-pc-form>
+    <div class="pc-topo">
+      <h2 id="pc-titulo">Papel de boas-vindas</h2>
+      <button type="submit" class="pc-fechar" value="fechar" aria-label="Fechar">×</button>
+    </div>
+    <div class="pc-corpo">
+      <fieldset class="pc-frases">
+        <legend>Mensagem</legend>
+        {papel.frases.map((f, i) => (
+          <label class="pc-op"><input type="radio" name="frase" value={String(i)} checked={i === 0} /><span>{f("o")}</span></label>
+        ))}
+        <label class="pc-op"><input type="radio" name="frase" value="minha" /><span>Escrever a minha</span></label>
+        <label class="pc-minha"><span class="sr-only">Sua mensagem</span>
+          <textarea name="propria" maxlength={papel.minhaMax} rows="5" placeholder="Escreva a mensagem do papel"></textarea>
+          <small data-pc-conta></small>
+        </label>
+      </fieldset>
+      <div class="pc-lado">
+        <div class="pc-trat" role="radiogroup" aria-label="Título">
+          <label><input type="radio" name="tratamento" value="a" /><span>Seja Bem Vinda!</span></label>
+          <label><input type="radio" name="tratamento" value="o" checked /><span>Seja Bem Vindo!</span></label>
+        </div>
+        <div class="pc-previa" data-pc-previa aria-hidden="true"></div>
+        <button type="button" class="pc-imprimir" data-pc-imprimir>Imprimir</button>
+        <p class="pc-dica">A4 deitado. Na janela de impressão, deixe as margens em "Nenhuma" se aparecer a opção.</p>
+      </div>
+    </div>
+  </form>
+</dialog>
