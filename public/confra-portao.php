@@ -15,6 +15,9 @@ declare(strict_types=1);
 $config = is_file(__DIR__ . '/confra-portao-config.php') ? include __DIR__ . '/confra-portao-config.php' : null;
 define('SENHA_SAL', is_array($config) ? (string) ($config['sal'] ?? '') : '');
 define('SENHA_HASH', is_array($config) ? (string) ($config['hash'] ?? '') : '');
+// SEM SENHA desde 08/12/2026, a pedido: a página e as fotos abrem para quem tiver o link. O portão continua servindo os
+// arquivos (só os permitidos, vídeo em partes e sem indexar no Google). Para voltar a pedir senha: ABERTO = false.
+const ABERTO = true;
 const COOKIE = 'ce_confra';
 const VALIDADE = 5184000;      // 60 dias
 const TENTATIVAS = 8;          // erros permitidos...
@@ -125,7 +128,7 @@ if (configurado() && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($
   }
 }
 
-if (!liberado()) {
+if (!ABERTO && !liberado()) {
   cabecalhosBase();
   header('Cache-Control: no-store');
   http_response_code(401);
