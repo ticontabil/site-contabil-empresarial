@@ -93,7 +93,7 @@ function limparTentativas(): void { @unlink(arquivoTentativas()); }
 // ---------- pedido ----------
 // Só a página e as fotos (miniatura .webp e foto .jpg). Qualquer outra coisa: 404.
 $pedido = trim(str_replace('\\', '/', (string) ($_GET['arquivo'] ?? 'confra')), '/');
-if (!preg_match('#^(confra(\.html)?|fotos-confra/(mini/IMG_[0-9]{3,5}\.webp|foto/IMG_[0-9]{3,5}\.jpg))$#', $pedido)) {
+if (!preg_match('#^(confra(\.html)?|fotos-confra/(mini/IMG_[0-9]{3,5}\.webp|foto/IMG_[0-9]{3,5}\.jpg|video/(confra\.mp4|poster\.jpg)))$#', $pedido)) {
   http_response_code(404);
   exit;
 }
@@ -134,18 +134,67 @@ if (!liberado()) {
 }
 
 // ---------- liberado: entrega o arquivo pedido ----------
-$arquivo = realpath($raiz . '/' . ($pedido === 'confra' ? 'confra.html' : $pedido));
-if (!$arquivo || !is_file($arquivo) || strpos($arquivo, realpath($raiz) . DIRECTORY_SEPARATOR) !== 0) {
-  http_response_code(404); cabecalhosBase(); exit;
+// O vídeo pode estar no servidor inteiro (confra.mp4) ou em partes (confra.mp4.parte00, parte01...): foi enviado
+// em partes porque o envio pelo navegador aceita até 10 MB por vez. As partes são entregues como um arquivo só.
+$base = realpath($raiz) . DIRECTORY_SEPARATOR;
+$caminho = $raiz . '/' . ($pedido === 'confra' ? 'confra.html' : $pedido);
+$partes = [];
+$real = realpath($caminho);
+if ($real && is_file($real) && strpos($real, $base) === 0) {
+  $partes = [$real];
+} elseif (substr($pedido, -4) === '.mp4') {
+  foreach ((glob($caminho . '.parte[0-9][0-9]') ?: []) as $p) {
+    $rp = realpath($p);
+    if ($rp && is_file($rp) && strpos($rp, $base) === 0) $partes[] = $rp;
+  }
+  sort($partes, SORT_STRING);
 }
-$ext = strtolower(pathinfo($arquivo, PATHINFO_EXTENSION));
-$tipos = ['html' => 'text/html; charset=utf-8', 'jpg' => 'image/jpeg', 'webp' => 'image/webp'];
+if (!$partes) { http_response_code(404); cabecalhosBase(); exit; }
+$tamanhos = array_map('filesize', $partes);
+$tamanho = array_sum($tamanhos);
+$ext = strtolower(pathinfo($pedido === 'confra' ? 'confra.html' : $pedido, PATHINFO_EXTENSION));
+$tipos = ['html' => 'text/html; charset=utf-8', 'jpg' => 'image/jpeg', 'webp' => 'image/webp', 'mp4' => 'video/mp4'];
 cabecalhosBase();
 header('Content-Type: ' . $tipos[$ext]);
 header('Cache-Control: ' . ($ext === 'html' ? 'private, no-cache' : 'private, max-age=604800'));
-header('Content-Length: ' . filesize($arquivo));
+if ($ext === 'mp4') header('Content-Disposition: inline');
+header('Accept-Ranges: bytes');
+
+// pedaços do arquivo (o vídeo é pedido assim, principalmente no iPhone)
+$inicio = 0;
+$fim = $tamanho - 1;
+if (isset($_SERVER['HTTP_RANGE']) && preg_match('/bytes=(\d*)-(\d*)/', $_SERVER['HTTP_RANGE'], $r)) {
+  if ($r[1] === '' && $r[2] !== '') { $inicio = max(0, $tamanho - (int) $r[2]); }
+  else { $inicio = (int) $r[1]; if ($r[2] !== '') $fim = min((int) $r[2], $tamanho - 1); }
+  if ($inicio > $fim || $inicio >= $tamanho) {
+    http_response_code(416);
+    header("Content-Range: bytes */{$tamanho}");
+    exit;
+  }
+  http_response_code(206);
+  header("Content-Range: bytes {$inicio}-{$fim}/{$tamanho}");
+}
+header('Content-Length: ' . ($fim - $inicio + 1));
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'HEAD') exit;
-readfile($arquivo);
+
+$pos = 0;
+foreach ($partes as $n => $arq) {
+  $t = $tamanhos[$n];
+  if ($pos + $t <= $inicio) { $pos += $t; continue; }
+  if ($pos > $fim) break;
+  $f = fopen($arq, 'rb');
+  $de = max(0, $inicio - $pos);
+  fseek($f, $de);
+  $falta = min($t - 1, $fim - $pos) - $de + 1;
+  while ($falta > 0 && !feof($f)) {
+    $bloco = fread($f, (int) min(65536, $falta));
+    echo $bloco;
+    $falta -= strlen($bloco);
+    if (connection_aborted()) { fclose($f); exit; }
+  }
+  fclose($f);
+  $pos += $t;
+}
 exit;
 
 // ---------- página da senha ----------
