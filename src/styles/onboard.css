@@ -87,7 +87,9 @@ html.na-capa .marca, html.no-fim .marca { opacity: 0; }
 .capa-contabil { width: 380px; height: auto; }
 .capa-mais { font-size: 64px; font-weight: 300; color: var(--laranja); }
 .cliente.grande { width: 420px; height: 210px; }
-.capa .cliente.grande { width: 400px; height: 190px; }
+/* com logo do cliente, a capa mostra só ela, grande; sem logo, fica a da Contábil */
+.capa .cliente.grande { width: 960px; height: 340px; }
+html.tem-logo .capa-contabil, html.tem-logo .capa-mais { display: none; }
 
 /* 2 · boas-vindas */
 .boas-foto { position: absolute; left: 120px; top: 200px; width: 760px; height: 620px; border-radius: 28px; overflow: hidden; background: #151515; }
