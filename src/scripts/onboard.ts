@@ -55,10 +55,15 @@ arquivo.addEventListener("change", () => {
   arquivo.value = "";
   if (!f) return;
   erro.hidden = true;
-  if (!/^image\/(png|svg\+xml|jpeg|webp)$/.test(f.type)) { erro.textContent = "Use uma imagem PNG, SVG, JPG ou WEBP."; erro.hidden = false; return; }
+  // o tipo vem da extensão quando o Windows não informa (acontece com .svg em alguns computadores)
+  const ext = (f.name.split(".").pop() || "").toLowerCase();
+  const tipos: Record<string, string> = { png: "image/png", svg: "image/svg+xml", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp" };
+  const tipo = /^image\/(png|svg\+xml|jpeg|webp)$/.test(f.type) ? f.type : tipos[ext];
+  if (!tipo) { erro.textContent = "Use uma imagem PNG, SVG, JPG ou WEBP."; erro.hidden = false; return; }
   if (f.size > MAX_BYTES) { erro.textContent = "Arquivo grande demais (máximo 2,5 MB). Exporte a logo menor."; erro.hidden = false; return; }
   const leitor = new FileReader();
-  leitor.onload = () => salvar({ src: String(leitor.result), fundo: (ler()?.fundo ?? fundoMarcado()) });
+  // dataURL montado com o tipo certo (um .svg lido como "application/octet-stream" não apareceria)
+  leitor.onload = () => salvar({ src: String(leitor.result).replace(/^data:[^;,]*/, `data:${tipo}`), fundo: (ler()?.fundo ?? fundoMarcado()) });
   leitor.readAsDataURL(f);
 });
 limpar.addEventListener("click", () => salvar(null));

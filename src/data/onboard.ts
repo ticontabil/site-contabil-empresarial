@@ -27,7 +27,8 @@ export const capa = {
 
 export const boasVindas = {
   rotulo: "(BOAS-VINDAS)",
-  foto: { arquivo: "video/equipe-matriz.jpg", descricao: "Equipe da matriz em Itumbiara" },
+  // foto do time em frente à matriz (Fotos da equipe/Foto horizontal.jpg, recortada no formato do quadro), pedida pelo Hiago em 09/12/2026
+  foto: { arquivo: "equipe-fachada.jpg", descricao: "Equipe da Contábil Empresarial em frente à matriz, em Itumbiara" },
   titulo: "Seja muito bem-vindo!",
   // {1984} vira negrito
   paragrafos: [
