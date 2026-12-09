@@ -26,7 +26,7 @@ export const abertura = {
  * fundo: "claro" (cartão branco), "escuro" (cartão preto, para logo branca) ou "nenhum".
  */
 export const clientes: Record<string, { nome: string; arquivo: string; fundo: "claro" | "escuro" | "nenhum" }> = {
-  "barcelos-advocacia": { nome: "Barcelos Advocacia", arquivo: "/onboard-clientes/barcelos-advocacia.svg", fundo: "escuro" }, // 09/12/2026
+  "barcelos-advocacia": { nome: "Barcelos Advocacia", arquivo: "/onboard-clientes/barcelos-advocacia.svg", fundo: "nenhum" }, // 09/12/2026
 };
 
 export const capa = {
