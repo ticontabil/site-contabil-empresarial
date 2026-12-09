@@ -202,9 +202,16 @@ html.tem-logo .capa-contabil, html.tem-logo .capa-mais { display: none; }
 .dep .rotulo { color: #fff; opacity: .9; z-index: 1; }
 .dep-chamada { color: #fff; }
 .dep-paragrafo { color: #fff; }
-.dep-lista { background: rgba(0, 0, 0, .1); border-color: rgba(255, 255, 255, .28); }
-.dep-lista h3 { background: var(--fundo); color: #fff; }
-.dep-lista li { border-top-color: rgba(255, 255, 255, .22); }
+/* painel "liquid glass": vidro fosco que deixa passar a foto e o laranja, com brilho na borda de cima e luz por dentro.
+   O desfoque é um só, fixo (não anima), para o PC da sala aguentar; se pesar, trocar por `backdrop-filter: none`. */
+.dep-lista {
+  background: linear-gradient(135deg, rgba(255, 255, 255, .3) 0%, rgba(255, 255, 255, .09) 42%, rgba(255, 255, 255, .17) 100%);
+  border: 1px solid rgba(255, 255, 255, .5);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .75), inset 0 -1px 0 rgba(255, 255, 255, .2), inset 0 0 36px rgba(255, 255, 255, .1), 0 24px 56px rgba(0, 0, 0, .2);
+}
+.dep-lista h3 { background: rgba(0, 0, 0, .34); color: #fff; border-bottom: 1px solid rgba(255, 255, 255, .25); text-shadow: 0 1px 2px rgba(0, 0, 0, .25); }
+.dep-lista li { border-top-color: rgba(255, 255, 255, .28); text-shadow: 0 1px 2px rgba(0, 0, 0, .22); }
 .gestora-foto { box-shadow: 0 24px 60px rgba(0, 0, 0, .22); }
 .gestora figcaption span { color: rgba(255, 255, 255, .85); }
 
