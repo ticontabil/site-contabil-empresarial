@@ -109,12 +109,13 @@ html.fundo-laranja .progresso-barra { background: #fff; }
 html.tem-logo .capa-contabil, html.tem-logo .capa-mais { display: none; }
 
 /* 2 · boas-vindas */
-/* fundo laranja, como no Figma; mosaico da equipe em pé, na esquerda, sumindo num degradê longo até o laranja */
+/* fundo laranja, como no Figma; mosaico da equipe em pé, na esquerda, sumindo num degradê longo até o laranja
+   (some de vez em 82%, antes da borda da última coluna de fotos, que fica em ~87% da caixa) */
 .boas { background: var(--laranja); }
 .boas-mosaico { position: absolute; left: 0; top: 0; width: 864px; height: 1080px; }
 .boas-mosaico picture, .boas-mosaico img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 34%, rgba(0, 0, 0, .82) 48%, rgba(0, 0, 0, .5) 62%, rgba(0, 0, 0, .22) 76%, rgba(0, 0, 0, .06) 88%, transparent 97%);
-          mask-image: linear-gradient(90deg, #000 0%, #000 34%, rgba(0, 0, 0, .82) 48%, rgba(0, 0, 0, .5) 62%, rgba(0, 0, 0, .22) 76%, rgba(0, 0, 0, .06) 88%, transparent 97%); }
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 28%, rgba(0, 0, 0, .84) 38%, rgba(0, 0, 0, .6) 48%, rgba(0, 0, 0, .36) 58%, rgba(0, 0, 0, .17) 67%, rgba(0, 0, 0, .05) 75%, transparent 82%);
+          mask-image: linear-gradient(90deg, #000 0%, #000 28%, rgba(0, 0, 0, .84) 38%, rgba(0, 0, 0, .6) 48%, rgba(0, 0, 0, .36) 58%, rgba(0, 0, 0, .17) 67%, rgba(0, 0, 0, .05) 75%, transparent 82%); }
 .boas-mosaico:has(.mosaico) picture { display: none; } /* a foto da equipe só aparece se o mosaico ainda não estiver no servidor */
 .boas-texto { position: absolute; left: 860px; right: 100px; top: 230px; }
 .boas-texto .rotulo { margin-bottom: 22px; color: #fff; opacity: .85; }
