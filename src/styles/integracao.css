@@ -432,10 +432,10 @@
 .pb-frase { margin: 0; max-width: 520pt; text-align: center; font-weight: 700; font-size: 14pt; line-height: 18pt; letter-spacing: 0; white-space: pre-line; overflow-wrap: anywhere; text-wrap: balance; }
 .pb-frase.longa { max-width: 470pt; font-size: 11pt; line-height: 14pt; } /* mensagem própria comprida: não encosta na assinatura */
 /* canto inferior esquerdo (logo depois do ornamento da moldura): "Com carinho, da equipe" e a logo embaixo */
-.pb-ass { position: absolute; left: 140pt; bottom: 40pt; display: flex; flex-direction: column; align-items: flex-start; gap: 8pt; }
+.pb-ass { position: absolute; left: 100pt; bottom: 36pt; display: flex; flex-direction: column; align-items: flex-start; gap: 8pt; }
 .pb-ass p { margin: 0; font-size: 12.04pt; line-height: 14.1pt; font-weight: 400; }
 .pb-ass img { width: 120pt; height: auto; display: block; }
-.pb-data { position: absolute; right: 140pt; bottom: 40pt; margin: 0; font-size: 12.04pt; line-height: 14.1pt; font-weight: 400; }
+.pb-data { position: absolute; right: 100pt; bottom: 36pt; margin: 0; font-size: 12.04pt; line-height: 14.1pt; font-weight: 400; }
 
 /* sem margem: o papel ocupa a folha toda e o navegador não tem onde pôr data, título e endereço da página */
 @page papel { size: A4 landscape; margin: 0; }
