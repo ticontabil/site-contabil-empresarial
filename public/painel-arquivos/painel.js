@@ -132,79 +132,245 @@
   new ResizeObserver(() => { if (S.ultimo) medidor(S.ultimo); }).observe($('.centro'));
   $('#tabela-sr').innerHTML = D.serie.map((s) => `<tr><td>${esc(s.dia)}</td><td>${s.v}</td><td>${s.w}</td></tr>`).join('');
 
-  // ================= MAPA: de onde acessam (período) =================
+  // ================= MAPA: de onde acessam (período), com zoom =================
   const UFN = { AC: 'Acre', AL: 'Alagoas', AP: 'Amapá', AM: 'Amazonas', BA: 'Bahia', CE: 'Ceará', DF: 'Distrito Federal', ES: 'Espírito Santo', GO: 'Goiás',
     MA: 'Maranhão', MT: 'Mato Grosso', MS: 'Mato Grosso do Sul', MG: 'Minas Gerais', PA: 'Pará', PB: 'Paraíba', PR: 'Paraná', PE: 'Pernambuco', PI: 'Piauí',
     RJ: 'Rio de Janeiro', RN: 'Rio Grande do Norte', RS: 'Rio Grande do Sul', RO: 'Rondônia', RR: 'Roraima', SC: 'Santa Catarina', SP: 'São Paulo', SE: 'Sergipe', TO: 'Tocantins' };
   const dms = (v, pos, neg) => { const a = Math.abs(v), d = Math.floor(a), m = Math.floor((a - d) * 60), s = ((a - d) * 60 - m) * 60; return `${d}°${String(m).padStart(2, '0')}'${s.toFixed(1).padStart(4, '0')}"${v < 0 ? neg : pos}`; };
+  const visitas = (n) => `${nf(n)} visita${n === 1 ? '' : 's'}`;
   async function mapa() {
     const M = D.mapa || { uf: {}, cidades: [] };
     const lista = M.cidades || [];
     const ufs = Object.entries(M.uf || {}).sort((a, b) => b[1] - a[1]);
     const total = ufs.reduce((t, [, c]) => t + c, 0);
     const cids = lista.filter((c) => c[3] != null);
-    $('#m-cidades').innerHTML = barras(lista.slice(0, 8).map((c) => ({ n: `${c[0]} · ${c[1]}`, c: c[2] })));
-    $('#m-estados').innerHTML = barras(ufs.slice(0, 6).map(([u, c]) => ({ n: UFN[u] || u, c })));
-    $('#m-chip').textContent = total ? `${nf(lista.length)} cidade${lista.length === 1 ? '' : 's'}` : 'sem dados ainda';
+    const top = ufs[0], c0 = cids[0];
     $('#m-nota').textContent = M.desde
       ? `Contando desde ${M.desde}.${M.semLocal ? ` ${nf(M.semLocal)} visita(s) sem localização (fora do Brasil ou provedor desconhecido).` : ''} No celular (4G), a cidade costuma aparecer como a capital ou a sede da operadora.`
       : 'A localização das visitas passa a ser registrada a partir de agora; o mapa vai se preenchendo com as próximas visitas.';
     $('#m-hud-total').textContent = nf(total);
     $('#m-hud-per').textContent = D.titulo;
-    const top = ufs[0];
-    $('#m-hud-uf').innerHTML = top ? `SETOR ${esc(top[0])}<br>${Math.round(100 * top[1] / total)}% DAS VISITAS<br>${esc((UFN[top[0]] || '').toUpperCase())}` : 'AGUARDANDO<br>DADOS';
-    const c0 = cids[0];
+
+    // lado: cidades do Brasil todo ou só do estado escolhido no mapa
+    const Z = { uf: null };
+    function lado() {
+      const doUF = Z.uf ? lista.filter((c) => c[1] === Z.uf) : lista;
+      $('#m-cidades').innerHTML = barras(doUF.slice(0, Z.uf ? 12 : 8).map((c) => ({ n: `${c[0]} · ${c[1]}`, c: c[2] })));
+      $('#m-estados').innerHTML = barras(ufs.slice(0, 6).map(([u, c]) => ({ n: UFN[u] || u, c })));
+      $('#m-h-cid').textContent = Z.uf ? `Cidades de ${UFN[Z.uf] || Z.uf}` : 'Cidades';
+      $('#m-chip').textContent = !total ? 'sem dados ainda' : Z.uf ? `${Z.uf} · ${nf(doUF.length)} cidade${doUF.length === 1 ? '' : 's'}` : `${nf(lista.length)} cidade${lista.length === 1 ? '' : 's'}`;
+      const u = Z.uf ? [Z.uf, M.uf?.[Z.uf] || 0] : top;
+      $('#m-hud-uf').innerHTML = u ? `SETOR ${esc(u[0])}<br>${total ? Math.round(100 * u[1] / total) : 0}% DAS VISITAS<br>${esc((UFN[u[0]] || '').toUpperCase())}` : 'AGUARDANDO<br>DADOS';
+    }
+    lado();
     $('#m-hud-coord').innerHTML = c0 ? `${dms(c0[3], 'N', 'S')}<br>${dms(c0[4], 'E', 'W')}` : `15°47'38.0"S<br>47°52'58.0"W`;
 
     let G; try { G = await (await fetch('/painel-arquivos/mapa-brasil.json?v=1')).json(); } catch { return; }
-    const svg = $('#mapa-svg'), [LON0, LAT0, K, KX] = G.proj;
+    const svg = $('#mapa-svg'), area = $('#mapa'), [LON0, LAT0, K, KX] = G.proj;
     const xy = (lat, lon) => [(lon - LON0) * KX * K, (LAT0 - lat) * K];
     const VX = -70, VY = -40, VW = G.w + 140, VH = G.h + 80;
     svg.setAttribute('viewBox', `${VX} ${VY} ${VW} ${VH}`);
     const maxU = top ? top[1] : 1, maxC = cids.length ? Math.max(...cids.map((c) => c[2])) : 1;
+    const pts = cids.map((c) => { const [x, y] = xy(c[3], c[4]); return { c, x, y, r: 3 + 13 * Math.sqrt(c[2] / maxC) }; });
+
     let h = `<defs><radialGradient id="m-brilho"><stop offset="0" stop-color="#ffb489" stop-opacity=".9"/><stop offset=".35" stop-color="#fb5d02" stop-opacity=".45"/><stop offset="1" stop-color="#fb5d02" stop-opacity="0"/></radialGradient>
       <filter id="m-luz" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
-    // grade de setores, com cruzes em alguns quadros
+    // grade de setores (fica parada: é o "visor")
     const passo = G.w / 6;
     h += '<g class="m-grade">';
-    for (let i = 0; i <= 7; i++) { const x = VX + 20 + i * passo; h += `<line x1="${x.toFixed(1)}" y1="${VY}" x2="${x.toFixed(1)}" y2="${VY + VH}"${i % 3 === 1 ? ' class="forte"' : ''}/>`; }
-    for (let j = 0; j <= 7; j++) { const y = VY + 30 + j * passo; h += `<line x1="${VX}" y1="${y.toFixed(1)}" x2="${VX + VW}" y2="${y.toFixed(1)}"${j % 3 === 2 ? ' class="forte"' : ''}/>`; }
+    for (let i = -6; i <= 13; i++) { const x = VX + 20 + i * passo; h += `<line x1="${x.toFixed(1)}" y1="${VY - 3000}" x2="${x.toFixed(1)}" y2="${VY + VH + 3000}"${(i + 6) % 3 === 1 ? ' class="forte"' : ''}/>`; }
+    for (let j = -6; j <= 13; j++) { const y = VY + 30 + j * passo; h += `<line x1="${VX - 3000}" y1="${y.toFixed(1)}" x2="${VX + VW + 3000}" y2="${y.toFixed(1)}"${(j + 6) % 3 === 2 ? ' class="forte"' : ''}/>`; }
     h += '</g><g class="m-cruz">';
     [[1, 2], [4, 1], [5, 4], [2, 5], [6, 6], [0, 4]].forEach(([i, j]) => { const x = VX + 20 + i * passo + passo / 2, y = VY + 30 + j * passo + passo / 2; h += `<path d="M${x - 7},${y}h14M${x},${y - 7}v14"/>`; });
     h += '</g>';
-    // estados: cor pela quantidade de visitas
-    h += '<g class="m-ufs">' + Object.entries(G.uf).map(([u, d]) => {
+    // o Brasil (estados, textura, contorno) dentro de um grupo que aproxima e arrasta
+    h += '<g id="m-vista"><g class="m-ufs">' + Object.entries(G.uf).map(([u, d]) => {
       const n = (M.uf || {})[u] || 0, a = n ? 0.1 + 0.55 * Math.pow(n / maxU, 0.6) : 0.025;
-      return `<path d="${d}" fill="rgba(251,93,2,${a.toFixed(3)})"><title>${esc(UFN[u] || u)}: ${nf(n)} visita${n === 1 ? '' : 's'}</title></path>`;
+      return `<path d="${d}" data-uf="${u}" fill="rgba(251,93,2,${a.toFixed(3)})"><title>${esc(UFN[u] || u)}: ${visitas(n)}</title></path>`;
     }).join('') + '</g>';
-    h += `<image href="/painel-arquivos/mapa-textura.webp" x="0" y="0" width="${G.w}" height="${G.h}" class="m-textura"/>`;
-    h += `<path class="m-contorno" d="${G.contorno}" filter="url(#m-luz)"/>`;
-    // cidades: bolha pelo número de visitas; a primeira pulsa
-    h += '<g class="m-cid">' + cids.slice().reverse().map((c) => {
-      const [x, y] = xy(c[3], c[4]), r = 3 + 13 * Math.sqrt(c[2] / maxC);
-      return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><circle r="${(r * 2.6).toFixed(1)}" fill="url(#m-brilho)"/>${c === c0 ? `<circle class="m-pulso" r="${(r + 4).toFixed(1)}"/>` : ''}<circle class="m-ponto" r="${r.toFixed(1)}"><title>${esc(c[0])} · ${esc(c[1])}: ${nf(c[2])} visita${c[2] === 1 ? '' : 's'}</title></circle></g>`;
-    }).join('') + '</g>';
-    // rótulos: a cidade que mais acessou ganha o nome grande com linha até o ponto; as seguintes, etiqueta pequena
-    if (c0) {
-      // etiquetas pequenas sem sobrepor: tenta à direita, depois à esquerda; se não couber, fica só o ponto
-      // caixas ocupadas: os pontos das cidades (marcados com a cidade) e as etiquetas já postas
-      const caixas = cids.map((c) => { const [px, py] = xy(c[3], c[4]), r = 6 + 13 * Math.sqrt(c[2] / maxC); return [px - r, py - r, px + r, py + r, c]; });
-      const bate = (b, eu) => caixas.some((o) => o[4] !== eu && b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
-      let feitas = 0;
-      for (const c of cids.slice(1)) {
-        if (feitas >= 5) break;
-        const [cx, cy] = xy(c[3], c[4]), nome = c[0].toUpperCase(), larg = 22 + Math.max(nome.length * 10.5, 90);
-        const dir = [cx + 4, cy - 30, cx + 4 + larg, cy + 8], esq = [cx - 4 - larg, cy - 30, cx - 4, cy + 8];
-        const lado = !bate(dir, c) ? 1 : !bate(esq, c) ? -1 : 0;
-        if (!lado) continue;
-        caixas.push(lado > 0 ? dir : esq); feitas++;
-        const ta = lado > 0 ? '' : ' text-anchor="end"';
-        h += `<g class="m-etq" transform="translate(${(cx + 10 * lado).toFixed(1)},${(cy - 10).toFixed(1)})"><path d="M${-6 * lado},8L${6 * lado},-4H${14 * lado}"/><text x="${18 * lado}" y="-1"${ta}>${esc(nome)}</text><text x="${18 * lado}" y="15" class="n"${ta}>${nf(c[2])} VISITA${c[2] === 1 ? '' : 'S'}</text></g>`;
-      }
-      const [x, y] = xy(c0[3], c0[4]);
-      h += `<g class="m-rotulo"><text x="${VX + 30}" y="${(y - 14).toFixed(1)}" class="grande">${esc(c0[0].toUpperCase())}</text><line x1="${VX + 30}" y1="${y.toFixed(1)}" x2="${(x - 6).toFixed(1)}" y2="${y.toFixed(1)}"/><circle cx="${VX + 30}" cy="${y.toFixed(1)}" r="4"/></g>`;
-    }
+    h += `<image href="/painel-arquivos/mapa-textura.webp" x="0" y="0" width="${G.w}" height="${G.h}" class="m-textura"/><g id="m-mun"></g>`;
+    h += `<path class="m-contorno" d="${G.contorno}"/></g>`;
+    // cidades e nomes por cima, em tamanho fixo na tela (redesenhados a cada zoom)
+    h += '<g id="m-sobre"></g>';
     svg.innerHTML = h;
+    const vista = $('#m-vista'), sobre = $('#m-sobre'), contorno = svg.querySelector('.m-contorno');
+
+    // ----- câmera: ponto do mapa (x, y) aparece em (tx + s·x, ty + s·y) -----
+    const S0 = { s: 1, tx: 0, ty: 0 }, cam = { ...S0 }, SMAX = 16;
+    const prende = () => {
+      cam.s = Math.min(SMAX, Math.max(1, cam.s));
+      const cx = cam.tx + cam.s * G.w / 2, cy = cam.ty + cam.s * G.h / 2; // o centro do Brasil não sai muito do visor
+      const mx = cam.s * G.w / 2, my = cam.s * G.h / 2;
+      cam.tx += Math.min(Math.max(cx, VX + VW / 2 - mx), VX + VW / 2 + mx) - cx;
+      cam.ty += Math.min(Math.max(cy, VY + VH / 2 - my), VY + VH / 2 + my) - cy;
+      if (cam.s === 1) { cam.tx = 0; cam.ty = 0; }
+    };
+    let quadro = 0;
+    const aplica = () => {
+      vista.setAttribute('transform', `translate(${cam.tx.toFixed(2)},${cam.ty.toFixed(2)}) scale(${cam.s.toFixed(4)})`);
+      if (cam.s < 1.5) contorno.setAttribute('filter', 'url(#m-luz)'); else contorno.removeAttribute('filter');
+      area.classList.toggle('perto', cam.s > 1.01);
+      $('#m-zoom').textContent = cam.s > 1.01 ? `${nf(cam.s, 1)}×` : '';
+      if (cam.s >= 2) carregaMunicipios();
+      if (!quadro) quadro = requestAnimationFrame(() => { quadro = 0; desenhaCidades(); });
+    };
+    let munPedido = false;
+    async function carregaMunicipios() {
+      if (munPedido) return; munPedido = true;
+      try { const j = await (await fetch('/painel-arquivos/mapa-municipios.json?v=1')).json(); $('#m-mun').innerHTML = `<path class="m-municipios" d="${j.d}"/>`; area.classList.add('com-municipios'); } catch { munPedido = false; }
+    }
+    // anima até um destino (botões, clique em estado)
+    let anim = 0;
+    const reduzido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function vaiPara(alvo) {
+      cancelAnimationFrame(anim);
+      const de = { ...cam }, t0 = performance.now(), dur = reduzido ? 0 : 420;
+      const passo = (t) => {
+        const k = dur ? Math.min(1, (t - t0) / dur) : 1, e = 1 - Math.pow(1 - k, 3);
+        const s = Math.exp(Math.log(de.s) + (Math.log(alvo.s) - Math.log(de.s)) * e);
+        Object.assign(cam, { s, tx: de.tx + (alvo.tx - de.tx) * e, ty: de.ty + (alvo.ty - de.ty) * e });
+        aplica(); if (k < 1) anim = requestAnimationFrame(passo);
+      };
+      anim = requestAnimationFrame(passo);
+    }
+    // zoom mantendo parado o ponto (px, py) do visor
+    const zoomEm = (fator, px, py, animado) => {
+      const s = Math.min(SMAX, Math.max(1, cam.s * fator)), f = s / cam.s;
+      const alvo = { s, tx: px - (px - cam.tx) * f, ty: py - (py - cam.ty) * f };
+      if (animado) { const salva = { ...cam }; Object.assign(cam, alvo); prende(); const fim = { ...cam }; Object.assign(cam, salva); vaiPara(fim); }
+      else { Object.assign(cam, alvo); prende(); aplica(); }
+    };
+    const enquadra = (b, folga = 1.25) => {
+      const s = Math.min(SMAX, Math.max(1, Math.min(VW / (b.width * folga), VH / (b.height * folga))));
+      const salva = { ...cam }; Object.assign(cam, { s, tx: VX + VW / 2 - s * (b.x + b.width / 2), ty: VY + VH / 2 - s * (b.y + b.height / 2) }); prende();
+      const fim = { ...cam }; Object.assign(cam, salva); vaiPara(fim);
+    };
+    const doVisor = (ev) => { const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse()); return [q.x, q.y]; };
+    const centro = () => [VX + VW / 2, VY + VH / 2];
+
+    // cidades: ponto em tamanho fixo; nomes sem sobrepor, mais nomes quanto mais perto
+    function desenhaCidades() {
+      const tela = (p) => [cam.tx + cam.s * p.x, cam.ty + cam.s * p.y];
+      const vb = (() => { const inv = svg.getScreenCTM()?.inverse(), r = svg.getBoundingClientRect(); if (!inv || !r.width) return [VX, VY, VX + VW, VY + VH]; const a = new DOMPoint(r.left, r.top).matrixTransform(inv), b = new DOMPoint(r.right, r.bottom).matrixTransform(inv); return [a.x, a.y, b.x, b.y]; })();
+      const dentro = ([x, y]) => x > vb[0] - 40 && x < vb[2] + 40 && y > vb[1] - 40 && y < vb[3] + 40;
+      const rz = cam.s > 1.01 ? Math.min(1, 0.55 + 0.15 * Math.log2(cam.s)) : 1; // pontos um pouco menores de perto, para separar cidades vizinhas
+      let o = '';
+      const vis = [];
+      for (let i = pts.length - 1; i >= 0; i--) {
+        const p = pts[i], q = tela(p); if (!dentro(q)) continue;
+        const r = Math.max(3, p.r * (cam.s > 1.01 ? Math.max(rz, 0.5) : 1)), prim = p.c === c0;
+        vis.push([p, q, r]);
+        o += `<g class="m-cidade" data-i="${i}" transform="translate(${q[0].toFixed(1)},${q[1].toFixed(1)})"><circle r="${(r * 2.6).toFixed(1)}" fill="url(#m-brilho)"/>${prim ? `<circle class="m-pulso" r="${(r + 4).toFixed(1)}"/>` : ''}<circle class="m-ponto" r="${r.toFixed(1)}"/><title>${esc(p.c[0])} · ${esc(p.c[1])}: ${visitas(p.c[2])}</title></g>`;
+      }
+      // nomes: em ordem de visitas; a 1ª ganha o nome grande só com o Brasil inteiro
+      // caixas: pontos (cada nome só desvia dos pontos de cidades com mais visitas), nomes já postos e os textos dos cantos
+      const caixas = vis.map(([p, q, r]) => [q[0] - r - 3, q[1] - r - 3, q[0] + r + 3, q[1] + r + 3, p]);
+      const inv = svg.getScreenCTM()?.inverse();
+      if (inv) area.querySelectorAll('.mapa-hud .hud, .mapa-ctl').forEach((el) => {
+        const r = el.getBoundingClientRect(); if (!r.width) return;
+        const a = new DOMPoint(r.left - 6, r.top - 6).matrixTransform(inv), b = new DOMPoint(r.right + 6, r.bottom + 6).matrixTransform(inv);
+        caixas.push([a.x, a.y, b.x, b.y, 'hud']);
+      });
+      const bate = (b, eu) => caixas.some((x) => x[4] !== eu && (typeof x[4] !== 'object' || !x[4] || x[4].c[2] >= eu.c[2]) && b[0] < x[2] && b[2] > x[0] && b[1] < x[3] && b[3] > x[1]);
+      const rr = svg.getBoundingClientRect(), ppu = rr.width ? Math.min(rr.width / VW, rr.height / VH) : 0.72;
+      const F = Math.min(3, Math.max(1, 0.72 / ppu)); // nomes com tamanho legível também na tela pequena
+      const maxNomes = cam.s > 1.01 ? Math.round((10 + 8 * Math.log2(cam.s)) / (F > 1.5 ? 2 : 1)) : 5;
+      let feitos = 0;
+      const ordem = vis.slice().sort((a, b) => b[0].c[2] - a[0].c[2]);
+      for (const [p, q] of ordem) {
+        if (feitos >= maxNomes) break;
+        if (cam.s <= 1.01 && p.c === c0) continue;
+        const nome = p.c[0].toUpperCase(), larg = (22 + Math.max(nome.length * 10.5, 90)) * F;
+        const dir = [q[0] + 4, q[1] - 30 * F, q[0] + 4 + larg, q[1] + 8 * F], esq = [q[0] - 4 - larg, q[1] - 30 * F, q[0] - 4, q[1] + 8 * F];
+        const lado = !bate(dir, p) ? 1 : !bate(esq, p) ? -1 : 0;
+        if (!lado) continue;
+        caixas.push([...(lado > 0 ? dir : esq), null]); feitos++;
+        const ta = lado > 0 ? '' : ' text-anchor="end"';
+        o += `<g class="m-etq" transform="translate(${(q[0] + 10 * lado).toFixed(1)},${(q[1] - 10 * F).toFixed(1)}) scale(${F.toFixed(2)})"><path d="M${-6 * lado},8L${6 * lado},-4H${14 * lado}"/><text x="${18 * lado}" y="-1"${ta}>${esc(nome)}</text><text x="${18 * lado}" y="15" class="n"${ta}>${visitas(p.c[2]).toUpperCase()}</text></g>`;
+      }
+      if (c0 && cam.s <= 1.01) {
+        const [x, y] = tela(pts[0]);
+        o += `<g class="m-rotulo"><text x="${VX + 30}" y="${(y - 14).toFixed(1)}" class="grande">${esc(c0[0].toUpperCase())}</text><line x1="${VX + 30}" y1="${y.toFixed(1)}" x2="${(x - 6).toFixed(1)}" y2="${y.toFixed(1)}"/><circle cx="${VX + 30}" cy="${y.toFixed(1)}" r="4"/></g>`;
+      }
+      sobre.innerHTML = o;
+    }
+
+    // ----- controles -----
+    area.insertAdjacentHTML('beforeend', `<div class="mapa-ctl"><button type="button" data-z="mais" aria-label="Aproximar">+</button><button type="button" data-z="menos" aria-label="Afastar">−</button><button type="button" data-z="brasil" class="txt">Brasil</button><span id="m-zoom" aria-live="polite"></span></div><p class="mapa-dica" id="m-dica"></p>`);
+    const dica = $('#m-dica');
+    const toque = matchMedia('(pointer: coarse)').matches;
+    const mostraDica = (t) => { dica.textContent = t; dica.classList.add('ver'); clearTimeout(mostraDica.t); mostraDica.t = setTimeout(() => dica.classList.remove('ver'), 1600); };
+    const brasil = () => { Z.uf = null; lado(); svg.querySelectorAll('.m-ufs path.sel').forEach((p) => p.classList.remove('sel')); vaiPara(S0); };
+    area.querySelector('.mapa-ctl').addEventListener('click', (ev) => {
+      const b = ev.target.closest('button'); if (!b) return;
+      const [cx, cy] = centro();
+      if (b.dataset.z === 'mais') zoomEm(2, cx, cy, true); else if (b.dataset.z === 'menos') { if (cam.s / 2 <= 1.01) brasil(); else zoomEm(0.5, cx, cy, true); } else brasil();
+    });
+
+    // roda do mouse: com Ctrl, ou depois de clicar no mapa (para não prender a rolagem da página)
+    let ativo = false;
+    area.addEventListener('pointerdown', () => { ativo = true; area.classList.add('ativo'); });
+    area.addEventListener('mouseleave', () => { ativo = false; area.classList.remove('ativo'); });
+    svg.addEventListener('wheel', (ev) => {
+      if (!ativo && !ev.ctrlKey) { mostraDica('Clique no mapa (ou segure Ctrl) para aproximar com a roda do mouse'); return; }
+      ev.preventDefault();
+      const [px, py] = doVisor(ev);
+      zoomEm(Math.exp(-ev.deltaY * (ev.deltaMode === 1 ? 0.05 : 0.0018)), px, py, false);
+    }, { passive: false });
+    svg.addEventListener('dblclick', (ev) => { ev.preventDefault(); const [px, py] = doVisor(ev); zoomEm(ev.shiftKey ? 0.5 : 2, px, py, true); });
+
+    // arrastar (mouse, ou um dedo quando já está aproximado) e pinça com dois dedos
+    const dedos = new Map(); let arrasto = null, moveu = false;
+    svg.addEventListener('pointerdown', (ev) => {
+      if (ev.pointerType === 'touch' && cam.s <= 1.01 && dedos.size === 0) { dedos.set(ev.pointerId, doVisor(ev)); return; }
+      dedos.set(ev.pointerId, doVisor(ev)); moveu = false;
+      if (dedos.size === 1 && (ev.pointerType !== 'touch' || cam.s > 1.01)) { arrasto = { p: doVisor(ev), tx: cam.tx, ty: cam.ty }; svg.setPointerCapture(ev.pointerId); }
+      if (dedos.size === 2) { const [a, b] = [...dedos.values()]; arrasto = { pinca: Math.hypot(a[0] - b[0], a[1] - b[1]), meio: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], cam: { ...cam } }; }
+      cancelAnimationFrame(anim);
+    });
+    svg.addEventListener('pointermove', (ev) => {
+      if (!dedos.has(ev.pointerId)) return;
+      dedos.set(ev.pointerId, doVisor(ev));
+      if (!arrasto) return;
+      if (arrasto.pinca && dedos.size === 2) {
+        const [a, b] = [...dedos.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        const c = arrasto.cam, s = Math.min(SMAX, Math.max(1, c.s * d / arrasto.pinca)), f = s / c.s;
+        Object.assign(cam, { s, tx: m[0] - (arrasto.meio[0] - c.tx) * f, ty: m[1] - (arrasto.meio[1] - c.ty) * f }); prende(); aplica(); moveu = true;
+      } else if (!arrasto.pinca) {
+        const p = doVisor(ev), dx = p[0] - arrasto.p[0], dy = p[1] - arrasto.p[1];
+        if (Math.hypot(dx, dy) > 4) moveu = true;
+        if (moveu && cam.s > 1.01) { cam.tx = arrasto.tx + dx; cam.ty = arrasto.ty + dy; prende(); aplica(); area.classList.add('arrastando'); }
+      }
+    });
+    const solta = (ev) => { dedos.delete(ev.pointerId); if (dedos.size < 2 && arrasto?.pinca) arrasto = null; if (!dedos.size) { arrasto = null; area.classList.remove('arrastando'); } };
+    svg.addEventListener('pointerup', solta); svg.addEventListener('pointercancel', solta);
+    if (toque) svg.addEventListener('touchstart', (ev) => { if (ev.touches.length === 1 && cam.s <= 1.01) mostraDica('Use dois dedos para aproximar o mapa'); }, { passive: true });
+
+    // clique num estado: aproxima nele e a lista mostra as cidades de lá
+    svg.addEventListener('click', (ev) => {
+      if (moveu) { moveu = false; return; }
+      const alvo = document.elementFromPoint(ev.clientX, ev.clientY) || ev.target; // com o arrasto, o clique chega no svg inteiro
+      const cid = alvo.closest('.m-cidade');
+      const p = cid ? svg.querySelector(`.m-ufs path[data-uf="${pts[+cid.dataset.i].c[1]}"]`) : alvo.closest('.m-ufs path');
+      if (p && ev.detail === 1) {
+        clearTimeout(svg._clique);
+        svg._clique = setTimeout(() => {
+          svg.querySelectorAll('.m-ufs path.sel').forEach((x) => x.classList.remove('sel'));
+          p.classList.add('sel'); Z.uf = p.dataset.uf; lado(); enquadra(p.getBBox());
+        }, 220);
+      }
+    });
+    svg.addEventListener('dblclick', () => clearTimeout(svg._clique));
+    area.addEventListener('keydown', (ev) => {
+      const [cx, cy] = centro(), passo = 60;
+      const m = { '+': () => zoomEm(1.6, cx, cy, true), '=': () => zoomEm(1.6, cx, cy, true), '-': () => zoomEm(1 / 1.6, cx, cy, true), '0': brasil, Escape: brasil,
+        ArrowLeft: () => { cam.tx += passo; prende(); aplica(); }, ArrowRight: () => { cam.tx -= passo; prende(); aplica(); },
+        ArrowUp: () => { cam.ty += passo; prende(); aplica(); }, ArrowDown: () => { cam.ty -= passo; prende(); aplica(); } }[ev.key];
+      if (m && (cam.s > 1.01 || !ev.key.startsWith('Arrow'))) { ev.preventDefault(); m(); }
+    });
+    area.tabIndex = 0;
+    new ResizeObserver(() => { if (!quadro) quadro = requestAnimationFrame(() => { quadro = 0; desenhaCidades(); }); }).observe(area);
+    aplica();
   }
   mapa();
 

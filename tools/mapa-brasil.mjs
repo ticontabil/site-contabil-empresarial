@@ -5,6 +5,7 @@
 // Saída:
 //   mapa-brasil.json   { w, h, proj: [lon0, lat0, k, kx], uf: { GO: "M…", … }, contorno: "M…" }  (vetores leves, desenhados por cima)
 //   mapa-textura.svg   todas as divisas de municípios; vira public/painel-arquivos/mapa-textura.webp (traço #ffb489 0,45, rasterizado em 1600 px)
+//   mapa-municipios.json { d: "M…" } as mesmas divisas em vetor mais fino, carregadas só quando a pessoa aproxima o mapa
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -47,6 +48,7 @@ const linhasMun = arcMun.map((a) => d(simples(a, 0.35))).join('');
 
 fs.mkdirSync(saida, { recursive: true });
 fs.writeFileSync(path.join(saida, 'mapa-brasil.json'), JSON.stringify({ w: W, h: H, proj: [LON0, LAT0, K, KX], uf, contorno, fonte: 'Malhas: IBGE' }));
+fs.writeFileSync(path.join(saida, 'mapa-municipios.json'), JSON.stringify({ d: arcMun.map((a) => d(simples(a, 0.2))).join('') }));
 fs.writeFileSync(path.join(saida, 'mapa-textura.svg'),
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W * 2}" height="${H * 2}"><path d="${linhasMun}" fill="none" stroke="#fff" stroke-width=".35" stroke-linejoin="round"/></svg>`);
 console.log({ w: W, h: H, kbJson: Math.round(fs.statSync(path.join(saida, 'mapa-brasil.json')).size / 1024), kbTextura: Math.round(fs.statSync(path.join(saida, 'mapa-textura.svg')).size / 1024) });

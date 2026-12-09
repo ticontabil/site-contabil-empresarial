@@ -142,7 +142,7 @@ $cookies = $lista("SELECT tipo n, COUNT(*) c FROM eventos WHERE tipo IN ('cookie
 
 // de onde acessam: cidade e estado aproximados (gravados desde 12/2026, ver geoCidade em api/_comum.php)
 $geoUF = array_column($lista("SELECT uf n, COUNT(*) c FROM eventos WHERE tipo='visita' AND uf <> '' AND dia BETWEEN ? AND ? GROUP BY uf", $p), 'c', 'n');
-$geoCid = $lista("SELECT cidade n, uf, COUNT(*) c FROM eventos WHERE tipo='visita' AND cidade <> '' AND dia BETWEEN ? AND ? GROUP BY cidade, uf ORDER BY c DESC LIMIT 60", $p);
+$geoCid = $lista("SELECT cidade n, uf, COUNT(*) c FROM eventos WHERE tipo='visita' AND cidade <> '' AND dia BETWEEN ? AND ? GROUP BY cidade, uf ORDER BY c DESC LIMIT 400", $p);
 $semLocal = (int) $um("SELECT COUNT(*) FROM eventos WHERE tipo='visita' AND uf = '' AND dia BETWEEN ? AND ? AND dia >= COALESCE((SELECT MIN(dia) FROM eventos WHERE uf <> ''), '9999')", $p);
 $coord = [];
 if ($geoCid) {
@@ -276,8 +276,8 @@ $v = @filemtime(__DIR__ . '/painel-arquivos/painel.js') ?: 1;
     </div>
     <div class="mapa-lado">
       <div class="cab"><h3 id="m-titulo">De onde acessam</h3><span class="chip neutro" id="m-chip">—</span></div>
-      <p class="sub" id="m-sub">Cidade e estado aproximados de cada visita, pelo provedor de internet.</p>
-      <h4>Cidades</h4><div id="m-cidades"></div>
+      <p class="sub" id="m-sub">Cidade e estado aproximados de cada visita, pelo provedor de internet. Aproxime o mapa ou clique num estado para ver as cidades.</p>
+      <h4 id="m-h-cid">Cidades</h4><div id="m-cidades"></div>
       <h4>Estados</h4><div id="m-estados"></div>
       <p class="sub mapa-nota" id="m-nota"></p>
     </div>
