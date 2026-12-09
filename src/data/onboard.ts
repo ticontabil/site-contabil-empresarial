@@ -20,6 +20,15 @@ export const abertura = {
   dica: "Setas, espaço ou passador de slides para avançar · F para tela cheia",
 };
 
+/**
+ * Logos de clientes já guardadas no site (public/onboard-clientes/). Abrem pelo link /onboard?cliente=<chave>,
+ * que já entra com a logo escolhida. Sem link, a logo continua sendo escolhida do computador na abertura.
+ * fundo: "claro" (cartão branco), "escuro" (cartão preto, para logo branca) ou "nenhum".
+ */
+export const clientes: Record<string, { nome: string; arquivo: string; fundo: "claro" | "escuro" | "nenhum" }> = {
+  "barcelos-advocacia": { nome: "Barcelos Advocacia", arquivo: "/onboard-clientes/barcelos-advocacia.svg", fundo: "escuro" }, // 09/12/2026
+};
+
 export const capa = {
   rotulo: "(COMEÇANDO JUNTOS)",
   titulo: "Bem-vindo!",

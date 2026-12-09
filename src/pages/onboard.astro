@@ -5,7 +5,7 @@
 // só de opacidade/deslocamento, sem desfoque, vídeo ou 3D. Textos em src/data/onboard.ts.
 import "@fontsource-variable/montserrat";
 import Foto from "../components/apresentacao/Foto.astro";
-import { abertura, capa, boasVindas, escritorio, departamentos, encerramento } from "../data/onboard.ts";
+import { abertura, clientes, capa, boasVindas, escritorio, departamentos, encerramento } from "../data/onboard.ts";
 import "../styles/onboard.css";
 
 const negrito = (s: string) => s.replace(/\{(.+?)\}/g, "<strong>$1</strong>");
@@ -52,7 +52,7 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
       </form>
     </div>
 
-    <main id="palco" data-total={total} aria-roledescription="apresentação">
+    <main id="palco" data-total={total} data-clientes={JSON.stringify(clientes)} aria-roledescription="apresentação">
       <!-- 1 · capa -->
       <section class="slide capa" aria-label="Capa">
         <div class="luz" aria-hidden="true"></div>

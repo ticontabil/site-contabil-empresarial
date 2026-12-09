@@ -20,7 +20,7 @@ const erro = form.querySelector<HTMLElement>("[data-ab-erro]")!;
 function ler(): Logo | null {
   try {
     const l = JSON.parse(localStorage.getItem(CHAVE) || "null");
-    if (l && typeof l.src === "string" && l.src.startsWith("data:image/")) return { src: l.src, fundo: ["claro", "escuro", "nenhum"].includes(l.fundo) ? l.fundo : "claro" };
+    if (l && typeof l.src === "string" && (l.src.startsWith("data:image/") || l.src.startsWith("/onboard-clientes/"))) return { src: l.src, fundo: ["claro", "escuro", "nenhum"].includes(l.fundo) ? l.fundo : "claro" };
   } catch {}
   return null;
 }
@@ -75,6 +75,15 @@ form.addEventListener("change", (ev) => {
   else document.querySelectorAll<HTMLElement>("[data-cliente]").forEach((c) => (c.dataset.fundo = fundoMarcado()));
 });
 aplicar(ler());
+
+// /onboard?cliente=barcelos-advocacia → já entra com a logo guardada no site (lista em src/data/onboard.ts)
+{
+  const chave = new URLSearchParams(location.search).get("cliente");
+  let lista: Record<string, { arquivo: string; fundo: Fundo }> = {};
+  try { lista = JSON.parse(palco.dataset.clientes || "{}"); } catch {}
+  const c = chave ? lista[chave] : undefined;
+  if (c) salvar({ src: c.arquivo, fundo: c.fundo });
+}
 
 // ---------- palco: 1920×1080 ampliado para caber na tela ----------
 const temZoom = CSS.supports("zoom", "2");

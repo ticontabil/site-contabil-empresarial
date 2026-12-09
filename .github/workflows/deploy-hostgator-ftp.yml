@@ -5,8 +5,6 @@
 #   CONFRA_SENHA      (senha das fotos da confra, /confra; letras e números). Também vai só como sal + HMAC.
 #   APRESENTACAO_PIN  (senha das apresentações /comercial e /integracao; só números). Vai para o servidor como sal + HMAC,
 #                     nunca em texto puro e nunca no repositório.
-#   ONBOARD_PIN       (senha SÓ do /onboard, boas-vindas aos clientes; só números, no mínimo 4). Vai como sal + HMAC
-#                     em onboard-portao-config.php. Sem ele, o /onboard fica fechado.
 #   PAINEL_PIN        (opcional; senha só do /painel de acessos e da aba "Ao vivo" do Painel de Marketing; só números,
 #                     no mínimo 6). Vai como sal + HMAC em painel-config.php. Sem ele, o /painel usa a APRESENTACAO_PIN.
 #
@@ -53,17 +51,6 @@ jobs:
           fi
           node -e 'const c=require("crypto");const sal=c.randomBytes(16).toString("hex");const pin=process.env.PIN.replace(/[^0-9]/g,"");const h=c.createHmac("sha256",sal).update(pin).digest("hex");require("fs").writeFileSync("dist/apresentacao-portao-config.php","<?php return [\"sal\" => \""+sal+"\", \"hash\" => \""+h+"\"];"+String.fromCharCode(10));'
           echo "Senha da apresentação configurada."
-      - name: Senha própria do /onboard (gera onboard-portao-config.php a partir do secret)
-        env:
-          PIN: ${{ secrets.ONBOARD_PIN }}
-        run: |
-          if [ -z "$PIN" ]; then
-            echo "::warning::Sem ONBOARD_PIN: o /onboard fica FECHADO (ninguém entra) até o secret ser criado."; exit 0
-          fi
-          # só os números da senha, HMAC-SHA256 com sal fixo para a mesma senha: o PC da sala continua liberado
-          # depois de cada envio (só cai se a senha mudar)
-          node -e 'const c=require("crypto");const pin=process.env.PIN.replace(/[^0-9]/g,"");if(pin.length<4){console.error("ONBOARD_PIN precisa ter pelo menos 4 números");process.exit(1)}const sal=c.createHash("sha256").update("ce-onboard-sal|"+pin).digest("hex").slice(0,32);const h=c.createHmac("sha256",sal).update(pin).digest("hex");require("fs").writeFileSync("dist/onboard-portao-config.php","<?php return [\"sal\" => \""+sal+"\", \"hash\" => \""+h+"\"];"+String.fromCharCode(10));'
-          echo "Senha do /onboard configurada."
       - name: Senha do painel de acessos (gera painel-config.php a partir do secret)
         env:
           PIN: ${{ secrets.PAINEL_PIN }}

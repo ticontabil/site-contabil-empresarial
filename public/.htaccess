@@ -35,7 +35,6 @@ RewriteRule (^|/)\.(?!well-known) - [F,L]
 RewriteRule ^apresentacao-portao\.php$ - [L]
 RewriteRule ^\.portao-chave\.php$ - [F,L]
 RewriteRule ^apresentacao-portao-config\.php$ - [F,L]
-RewriteRule ^onboard-portao-config\.php$ - [F,L]
 # endereços antigos das apresentações (03/12/2026): a comercial virou /comercial e a do RH /integracao
 RewriteRule ^apresentacao(?:\.html)?/?$ /comercial [R=301,L,QSA]
 RewriteRule ^apresentacao/(configurar|apresentador)(?:\.html)?/?$ /comercial/$1 [R=301,L,QSA]
@@ -50,8 +49,6 @@ RewriteRule ^(apresentacao.*)$ apresentacao-portao.php?arquivo=$1 [L,QSA,B]
 # /comercial (apresentação do Pedro) e /integracao (RH): mesma senha, pelo mesmo portão
 RewriteRule ^(comercial(?:/(?:configurar|apresentador))?(?:\.html)?)/?$ apresentacao-portao.php?arquivo=$1 [L,QSA,B]
 RewriteRule ^(integracao(?:\.html)?)/?$ apresentacao-portao.php?arquivo=$1 [L,QSA,B]
-# /onboard (boas-vindas aos clientes na sala de reunião, 09/12/2026): mesma senha
-RewriteRule ^(onboard(?:\.html)?)/?$ apresentacao-portao.php?arquivo=$1 [L,QSA,B]
 # /escala (ferramenta de escala do RH, em teste): tem nomes e salários, então passa pela mesma senha
 RewriteRule ^(escala(?:\.html)?)/?$ apresentacao-portao.php?arquivo=$1 [L,QSA,B]
 # ---- Fotos da confraternização (08/12/2026): /confra e as fotos em /fotos-confra/ ----
@@ -71,3 +68,11 @@ RewriteCond %{REQUEST_FILENAME}.html -f
 RewriteRule ^(.+?)/?$ $1.html [L]
 
 ErrorDocument 404 /404.html
+
+# /onboard (boas-vindas aos clientes na sala de reunião): SEM senha desde 09/12/2026, a pedido do Hiago,
+# mas fora do Google (também tem noindex na página, Disallow no robots.txt e fica fora do sitemap)
+<IfModule mod_headers.c>
+<If "%{REQUEST_URI} =~ m#^/onboard#">
+Header always set X-Robots-Tag "noindex, nofollow, noarchive"
+</If>
+</IfModule>
