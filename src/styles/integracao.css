@@ -408,6 +408,21 @@
 /* fundo bege inteiro (o tom do centro da antiga bola, uns 20% de bege), pedido da Tathiana em 09/12/2026; sai na impressão mesmo com
    "gráficos de fundo" desligado */
 .pb-folha { position: relative; width: 841.89pt; height: 595.28pt; background: #f3ebdb; -webkit-print-color-adjust: exact; print-color-adjust: exact; color: #1d1d1b; overflow: hidden; font-family: var(--fonte); text-align: left; }
+/* moldura dourada: canto de 407 x 398 (desenho) em 112pt; as linhas retas continuam as do próprio canto
+   (no desenho, a de cima fica em y 26.75–31.5 e a do lado em x 23.5–28.25) */
+.pb-moldura { --s: 112pt; --k: calc(var(--s) / 407); --m: 16pt; position: absolute; inset: 0; pointer-events: none; }
+.pb-canto { position: absolute; width: var(--s); height: auto; }
+.pb-canto.ce { left: var(--m); top: var(--m); }
+.pb-canto.cd { right: var(--m); top: var(--m); transform: scaleX(-1); }
+.pb-canto.be { left: var(--m); bottom: var(--m); transform: scaleY(-1); }
+.pb-canto.bd { right: var(--m); bottom: var(--m); transform: scale(-1, -1); }
+.pb-linha { position: absolute; background: linear-gradient(90deg, #b08a3a, #d9b45a 30%, #7e5f22 55%, #c79e45 80%, #b08a3a); }
+.pb-linha.cima, .pb-linha.baixo { left: calc(var(--m) + var(--s) - 2pt); right: calc(var(--m) + var(--s) - 2pt); height: calc(4.75 * var(--k)); }
+.pb-linha.cima { top: calc(var(--m) + 26.75 * var(--k)); }
+.pb-linha.baixo { bottom: calc(var(--m) + 26.75 * var(--k)); }
+.pb-linha.esq, .pb-linha.dir { top: calc(var(--m) + 398 * var(--k) - 2pt); bottom: calc(var(--m) + 398 * var(--k) - 2pt); width: calc(4.75 * var(--k)); background: linear-gradient(180deg, #b08a3a, #d9b45a 30%, #7e5f22 55%, #c79e45 80%, #b08a3a); }
+.pb-linha.esq { left: calc(var(--m) + 23.5 * var(--k)); }
+.pb-linha.dir { right: calc(var(--m) + 23.5 * var(--k)); }
 .pb-arte { position: absolute; inset: 0; width: 100%; height: 100%; fill: #1d1d1b; }
 .pb-arte [hidden] { display: none; }
 /* nome de quem chega: no meio do espaço entre a borda de cima do papel e o "Seja Bem Vindo!" (que começa em 253.6pt) */
@@ -416,11 +431,11 @@
 .pb-miolo { position: absolute; left: 0; right: 0; top: 414pt; display: flex; flex-direction: column; align-items: center; gap: 20pt; }
 .pb-frase { margin: 0; max-width: 520pt; text-align: center; font-weight: 700; font-size: 14pt; line-height: 18pt; letter-spacing: 0; white-space: pre-line; overflow-wrap: anywhere; text-wrap: balance; }
 .pb-frase.longa { max-width: 470pt; font-size: 11pt; line-height: 14pt; } /* mensagem própria comprida: não encosta na assinatura */
-/* canto inferior esquerdo: "Com carinho, da equipe" e a logo embaixo */
-.pb-ass { position: absolute; left: 47.5pt; bottom: 36pt; display: flex; flex-direction: column; align-items: flex-start; gap: 8pt; }
+/* canto inferior esquerdo (logo depois do ornamento da moldura): "Com carinho, da equipe" e a logo embaixo */
+.pb-ass { position: absolute; left: 140pt; bottom: 40pt; display: flex; flex-direction: column; align-items: flex-start; gap: 8pt; }
 .pb-ass p { margin: 0; font-size: 12.04pt; line-height: 14.1pt; font-weight: 400; }
 .pb-ass img { width: 120pt; height: auto; display: block; }
-.pb-data { position: absolute; right: 40.8pt; bottom: 36pt; margin: 0; font-size: 12.04pt; line-height: 14.1pt; font-weight: 400; }
+.pb-data { position: absolute; right: 140pt; bottom: 40pt; margin: 0; font-size: 12.04pt; line-height: 14.1pt; font-weight: 400; }
 
 /* sem margem: o papel ocupa a folha toda e o navegador não tem onde pôr data, título e endereço da página */
 @page papel { size: A4 landscape; margin: 0; }
