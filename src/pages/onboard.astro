@@ -7,6 +7,7 @@ import "@fontsource-variable/montserrat";
 import Foto from "../components/apresentacao/Foto.astro";
 import { abertura, clientes, capa, boasVindas, escritorio, departamentos, encerramento } from "../data/onboard.ts";
 import "../styles/onboard.css";
+import "../styles/natal.css"; // logo temática (gorro de Natal), a mesma do site e das outras apresentações
 
 const negrito = (s: string) => s.replace(/\{(.+?)\}/g, "<strong>$1</strong>");
 const total = 4 + departamentos.length;
@@ -25,7 +26,7 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
   <body>
     <!-- abertura: escolher a logo do cliente -->
     <div id="abertura">
-      <img class="ab-marca" src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229" />
+      <span class="ab-marca natal"><img src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229" /></span>
       <form class="ab-caixa" data-ab-form>
         <p class="ab-rotulo">{abertura.rotulo}</p>
         <h1 class="ab-titulo">{abertura.titulo}</h1>
@@ -137,15 +138,15 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
         <p class="fim-slogan e" style="--d:.85s">{encerramento.slogan}</p>
       </section>
 
-      <img class="marca" src="/logo-negative.png" alt="" width="568" height="229" />
+      <!-- a logo do canto abre a configuração (logo do cliente): no celular/tablet não há tecla L -->
+      <button type="button" class="marca natal" data-configurar aria-label="Abrir a configuração (logo do cliente)"><img src="/logo-negative.png" alt="" width="568" height="229" /></button>
       <div class="progresso" aria-hidden="true"><div class="progresso-barra"></div></div>
     </main>
     <p id="anuncio" class="sr-only" aria-live="polite"></p>
-    <!-- celular/tablet em pé durante a apresentação: a tela é 16:9, então pede para girar (dá para seguir assim mesmo) -->
+    <!-- celular/tablet em pé durante a apresentação: a tela é 16:9, então só roda deitado (o aviso some ao girar) -->
     <div id="girar" role="dialog" aria-label="Gire o aparelho">
       <svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true"><rect x="20" y="8" width="24" height="42" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M14 46a20 20 0 0 0 20 12" fill="none" stroke="#fb5d02" stroke-width="3" stroke-linecap="round"/><path d="M30 54l5 4-5 4" fill="none" stroke="#fb5d02" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <p>{abertura.girar}</p>
-      <button type="button" data-girar-ok>Ver assim mesmo</button>
     </div>
 
     <script>

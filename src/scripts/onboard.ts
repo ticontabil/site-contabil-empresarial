@@ -247,7 +247,8 @@ function telaCheia() {
 
 function iniciar(n = 0) {
   html.classList.add("apresentando");
-  html.requestFullscreen?.().catch(() => {});
+  // tela cheia e, no celular/tablet, trava deitado (Android; no iPhone/iPad fica o aviso para girar)
+  html.requestFullscreen?.().then(() => (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.("landscape")).catch(() => {});
   atual = -1;
   ir(n);
 }
@@ -268,18 +269,20 @@ addEventListener("keydown", (ev) => {
   else if (k === "Home") { ev.preventDefault(); ir(0); }
   else if (k === "End") { ev.preventDefault(); ir(slides.length - 1); }
   else if (k === "f" || k === "F") { ev.preventDefault(); telaCheia(); }
-  else if (k === "l" || k === "L") {
-    // volta para a abertura (trocar a logo)
-    ev.preventDefault();
-    html.classList.remove("apresentando");
-    document.exitFullscreen?.().catch(() => {});
-  }
+  else if (k === "l" || k === "L") { ev.preventDefault(); configurar(); }
 });
+
+// volta para a abertura (trocar a logo): tecla L ou toque na logo da Contábil no canto
+function configurar() {
+  html.classList.remove("apresentando");
+  document.exitFullscreen?.().catch(() => {});
+}
+document.querySelector("[data-configurar]")?.addEventListener("click", configurar);
 
 // clique ou toque: metade direita da tela avança, metade esquerda volta (mouse sem fio, celular, tablet);
 // vale também nas faixas pretas em volta do palco, que no celular são grandes
 addEventListener("click", (ev) => {
-  if (!html.classList.contains("apresentando") || (ev.target as HTMLElement).closest("#girar, #abertura")) return;
+  if (!html.classList.contains("apresentando") || (ev.target as HTMLElement).closest("#girar, #abertura, [data-configurar]")) return;
   if (Date.now() - deslizou < 400) return; // o toque de um deslizar não conta como clique
   ir(ev.clientX > innerWidth / 2 ? atual + 1 : atual - 1);
 });
@@ -291,7 +294,7 @@ addEventListener("touchend", (ev) => {
   const dx = ev.changedTouches[0].clientX - x0, dy = ev.changedTouches[0].clientY - y0;
   if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { deslizou = Date.now(); ir(dx < 0 ? atual + 1 : atual - 1); }
 }, { passive: true });
-document.querySelector("[data-girar-ok]")?.addEventListener("click", () => html.classList.add("girar-ok"));
+
 
 // recarregou no meio (F5)? volta para a mesma tela
 const daUrl = parseInt(location.hash.slice(1), 10);

@@ -43,7 +43,8 @@ html:not(.tem-logo) .capa-mais { display: none; }
   background: radial-gradient(60vmax 60vmax at 50% 0%, rgba(251, 93, 2, .14), transparent 70%), var(--preto);
 }
 html.apresentando #abertura { display: none; }
-.ab-marca { position: absolute; left: 40px; top: 32px; width: 170px; height: auto; }
+.ab-marca { position: absolute; left: 40px; top: 32px; width: 170px; --natal-espaco: 32px; }
+.ab-marca img, .marca img { width: 100%; height: auto; }
 .ab-caixa { width: min(620px, 100%); display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
 .ab-rotulo { color: var(--laranja); font-size: 13px; font-weight: 700; letter-spacing: .24em; }
 .ab-titulo { font-size: clamp(34px, 5vw, 56px); font-weight: 700; letter-spacing: -.02em; }
@@ -85,7 +86,8 @@ html.apresentando #abertura { display: none; }
 /* celular: a logo da Contábil sai do canto e fica em cima do conteúdo, sem cobrir o rótulo */
 @media (max-width: 600px) {
   #abertura { place-items: start center; padding: 24px 18px 32px; }
-  .ab-marca { position: static; width: 132px; margin: 0 auto 22px; }
+  .ab-marca { position: relative; left: auto; top: auto; display: block; width: 132px; margin: 0 auto 22px; }
+  #abertura { padding-top: 48px; } /* espaço para o gorro */
   #abertura { display: block; }
   .ab-caixa { margin: 0 auto; gap: 16px; }
   .ab-senha { justify-content: center; }
@@ -98,12 +100,11 @@ html.apresentando #abertura { display: none; }
 /* tablet ou celular em pé apresentando: aviso para girar */
 #girar { display: none; }
 @media (orientation: portrait) and (pointer: coarse) {
-  html.apresentando:not(.girar-ok) #girar {
+  html.apresentando #girar {
     position: fixed; inset: 0; z-index: 30; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 32px; text-align: center;
-    background: rgba(0, 0, 0, .92); color: #fff; font-size: 18px; font-weight: 600; line-height: 1.4;
+    background: #000; color: #fff; font-size: 18px; font-weight: 600; line-height: 1.4;
   }
   #girar p { max-width: 300px; }
-  #girar button { margin-top: 6px; padding: 12px 22px; border-radius: 999px; border: 1.5px solid #3a3a3a; color: #ddd; font-size: 15px; font-weight: 600; }
 }
 
 /* ---------- palco ---------- */
@@ -120,11 +121,12 @@ html.apresentando #palco { visibility: visible; }
 
 .rotulo { color: var(--laranja); font-size: 22px; font-weight: 700; letter-spacing: .26em; }
 .rotulo.topo { position: absolute; left: 120px; top: 80px; }
-.marca { position: absolute; right: 64px; bottom: 56px; width: 200px; height: auto; z-index: 2; opacity: .95; }
+.marca { position: absolute; right: 64px; bottom: 56px; width: 200px; z-index: 2; opacity: .95; padding: 0; }
+.marca::after { content: ""; position: absolute; inset: -24px; } /* área de toque maior */
 .progresso { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: rgba(255, 255, 255, .06); z-index: 2; }
 .progresso-barra { height: 100%; width: 100%; background: var(--laranja); transform-origin: left; transform: scaleX(0); transition: transform .6s var(--entrada); }
-html.na-capa .marca, html.no-fim .marca { opacity: 0; }
-html.fundo-laranja .marca { filter: brightness(0) invert(1); } /* nas telas laranja a logo fica toda branca */
+html.na-capa .marca, html.no-fim .marca { opacity: 0; pointer-events: none; }
+html.fundo-laranja .marca img { filter: brightness(0) invert(1); } /* nas telas laranja a logo fica toda branca */
 html.fundo-laranja .progresso-barra { background: #fff; }
 
 /* 1 · capa */
