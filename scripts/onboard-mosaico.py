@@ -18,10 +18,12 @@ COLUNAS, LINHAS = 8, 8                 # em pé: ocupa a altura toda da tela, do
 TW, TH = 216, 270                      # cada quadro, em pixels (o dobro do tamanho na tela, para a TV 4K)
 SAIDA = os.path.join(os.path.dirname(__file__), "..", "public", "onboard-equipe")
 
-# onde está o rosto (x, y em fração da foto) e quanto da largura o quadro pega, só para as fotos fora do padrão
-AJUSTES = json.load(open(os.path.join(os.path.dirname(__file__), "onboard-mosaico-ajustes.json"), encoding="utf-8")) \
-    if os.path.exists(os.path.join(os.path.dirname(__file__), "onboard-mosaico-ajustes.json")) else {}
-PADRAO = {"x": 0.5, "y": 0.3, "largura": 0.62}
+# onde está o rosto de cada um (centro x, y e altura, em fração da foto), marcado à mão olhando as fotos.
+# Foto nova sem marcação usa o PADRAO; para acertar, acrescente o nome do arquivo em onboard-mosaico-ajustes.json.
+AJUSTES = json.load(open(os.path.join(os.path.dirname(__file__), "onboard-mosaico-ajustes.json"), encoding="utf-8"))     if os.path.exists(os.path.join(os.path.dirname(__file__), "onboard-mosaico-ajustes.json")) else {}
+PADRAO = {"x": 0.5, "y": 0.32, "rosto": 0.22}
+ROSTO_NO_QUADRO = 0.34                 # todo rosto ocupa a mesma altura no quadro
+OLHAR_Y = 0.42                         # e fica no mesmo lugar: centro na horizontal, um pouco acima do meio
 
 
 def pessoas():
@@ -49,10 +51,14 @@ def quadro(caminho):
     a = {**PADRAO, **AJUSTES.get(nome, {})}
     im = ImageOps.exif_transpose(Image.open(caminho)).convert("RGB")
     W, H = im.size
-    w = a["largura"] * W
-    h = w * TH / TW
+    h = a["rosto"] * H / ROSTO_NO_QUADRO
+    w = h * TW / TH
+    if w > W:                           # foto estreita demais para esse zoom: pega a largura toda
+        w, h = W, W * TH / TW
+    if h > H:
+        h, w = H, H * TW / TH
     x0 = min(max(a["x"] * W - w / 2, 0), W - w)
-    y0 = min(max(a["y"] * H - h * 0.38, 0), H - h)
+    y0 = min(max(a["y"] * H - h * OLHAR_Y, 0), H - h)
     return im.crop((round(x0), round(y0), round(x0 + w), round(y0 + h))).resize((TW, TH), Image.LANCZOS)
 
 

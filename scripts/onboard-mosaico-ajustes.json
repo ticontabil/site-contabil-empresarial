@@ -1,6 +1,292 @@
 {
-  "ARIELLY ALICE": { "x": 0.46, "y": 0.42, "largura": 0.42 },
-  "HARIANE SAMARA": { "x": 0.5, "y": 0.42, "largura": 0.2 },
-  "Fernanda Nunes": { "x": 0.5, "y": 0.27, "largura": 0.42 },
-  "Jessica Santos": { "x": 0.5, "y": 0.29, "largura": 0.42 }
+ "Jéssica Lacerda": {
+  "x": 0.57,
+  "y": 0.36,
+  "rosto": 0.17
+ },
+ "Luana": {
+  "x": 0.51,
+  "y": 0.35,
+  "rosto": 0.2
+ },
+ "Maria Eduarda": {
+  "x": 0.51,
+  "y": 0.34,
+  "rosto": 0.2
+ },
+ "Marina": {
+  "x": 0.56,
+  "y": 0.37,
+  "rosto": 0.26
+ },
+ "ARIELLY ALICE": {
+  "x": 0.47,
+  "y": 0.52,
+  "rosto": 0.2
+ },
+ "Andrea": {
+  "x": 0.51,
+  "y": 0.32,
+  "rosto": 0.19
+ },
+ "Fernanda Castro": {
+  "x": 0.54,
+  "y": 0.28,
+  "rosto": 0.25
+ },
+ "HARIANE SAMARA": {
+  "x": 0.48,
+  "y": 0.51,
+  "rosto": 0.21
+ },
+ "Pedro Vanin": {
+  "x": 0.5,
+  "y": 0.35,
+  "rosto": 0.25
+ },
+ "Amanda": {
+  "x": 0.51,
+  "y": 0.3,
+  "rosto": 0.24
+ },
+ "Ana Julia": {
+  "x": 0.47,
+  "y": 0.31,
+  "rosto": 0.21
+ },
+ "Ana Luiza Marques": {
+  "x": 0.51,
+  "y": 0.27,
+  "rosto": 0.23
+ },
+ "Heloisa": {
+  "x": 0.5,
+  "y": 0.31,
+  "rosto": 0.17
+ },
+ "Larissa": {
+  "x": 0.5,
+  "y": 0.46,
+  "rosto": 0.26
+ },
+ "Maria Gabriela": {
+  "x": 0.5,
+  "y": 0.36,
+  "rosto": 0.19
+ },
+ "Nathalia": {
+  "x": 0.49,
+  "y": 0.29,
+  "rosto": 0.27
+ },
+ "Priscila": {
+  "x": 0.49,
+  "y": 0.32,
+  "rosto": 0.24
+ },
+ "Saymon": {
+  "x": 0.53,
+  "y": 0.31,
+  "rosto": 0.24
+ },
+ "MARCIO": {
+  "x": 0.49,
+  "y": 0.41,
+  "rosto": 0.2
+ },
+ "Ana Luiza Vasconcelos": {
+  "x": 0.54,
+  "y": 0.28,
+  "rosto": 0.21
+ },
+ "Brenda Filbi": {
+  "x": 0.51,
+  "y": 0.29,
+  "rosto": 0.21
+ },
+ "Bruna": {
+  "x": 0.54,
+  "y": 0.27,
+  "rosto": 0.24
+ },
+ "Edilaine": {
+  "x": 0.51,
+  "y": 0.32,
+  "rosto": 0.25
+ },
+ "Edinalva": {
+  "x": 0.51,
+  "y": 0.29,
+  "rosto": 0.22
+ },
+ "Hiane": {
+  "x": 0.5,
+  "y": 0.27,
+  "rosto": 0.19
+ },
+ "Josiane": {
+  "x": 0.49,
+  "y": 0.29,
+  "rosto": 0.2
+ },
+ "Ludmila": {
+  "x": 0.51,
+  "y": 0.32,
+  "rosto": 0.19
+ },
+ "Meire": {
+  "x": 0.49,
+  "y": 0.35,
+  "rosto": 0.24
+ },
+ "Silvia": {
+  "x": 0.54,
+  "y": 0.375,
+  "rosto": 0.25
+ },
+ "Sívila": {
+  "x": 0.51,
+  "y": 0.31,
+  "rosto": 0.22
+ },
+ "Ygor": {
+  "x": 0.54,
+  "y": 0.37,
+  "rosto": 0.27
+ },
+ "Cris": {
+  "x": 0.5,
+  "y": 0.31,
+  "rosto": 0.16
+ },
+ "Eliana": {
+  "x": 0.42,
+  "y": 0.32,
+  "rosto": 0.24
+ },
+ "Gisele": {
+  "x": 0.51,
+  "y": 0.34,
+  "rosto": 0.21
+ },
+ "Hiago Ronan": {
+  "x": 0.47,
+  "y": 0.45,
+  "rosto": 0.38
+ },
+ "Jailson": {
+  "x": 0.49,
+  "y": 0.32,
+  "rosto": 0.22
+ },
+ "Kênia": {
+  "x": 0.5,
+  "y": 0.3,
+  "rosto": 0.2
+ },
+ "Maria": {
+  "x": 0.5,
+  "y": 0.44,
+  "rosto": 0.33
+ },
+ "Nayara Borges": {
+  "x": 0.49,
+  "y": 0.44,
+  "rosto": 0.34
+ },
+ "Rodrigo": {
+  "x": 0.49,
+  "y": 0.32,
+  "rosto": 0.26
+ },
+ "Thaiana Oliveira": {
+  "x": 0.5,
+  "y": 0.37,
+  "rosto": 0.27
+ },
+ "Vanessa": {
+  "x": 0.5,
+  "y": 0.47,
+  "rosto": 0.31
+ },
+ "Aline": {
+  "x": 0.5,
+  "y": 0.33,
+  "rosto": 0.19
+ },
+ "Emily": {
+  "x": 0.53,
+  "y": 0.39,
+  "rosto": 0.28
+ },
+ "Geovana Cassimiro": {
+  "x": 0.49,
+  "y": 0.36,
+  "rosto": 0.22
+ },
+ "Maria Luiza Fonseca": {
+  "x": 0.54,
+  "y": 0.32,
+  "rosto": 0.3
+ },
+ "Michele": {
+  "x": 0.49,
+  "y": 0.43,
+  "rosto": 0.25
+ },
+ "Pedro": {
+  "x": 0.53,
+  "y": 0.37,
+  "rosto": 0.32
+ },
+ "Ana Cecília": {
+  "x": 0.47,
+  "y": 0.29,
+  "rosto": 0.22
+ },
+ "Deborah": {
+  "x": 0.5,
+  "y": 0.45,
+  "rosto": 0.375
+ },
+ "Fernanda Nunes": {
+  "x": 0.51,
+  "y": 0.38,
+  "rosto": 0.14
+ },
+ "Jessica Santos": {
+  "x": 0.43,
+  "y": 0.34,
+  "rosto": 0.22
+ },
+ "Letícia": {
+  "x": 0.43,
+  "y": 0.32,
+  "rosto": 0.25
+ },
+ "Naiara": {
+  "x": 0.56,
+  "y": 0.21,
+  "rosto": 0.29
+ },
+ "Osiel": {
+  "x": 0.46,
+  "y": 0.41,
+  "rosto": 0.31
+ },
+ "Rafaela": {
+  "x": 0.49,
+  "y": 0.44,
+  "rosto": 0.25
+ },
+ "Luiz": {
+  "x": 0.47,
+  "y": 0.32,
+  "rosto": 0.23
+ },
+ "Renan": {
+  "x": 0.51,
+  "y": 0.33,
+  "rosto": 0.25
+ }
 }
