@@ -81,14 +81,16 @@ html.na-capa .marca, html.no-fim .marca { opacity: 0; }
 
 /* 1 · capa */
 .capa { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-.luz { position: absolute; inset: 0; background: radial-gradient(1100px 760px at 50% 30%, rgba(251, 93, 2, .22), rgba(143, 53, 1, .06) 55%, transparent 75%); }
-.capa-titulo { position: relative; font-size: 210px; font-weight: 700; letter-spacing: -.035em; line-height: 1; margin-top: 64px; }
-.capa-logos { position: relative; display: flex; align-items: center; gap: 56px; margin-top: 90px; }
-.capa-contabil { width: 380px; height: auto; }
+.luz { position: absolute; inset: 0; background: radial-gradient(1100px 760px at 50% 50%, rgba(251, 93, 2, .22), rgba(143, 53, 1, .06) 55%, transparent 75%); }
+.capa-titulo { position: relative; font-size: 104px; font-weight: 700; letter-spacing: -.03em; line-height: 1; margin-top: 36px; }
+.capa-logos { position: relative; display: flex; align-items: center; gap: 56px; margin-top: 80px; }
+.capa-contabil { width: 720px; height: auto; }
 .capa-mais { font-size: 64px; font-weight: 300; color: var(--laranja); }
 .cliente.grande { width: 420px; height: 210px; }
-/* com logo do cliente, a capa mostra só ela, grande; sem logo, fica a da Contábil */
-.capa .cliente.grande { width: 960px; height: 340px; }
+/* capa: rótulo e "Bem-vindos!" menores em cima, a logo do cliente grande embaixo, tudo no centro da tela;
+   sem logo de cliente, fica a da Contábil no lugar */
+.capa .cliente.grande { width: 1300px; height: auto; }
+.capa .cliente.grande img { width: 100%; height: auto; max-height: 440px; } /* segue a proporção da logo: larga ou alta, o grupo fica no centro */
 html.tem-logo .capa-contabil, html.tem-logo .capa-mais { display: none; }
 
 /* 2 · boas-vindas */
