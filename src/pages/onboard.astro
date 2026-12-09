@@ -1,0 +1,137 @@
+---
+// /onboard — reunião de boas-vindas com cada cliente novo, na TV 4K (16:9) da sala de reunião.
+// Mesma apresentação sempre; só a logo do cliente muda (escolhida na abertura, guardada só no navegador).
+// O PC da sala é fraco: palco fixo de 1920×1080 ampliado com `zoom` (texto nítido em 4K) e animações
+// só de opacidade/deslocamento, sem desfoque, vídeo ou 3D. Textos em src/data/onboard.ts.
+import "@fontsource-variable/montserrat";
+import Foto from "../components/apresentacao/Foto.astro";
+import { abertura, capa, boasVindas, escritorio, departamentos, encerramento } from "../data/onboard.ts";
+import "../styles/onboard.css";
+
+const negrito = (s: string) => s.replace(/\{(.+?)\}/g, "<strong>$1</strong>");
+const total = 4 + departamentos.length;
+const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#000000" />
+    <title>Boas-vindas · Contábil Empresarial</title>
+    <link rel="icon" href="/favicon.ico?v=2" />
+  </head>
+  <body>
+    <!-- abertura: escolher a logo do cliente -->
+    <div id="abertura">
+      <img class="ab-marca" src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229" />
+      <form class="ab-caixa" data-ab-form>
+        <p class="ab-rotulo">{abertura.rotulo}</p>
+        <h1 class="ab-titulo">{abertura.titulo}</h1>
+        <p class="ab-ajuda">{abertura.ajuda}</p>
+        <div class="ab-linha">
+          <label class="ab-arquivo">
+            <input type="file" accept="image/png,image/svg+xml,image/jpeg,image/webp" data-ab-arquivo />
+            <span>Escolher arquivo</span>
+          </label>
+          <button type="button" class="ab-limpar" data-ab-limpar hidden>Tirar logo</button>
+        </div>
+        <p class="ab-erro" data-ab-erro role="alert" hidden></p>
+        <div class="ab-fundo" role="radiogroup" aria-label="Fundo atrás da logo">
+          <span>Fundo da logo:</span>
+          <label><input type="radio" name="fundo" value="claro" checked /><span>Claro</span></label>
+          <label><input type="radio" name="fundo" value="escuro" /><span>Escuro</span></label>
+          <label><input type="radio" name="fundo" value="nenhum" /><span>Sem fundo</span></label>
+        </div>
+        <div class="ab-previa">
+          <div class="cliente" data-cliente><img alt="" data-cliente-img hidden /><span class="cliente-vazio" data-cliente-vazio>sem logo</span></div>
+        </div>
+        <button type="submit" class="ab-botao">{abertura.botao}</button>
+        <p class="ab-dica">{abertura.dica}</p>
+      </form>
+    </div>
+
+    <main id="palco" data-total={total} aria-roledescription="apresentação">
+      <!-- 1 · capa -->
+      <section class="slide capa" aria-label="Capa">
+        <div class="luz" aria-hidden="true"></div>
+        <p class="rotulo e" style="--d:.15s">{capa.rotulo}</p>
+        <h2 class="capa-titulo e" style="--d:.3s">{capa.titulo}</h2>
+        <div class="capa-logos e" style="--d:.55s">
+          <img class="capa-contabil" src="/logo-negative-hd.webp" alt="Contábil Empresarial" width="1800" height="712" />
+          <span class="capa-mais" aria-hidden="true">+</span>
+          <div class="cliente grande" data-cliente><img alt="Logo do cliente" data-cliente-img hidden /></div>
+        </div>
+      </section>
+
+      <!-- 2 · boas-vindas -->
+      <section class="slide boas" aria-label="Boas-vindas">
+        <p class="rotulo topo e" style="--d:.1s">{boasVindas.rotulo}</p>
+        <div class="boas-foto e" style="--d:.2s"><Foto arquivo={boasVindas.foto.arquivo} descricao={boasVindas.foto.descricao} larguras={[640, 1280]} tamanho="(min-width: 2400px) 1280px, 640px" carregar="eager" /></div>
+        <div class="boas-texto">
+          <h2 class="e" style="--d:.35s">{boasVindas.titulo}</h2>
+          {boasVindas.paragrafos.map((p, i) => <p class="e" style={`--d:${0.5 + i * 0.15}s`} set:html={negrito(p)} />)}
+        </div>
+        <p class="slogan e" style="--d:.9s">{boasVindas.slogan}</p>
+      </section>
+
+      <!-- 3 · escritório e números -->
+      <section class="slide escritorio" aria-label="Quem somos">
+        <p class="rotulo topo e" style="--d:.1s">{escritorio.rotulo}</p>
+        <div class="esc-foto e" style="--d:.2s">
+          <Foto arquivo={escritorio.foto.arquivo} descricao={escritorio.foto.descricao} larguras={[960, 1920]} tamanho="(min-width: 2400px) 1900px, 950px" carregar="eager" />
+          <div class="esc-legenda">
+            <h2>{escritorio.titulo}<span>{escritorio.subtitulo}</span></h2>
+            <p>{escritorio.texto}</p>
+          </div>
+        </div>
+        <ul class="esc-numeros">
+          {escritorio.numeros.map((n, i) => (
+            <li class="e" style={`--d:${0.45 + i * 0.15}s`}><strong>{n.forte}</strong><span>{n.texto}</span></li>
+          ))}
+        </ul>
+      </section>
+
+      <!-- 4 a 8 · departamentos e atendimento -->
+      {departamentos.map((d) => (
+        <section class:list={["slide", "dep", d.chave]} aria-label={d.nome}>
+          <p class="rotulo topo e" style="--d:.1s">{d.rotulo}</p>
+          <div class="dep-texto">
+            <h2 class="e" style="--d:.2s">{d.nome}</h2>
+            <p class="dep-chamada e" style="--d:.35s">{d.chamada}</p>
+            <p class="dep-paragrafo e" style="--d:.45s">{d.texto}</p>
+            <div class="dep-lista e" style="--d:.55s">
+              <h3>{d.tituloLista}</h3>
+              <ul>{d.lista.map((item, i) => <li class="e" style={`--d:${0.65 + i * 0.1}s`}>{item}</li>)}</ul>
+            </div>
+          </div>
+          <figure class="gestora e" style="--d:.4s">
+            <div class="gestora-foto" style={`--enquadrar:${d.gestora.enquadrar}`}>
+              <Foto arquivo={d.gestora.foto} descricao={`${d.gestora.nome}, gestora responsável`} larguras={[450, 900]} tamanho={TAM_GESTORA} />
+            </div>
+            <figcaption><span>Gestora responsável</span><strong>{d.gestora.nome}</strong></figcaption>
+          </figure>
+        </section>
+      ))}
+
+      <!-- 9 · encerramento -->
+      <section class="slide fim" aria-label="Obrigado">
+        <p class="fim-topo e" style="--d:.15s">{encerramento.topo}</p>
+        <div class="cliente grande e" style="--d:.3s" data-cliente><img alt="Logo do cliente" data-cliente-img hidden /></div>
+        <h2 class="e" style="--d:.45s">{encerramento.titulo}</h2>
+        <p class="fim-texto e" style="--d:.6s" set:html={negrito(encerramento.texto)} />
+        <img class="fim-contabil e" style="--d:.75s" src="/logo-negative-hd.webp" alt="Contábil Empresarial" width="1800" height="712" />
+        <p class="fim-slogan e" style="--d:.85s">{encerramento.slogan}</p>
+      </section>
+
+      <img class="marca" src="/logo-negative.png" alt="" width="568" height="229" />
+      <div class="progresso" aria-hidden="true"><div class="progresso-barra"></div></div>
+    </main>
+    <p id="anuncio" class="sr-only" aria-live="polite"></p>
+
+    <script>
+      import "../scripts/onboard.ts";
+    </script>
+  </body>
+</html>

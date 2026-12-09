@@ -84,7 +84,7 @@ function limparTentativas(): void { @unlink(arquivoTentativas()); }
 $pedido = (string) ($_GET['arquivo'] ?? 'apresentacao');
 $pedido = trim(str_replace('\\', '/', $pedido), '/');
 // /novo = versão nova do site em construção (mesma senha da apresentação até virar a página principal)
-if ($pedido === '' || strpos($pedido, '..') !== false || !preg_match('#^(apresentacao|novo|integracao|comercial|escala)[A-Za-z0-9/_.\-]*$#', $pedido)) {
+if ($pedido === '' || strpos($pedido, '..') !== false || !preg_match('#^(apresentacao|novo|integracao|onboard|comercial|escala)[A-Za-z0-9/_.\-]*$#', $pedido)) {
   http_response_code(404);
   exit;
 }
@@ -92,7 +92,7 @@ if ($pedido === '' || strpos($pedido, '..') !== false || !preg_match('#^(apresen
 // sair (bloquear este aparelho)
 if (isset($_GET['sair'])) {
   gravarCookie('', time() - 3600, $https);
-  header('Location: ' . (strpos($pedido, 'novo') === 0 ? '/novo' : (strpos($pedido, 'integracao') === 0 ? '/integracao' : (strpos($pedido, 'escala') === 0 ? '/escala' : '/comercial'))), true, 303);
+  header('Location: ' . (strpos($pedido, 'novo') === 0 ? '/novo' : (strpos($pedido, 'integracao') === 0 ? '/integracao' : (strpos($pedido, 'onboard') === 0 ? '/onboard' : (strpos($pedido, 'escala') === 0 ? '/escala' : '/comercial')))), true, 303);
   exit;
 }
 
@@ -110,7 +110,7 @@ if (!$semSenha && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_PO
     gravarCookie($expira . '.' . assinatura($expira), $expira, $https);
     // volta para a página que pediu a senha (só endereços das apresentações)
     $volta = (string) ($_SERVER['REQUEST_URI'] ?? '/comercial');
-    if (!preg_match('#^/(comercial|integracao|escala|apresentacao|novo)([/?.\#]|$)#', $volta)) $volta = '/comercial';
+    if (!preg_match('#^/(comercial|integracao|onboard|escala|apresentacao|novo)([/?.\#]|$)#', $volta)) $volta = '/comercial';
     header('Location: ' . $volta, true, 303);
     exit;
   } else {
@@ -123,7 +123,7 @@ if (!$semSenha && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_PO
 if (!liberado()) {
   cabecalhosBase();
   header('Cache-Control: no-store');
-  $ehPagina = strpos((string) ($_SERVER['HTTP_ACCEPT'] ?? ''), 'text/html') !== false || preg_match('#^(comercial(/configurar|/apresentador)?|novo|integracao|escala)(.html)?$#', $pedido);
+  $ehPagina = strpos((string) ($_SERVER['HTTP_ACCEPT'] ?? ''), 'text/html') !== false || preg_match('#^(comercial(/configurar|/apresentador)?|novo|integracao|onboard|escala)(.html)?$#', $pedido);
   if (!$ehPagina) { http_response_code(401); exit; }
   http_response_code(401);
   mostrarPortao($erro);

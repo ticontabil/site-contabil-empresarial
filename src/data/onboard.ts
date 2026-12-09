@@ -1,0 +1,129 @@
+// ============================================================================
+// /onboard — reunião de boas-vindas para cada cliente novo (TV 4K da sala de reunião).
+// Fonte: Figma "Apresentações" / página L&S Colchões (frames 1 a 9), recebido em 09/12/2026.
+// Regra do Hiago: quando o Figma e o site não batem, vale o SITE (texto e foto), que é atualizado todo dia.
+//   - Fiscal: Ludmila (o Figma ainda tinha a Bruna Miranda).
+//   - Atendimento: foto da Marina (o Figma tinha a foto da Bruna com o nome da Marina).
+//   - Segmentos: "30+", como no site (o Figma dizia "+ 32 seguimentos").
+//   - Unidades: as 4 do site (Itumbiara, Goiânia, Uberlândia e Cachoeira Dourada).
+//   - Escritório: foto atual da fachada (o Figma usava a antiga).
+//   - Atendimento: o item repetido ("Direcionamos cada solicitação...") aparece uma vez só.
+// Só a logo do cliente muda de reunião para reunião: ela é escolhida na abertura e fica só no navegador.
+// ============================================================================
+import { numeroClientes } from "./apresentacao.ts";
+
+export const abertura = {
+  rotulo: "(REUNIÃO DE BOAS-VINDAS)",
+  titulo: "Logo do cliente",
+  ajuda: "Escolha o arquivo da logo (PNG, SVG, JPG ou WEBP). Ela fica guardada só neste computador.",
+  botao: "Iniciar apresentação",
+  dica: "Setas, espaço ou passador de slides para avançar · F para tela cheia",
+};
+
+export const capa = {
+  rotulo: "(COMEÇANDO JUNTOS)",
+  titulo: "Bem-vindo!",
+};
+
+export const boasVindas = {
+  rotulo: "(BOAS-VINDAS)",
+  foto: { arquivo: "video/equipe-matriz.jpg", descricao: "Equipe da matriz em Itumbiara" },
+  titulo: "Seja muito bem-vindo!",
+  // {1984} vira negrito
+  paragrafos: [
+    "A partir de agora, a sua empresa conta com uma equipe dedicada a cuidar da sua contabilidade com a seriedade e a proximidade que construímos {desde 1984}.",
+    "Nesta apresentação, você vai conhecer quem somos, como trabalhamos e quem são as pessoas responsáveis por cada etapa do seu atendimento.",
+  ],
+  slogan: "Tradição que se traduz em resultados.",
+};
+
+export const escritorio = {
+  rotulo: "(QUEM SOMOS)",
+  foto: { arquivo: "fachadas/itumbiara.jpg", descricao: "Fachada da matriz em Itumbiara (GO)" },
+  titulo: "Nosso escritório",
+  subtitulo: "Mais de 40 anos de história",
+  texto: "Fundada em 1984 pelo Dr. Geraldo Augusto Mateus e fortalecida por Olavo Mateus Tinôco, a Contábil Empresarial é hoje liderada por Olavo Mateus Tinôco Júnior e Josiney Campos Mateus.",
+  numeros: [
+    { forte: `${numeroClientes.sufixo}${numeroClientes.valor}`, texto: "clientes atendidos" },
+    { forte: "30+", texto: "segmentos" },
+    { forte: "4 unidades", texto: "Itumbiara, Goiânia, Uberlândia e Cachoeira Dourada" },
+    { forte: "4 departamentos", texto: "especializados, trabalhando de forma integrada" },
+  ],
+};
+
+export type Departamento = {
+  chave: string;
+  rotulo: string;
+  nome: string;
+  chamada: string;
+  texto: string;
+  tituloLista: string;
+  lista: string[];
+  gestora: { nome: string; foto: string; enquadrar: string };
+};
+
+export const departamentos: Departamento[] = [
+  {
+    chave: "legalizacao",
+    rotulo: "(DEPARTAMENTO 01)",
+    nome: "Legalização",
+    chamada: "Sua empresa regularizada e pronta para operar.",
+    texto: "Cuidamos de toda a parte burocrática: abertura, alterações contratuais, inscrições, alvarás, licenças e certificados.",
+    tituloLista: "Entregáveis",
+    lista: ["Abertura de empresa", "Alteração contratual", "Certificado digital", "Certificados em geral", "Regularização de débitos", "Alvarás e licenças"],
+    gestora: { nome: "Michelly", foto: "gestores/michele.jpg", enquadrar: "50% 30%" },
+  },
+  {
+    chave: "fiscal",
+    rotulo: "(DEPARTAMENTO 02)",
+    nome: "Fiscal",
+    chamada: "Impostos em dia, sem surpresas.",
+    texto: "Apuramos seus tributos, entregamos as obrigações acessórias e acompanhamos o enquadramento tributário mais adequado para o seu negócio.",
+    tituloLista: "Entregáveis",
+    lista: ["Envio das guias de impostos", "Envio de notas fiscais pelo cliente", "Obrigações acessórias"],
+    gestora: { nome: "Ludmila", foto: "gestores/ludmila.jpg", enquadrar: "50% 28%" },
+  },
+  {
+    chave: "pessoal",
+    rotulo: "(DEPARTAMENTO 03)",
+    nome: "Departamento Pessoal",
+    chamada: "Cuidando de quem faz sua empresa acontecer.",
+    texto: "Administramos toda a rotina dos seus colaboradores: admissões, folha de pagamento, férias, 13º, rescisões e encargos trabalhistas.",
+    tituloLista: "Entregáveis",
+    lista: ["Envio de informações da folha pelo cliente", "Entrega da folha e holerites", "Admissão / rescisão"],
+    gestora: { nome: "Naiara", foto: "gestores/naiara.jpg", enquadrar: "50% 22%" },
+  },
+  {
+    chave: "contabil",
+    rotulo: "(DEPARTAMENTO 04)",
+    nome: "Contábil",
+    chamada: "Os números que orientam suas decisões.",
+    texto: "Organizamos a escrituração e produzimos os relatórios que mostram a saúde financeira da sua empresa, como balancetes, balanço patrimonial e DRE.",
+    tituloLista: "Entregáveis",
+    lista: ["Envio de extratos e documentos pelo cliente", "Balancete mensal", "Balanço anual"],
+    gestora: { nome: "Ana Júlia", foto: "gestores/ana-julia.jpg", enquadrar: "35% 24%" },
+  },
+  {
+    chave: "atendimento",
+    rotulo: "(ATENDIMENTO)",
+    nome: "Atendimento",
+    chamada: "Ao seu lado do início ao fim.",
+    texto: "Nosso time de atendimento é o elo entre a sua empresa e todos os nossos departamentos. É ele quem garante que cada demanda chegue à pessoa certa e seja resolvida no prazo.",
+    tituloLista: "Como funciona",
+    lista: [
+      "Direcionamos cada solicitação para o departamento e o analista responsável.",
+      "Registramos, organizamos e acompanhamos todos os seus pedidos até a conclusão.",
+      "Você não fica sem resposta: acompanhamos cada etapa e mantemos você informado.",
+      "Depois da contratação, seguimos próximos para garantir que tudo esteja funcionando como combinado.",
+    ],
+    gestora: { nome: "Marina", foto: "gestores/marina.jpg", enquadrar: "55% 34%" },
+  },
+];
+
+export const encerramento = {
+  topo: "Começamos juntos. Crescemos juntos.",
+  titulo: "Obrigado pela confiança!",
+  // {…} vira negrito
+  texto: "Conte com a {Contábil Empresarial} em cada etapa do seu negócio.",
+  slogan: "Tradição que se traduz em resultados.",
+};

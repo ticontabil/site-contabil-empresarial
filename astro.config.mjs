@@ -44,8 +44,8 @@ export default defineConfig({
   integrations: [
     travaApresentacao,
     sitemap({
-      // /apresentacao, /comercial e /integracao ficam fora do sitemap (noindex, com senha)
-      filter: (page) => !page.includes("/apresentacao") && !/\/(integracao|comercial)(\/|$)/.test(page) && !page.includes("/404") && !/\/noticia\/?$/.test(page),
+      // /apresentacao, /comercial, /integracao e /onboard ficam fora do sitemap (noindex, com senha)
+      filter: (page) => !page.includes("/apresentacao") && !/\/(integracao|onboard|comercial)(\/|$)/.test(page) && !page.includes("/404") && !/\/noticia\/?$/.test(page),
     }),
   ],
 });

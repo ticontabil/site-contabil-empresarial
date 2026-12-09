@@ -49,6 +49,8 @@ RewriteRule ^(apresentacao.*)$ apresentacao-portao.php?arquivo=$1 [L,QSA,B]
 # /comercial (apresentação do Pedro) e /integracao (RH): mesma senha, pelo mesmo portão
 RewriteRule ^(comercial(?:/(?:configurar|apresentador))?(?:\.html)?)/?$ apresentacao-portao.php?arquivo=$1 [L,QSA,B]
 RewriteRule ^(integracao(?:\.html)?)/?$ apresentacao-portao.php?arquivo=$1 [L,QSA,B]
+# /onboard (boas-vindas aos clientes na sala de reunião, 09/12/2026): mesma senha
+RewriteRule ^(onboard(?:\.html)?)/?$ apresentacao-portao.php?arquivo=$1 [L,QSA,B]
 # /escala (ferramenta de escala do RH, em teste): tem nomes e salários, então passa pela mesma senha
 RewriteRule ^(escala(?:\.html)?)/?$ apresentacao-portao.php?arquivo=$1 [L,QSA,B]
 # ---- Fotos da confraternização (08/12/2026): /confra e as fotos em /fotos-confra/ ----
