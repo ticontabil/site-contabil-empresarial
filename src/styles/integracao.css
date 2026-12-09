@@ -433,7 +433,7 @@
 .pb-frase.longa { max-width: 470pt; font-size: 11pt; line-height: 14pt; } /* mensagem própria comprida: não encosta na assinatura */
 /* canto inferior esquerdo (logo depois do ornamento da moldura): "Com carinho, da equipe" e a logo embaixo */
 .pb-ass { position: absolute; left: 100pt; bottom: 36pt; display: flex; flex-direction: column; align-items: flex-start; gap: 8pt; }
-.pb-ass p { margin: 0; font-size: 12.04pt; line-height: 14.1pt; font-weight: 400; }
+.pb-ass p { margin: 0; font-size: 9.65pt; line-height: 11.3pt; font-weight: 700; white-space: nowrap; }
 .pb-ass img { width: 120pt; height: auto; display: block; }
 .pb-data { position: absolute; right: 100pt; bottom: 36pt; margin: 0; font-size: 12.04pt; line-height: 14.1pt; font-weight: 400; }
 
