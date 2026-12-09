@@ -298,7 +298,6 @@
     // ----- controles -----
     area.insertAdjacentHTML('beforeend', `<div class="mapa-ctl"><button type="button" data-z="mais" aria-label="Aproximar">+</button><button type="button" data-z="menos" aria-label="Afastar">−</button><button type="button" data-z="brasil" class="txt">Brasil</button><span id="m-zoom" aria-live="polite"></span></div><p class="mapa-dica" id="m-dica"></p>`);
     const dica = $('#m-dica');
-    const toque = matchMedia('(pointer: coarse)').matches;
     const mostraDica = (t) => { dica.textContent = t; dica.classList.add('ver'); clearTimeout(mostraDica.t); mostraDica.t = setTimeout(() => dica.classList.remove('ver'), 1600); };
     const brasil = () => { Z.uf = null; lado(); svg.querySelectorAll('.m-ufs path.sel').forEach((p) => p.classList.remove('sel')); vaiPara(S0); };
     area.querySelector('.mapa-ctl').addEventListener('click', (ev) => {
@@ -344,7 +343,6 @@
     });
     const solta = (ev) => { dedos.delete(ev.pointerId); if (dedos.size < 2 && arrasto?.pinca) arrasto = null; if (!dedos.size) { arrasto = null; area.classList.remove('arrastando'); } };
     svg.addEventListener('pointerup', solta); svg.addEventListener('pointercancel', solta);
-    if (toque) svg.addEventListener('touchstart', (ev) => { if (ev.touches.length === 1 && cam.s <= 1.01) mostraDica('Use dois dedos para aproximar o mapa'); }, { passive: true });
 
     // clique num estado: aproxima nele e a lista mostra as cidades de lá
     svg.addEventListener('click', (ev) => {
@@ -411,7 +409,8 @@
     svg.setAttribute('viewBox', compacto ? '100 225 440 245' : '-80 110 800 360');
     const escala = ativos <= 10 ? 10 : ativos <= 25 ? 25 : ativos <= 50 ? 50 : Math.ceil(ativos / 50) * 50;
     let h = '<defs><linearGradient id="ga" x1="0" x2="1"><stop offset="0" stop-color="#fb5d02"/><stop offset="1" stop-color="#ffb07a"/></linearGradient><radialGradient id="rg" cx=".5" cy="1" r=".9"><stop offset="0" stop-color="rgba(251,93,2,.22)"/><stop offset="1" stop-color="rgba(251,93,2,0)"/></radialGradient></defs>';
-    h += `<path d="M ${cx - 300} ${cy} A 300 300 0 0 1 ${cx + 300} ${cy}" fill="url(#rg)"/>`;
+    const rf = compacto ? 212 : 300; // brilho de fundo do tamanho do anel que aparece (no compacto, o de 300 vazava como meio-círculo)
+    h += `<path d="M ${cx - rf} ${cy} A ${rf} ${rf} 0 0 1 ${cx + rf} ${cy}" fill="url(#rg)"/>`;
     (compacto ? [205] : [300, 250, 205]).forEach((r, i, arr) => (h += `<path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="rgba(255,255,255,${compacto ? 0.13 : 0.07 + i * 0.03})" stroke-width="${i === 0 && !compacto ? 26 : 1}" ${i === 1 ? 'stroke-dasharray="2 5"' : ''}/>`));
     for (let a = 0; a <= 180; a += 3) { const t = Math.PI - a * Math.PI / 180, r1 = 160, r2 = a % 15 ? 166 : 172; h += `<line x1="${cx + r1 * Math.cos(t)}" y1="${cy - r1 * Math.sin(t)}" x2="${cx + r2 * Math.cos(t)}" y2="${cy - r2 * Math.sin(t)}" stroke="rgba(255,255,255,.25)"/>`; }
     const r = 140, frac = Math.min(1, ativos / escala), t = Math.PI - Math.max(0.01, frac) * Math.PI;
@@ -476,6 +475,15 @@
     if (!document.hidden) S.timer = setTimeout(ciclo, INTERVALO);
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) ciclo(); else clearTimeout(S.timer); });
+
+  // no tablet/celular, a tela não apaga enquanto o painel está aberto (o navegador libera sozinho ao trocar de aba)
+  let travaTela = null;
+  async function telaAcesa() {
+    if (!('wakeLock' in navigator) || !matchMedia('(pointer: coarse)').matches || document.hidden) return;
+    try { if (!travaTela || travaTela.released) travaTela = await navigator.wakeLock.request('screen'); } catch { /* sem permissão ou bateria fraca: segue normal */ }
+  }
+  document.addEventListener('visibilitychange', telaAcesa);
+  telaAcesa();
 
   estado('carregando');
   pintar({ ativos: 0, hoje: {}, ontem: {}, porMinuto: [], paginas: [], origens: [], aparelhos: {} });

@@ -150,6 +150,7 @@ h3 { font-size: 15px; }
 .m-rotulo text.grande { fill: #fff; font-size: 46px; font-weight: 600; letter-spacing: .02em; }
 .m-rotulo line { stroke: #fff; stroke-width: 1.6; }
 .m-rotulo circle { fill: #fff; }
+.m-etq, .m-rotulo { pointer-events: none; }
 .m-etq path { fill: none; stroke: rgba(255, 220, 200, .7); stroke-width: 1.2; }
 .m-etq text { fill: rgba(255, 235, 222, .92); font-size: 13px; font-weight: 600; letter-spacing: .12em; }
 .m-etq text.n { fill: #ffb489; font-size: 11px; }
@@ -184,6 +185,13 @@ h3 { font-size: 15px; }
 .perto .mapa-hud .bd { display: none; }
 @media (prefers-reduced-motion: reduce) { .m-pulso { animation: none; } }
 @media (max-width: 900px) { .mapa-bloco { grid-template-columns: 1fr; } .mapa-area { border-right: 0; border-bottom: 1px solid var(--linha); } }
+/* tablet em pé: cidades e estados lado a lado embaixo do mapa */
+@media (min-width: 561px) and (max-width: 900px) {
+  .mapa-lado { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; row-gap: 10px; align-items: start; }
+  .mapa-lado > .cab, .mapa-lado > #m-sub, .mapa-lado > .mapa-nota { grid-column: 1 / -1; }
+  #m-h-cid { grid-column: 1; grid-row: 3; } #m-cidades { grid-column: 1; grid-row: 4; }
+  .mapa-lado > h4:not(#m-h-cid) { grid-column: 2; grid-row: 3; } #m-estados { grid-column: 2; grid-row: 4; }
+}
 @media (max-width: 560px) { .mapa-hud .hud { font-size: 8.5px; letter-spacing: .1em; } .mapa-hud .md, .mapa-hud .cd { display: none; } .mapa-hud .ce { top: 10px; } .mapa-area:not(.perto) .m-etq { display: none; } .m-rotulo text.grande { font-size: 72px; } }
 .nota { color: var(--apagado); font-size: 12px; padding: 0 var(--pad) 6px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -195,8 +203,14 @@ h3 { font-size: 15px; }
 .medidor.compacto { aspect-ratio: 440 / 245; max-width: 420px; }
 .medidor.compacto .miolo { bottom: 6%; }
 
-/* ---------- telas médias (tablet, notebook pequeno) ---------- */
-@media (max-width: 1180px) {
+/* tablet deitado: a linha de baixo em 2 colunas, com "Chegando agora" inteiro em cima (em 3 colunas a lista fica apertada) */
+@media (min-width: 1001px) and (max-width: 1180px) {
+  .baixo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .baixo .chegando { grid-column: 1 / -1; grid-row: 1; }
+}
+/* ---------- telas médias em pé (tablet na vertical) ---------- */
+/* tablet deitado (1024–1180) fica com as 3 colunas do computador: o bloco ao vivo cabe na primeira tela */
+@media (max-width: 1000px) {
   .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .hero .centro { grid-column: 1 / -1; grid-row: 1; }
   .baixo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
@@ -222,6 +236,18 @@ h3 { font-size: 15px; }
   .grafico svg { height: 180px; }
 }
 /* ---------- telas largas e baixas (TV, ultrawide): o bloco ao vivo cabe na altura ---------- */
-@media (min-width: 1181px) and (max-height: 820px) {
+@media (min-width: 1001px) and (max-height: 820px) {
   .medidor { max-width: 600px; }
 }
+
+/* ---------- toque (tablet, celular): alvos maiores, sem atraso no toque ---------- */
+a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+@media (pointer: coarse) {
+  .periodos a { padding: 11px 14px; font-size: 13px; }
+  .sair { padding: 10px 18px; font-size: 13px; }
+  .links a { padding-top: 12px; padding-bottom: 12px; }
+  .mapa-ctl { gap: 8px; }
+  .mapa-ctl button { min-width: 44px; height: 44px; }
+}
+/* aberto da tela inicial do tablet (tela cheia): respeita as bordas arredondadas e a barra do sistema */
+body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
