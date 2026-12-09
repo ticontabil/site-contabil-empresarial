@@ -14,8 +14,8 @@ from PIL import Image, ImageOps
 Image.MAX_IMAGE_PIXELS = None
 PASTA = sys.argv[1] if len(sys.argv) > 1 else "C:/Users/User/Downloads/Fotos colaboradores"
 IGNORAR = {"Gestoras", "Dezembro - recortes"}
-COLUNAS, LINHAS = 20, 3
-TW, TH = 192, 240                      # cada quadro, em pixels (o dobro do tamanho na tela, para a TV 4K)
+COLUNAS, LINHAS = 8, 8                 # em pé: ocupa a altura toda da tela, do lado esquerdo
+TW, TH = 216, 270                      # cada quadro, em pixels (o dobro do tamanho na tela, para a TV 4K)
 SAIDA = os.path.join(os.path.dirname(__file__), "..", "public", "onboard-equipe")
 
 # onde está o rosto (x, y em fração da foto) e quanto da largura o quadro pega, só para as fotos fora do padrão
@@ -61,26 +61,18 @@ def main():
     vagas = COLUNAS * LINHAS
     if len(fotos) > vagas:
         sys.exit(f"{len(fotos)} fotos para {vagas} quadros: aumente COLUNAS ou LINHAS")
-    tela = Image.new("RGB", (COLUNAS * TW, LINHAS * TH), (11, 11, 11))
-    # logo da Contábil toda branca, para os quadros laranja
-    logo = Image.open(os.path.join(os.path.dirname(__file__), "..", "public", "logo-negative-hd.webp")).convert("RGBA")
-    logo = Image.merge("RGBA", (*[Image.new("L", logo.size, 255)] * 3, logo.getchannel("A")))
-    # quadros que sobram viram laranja com a marca, espalhados no meio do mosaico
+    # fundo transparente: os quadros que sobram ficam vazios na última coluna, que some no degradê
+    tela = Image.new("RGBA", (COLUNAS * TW, LINHAS * TH), (0, 0, 0, 0))
     sobra = vagas - len(fotos)
-    marcas = set([COLUNAS + 6, 2 * COLUNAS + 14, 13, COLUNAS + 17][:sobra])
+    vazios = set([r * COLUNAS + COLUNAS - 1 for r in range(LINHAS)][:sobra])
     it = iter(fotos)
     for n in range(vagas):
-        x, y = (n % COLUNAS) * TW, (n // COLUNAS) * TH
-        if n in marcas:
-            q = Image.new("RGB", (TW, TH), (252, 92, 0))
-            l = logo.copy(); l.thumbnail((TW * 0.8, TW * 0.8))
-            q.paste(l, ((TW - l.width) // 2, (TH - l.height) // 2), l)
-        else:
-            q = quadro(next(it))
-        tela.paste(q, (x, y))
+        if n in vazios:
+            continue
+        tela.paste(quadro(next(it)), ((n % COLUNAS) * TW, (n // COLUNAS) * TH))
     os.makedirs(SAIDA, exist_ok=True)
     tela.save(os.path.join(SAIDA, "mosaico.webp"), quality=82, method=6)
-    print(len(fotos), "pessoas,", sobra, "quadros da marca →", os.path.normpath(os.path.join(SAIDA, "mosaico.webp")))
+    print(len(fotos), "pessoas,", sobra, "quadros vazios →", os.path.normpath(os.path.join(SAIDA, "mosaico.webp")))
 
 
 if __name__ == "__main__":

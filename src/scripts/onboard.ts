@@ -122,6 +122,7 @@ function ir(n: number) {
   s.classList.add("ativa");
   html.classList.toggle("na-capa", n === 0);
   html.classList.toggle("no-fim", n === slides.length - 1);
+  html.classList.toggle("fundo-laranja", slides[n].matches(".boas, .dep"));
   barra.style.transform = `scaleX(${slides.length > 1 ? n / (slides.length - 1) : 1})`;
   anuncio.textContent = `Tela ${n + 1} de ${slides.length}: ${s.getAttribute("aria-label") ?? ""}`;
   history.replaceState(null, "", `#${n + 1}`);

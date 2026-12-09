@@ -78,6 +78,7 @@ html.apresentando #palco { visibility: visible; }
 .progresso { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: rgba(255, 255, 255, .06); z-index: 2; }
 .progresso-barra { height: 100%; width: 100%; background: var(--laranja); transform-origin: left; transform: scaleX(0); transition: transform .6s var(--entrada); }
 html.na-capa .marca, html.no-fim .marca { opacity: 0; }
+html.fundo-laranja .marca { filter: brightness(0) invert(1); } /* nas telas laranja a logo fica toda branca */
 
 /* 1 · capa */
 .capa { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
@@ -94,19 +95,20 @@ html.na-capa .marca, html.no-fim .marca { opacity: 0; }
 html.tem-logo .capa-contabil, html.tem-logo .capa-mais { display: none; }
 
 /* 2 · boas-vindas */
-/* mosaico da equipe em cima, de ponta a ponta, sumindo num degradê para o fundo; texto embaixo, no centro */
-.boas-mosaico { position: absolute; left: 0; top: 0; width: 1920px; height: 360px; overflow: hidden; background: var(--fundo); }
+/* fundo laranja, como no Figma; mosaico da equipe em pé, na esquerda, sumindo num degradê longo até o laranja */
+.boas { background: var(--laranja); }
+.boas-mosaico { position: absolute; left: 0; top: 0; width: 864px; height: 1080px; }
+.boas-mosaico picture, .boas-mosaico img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 34%, rgba(0, 0, 0, .82) 48%, rgba(0, 0, 0, .5) 62%, rgba(0, 0, 0, .22) 76%, rgba(0, 0, 0, .06) 88%, transparent 97%);
+          mask-image: linear-gradient(90deg, #000 0%, #000 34%, rgba(0, 0, 0, .82) 48%, rgba(0, 0, 0, .5) 62%, rgba(0, 0, 0, .22) 76%, rgba(0, 0, 0, .06) 88%, transparent 97%); }
 .boas-mosaico:has(.mosaico) picture { display: none; } /* a foto da equipe só aparece se o mosaico ainda não estiver no servidor */
-.boas-mosaico picture, .boas-mosaico img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.boas-mosaico::after { content: ""; position: absolute; inset: 0;
-  background: linear-gradient(180deg, rgba(11, 11, 11, 0) 50%, rgba(11, 11, 11, .35) 72%, rgba(11, 11, 11, .8) 90%, var(--fundo) 100%); }
-.boas-texto { position: absolute; left: 210px; right: 210px; top: 430px; text-align: center; }
-.boas-texto .rotulo { margin-bottom: 18px; }
-.boas-texto h2 { color: var(--laranja); font-size: 64px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 30px; }
-.boas-texto p:not(.rotulo) { font-size: 34px; line-height: 1.45; color: #e9e9e9; margin-bottom: 22px; }
-.boas-texto strong { color: var(--laranja); }
-.boas .slogan { left: 0; right: 0; text-align: center; bottom: 70px; }
+.boas-texto { position: absolute; left: 860px; right: 100px; top: 230px; }
+.boas-texto .rotulo { margin-bottom: 22px; color: #fff; opacity: .85; }
+.boas-texto h2 { color: #fff; font-size: 64px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 40px; }
+.boas-texto p:not(.rotulo) { font-size: 36px; line-height: 1.45; color: #fff; margin-bottom: 30px; }
+.boas-texto strong { color: #fff; }
 .slogan { position: absolute; left: 120px; bottom: 90px; font-size: 32px; font-weight: 700; color: var(--laranja); }
+.boas .slogan { left: 860px; color: #fff; }
 
 /* 3 · escritório */
 .esc-foto { position: absolute; left: 120px; top: 170px; width: 1000px; height: 760px; border-radius: 28px; overflow: hidden; background: #151515; }
@@ -145,6 +147,16 @@ html.tem-logo .capa-contabil, html.tem-logo .capa-mais { display: none; }
 .gestora figcaption { margin-top: 22px; text-align: center; }
 .gestora figcaption span { display: block; color: var(--cinza); font-size: 22px; font-weight: 600; letter-spacing: .04em; }
 .gestora figcaption strong { display: block; margin-top: 4px; font-size: 40px; }
+
+/* departamentos no fundo laranja, como no Figma (09/12/2026) */
+.dep { background: var(--laranja); }
+.dep-chamada { color: #fff; }
+.dep-paragrafo { color: #fff; }
+.dep-lista { background: rgba(0, 0, 0, .1); border-color: rgba(255, 255, 255, .28); }
+.dep-lista h3 { background: var(--fundo); color: #fff; }
+.dep-lista li { border-top-color: rgba(255, 255, 255, .22); }
+.gestora-foto { box-shadow: 0 24px 60px rgba(0, 0, 0, .22); }
+.gestora figcaption span { color: rgba(255, 255, 255, .85); }
 
 /* 9 · encerramento (laranja, como no Figma) */
 .fim { background: var(--laranja); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
