@@ -1,6 +1,7 @@
 <?php
 /**
- * /painel — acessos do site (dados do próprio servidor, sem cookies de visitantes).
+ * /painel — Painel de Marketing do site: bloco ao vivo (api/ao-vivo.php, a cada 5 s) + acessos do período.
+ * Dados do próprio servidor, sem cookies de visitantes. Visual e gráficos em /painel-arquivos (painel.css, painel.js).
  * Senha: painel-config.php (sal + HMAC, gerado no envio). Se não existir, usa a mesma senha da apresentação.
  */
 declare(strict_types=1);
@@ -52,14 +53,17 @@ if ($cfg && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['pin']
 
 if (!logado($cfg)) {
   http_response_code(401);
+  $v = @filemtime(__DIR__ . '/painel-arquivos/painel.css') ?: 1;
   ?><!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
-<title>Painel · Contábil Empresarial</title><link rel="icon" href="/favicon.ico">
-<style>*{box-sizing:border-box;margin:0}body{min-height:100vh;display:grid;place-items:center;background:#0f0f10;color:#f4f4f5;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px}
-main{width:min(380px,100%);display:flex;flex-direction:column;gap:22px;text-align:center}img{width:190px;margin:0 auto}h1{font-size:14px;letter-spacing:.24em;text-transform:uppercase;color:#a1a1aa;font-weight:600}
-input{width:100%;font:600 28px inherit;letter-spacing:.4em;text-align:center;padding:16px;border-radius:14px;background:#18181b;border:1.5px solid #3f3f46;color:#fff;outline:none}input:focus{border-color:#e85d00}
-button{width:100%;padding:16px;border-radius:999px;border:0;background:#e85d00;color:#fff;font:700 16px inherit;cursor:pointer}.erro{color:#fca5a5;font-size:14px}</style></head>
-<body><main><img src="/logo-negative.png" alt="Contábil Empresarial"><h1>Painel de acessos</h1><?php if ($msg) echo '<p class="erro" role="alert">' . $h($msg) . '</p>'; ?>
-<form method="post" autocomplete="off"><input name="pin" type="password" inputmode="numeric" pattern="[0-9]*" aria-label="Senha" autofocus required><br><br><button>Entrar</button></form></main></body></html><?php
+<title>Painel de Marketing · Contábil Empresarial</title><link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/painel-arquivos/painel.css?v=<?= $v ?>">
+<style>body{display:grid;place-items:center;padding:20px}.entrar{width:min(400px,100%);padding:clamp(24px,5vw,36px);display:flex;flex-direction:column;gap:20px;text-align:center}
+.entrar img{width:170px;height:auto;margin:0 auto}.entrar h1{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--cinza)}
+.entrar input{width:100%;font:500 26px 'Montserrat',sans-serif;letter-spacing:.4em;text-align:center;padding:14px;border-radius:16px;background:rgba(0,0,0,.4);border:1.5px solid rgba(255,255,255,.2);color:#fff;outline:none}
+.entrar input:focus{border-color:var(--laranja)}.entrar button{width:100%;padding:15px;border-radius:999px;background:var(--laranja);color:#fff;font-weight:700;font-size:15px;box-shadow:0 10px 30px rgba(251,93,2,.35)}
+.entrar .erro{color:var(--ruim);font-size:13.5px}</style></head>
+<body><div class="fundo" aria-hidden="true"><span class="f1"></span><span class="f2"></span><span class="f3"></span></div>
+<main class="bloco entrar"><img src="/logo-negative.png" alt="Contábil Empresarial"><h1>Painel de Marketing</h1><?php if ($msg) echo '<p class="erro" role="alert">' . $h($msg) . '</p>'; ?>
+<form method="post" autocomplete="off" style="display:grid;gap:14px"><input name="pin" type="password" inputmode="numeric" pattern="[0-9]*" aria-label="Senha" autofocus required><button>Entrar</button></form></main></body></html><?php
   exit;
 }
 
@@ -136,171 +140,132 @@ $whatsPag = $lista("SELECT pagina n, COUNT(*) c FROM eventos WHERE tipo='whatsap
 $rotas = $lista("SELECT rotulo n, COUNT(*) c FROM eventos WHERE tipo='rota' AND dia BETWEEN ? AND ? GROUP BY rotulo ORDER BY c DESC", $p);
 $cookies = $lista("SELECT tipo n, COUNT(*) c FROM eventos WHERE tipo IN ('cookies-aceitos','cookies-recusados') AND dia BETWEEN ? AND ? GROUP BY tipo", $p);
 
-$fmt = fn($n) => number_format((float) $n, 0, ',', '.');
-$var = function ($a, $b) { if (!$b) return $a ? ['novo', 'sobe'] : ['—', '']; $v = round(100 * ($a - $b) / $b); return [($v > 0 ? '+' : '') . $v . '%', $v >= 0 ? 'sobe' : 'desce']; };
 $nomePagina = function (string $p) {
   $m = ['/' => 'Página inicial', '/trabalheconosco' => 'Trabalhe Conosco', '/noticias' => 'Notícias', '/privacidade' => 'Política de Privacidade'];
   if (isset($m[$p])) return $m[$p];
   if (strpos($p, '/noticia?') === 0 || $p === '/noticia') return 'Notícia aberta no site';
   return $p;
 };
-function barras(array $linhas, ?callable $nome = null): string {
-  if (!$linhas) return '<p class="vazio">Sem dados no período.</p>';
-  $max = max(array_column($linhas, 'c')) ?: 1;
-  $o = '<ul class="barras">';
-  foreach ($linhas as $l) {
-    $n = htmlspecialchars($nome ? $nome($l['n']) : (string) $l['n'], ENT_QUOTES, 'UTF-8');
-    $pct = round(100 * $l['c'] / $max, 1);
-    $o .= "<li><div class=\"rot\"><span>{$n}</span><b>" . number_format((float) $l['c'], 0, ',', '.') . "</b></div><div class=\"trilho\"><i style=\"width:{$pct}%\"></i></div></li>";
-  }
-  return $o . '</ul>';
-}
+$nc = fn(array $linhas, ?callable $nome = null) => array_map(fn($l) => ['n' => $nome ? $nome((string) $l['n']) : (string) $l['n'], 'c' => (int) $l['c']], $linhas);
+$ac = 0; $rc = 0; foreach ($cookies as $c) { if ($c['n'] === 'cookies-aceitos') $ac = (int) $c['c']; else $rc = (int) $c['c']; }
+$lt = bancoLeitoresWhats()->query('SELECT COUNT(*) t, SUM(avisos) a, SUM(confirmado IS NOT NULL) c FROM leitores_whats')->fetch(PDO::FETCH_ASSOC);
 $titulosDias = [7 => '7 dias', 30 => '30 dias', 90 => '90 dias', 365 => '12 meses'];
+$dados = [
+  'dias' => $dias, 'titulo' => $titulosDias[$dias], 'periodos' => array_map(null, array_keys($titulosDias), array_values($titulosDias)),
+  'de' => date('d/m', strtotime($ini)), 'ate' => $fim->format('d/m/Y'),
+  'k' => $k, 'kAnt' => $kAnt, 'hoje' => $hoje, 'taxa' => $taxa, 'serie' => $serie,
+  'listas' => [
+    'origens' => $nc($origens), 'paginas' => $nc($paginas, $nomePagina), 'botoes' => $nc($botoes), 'whatsPag' => $nc($whatsPag, $nomePagina),
+    'aparelhos' => $nc(array_map(fn($a) => ['n' => ucfirst((string) $a['n']), 'c' => $a['c']], $aparelhos)), 'rotas' => $nc($rotas), 'campanhas' => $nc($campanhas),
+  ],
+  'cookiesPct' => ($ac + $rc) ? (int) round(100 * $ac / ($ac + $rc)) : null,
+  'leitores' => ['t' => (int) $lt['t'], 'a' => (int) $lt['a'], 'c' => (int) $lt['c'], 'ligado' => LEITORES_LIGADO],
+];
+$v = @filemtime(__DIR__ . '/painel-arquivos/painel.js') ?: 1;
 ?><!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
-<title>Painel de acessos · Contábil Empresarial</title><link rel="icon" href="/favicon.ico">
-<style>
-:root{--fundo:#0f0f10;--cartao:#18181b;--borda:#27272a;--texto:#f4f4f5;--texto2:#a1a1aa;--texto3:#71717a;--laranja:#e85d00;--azul:#3b82f6;--verde:#4ade80;--vermelho:#f87171}
-*{box-sizing:border-box;margin:0;padding:0}body{background:var(--fundo);color:var(--texto);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.45}
-header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px max(16px,calc((100vw - 1200px)/2));border-bottom:1px solid var(--borda);position:sticky;top:0;background:rgba(15,15,16,.92);backdrop-filter:blur(10px);z-index:5}
-header img{height:38px}header nav{display:flex;gap:6px;flex-wrap:wrap}header nav a{color:var(--texto2);text-decoration:none;padding:8px 14px;border-radius:999px;border:1px solid var(--borda);font-size:14px;font-weight:600}
-header nav a.on{background:var(--laranja);border-color:var(--laranja);color:#fff}.sair{color:var(--texto3);font-size:13px}
-main{max-width:1200px;margin:0 auto;padding:24px 16px 60px;display:grid;gap:18px}
-h1{font-size:22px;font-weight:700}.sub{color:var(--texto2);font-size:14px;margin-top:4px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
-.kpi{background:var(--cartao);border:1px solid var(--borda);border-radius:16px;padding:18px}.kpi .l{color:var(--texto2);font-size:13px;font-weight:600}
-.kpi .v{font-size:34px;font-weight:700;letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums}.kpi .c{font-size:13px;color:var(--texto3);margin-top:4px}
-.sobe{color:var(--verde)}.desce{color:var(--vermelho)}
-.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px}
-.cartao{background:var(--cartao);border:1px solid var(--borda);border-radius:16px;padding:20px}.cartao h2{font-size:15px;font-weight:700}.cartao .d{color:var(--texto3);font-size:13px;margin-top:2px}
-.grafico{position:relative;margin-top:14px}.grafico svg{width:100%;height:220px;display:block;overflow:visible}
-.dica{position:absolute;pointer-events:none;background:#09090b;border:1px solid var(--borda);border-radius:10px;padding:8px 10px;font-size:13px;white-space:nowrap;transform:translate(-50%,-110%);display:none}
-.barras{list-style:none;margin-top:14px;display:grid;gap:12px}.barras .rot{display:flex;justify-content:space-between;gap:12px;font-size:14px}.barras .rot span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--texto2)}
-.barras b{font-variant-numeric:tabular-nums}.trilho{height:8px;background:#232326;border-radius:999px;margin-top:6px;overflow:hidden}.trilho i{display:block;height:100%;background:var(--laranja);border-radius:999px}
-.vazio{color:var(--texto3);margin-top:14px;font-size:14px}.links{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.links a{color:var(--texto);text-decoration:none;border:1px solid var(--borda);border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600}
-.nota{color:var(--texto3);font-size:13px}
-table.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-</style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex, nofollow">
+<title>Painel de Marketing · Contábil Empresarial</title><link rel="icon" href="/favicon.ico">
+<link rel="preload" href="/painel-arquivos/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/painel-arquivos/painel.css?v=<?= $v ?>">
 </head>
+<!--CASCA-->
 <body>
-<header>
-  <img src="/logo-negative.png" alt="Contábil Empresarial">
-  <nav aria-label="Período"><?php foreach ($titulosDias as $n => $t) echo '<a href="?dias=' . $n . '" class="' . ($n === $dias ? 'on' : '') . '">' . $t . '</a>'; ?></nav>
-  <a class="sair" href="?sair=1">Sair</a>
-</header>
-<main>
-  <div><h1>Acessos do site</h1><p class="sub">Últimos <?= $titulosDias[$dias] ?> (<?= $h(date('d/m', strtotime($ini))) ?> a <?= $h($fim->format('d/m/Y')) ?>) · comparado com os <?= $titulosDias[$dias] ?> anteriores · hoje: <?= $fmt($hoje['visitas']) ?> visitas</p></div>
+<div class="fundo" aria-hidden="true"><span class="f1"></span><span class="f2"></span><span class="f3"></span></div>
+<div class="moldura">
 
-  <section class="kpis" aria-label="Resumo">
-    <?php foreach ([['Visitas', 'visitas', 'páginas abertas'], ['Visitantes', 'visitantes', 'pessoas diferentes por dia'], ['Cliques no WhatsApp', 'whatsapp', "{$taxa}% dos visitantes"], ['Candidaturas', 'candidaturas', 'Trabalhe Conosco']] as [$l, $c, $d]) { [$vtxt, $vcls] = $var($k[$c], $kAnt[$c]); ?>
-      <div class="kpi"><div class="l"><?= $l ?></div><div class="v"><?= $fmt($k[$c]) ?></div><div class="c"><span class="<?= $vcls ?>"><?= $vtxt ?></span> · <?= $h($d) ?></div></div>
-    <?php } ?>
+  <!-- ============ BLOCO AO VIVO ============ -->
+  <section class="bloco" aria-label="Site ao vivo">
+    <div class="barra">
+      <div class="marca"><img src="/logo-negative.png" alt="Contábil Empresarial" width="100" height="26">Painel de Marketing</div>
+      <div class="kpis" aria-live="polite">
+        <div><span class="led"></span>No site agora <b id="k-agora">—</b></div>
+        <div>Visitas hoje <b id="k-visitas">—</b></div>
+        <div class="frase" id="frase">Carregando…</div>
+      </div>
+      <div class="direita"><span class="estado" id="estado"></span><a class="sair" href="?sair=1">Sair</a></div>
+    </div>
+    <div class="hero">
+      <div class="col">
+        <h1 class="titulo">Site ao vivo <small id="selo"></small></h1>
+        <h3 style="margin-top:18px">Páginas mais vistas</h3>
+        <p class="sub">Visitas de hoje em cada página</p>
+        <svg id="radar" viewBox="-30 0 320 250" role="img" aria-label="Páginas mais vistas hoje"></svg>
+      </div>
+      <div class="centro">
+        <div class="medidor">
+          <svg id="arcos" viewBox="-80 110 800 360" role="img" aria-label="Pessoas no site agora e de onde vieram as visitas de hoje"></svg>
+          <div class="miolo"><div class="num" id="agora">—</div><div class="sub">pessoas no site agora</div><div class="sub" style="color:var(--apagado);font-size:12px">últimos 5 minutos</div></div>
+        </div>
+        <ul class="origens-lista" id="origens-lista" aria-label="De onde vieram as visitas de hoje"></ul>
+      </div>
+      <div class="col">
+        <nav class="periodos" id="periodos" aria-label="Período"></nav>
+        <div class="cel total"><div><span class="num" id="p-total">—</span> <span class="sub">visitas</span></div><span class="chip neutro" id="p-var">—</span></div>
+        <h3 style="margin-top:18px" id="p-titulo">Visitas</h3>
+        <p class="sub" id="p-intervalo"></p>
+        <div class="grafico" data-serie="v" data-tipo="linha" data-cor="#fb5d02" data-compacto style="flex:1;display:flex;flex-direction:column;margin-top:8px"><svg style="flex:1;min-height:150px" role="img" aria-label="Visitas por dia no período"></svg><div class="dica"></div></div>
+      </div>
+    </div>
   </section>
 
-  <section class="cartao">
-    <h2>Visitas por dia</h2><p class="d">Passe o mouse ou o dedo sobre o gráfico para ver cada dia.</p>
-    <div class="grafico" data-serie="v" data-cor="var(--laranja)" data-tipo="linha"><svg role="img" aria-label="Visitas por dia"></svg><div class="dica"></div></div>
-  </section>
-  <section class="cartao">
-    <h2>Cliques no WhatsApp por dia</h2><p class="d">Cada clique em "Falar com especialista", "Abra sua empresa" e demais botões.</p>
-    <div class="grafico" data-serie="w" data-cor="var(--azul)" data-tipo="barra"><svg role="img" aria-label="Cliques no WhatsApp por dia"></svg><div class="dica"></div></div>
-  </section>
-
-  <div class="grade">
-    <section class="cartao"><h2>De onde vêm as visitas</h2><p class="d">Busca, redes sociais, anúncios ou acesso direto</p><?= barras($origens) ?></section>
-    <section class="cartao"><h2>Páginas mais vistas</h2><?= barras($paginas, $nomePagina) ?></section>
-    <section class="cartao"><h2>Botões de WhatsApp mais clicados</h2><?= barras($botoes) ?></section>
-    <section class="cartao"><h2>Páginas que mais geraram WhatsApp</h2><?= barras($whatsPag, $nomePagina) ?></section>
-    <section class="cartao"><h2>Aparelhos</h2><?= barras(array_map(fn($a) => ['n' => ucfirst($a['n']), 'c' => $a['c']], $aparelhos)) ?></section>
-    <section class="cartao"><h2>Rotas abertas no Waze</h2><p class="d">Cliques nas unidades da página inicial</p><?= barras($rotas) ?></section>
-    <section class="cartao"><h2>Campanhas (links com utm)</h2><p class="d">Origem / campanha dos links que vocês usam nos anúncios</p><?= barras($campanhas) ?></section>
+  <div class="baixo">
+    <div class="pilha">
+      <section class="bloco">
+        <div class="cab"><h3>Cliques no WhatsApp</h3><span class="chip neutro">meta 15/dia</span></div>
+        <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span class="num" id="wa" style="font-size:30px">—</span><span class="sub">hoje</span><span class="sub" style="margin-left:auto">ontem até agora <b style="color:#fff" id="wa-ontem">—</b></span></div>
+        <div class="grad"><i id="wa-marca" style="left:0%"></i></div>
+        <div class="escala"><span>0</span><span>8</span><span>15+</span></div>
+      </section>
+      <section class="bloco">
+        <div class="cab"><h3>Visitas por minuto</h3><span class="sub">última hora</span></div>
+        <div class="porminuto" id="porminuto"></div>
+      </section>
+    </div>
+    <section class="bloco chegando">
+      <div class="cab"><h3>Chegando agora</h3><span class="chip neutro" id="atual">—</span></div>
+      <div class="feedw">
+        <div class="resumo">
+          <div><p class="sub">Visitantes hoje</p><div class="num" style="font-size:40px;margin-top:6px" id="visitantes">—</div><p class="sub">pessoas diferentes</p></div>
+          <div class="linhas" id="aparelhos"></div>
+        </div>
+        <ul class="feed" id="feed" aria-live="polite"></ul>
+      </div>
+    </section>
+    <section class="bloco">
+      <div class="cab"><h3 id="r-titulo">Resumo</h3><span class="sub">comparado ao período anterior</span></div>
+      <div class="pares" id="r-pares"></div>
+      <div class="cel alerta" id="r-destaque"></div>
+      <ul class="pontos" id="r-itens"></ul>
+    </section>
   </div>
 
-  <?php $lt = bancoLeitoresWhats()->query('SELECT COUNT(*) t, SUM(avisos) a, SUM(confirmado IS NOT NULL) c FROM leitores_whats')->fetch(PDO::FETCH_ASSOC); ?>
-  <section class="cartao">
-    <h2>Leitores cadastrados nas notícias</h2>
-    <p class="d"><?= LEITORES_LIGADO ? 'Quem deixou o WhatsApp para seguir lendo as notícias.' : 'O cadastro ainda está desligado no site.' ?>
-      <?= (int) $lt['t'] ?> cadastro(s), <?= (int) $lt['a'] ?> aceitam os avisos importantes, <?= (int) $lt['c'] ?> já confirmaram no WhatsApp. O número não é verificado no cadastro: antes do primeiro aviso, cada um recebe uma pergunta (Sim/Não) e só quem responder Sim entra na lista. Os avisos saem do WhatsApp da empresa (lista de transmissão: só chega para quem salvou o número da empresa). Quem responder SAIR, tire da lista.</p>
-    <div class="links">
-      <a href="/painel?baixar=leitores">Baixar planilha dos leitores (WhatsApp)</a>
-      <a href="/painel?previa=aviso" target="_blank">Ver o modelo do e-mail de aviso (guardado para o futuro)</a>
-    </div>
-  </section>
-
-  <section class="cartao">
-    <h2>Google e Meta</h2>
-    <p class="d">Estes números contam todas as visitas, sem cookies. O Google Analytics e o Pixel da Meta só contam quem aceitou os cookies, por isso mostram números menores.
-    <?php $ac = 0; $rc = 0; foreach ($cookies as $c) { if ($c['n'] === 'cookies-aceitos') $ac = (int) $c['c']; else $rc = (int) $c['c']; } if ($ac + $rc) echo ' No período, ' . round(100 * $ac / ($ac + $rc)) . '% aceitaram os cookies.'; ?></p>
-    <div class="links">
-      <a href="https://analytics.google.com/" target="_blank" rel="noopener">Abrir Google Analytics ↗</a>
-      <a href="https://business.facebook.com/events_manager" target="_blank" rel="noopener">Abrir Gerenciador de Eventos da Meta ↗</a>
-      <a href="https://ads.google.com/" target="_blank" rel="noopener">Abrir Google Ads ↗</a>
-    </div>
-  </section>
+  <!-- ============ DETALHES DO PERÍODO ============ -->
+  <div class="secao">
+    <div><h2>Detalhes do período</h2><p class="sub" id="d-intervalo"></p></div>
+    <nav class="periodos" id="periodos-2" aria-label="Período"></nav>
+  </div>
+  <div class="grade">
+    <section class="bloco"><div class="cab"><h3>Visitas por dia</h3><span class="sub">passe o mouse ou o dedo</span></div><div class="grafico" data-serie="v" data-tipo="linha" data-cor="#fb5d02"><svg role="img" aria-label="Visitas por dia"></svg><div class="dica"></div></div></section>
+    <section class="bloco"><div class="cab"><h3>Cliques no WhatsApp por dia</h3><span class="sub">todos os botões</span></div><div class="grafico" data-serie="w" data-tipo="barra" data-cor="#7ee2a8"><svg role="img" aria-label="Cliques no WhatsApp por dia"></svg><div class="dica"></div></div></section>
+    <section class="bloco"><h3>De onde vêm as visitas</h3><p class="sub">Busca, redes sociais, anúncios ou acesso direto</p><div data-lista="origens"></div></section>
+    <section class="bloco"><h3>Páginas mais vistas</h3><div data-lista="paginas"></div></section>
+    <section class="bloco"><h3>Botões de WhatsApp mais clicados</h3><div data-lista="botoes"></div></section>
+    <section class="bloco"><h3>Páginas que mais geraram WhatsApp</h3><div data-lista="whatsPag"></div></section>
+    <section class="bloco"><h3>Aparelhos</h3><div data-lista="aparelhos"></div></section>
+    <section class="bloco"><h3>Rotas abertas no Waze</h3><p class="sub">Cliques nas unidades da página inicial</p><div data-lista="rotas"></div></section>
+    <section class="bloco"><h3>Campanhas (links com utm)</h3><p class="sub">Origem / campanha dos links usados nos anúncios</p><div data-lista="campanhas"></div></section>
+    <section class="bloco largo"><h3>Leitores cadastrados nas notícias</h3><p class="sub" id="leitores"></p>
+      <div class="links"><a href="/painel?baixar=leitores">Baixar planilha dos leitores (WhatsApp)</a><a href="/painel?previa=aviso" target="_blank" rel="noopener">Ver o modelo do e-mail de aviso</a></div></section>
+    <section class="bloco largo"><h3>Google e Meta</h3><p class="sub" id="google-meta"></p>
+      <div class="links"><a href="https://analytics.google.com/" target="_blank" rel="noopener">Abrir Google Analytics ↗</a><a href="https://business.facebook.com/events_manager" target="_blank" rel="noopener">Abrir Gerenciador de Eventos da Meta ↗</a><a href="https://ads.google.com/" target="_blank" rel="noopener">Abrir Google Ads ↗</a></div></section>
+  </div>
   <p class="nota">Sem IP e sem cookies: cada visitante vira um código que muda todo dia. Os dados ficam no servidor do site por 13 meses.</p>
-</main>
-<table class="sr"><caption>Visitas e cliques no WhatsApp por dia</caption><thead><tr><th>Dia</th><th>Visitas</th><th>WhatsApp</th></tr></thead><tbody>
-<?php foreach ($serie as $s) echo '<tr><td>' . $h($s['dia']) . '</td><td>' . $s['v'] . '</td><td>' . $s['w'] . '</td></tr>'; ?></tbody></table>
-<script type="application/json" id="serie"><?= json_encode($serie) ?></script>
-<script>
-(function () {
-  const serie = JSON.parse(document.getElementById("serie").textContent);
-  const ns = "http://www.w3.org/2000/svg";
-  const fmtDia = (d) => { const [a, m, dd] = d.split("-"); return dd + "/" + m; };
-  document.querySelectorAll(".grafico").forEach((g) => {
-    const chave = g.dataset.serie, cor = g.dataset.cor, tipo = g.dataset.tipo;
-    const svg = g.querySelector("svg"), dica = g.querySelector(".dica");
-    const desenhar = () => {
-      svg.innerHTML = "";
-      const W = svg.clientWidth || 600, H = 220, E = 36, B = 26, T = 10;
-      const vals = serie.map((s) => s[chave]);
-      const max = Math.max(4, ...vals);
-      const passo = Math.pow(10, Math.floor(Math.log10(max))); const topo = Math.ceil(max / passo) * passo;
-      const x = (i) => E + (serie.length === 1 ? (W - E) / 2 : (i * (W - E - 6)) / (serie.length - 1));
-      const y = (v) => T + (H - T - B) * (1 - v / topo);
-      const el = (n, a) => { const e = document.createElementNS(ns, n); for (const k in a) e.setAttribute(k, a[k]); svg.appendChild(e); return e; };
-      // grade recessiva + eixo
-      for (let i = 0; i <= 4; i++) {
-        const v = (topo * i) / 4, yy = y(v);
-        el("line", { x1: E, x2: W, y1: yy, y2: yy, stroke: "#27272a", "stroke-width": 1 });
-        const t = el("text", { x: E - 8, y: yy + 4, "text-anchor": "end", fill: "#71717a", "font-size": 11 }); t.textContent = Math.round(v).toLocaleString("pt-BR");
-      }
-      const marcas = Math.min(serie.length, W < 500 ? 5 : 8);
-      for (let j = 0; j < marcas; j++) {
-        const i = Math.round((j * (serie.length - 1)) / Math.max(1, marcas - 1));
-        const t = el("text", { x: x(i), y: H - 6, "text-anchor": "middle", fill: "#71717a", "font-size": 11 }); t.textContent = fmtDia(serie[i].dia);
-      }
-      if (tipo === "barra") {
-        const larg = Math.max(2, Math.min(18, (W - E) / serie.length - 2));
-        serie.forEach((s, i) => { if (!s[chave]) return; const yy = y(s[chave]); el("rect", { x: x(i) - larg / 2, y: yy, width: larg, height: y(0) - yy, rx: Math.min(4, larg / 2), fill: cor }); });
-      } else {
-        const pts = serie.map((s, i) => x(i) + "," + y(s[chave])).join(" ");
-        el("polygon", { points: x(0) + "," + y(0) + " " + pts + " " + x(serie.length - 1) + "," + y(0), fill: cor, opacity: 0.12 });
-        el("polyline", { points: pts, fill: "none", stroke: cor, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" });
-      }
-      const mira = el("line", { y1: T, y2: y(0), stroke: "#a1a1aa", "stroke-width": 1, "stroke-dasharray": "3 3", opacity: 0 });
-      const ponto = el("circle", { r: 5, fill: cor, stroke: "#18181b", "stroke-width": 2, opacity: 0 });
-      const alvo = el("rect", { x: E, y: 0, width: W - E, height: H, fill: "transparent" });
-      const mover = (cx) => {
-        const r = svg.getBoundingClientRect(); const px = ((cx - r.left) / r.width) * W;
-        const i = Math.max(0, Math.min(serie.length - 1, Math.round(((px - E) / (W - E - 6)) * (serie.length - 1))));
-        const s = serie[i];
-        mira.setAttribute("x1", x(i)); mira.setAttribute("x2", x(i)); mira.setAttribute("opacity", 1);
-        ponto.setAttribute("cx", x(i)); ponto.setAttribute("cy", y(s[chave])); ponto.setAttribute("opacity", 1);
-        dica.style.display = "block"; dica.style.left = (x(i) / W) * 100 + "%"; dica.style.top = (y(s[chave]) / H) * 220 + "px";
-        dica.innerHTML = "<b>" + fmtDia(s.dia) + "</b> · " + s[chave].toLocaleString("pt-BR") + (chave === "v" ? " visitas" : " cliques");
-      };
-      const sair = () => { mira.setAttribute("opacity", 0); ponto.setAttribute("opacity", 0); dica.style.display = "none"; };
-      alvo.addEventListener("pointermove", (e) => mover(e.clientX));
-      alvo.addEventListener("pointerdown", (e) => mover(e.clientX));
-      alvo.addEventListener("pointerleave", sair);
-    };
-    desenhar();
-    addEventListener("resize", desenhar);
-  });
-})();
-</script>
+</div>
+<div class="sr"><table><caption>Visitas e cliques no WhatsApp por dia</caption><thead><tr><th>Dia</th><th>Visitas</th><th>WhatsApp</th></tr></thead><tbody id="tabela-sr"></tbody></table></div>
+<script type="application/json" id="dados"><?= json_encode($dados, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?></script>
+<script src="/painel-arquivos/painel.js?v=<?= $v ?>" defer></script>
 </body>
+<!--/CASCA-->
 </html>
