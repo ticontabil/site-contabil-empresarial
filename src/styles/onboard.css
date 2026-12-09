@@ -55,10 +55,6 @@ html.apresentando #abertura { display: none; }
 .ab-arquivo input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .ab-limpar { color: var(--cinza); font-size: 14px; text-decoration: underline; }
 .ab-erro { color: #ff6b5a; font-size: 14px; font-weight: 600; }
-.ab-senha { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
-.ab-senha label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--cinza); }
-.ab-senha input { width: 220px; padding: 12px 16px; border-radius: 12px; border: 1.5px solid #3a3a3a; background: #151515; color: #fff; font: inherit; font-size: 16px; letter-spacing: .2em; }
-.ab-senha input:focus { outline: none; border-color: var(--laranja); }
 .ab-salvar { padding: 12px 22px; border-radius: 999px; background: var(--laranja); color: #fff; font-weight: 700; font-size: 15px; }
 .ab-salvar:disabled { opacity: .6; }
 .ab-aviso { color: #7ddc8f; font-size: 14px; font-weight: 600; }
@@ -90,9 +86,6 @@ html.apresentando #abertura { display: none; }
   #abertura { padding-top: 48px; } /* espaço para o gorro */
   #abertura { display: block; }
   .ab-caixa { margin: 0 auto; gap: 16px; }
-  .ab-senha { justify-content: center; }
-  .ab-senha label { flex: 1 1 100%; }
-  .ab-senha input { width: 100%; }
   .ab-previa { height: 170px; }
   .ab-previa .cliente { width: min(300px, 80%); height: 130px; }
   .ab-botao { width: 100%; }
