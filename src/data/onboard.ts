@@ -38,6 +38,8 @@ export const boasVindas = {
   rotulo: "(BOAS-VINDAS)",
   // foto do time em frente à matriz (Fotos da equipe/Foto horizontal.jpg, recortada no formato do quadro), pedida pelo Hiago em 09/12/2026
   foto: { arquivo: "equipe-fachada.jpg", descricao: "Equipe da Contábil Empresarial em frente à matriz, em Itumbiara" },
+  // mosaico com a foto de cada colaborador, montado da pasta "Fotos colaboradores" (10/12/2026)
+  mosaico: "/onboard-equipe/mosaico.webp",
   titulo: "Seja muito bem-vindo!",
   // {1984} vira negrito
   paragrafos: [

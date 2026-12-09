@@ -67,9 +67,14 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
 
       <!-- 2 · boas-vindas -->
       <section class="slide boas" aria-label="Boas-vindas">
-        <p class="rotulo topo e" style="--d:.1s">{boasVindas.rotulo}</p>
-        <div class="boas-foto e" style="--d:.2s"><Foto arquivo={boasVindas.foto.arquivo} descricao={boasVindas.foto.descricao} larguras={[640, 1280]} tamanho="(min-width: 2400px) 1280px, 640px" carregar="eager" /></div>
+        <!-- mosaico com a foto de cada colaborador (gerado por scripts/onboard-mosaico.py, sobe à mão no servidor);
+             se ainda não estiver lá, fica a foto da equipe em frente à matriz -->
+        <div class="boas-mosaico e" style="--d:.1s">
+          <Foto arquivo={boasVindas.foto.arquivo} descricao={boasVindas.foto.descricao} larguras={[1280, 1920]} tamanho="(min-width: 2400px) 3840px, 1920px" carregar="eager" />
+          <img class="mosaico" src={boasVindas.mosaico} alt="Fotos de cada pessoa da equipe da Contábil Empresarial" width="3840" height="720" decoding="async" onerror="this.remove()" />
+        </div>
         <div class="boas-texto">
+          <p class="rotulo e" style="--d:.25s">{boasVindas.rotulo}</p>
           <h2 class="e" style="--d:.35s">{boasVindas.titulo}</h2>
           {boasVindas.paragrafos.map((p, i) => <p class="e" style={`--d:${0.5 + i * 0.15}s`} set:html={negrito(p)} />)}
         </div>

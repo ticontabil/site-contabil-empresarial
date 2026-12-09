@@ -12,3 +12,7 @@ dados-site/
 
 # Fotos da confra: NÃO vão para o GitHub (o repositório é público). Sobem direto no servidor, em public_html/fotos-confra/
 public/fotos-confra/
+
+# Mosaico da equipe do /onboard (fotos dos colaboradores): NÃO vai para o GitHub. Gerado por scripts/onboard-mosaico.py,
+# sobe à mão no servidor, em public_html/onboard-equipe/
+public/onboard-equipe/
