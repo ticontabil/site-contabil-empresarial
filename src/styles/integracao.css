@@ -405,21 +405,28 @@
 
 /* o papel: medidas em pt, iguais às da arte (folha de 841.89 x 595.28 pt = A4 deitado) */
 #papel { display: none; }
-.pb-folha { position: relative; width: 841.89pt; height: 595.28pt; background: #fff; color: #1d1d1b; overflow: hidden; font-family: var(--fonte); text-align: left; }
+/* fundo bege bem claro (bege a 5% sobre o branco), pedido da Tathiana em 09/12/2026; sai na impressão mesmo com
+   "gráficos de fundo" desligado */
+.pb-folha { position: relative; width: 841.89pt; height: 595.28pt; background: #fcfaf6; -webkit-print-color-adjust: exact; print-color-adjust: exact; color: #1d1d1b; overflow: hidden; font-family: var(--fonte); text-align: left; }
 .pb-arte { position: absolute; inset: 0; width: 100%; height: 100%; fill: #1d1d1b; }
 .pb-arte [hidden] { display: none; }
-/* nome de quem chega: na parte livre de cima, centrado sobre o título */
-.pb-nome { position: absolute; left: 60pt; right: 60pt; top: 176pt; margin: 0; text-align: center; font-weight: 700; font-size: 30pt; line-height: 36pt; letter-spacing: -0.01em; }
+/* nome de quem chega: no meio do espaço entre a borda de cima do papel e o "Seja Bem Vindo!" (que começa em 253.6pt) */
+.pb-nome { position: absolute; left: 60pt; right: 60pt; top: 108.8pt; margin: 0; text-align: center; font-weight: 700; font-size: 30pt; line-height: 36pt; letter-spacing: -0.01em; }
 .pb-nome:empty { display: none; }
 .pb-miolo { position: absolute; left: 0; right: 0; top: 414pt; display: flex; flex-direction: column; align-items: center; gap: 20pt; }
-.pb-frase { margin: 0; max-width: 395pt; text-align: center; font-weight: 700; font-size: 9.31pt; line-height: 11.1pt; letter-spacing: 0; white-space: pre-line; overflow-wrap: anywhere; text-wrap: pretty; }
-.pb-miolo img { width: 135.5pt; height: auto; display: block; }
-.pb-ass { position: absolute; left: 47.5pt; top: 530pt; margin: 0; display: flex; flex-direction: column; font-size: 12.04pt; line-height: 14.1pt; font-weight: 400; }
-.pb-ass b { font-weight: 700; }
-.pb-data { position: absolute; right: 40.8pt; top: 544.2pt; margin: 0; font-size: 12.04pt; line-height: 14.1pt; font-weight: 400; }
+.pb-frase { margin: 0; max-width: 520pt; text-align: center; font-weight: 700; font-size: 14pt; line-height: 18pt; letter-spacing: 0; white-space: pre-line; overflow-wrap: anywhere; text-wrap: balance; }
+.pb-frase.longa { max-width: 470pt; font-size: 11pt; line-height: 14pt; } /* mensagem própria comprida: não encosta na assinatura */
+/* canto inferior esquerdo: "Com carinho, da equipe" e a logo embaixo */
+.pb-ass { position: absolute; left: 47.5pt; bottom: 36pt; display: flex; flex-direction: column; align-items: flex-start; gap: 8pt; }
+.pb-ass p { margin: 0; font-size: 12.04pt; line-height: 14.1pt; font-weight: 400; }
+.pb-ass img { width: 120pt; height: auto; display: block; }
+.pb-data { position: absolute; right: 40.8pt; bottom: 36pt; margin: 0; font-size: 12.04pt; line-height: 14.1pt; font-weight: 400; }
 
+/* sem margem: o papel ocupa a folha toda e o navegador não tem onde pôr data, título e endereço da página */
+@page papel { size: A4 landscape; margin: 0; }
 @media print {
-  html.imprimindo-papel, html.imprimindo-papel body { background: #fff !important; }
+  html.imprimindo-papel, html.imprimindo-papel body { background: #fcfaf6 !important; margin: 0 !important; }
+  html.imprimindo-papel #papel { page: papel; }
   html.imprimindo-papel body > *:not(#papel) { display: none !important; }
   html.imprimindo-papel #papel { display: block; }
   html.imprimindo-papel .pb-folha { break-after: avoid; }

@@ -38,7 +38,9 @@ function preencher() {
   const propria = texto?.value || "";
   folha.querySelector("[data-papel-nome]")!.textContent = limparNome(campoNome?.value || "");
   folha.querySelectorAll<SVGPathElement>("[data-papel-titulo]").forEach((p) => p.toggleAttribute("hidden", p.dataset.papelTitulo !== t));
-  folha.querySelector("[data-papel-frase]")!.textContent = mensagemPapel(escolha, propria, t);
+  const frase = folha.querySelector<HTMLElement>("[data-papel-frase]")!;
+  frase.textContent = mensagemPapel(escolha, propria, t);
+  frase.classList.toggle("longa", frase.textContent.length > 190);
   folha.querySelector("[data-papel-data]")!.textContent = dataPapel(new Date());
   // as frases da lista também mudam de gênero (a 4ª)
   form.querySelectorAll<HTMLInputElement>("input[name=frase]").forEach((r) => {
@@ -73,14 +75,20 @@ function abrir() {
   escalarPrevia(); // a largura só existe com a janela aberta
 }
 
+let tituloAntes = "";
 function imprimir() {
   preencher();
   html.classList.add("imprimindo-papel");
+  tituloAntes = document.title;
+  document.title = " ";
   const logo = folha?.querySelector("img");
   Promise.all([document.fonts.ready, logo && !logo.complete ? logo.decode().catch(() => {}) : null]).then(() => print());
 }
 // some o modo "só o papel" depois de imprimir (afterprint não dispara em todo navegador)
-const sairImpressao = () => html.classList.remove("imprimindo-papel");
+const sairImpressao = () => {
+  html.classList.remove("imprimindo-papel");
+  if (tituloAntes) { document.title = tituloAntes; tituloAntes = ""; }
+};
 addEventListener("afterprint", sairImpressao);
 matchMedia("print").addEventListener?.("change", (e) => { if (!e.matches) sairImpressao(); });
 addEventListener("focus", sairImpressao);
