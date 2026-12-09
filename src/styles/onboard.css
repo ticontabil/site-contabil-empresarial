@@ -23,7 +23,7 @@ strong { font-weight: 700; }
 .foto-ph { display: grid; place-items: center; width: 100%; height: 100%; background: #1a1a1a; color: #777; font-size: 20px; text-align: center; padding: 20px; }
 
 /* ---------- logo do cliente (abertura, capa e encerramento) ---------- */
-.cliente { display: grid; place-items: center; border-radius: 28px; padding: 28px 40px; background: #fff; }
+.cliente { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; border-radius: 28px; padding: 28px 40px; background: #fff; } /* a logo nunca passa do cartão, seja larga ou alta */
 .cliente[data-fundo="escuro"] { background: #141414; border: 2px solid #2a2a2a; }
 .cliente[data-fundo="nenhum"] { background: none; padding: 0; }
 .cliente img { width: 100%; height: 100%; object-fit: contain; }
@@ -48,6 +48,13 @@ html.apresentando #abertura { display: none; }
 .ab-arquivo input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .ab-limpar { color: var(--cinza); font-size: 14px; text-decoration: underline; }
 .ab-erro { color: #ff6b5a; font-size: 14px; font-weight: 600; }
+.ab-senha { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.ab-senha label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--cinza); }
+.ab-senha input { width: 220px; padding: 12px 16px; border-radius: 12px; border: 1.5px solid #3a3a3a; background: #151515; color: #fff; font: inherit; font-size: 16px; letter-spacing: .2em; }
+.ab-senha input:focus { outline: none; border-color: var(--laranja); }
+.ab-salvar { padding: 12px 22px; border-radius: 999px; background: var(--laranja); color: #fff; font-weight: 700; font-size: 15px; }
+.ab-salvar:disabled { opacity: .6; }
+.ab-aviso { color: #7ddc8f; font-size: 14px; font-weight: 600; }
 .ab-fundo { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; font-size: 14px; color: var(--cinza); }
 .ab-fundo label { position: relative; }
 .ab-fundo input { position: absolute; opacity: 0; }

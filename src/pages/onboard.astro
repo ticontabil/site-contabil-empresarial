@@ -1,6 +1,6 @@
 ---
 // /onboard — reunião de boas-vindas com cada cliente novo, na TV 4K (16:9) da sala de reunião.
-// Mesma apresentação sempre; só a logo do cliente muda (escolhida na abertura, guardada só no navegador).
+// Mesma apresentação sempre; só a logo do cliente muda (escolhida na abertura e guardada no servidor, para todos os computadores).
 // O PC da sala é fraco: palco fixo de 1920×1080 ampliado com `zoom` (texto nítido em 4K) e animações
 // só de opacidade/deslocamento, sem desfoque, vídeo ou 3D. Textos em src/data/onboard.ts.
 import "@fontsource-variable/montserrat";
@@ -37,6 +37,12 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
           </label>
           <button type="button" class="ab-limpar" data-ab-limpar hidden>Tirar logo</button>
         </div>
+        <!-- trocar a logo de todos os computadores pede a senha das apresentações (só aparece se o servidor responder) -->
+        <div class="ab-senha" data-ab-senha-linha hidden>
+          <label><span>Senha das apresentações</span><input type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="•••••" data-ab-senha /></label>
+          <button type="button" class="ab-salvar" data-ab-salvar hidden>Salvar para todos</button>
+        </div>
+        <p class="ab-aviso" data-ab-aviso role="status" hidden></p>
         <p class="ab-erro" data-ab-erro role="alert" hidden></p>
         <div class="ab-fundo" role="radiogroup" aria-label="Fundo atrás da logo">
           <span>Fundo da logo:</span>

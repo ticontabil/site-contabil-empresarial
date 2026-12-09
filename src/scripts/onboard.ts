@@ -15,12 +15,19 @@ const form = document.querySelector<HTMLFormElement>("[data-ab-form]")!;
 const arquivo = form.querySelector<HTMLInputElement>("[data-ab-arquivo]")!;
 const limpar = form.querySelector<HTMLButtonElement>("[data-ab-limpar]")!;
 const erro = form.querySelector<HTMLElement>("[data-ab-erro]")!;
+const senhaLinha = form.querySelector<HTMLElement>("[data-ab-senha-linha]")!;
+const senha = form.querySelector<HTMLInputElement>("[data-ab-senha]")!;
+const salvarBtn = form.querySelector<HTMLButtonElement>("[data-ab-salvar]")!;
+const aviso = form.querySelector<HTMLElement>("[data-ab-aviso]")!;
+const SERVIDOR = "/onboard-logo.php"; // guarda a logo para todos os computadores (public/onboard-logo.php)
+let noServidor = false;                // o servidor respondeu? (no computador de desenvolvimento não há PHP)
+let pendente: { arquivo: File; fundo: Fundo } | null = null; // logo escolhida que ainda não foi salva para todos
 
 // ---------- logo ----------
 function ler(): Logo | null {
   try {
     const l = JSON.parse(localStorage.getItem(CHAVE) || "null");
-    if (l && typeof l.src === "string" && (l.src.startsWith("data:image/") || l.src.startsWith("/onboard-clientes/"))) return { src: l.src, fundo: ["claro", "escuro", "nenhum"].includes(l.fundo) ? l.fundo : "claro" };
+    if (l && typeof l.src === "string" && (l.src.startsWith("data:image/") || l.src.startsWith("/onboard-clientes/") || l.src.startsWith("/onboard-logo/"))) return { src: l.src, fundo: ["claro", "escuro", "nenhum"].includes(l.fundo) ? l.fundo : "claro" };
   } catch {}
   return null;
 }
@@ -50,40 +57,107 @@ function salvar(l: Logo | null) {
   aplicar(l);
 }
 
+function mostrar(el: HTMLElement, texto: string) { el.textContent = texto; el.hidden = !texto; }
+
+// envia ao servidor (com a senha das apresentações); devolve a logo como ficou lá, "vazio" se foi tirada, ou null se deu erro
+async function enviar(dados: FormData): Promise<Logo | "vazio" | null> {
+  dados.append("pin", senha.value);
+  salvarBtn.disabled = true;
+  mostrar(aviso, "Salvando…");
+  try {
+    const r = await fetch(SERVIDOR, { method: "POST", body: dados, cache: "no-store" });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { mostrar(aviso, ""); mostrar(erro, j.erro || "Não deu para salvar no servidor."); return null; }
+    mostrar(erro, "");
+    return j.vazio ? "vazio" : { src: j.src, fundo: j.fundo };
+  } catch {
+    mostrar(aviso, ""); mostrar(erro, "Sem conexão com o servidor. A logo ficou só neste computador.");
+    return null;
+  } finally { salvarBtn.disabled = false; }
+}
+
+async function salvarParaTodos() {
+  if (!pendente) return;
+  if (!senha.value) { mostrar(erro, "Digite a senha das apresentações para a logo valer em todos os computadores."); senha.focus(); return; }
+  const d = new FormData();
+  d.append("acao", "salvar"); d.append("arquivo", pendente.arquivo); d.append("fundo", pendente.fundo);
+  const l = await enviar(d);
+  if (l && l !== "vazio") { pendente = null; salvarBtn.hidden = true; salvar(l); mostrar(aviso, "Logo salva para todos os computadores."); }
+}
+
 arquivo.addEventListener("change", () => {
   const f = arquivo.files?.[0];
   arquivo.value = "";
   if (!f) return;
-  erro.hidden = true;
+  mostrar(erro, ""); mostrar(aviso, "");
   // o tipo vem da extensão quando o Windows não informa (acontece com .svg em alguns computadores)
   const ext = (f.name.split(".").pop() || "").toLowerCase();
   const tipos: Record<string, string> = { png: "image/png", svg: "image/svg+xml", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp" };
   const tipo = /^image\/(png|svg\+xml|jpeg|webp)$/.test(f.type) ? f.type : tipos[ext];
-  if (!tipo) { erro.textContent = "Use uma imagem PNG, SVG, JPG ou WEBP."; erro.hidden = false; return; }
-  if (f.size > MAX_BYTES) { erro.textContent = "Arquivo grande demais (máximo 2,5 MB). Exporte a logo menor."; erro.hidden = false; return; }
+  if (!tipo) { mostrar(erro, "Use uma imagem PNG, SVG, JPG ou WEBP."); return; }
+  if (f.size > MAX_BYTES) { mostrar(erro, "Arquivo grande demais (máximo 2,5 MB). Exporte a logo menor."); return; }
   const leitor = new FileReader();
   // dataURL montado com o tipo certo (um .svg lido como "application/octet-stream" não apareceria)
-  leitor.onload = () => salvar({ src: String(leitor.result).replace(/^data:[^;,]*/, `data:${tipo}`), fundo: (ler()?.fundo ?? fundoMarcado()) });
+  leitor.onload = () => {
+    const fundo = ler()?.fundo ?? fundoMarcado();
+    salvar({ src: String(leitor.result).replace(/^data:[^;,]*/, `data:${tipo}`), fundo });
+    if (!noServidor) return;
+    pendente = { arquivo: new File([f], f.name, { type: tipo }), fundo };
+    salvarBtn.hidden = false;
+    if (senha.value) salvarParaTodos();
+    else { mostrar(aviso, "Por enquanto a logo está só neste computador. Digite a senha e clique em Salvar para todos."); senha.focus(); }
+  };
   leitor.readAsDataURL(f);
 });
-limpar.addEventListener("click", () => salvar(null));
+salvarBtn.addEventListener("click", salvarParaTodos);
+senha.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); ev.stopPropagation(); salvarParaTodos(); } });
+
+limpar.addEventListener("click", async () => {
+  if (noServidor && !pendente) {
+    if (!senha.value) { mostrar(erro, "Digite a senha das apresentações para tirar a logo de todos os computadores."); senha.focus(); return; }
+    const d = new FormData(); d.append("acao", "tirar");
+    if ((await enviar(d)) !== "vazio") return;
+    mostrar(aviso, "Logo tirada de todos os computadores.");
+  }
+  pendente = null; salvarBtn.hidden = true;
+  salvar(null);
+});
 const fundoMarcado = () => (form.querySelector<HTMLInputElement>("input[name=fundo]:checked")?.value ?? "claro") as Fundo;
-form.addEventListener("change", (ev) => {
+form.addEventListener("change", async (ev) => {
   if ((ev.target as HTMLInputElement).name !== "fundo") return;
   const l = ler();
-  if (l) salvar({ ...l, fundo: fundoMarcado() });
-  else document.querySelectorAll<HTMLElement>("[data-cliente]").forEach((c) => (c.dataset.fundo = fundoMarcado()));
+  if (!l) { document.querySelectorAll<HTMLElement>("[data-cliente]").forEach((c) => (c.dataset.fundo = fundoMarcado())); return; }
+  salvar({ ...l, fundo: fundoMarcado() });
+  if (pendente) { pendente.fundo = fundoMarcado(); return; } // vai junto quando salvar a logo
+  if (noServidor && l.src.startsWith("/onboard-logo/")) {
+    if (!senha.value) { mostrar(aviso, "O fundo mudou só neste computador. Digite a senha e escolha o fundo de novo para valer para todos."); return; }
+    const d = new FormData(); d.append("acao", "fundo"); d.append("fundo", fundoMarcado());
+    const r = await enviar(d);
+    if (r && r !== "vazio") { salvar(r); mostrar(aviso, "Fundo salvo para todos os computadores."); }
+  }
 });
 aplicar(ler());
 
-// /onboard?cliente=barcelos-advocacia → já entra com a logo guardada no site (lista em src/data/onboard.ts)
+// /onboard?cliente=barcelos-advocacia → já entra com a logo guardada no site (lista em src/data/onboard.ts), só nessa abertura
+const chaveCliente = new URLSearchParams(location.search).get("cliente");
 {
-  const chave = new URLSearchParams(location.search).get("cliente");
   let lista: Record<string, { arquivo: string; fundo: Fundo }> = {};
   try { lista = JSON.parse(palco.dataset.clientes || "{}"); } catch {}
-  const c = chave ? lista[chave] : undefined;
+  const c = chaveCliente ? lista[chaveCliente] : undefined;
   if (c) salvar({ src: c.arquivo, fundo: c.fundo });
 }
+
+// a logo salva no servidor vale para todos os computadores (e fica guardada aqui também, para abrir sem internet)
+fetch(SERVIDOR, { cache: "no-store" })
+  .then((r) => (r.ok && (r.headers.get("content-type") || "").includes("json") ? r.json() : Promise.reject()))
+  .then((j) => {
+    noServidor = true;
+    senhaLinha.hidden = false;
+    if (chaveCliente || pendente) return; // o link de um cliente (ou uma logo recém-escolhida) manda nesta abertura
+    if (j.vazio) salvar(null);
+    else if (typeof j.src === "string" && j.src.startsWith("/onboard-logo/")) salvar({ src: j.src, fundo: j.fundo });
+  })
+  .catch(() => {}); // sem servidor (ou sem internet): fica a logo guardada neste computador
 
 // ---------- palco: 1920×1080 ampliado para caber na tela ----------
 const temZoom = CSS.supports("zoom", "2");
