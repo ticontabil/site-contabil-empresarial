@@ -37,13 +37,40 @@ function aplicar(l: Logo | null) {
   document.querySelectorAll<HTMLElement>("[data-cliente]").forEach((c) => {
     c.dataset.fundo = l?.fundo ?? "claro";
     const img = c.querySelector<HTMLImageElement>("[data-cliente-img]")!;
+    c.classList.remove("com-fundo");
     if (l) { img.src = l.src; img.hidden = false; } else { img.removeAttribute("src"); img.hidden = true; }
     const vazio = c.querySelector<HTMLElement>("[data-cliente-vazio]");
     if (vazio) vazio.hidden = !!l;
   });
   limpar.hidden = !l;
+  if (l) temFundoProprio(l.src).then((sim) => {
+    document.querySelectorAll<HTMLElement>("[data-cliente]").forEach((c) => {
+      if (c.querySelector("[data-cliente-img]")?.getAttribute("src") === l.src) c.classList.toggle("com-fundo", sim); // ainda é a mesma logo
+    });
+  });
   const r = form.querySelector<HTMLInputElement>(`input[name=fundo][value=${l?.fundo ?? "claro"}]`);
   if (r) r.checked = true;
+}
+
+// a logo já vem com fundo (JPG, ou PNG sem transparência nos cantos)? Então ela vira um retângulo ou quadrado
+// de cantos arredondados, sem o cartão claro/escuro em volta.
+function temFundoProprio(src: string): Promise<boolean> {
+  return new Promise((ok) => {
+    const im = new Image();
+    im.onload = () => {
+      try {
+        const w = 48, h = 48, cv = document.createElement("canvas");
+        cv.width = w; cv.height = h;
+        const g = cv.getContext("2d")!;
+        g.drawImage(im, 0, 0, w, h);
+        const d = g.getImageData(0, 0, w, h).data;
+        const a = (x: number, y: number) => d[(y * w + x) * 4 + 3];
+        ok([a(0, 0), a(w - 1, 0), a(0, h - 1), a(w - 1, h - 1)].every((v) => v > 240));
+      } catch { ok(false); }
+    };
+    im.onerror = () => ok(false);
+    im.src = src;
+  });
 }
 
 function salvar(l: Logo | null) {
@@ -92,9 +119,9 @@ arquivo.addEventListener("change", () => {
   mostrar(erro, ""); mostrar(aviso, "");
   // o tipo vem da extensão quando o Windows não informa (acontece com .svg em alguns computadores)
   const ext = (f.name.split(".").pop() || "").toLowerCase();
-  const tipos: Record<string, string> = { png: "image/png", svg: "image/svg+xml", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp" };
-  const tipo = /^image\/(png|svg\+xml|jpeg|webp)$/.test(f.type) ? f.type : tipos[ext];
-  if (!tipo) { mostrar(erro, "Use uma imagem PNG, SVG, JPG ou WEBP."); return; }
+  const tipos: Record<string, string> = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp" };
+  const tipo = /^image\/(png|jpeg|webp)$/.test(f.type) ? f.type : tipos[ext];
+  if (!tipo) { mostrar(erro, ext === "svg" ? "SVG não é aceito. Use a logo em PNG, JPG ou WEBP." : "Use uma imagem PNG, JPG ou WEBP."); return; }
   if (f.size > MAX_BYTES) { mostrar(erro, "Arquivo grande demais (máximo 2,5 MB). Exporte a logo menor."); return; }
   const leitor = new FileReader();
   // dataURL montado com o tipo certo (um .svg lido como "application/octet-stream" não apareceria)

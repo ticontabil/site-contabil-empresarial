@@ -3,8 +3,8 @@
  * Logo do cliente do /onboard, guardada no servidor: quem sobe uma logo troca para todos os computadores,
  * e ela fica até alguém subir outra (ou tirar).
  *
- *   GET  /onboard-logo.php                      → {"src": "/onboard-logo/logo-…svg", "fundo": "escuro", "versao": 123} ou {"vazio": true}
- *   POST /onboard-logo.php  pin, acao=salvar, arquivo (PNG/SVG/JPG/WEBP até 2,5 MB), fundo
+ *   GET  /onboard-logo.php                      → {"src": "/onboard-logo/logo-…png", "fundo": "escuro", "versao": 123} ou {"vazio": true}
+ *   POST /onboard-logo.php  pin, acao=salvar, arquivo (PNG/JPG/WEBP até 2,5 MB; SVG não), fundo
  *   POST /onboard-logo.php  pin, acao=fundo, fundo
  *   POST /onboard-logo.php  pin, acao=tirar
  *
@@ -62,7 +62,7 @@ if (!hash_equals($hash, hash_hmac('sha256', preg_replace('/\D/', '', (string) ($
 
 // ---------- pasta ----------
 if (!is_dir(PASTA) && !@mkdir(PASTA, 0755, true)) responder(500, ['erro' => 'Não deu para criar a pasta da logo no servidor.']);
-// a pasta só entrega imagens, sem listar nada e sem rodar script (inclusive dentro de SVG aberto direto)
+// a pasta só entrega imagens, sem listar nada e sem rodar script
 @file_put_contents(PASTA . '/.htaccess', "Options -Indexes\n<FilesMatch \"\\.(php|phtml|phar|json)$\">\n  Require all denied\n</FilesMatch>\n<IfModule mod_headers.c>\n  Header always set Content-Security-Policy \"default-src 'none'; style-src 'unsafe-inline'; img-src data:\"\n  Header always set X-Content-Type-Options nosniff\n  Header always set X-Robots-Tag \"noindex, nofollow, noarchive\"\n</IfModule>\n", LOCK_EX);
 
 $acao = (string) ($_POST['acao'] ?? '');
@@ -102,11 +102,7 @@ $bytes = (string) file_get_contents($up['tmp_name']);
 if (strncmp($bytes, "\x89PNG\r\n\x1a\n", 8) === 0) $ext = 'png';
 elseif (strncmp($bytes, "\xFF\xD8\xFF", 3) === 0) $ext = 'jpg';
 elseif (substr($bytes, 0, 4) === 'RIFF' && substr($bytes, 8, 4) === 'WEBP') $ext = 'webp';
-elseif (preg_match('/<svg[\s>]/i', substr($bytes, 0, 4096))) {
-  // SVG com script, evento, link externo ou entidade não entra
-  if (preg_match('/<script|<foreignObject|<iframe|<embed|<object|<!ENTITY|\bon[a-z]+\s*=|javascript:|(?:xlink:)?href\s*=\s*["\']?\s*(?:https?:|\/\/)/i', $bytes)) responder(415, ['erro' => 'Esse SVG tem código ou links. Exporte a logo de novo como SVG simples ou PNG.']);
-  $ext = 'svg';
-} else responder(415, ['erro' => 'Use uma imagem PNG, SVG, JPG ou WEBP.']);
+else responder(415, ['erro' => 'Use uma imagem PNG, JPG ou WEBP (SVG não).']);
 
 $versao = time();
 $nome = 'logo-' . $versao . '-' . bin2hex(random_bytes(4)) . '.' . $ext;
