@@ -82,8 +82,8 @@ html.na-capa .marca, html.no-fim .marca { opacity: 0; }
 /* 1 · capa */
 .capa { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .luz { position: absolute; inset: 0; background: radial-gradient(1100px 760px at 50% 50%, rgba(251, 93, 2, .22), rgba(143, 53, 1, .06) 55%, transparent 75%); }
-.capa-titulo { position: relative; font-size: 104px; font-weight: 700; letter-spacing: -.03em; line-height: 1; margin-top: 36px; }
-.capa-logos { position: relative; display: flex; align-items: center; gap: 56px; margin-top: 80px; }
+.capa-titulo { position: relative; font-size: 104px; font-weight: 700; letter-spacing: -.03em; line-height: 1; margin-top: 18px; }
+.capa-logos { position: relative; display: flex; align-items: center; gap: 56px; margin-top: 28px; } /* perto do título, como no Figma */
 .capa-contabil { width: 720px; height: auto; }
 .capa-mais { font-size: 64px; font-weight: 300; color: var(--laranja); }
 .cliente.grande { width: 420px; height: 210px; }
