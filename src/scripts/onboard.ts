@@ -21,6 +21,8 @@ const salvarBtn = form.querySelector<HTMLButtonElement>("[data-ab-salvar]")!;
 const aviso = form.querySelector<HTMLElement>("[data-ab-aviso]")!;
 const SERVIDOR = "/onboard-logo.php"; // guarda a logo para todos os computadores (public/onboard-logo.php)
 let noServidor = false;                // o servidor respondeu? (no computador de desenvolvimento não há PHP)
+let logado = false;                    // já entrou nas apresentações neste aparelho? então não pede a senha
+const semSenha = () => !logado && !senha.value;
 let pendente: { arquivo: File; fundo: Fundo } | null = null; // logo escolhida que ainda não foi salva para todos
 
 // ---------- logo ----------
@@ -88,7 +90,7 @@ function mostrar(el: HTMLElement, texto: string) { el.textContent = texto; el.hi
 
 // envia ao servidor (com a senha das apresentações); devolve a logo como ficou lá, "vazio" se foi tirada, ou null se deu erro
 async function enviar(dados: FormData): Promise<Logo | "vazio" | null> {
-  dados.append("pin", senha.value);
+  if (!logado) dados.append("pin", senha.value);
   salvarBtn.disabled = true;
   mostrar(aviso, "Salvando…");
   try {
@@ -96,6 +98,7 @@ async function enviar(dados: FormData): Promise<Logo | "vazio" | null> {
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { mostrar(aviso, ""); mostrar(erro, j.erro || "Não deu para salvar no servidor."); return null; }
     mostrar(erro, "");
+    if (!logado) entrou(); // senha certa: o servidor deixou este aparelho logado
     return j.vazio ? "vazio" : { src: j.src, fundo: j.fundo };
   } catch {
     mostrar(aviso, ""); mostrar(erro, "Sem conexão com o servidor. A logo ficou só neste computador.");
@@ -103,9 +106,16 @@ async function enviar(dados: FormData): Promise<Logo | "vazio" | null> {
   } finally { salvarBtn.disabled = false; }
 }
 
+// logado: some o campo da senha, fica só o botão de salvar
+function entrou() {
+  logado = true;
+  senha.value = "";
+  senha.closest("label")!.hidden = true;
+}
+
 async function salvarParaTodos() {
   if (!pendente) return;
-  if (!senha.value) { mostrar(erro, "Digite a senha das apresentações para a logo valer em todos os computadores."); senha.focus(); return; }
+  if (semSenha()) { mostrar(erro, "Digite a senha das apresentações para a logo valer em todos os computadores."); senha.focus(); return; }
   const d = new FormData();
   d.append("acao", "salvar"); d.append("arquivo", pendente.arquivo); d.append("fundo", pendente.fundo);
   const l = await enviar(d);
@@ -131,7 +141,7 @@ arquivo.addEventListener("change", () => {
     if (!noServidor) return;
     pendente = { arquivo: new File([f], f.name, { type: tipo }), fundo };
     salvarBtn.hidden = false;
-    if (senha.value) salvarParaTodos();
+    if (!semSenha()) salvarParaTodos();
     else { mostrar(aviso, "Por enquanto a logo está só neste computador. Digite a senha e clique em Salvar para todos."); senha.focus(); }
   };
   leitor.readAsDataURL(f);
@@ -141,7 +151,7 @@ senha.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.prevent
 
 limpar.addEventListener("click", async () => {
   if (noServidor && !pendente) {
-    if (!senha.value) { mostrar(erro, "Digite a senha das apresentações para tirar a logo de todos os computadores."); senha.focus(); return; }
+    if (semSenha()) { mostrar(erro, "Digite a senha das apresentações para tirar a logo de todos os computadores."); senha.focus(); return; }
     const d = new FormData(); d.append("acao", "tirar");
     if ((await enviar(d)) !== "vazio") return;
     mostrar(aviso, "Logo tirada de todos os computadores.");
@@ -157,7 +167,7 @@ form.addEventListener("change", async (ev) => {
   salvar({ ...l, fundo: fundoMarcado() });
   if (pendente) { pendente.fundo = fundoMarcado(); return; } // vai junto quando salvar a logo
   if (noServidor && l.src.startsWith("/onboard-logo/")) {
-    if (!senha.value) { mostrar(aviso, "O fundo mudou só neste computador. Digite a senha e escolha o fundo de novo para valer para todos."); return; }
+    if (semSenha()) { mostrar(aviso, "O fundo mudou só neste computador. Digite a senha e escolha o fundo de novo para valer para todos."); return; }
     const d = new FormData(); d.append("acao", "fundo"); d.append("fundo", fundoMarcado());
     const r = await enviar(d);
     if (r && r !== "vazio") { salvar(r); mostrar(aviso, "Fundo salvo para todos os computadores."); }
@@ -180,6 +190,7 @@ fetch(SERVIDOR, { cache: "no-store" })
   .then((j) => {
     noServidor = true;
     senhaLinha.hidden = false;
+    if (j.logado === true) entrou();
     if (chaveCliente || pendente) return; // o link de um cliente (ou uma logo recém-escolhida) manda nesta abertura
     if (j.vazio) salvar(null);
     else if (typeof j.src === "string" && j.src.startsWith("/onboard-logo/")) salvar({ src: j.src, fundo: j.fundo });
@@ -265,11 +276,22 @@ addEventListener("keydown", (ev) => {
   }
 });
 
-// clique: metade direita avança, metade esquerda volta (útil com mouse sem fio)
-palco.addEventListener("click", (ev) => {
-  const r = palco.getBoundingClientRect();
-  ir(ev.clientX > r.left + r.width / 2 ? atual + 1 : atual - 1);
+// clique ou toque: metade direita da tela avança, metade esquerda volta (mouse sem fio, celular, tablet);
+// vale também nas faixas pretas em volta do palco, que no celular são grandes
+addEventListener("click", (ev) => {
+  if (!html.classList.contains("apresentando") || (ev.target as HTMLElement).closest("#girar, #abertura")) return;
+  if (Date.now() - deslizou < 400) return; // o toque de um deslizar não conta como clique
+  ir(ev.clientX > innerWidth / 2 ? atual + 1 : atual - 1);
 });
+// deslizar o dedo: para a esquerda avança, para a direita volta
+let x0 = 0, y0 = 0, deslizou = 0;
+addEventListener("touchstart", (ev) => { x0 = ev.touches[0].clientX; y0 = ev.touches[0].clientY; }, { passive: true });
+addEventListener("touchend", (ev) => {
+  if (!html.classList.contains("apresentando")) return;
+  const dx = ev.changedTouches[0].clientX - x0, dy = ev.changedTouches[0].clientY - y0;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { deslizou = Date.now(); ir(dx < 0 ? atual + 1 : atual - 1); }
+}, { passive: true });
+document.querySelector("[data-girar-ok]")?.addEventListener("click", () => html.classList.add("girar-ok"));
 
 // recarregou no meio (F5)? volta para a mesma tela
 const daUrl = parseInt(location.hash.slice(1), 10);

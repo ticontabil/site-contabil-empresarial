@@ -10,6 +10,8 @@
  *
  * Ver a apresentação não pede senha; TROCAR a logo pede a mesma senha das apresentações (secret APRESENTACAO_PIN,
  * conferida pelo apresentacao-portao-config.php), para um estranho com o link não trocar a logo do cliente.
+ * Quem já entrou nas apresentações neste aparelho (cookie ce_apresentacao, o mesmo do apresentacao-portao.php)
+ * não precisa digitar de novo; e quem digita a senha certa aqui fica logado por 30 dias, como no portão.
  * Os arquivos ficam em public_html/onboard-logo/ (o envio pelo GitHub não mexe nessa pasta).
  */
 declare(strict_types=1);
@@ -43,21 +45,46 @@ function publico(?array $e): array {
   return ['src' => '/onboard-logo/' . basename($e['arquivo']), 'fundo' => in_array($e['fundo'] ?? '', FUNDOS, true) ? $e['fundo'] : 'claro', 'versao' => (int) ($e['versao'] ?? 0)];
 }
 
-if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') responder(200, publico(estado()));
-
-// ---------- senha ----------
+// ---------- login das apresentações (mesma conta do apresentacao-portao.php) ----------
 $config = is_file(__DIR__ . '/apresentacao-portao-config.php') ? include __DIR__ . '/apresentacao-portao-config.php' : null;
 $sal = is_array($config) ? (string) ($config['sal'] ?? '') : '';
 $hash = is_array($config) ? (string) ($config['hash'] ?? '') : '';
-if (strlen($sal) < 16 || !preg_match('/^[a-f0-9]{64}$/', $hash)) responder(503, ['erro' => 'A senha das apresentações não está configurada no servidor.']);
+$configurado = strlen($sal) >= 16 && (bool) preg_match('/^[a-f0-9]{64}$/', $hash);
+
+/** Mesma chave do portão (apresentacao-portao.php → chave()); sem o arquivo dela, ninguém está logado ainda. */
+function chavePortao(string $hash): ?string {
+  $arq = __DIR__ . '/.portao-chave.php';
+  if (is_file($arq)) { $k = include $arq; if (is_string($k) && strlen($k) >= 32) return $k; }
+  return null;
+}
+function logado(string $hash, bool $configurado): bool {
+  if (!$configurado || !($k = chavePortao($hash))) return false;
+  if (!preg_match('/^(\d{10})\.([a-f0-9]{64})$/', (string) ($_COOKIE['ce_apresentacao'] ?? ''), $m)) return false;
+  return (int) $m[1] > time() && hash_equals(hash_hmac('sha256', $m[1], $k . $hash), $m[2]);
+}
+function logar(string $hash): void {
+  if (!($k = chavePortao($hash))) return;
+  $expira = time() + 2592000; // 30 dias, como no portão
+  $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+  setcookie('ce_apresentacao', $expira . '.' . hash_hmac('sha256', (string) $expira, $k . $hash), ['expires' => $expira, 'path' => '/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Lax']);
+}
+$jaLogado = logado($hash, $configurado);
+
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') responder(200, publico(estado()) + ['logado' => $jaLogado]);
+
+// ---------- senha (só para quem ainda não entrou) ----------
+if (!$configurado) responder(503, ['erro' => 'A senha das apresentações não está configurada no servidor.']);
 
 $arqTentativas = sys_get_temp_dir() . '/ce-onboard-logo-' . hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? '0') . $sal) . '.json';
 $recentes = array_values(array_filter((array) (@json_decode((string) @file_get_contents($arqTentativas), true) ?: []), fn($t) => is_int($t) && $t > time() - JANELA));
-if (count($recentes) >= TENTATIVAS) responder(429, ['erro' => 'Muitas tentativas com a senha errada. Espere 15 minutos.']);
-if (!hash_equals($hash, hash_hmac('sha256', preg_replace('/\D/', '', (string) ($_POST['pin'] ?? '')), $sal))) {
-  $recentes[] = time();
-  @file_put_contents($arqTentativas, json_encode($recentes), LOCK_EX);
-  responder(403, ['erro' => 'Senha errada.']);
+if (!$jaLogado) {
+  if (count($recentes) >= TENTATIVAS) responder(429, ['erro' => 'Muitas tentativas com a senha errada. Espere 15 minutos.']);
+  if (!hash_equals($hash, hash_hmac('sha256', preg_replace('/\D/', '', (string) ($_POST['pin'] ?? '')), $sal))) {
+    $recentes[] = time();
+    @file_put_contents($arqTentativas, json_encode($recentes), LOCK_EX);
+    responder(403, ['erro' => 'Senha errada.']);
+  }
+  logar($hash); // senha certa: este aparelho fica logado, e da próxima vez não pede de novo
 }
 
 // ---------- pasta ----------

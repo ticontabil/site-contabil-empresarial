@@ -15,9 +15,11 @@ import { numeroClientes } from "./apresentacao.ts";
 export const abertura = {
   rotulo: "(REUNIÃO DE BOAS-VINDAS)",
   titulo: "Logo do cliente",
-  ajuda: "Escolha o arquivo da logo (PNG, JPG ou WEBP). Ela vale para todos os computadores até alguém trocar.",
+  ajuda: "Escolha o arquivo da logo: PNG, JPG ou WEBP, de no máximo 2,5 MB. Ela vale para todos os computadores até alguém trocar.",
   botao: "Iniciar apresentação",
   dica: "Setas, espaço ou passador de slides para avançar · F para tela cheia",
+  dicaToque: "Toque na direita da tela (ou deslize) para avançar, na esquerda para voltar",
+  girar: "Gire o aparelho para ver a apresentação na tela toda",
 };
 
 /**

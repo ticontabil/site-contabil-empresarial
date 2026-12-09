@@ -54,7 +54,7 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
           <div class="cliente" data-cliente><img alt="" data-cliente-img hidden /><span class="cliente-vazio" data-cliente-vazio>sem logo</span></div>
         </div>
         <button type="submit" class="ab-botao">{abertura.botao}</button>
-        <p class="ab-dica">{abertura.dica}</p>
+        <p class="ab-dica"><span class="so-teclado">{abertura.dica}</span><span class="so-toque">{abertura.dicaToque}</span></p>
       </form>
     </div>
 
@@ -141,6 +141,12 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
       <div class="progresso" aria-hidden="true"><div class="progresso-barra"></div></div>
     </main>
     <p id="anuncio" class="sr-only" aria-live="polite"></p>
+    <!-- celular/tablet em pé durante a apresentação: a tela é 16:9, então pede para girar (dá para seguir assim mesmo) -->
+    <div id="girar" role="dialog" aria-label="Gire o aparelho">
+      <svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true"><rect x="20" y="8" width="24" height="42" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M14 46a20 20 0 0 0 20 12" fill="none" stroke="#fb5d02" stroke-width="3" stroke-linecap="round"/><path d="M30 54l5 4-5 4" fill="none" stroke="#fb5d02" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <p>{abertura.girar}</p>
+      <button type="button" data-girar-ok>Ver assim mesmo</button>
+    </div>
 
     <script>
       import "../scripts/onboard.ts";

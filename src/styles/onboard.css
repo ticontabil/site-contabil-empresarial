@@ -72,6 +72,39 @@ html.apresentando #abertura { display: none; }
 .ab-botao { margin-top: 6px; padding: 18px 40px; border-radius: 999px; background: var(--laranja); color: #fff; font-size: 17px; font-weight: 700; }
 .ab-botao:hover { background: #ff6d17; }
 .ab-dica { color: #777; font-size: 13px; }
+.so-toque { display: none; }
+
+/* ---------- celular e tablet ---------- */
+@media (pointer: coarse) {
+  .so-teclado { display: none; }
+  .so-toque { display: inline; }
+  .ab-limpar { padding: 12px 6px; }
+  .ab-fundo label span { padding: 11px 18px; }
+  .ab-salvar { padding: 14px 24px; }
+}
+/* celular: a logo da Contábil sai do canto e fica em cima do conteúdo, sem cobrir o rótulo */
+@media (max-width: 600px) {
+  #abertura { place-items: start center; padding: 24px 18px 32px; }
+  .ab-marca { position: static; width: 132px; margin: 0 auto 22px; }
+  #abertura { display: block; }
+  .ab-caixa { margin: 0 auto; gap: 16px; }
+  .ab-senha { justify-content: center; }
+  .ab-senha label { flex: 1 1 100%; }
+  .ab-senha input { width: 100%; }
+  .ab-previa { height: 170px; }
+  .ab-previa .cliente { width: min(300px, 80%); height: 130px; }
+  .ab-botao { width: 100%; }
+}
+/* tablet ou celular em pé apresentando: aviso para girar */
+#girar { display: none; }
+@media (orientation: portrait) and (pointer: coarse) {
+  html.apresentando:not(.girar-ok) #girar {
+    position: fixed; inset: 0; z-index: 30; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 32px; text-align: center;
+    background: rgba(0, 0, 0, .92); color: #fff; font-size: 18px; font-weight: 600; line-height: 1.4;
+  }
+  #girar p { max-width: 300px; }
+  #girar button { margin-top: 6px; padding: 12px 22px; border-radius: 999px; border: 1.5px solid #3a3a3a; color: #ddd; font-size: 15px; font-weight: 600; }
+}
 
 /* ---------- palco ---------- */
 #palco { position: fixed; left: 50%; top: 50%; width: 1920px; height: 1080px; overflow: hidden; background: var(--fundo); visibility: hidden; }
