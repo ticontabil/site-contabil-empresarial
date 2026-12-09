@@ -7,10 +7,11 @@ import { papel } from "../../data/integracao.ts";
 ---
 <div id="papel" aria-hidden="true">
   <div class="pb-folha">
-    <!-- moldura dourada: 4 cantos (ornamento sobe à mão em public_html/integracao-moldura/; sem ele, ficam só as linhas) -->
+    <!-- moldura dourada: 4 cantos + divisor no meio de cada lado (canto.svg, divisor-v.svg, divisor-h.svg sobem à mão em public_html/integracao-moldura/; sem eles, ficam só as linhas) -->
     <div class="pb-moldura" aria-hidden="true">
       {["ce", "cd", "be", "bd"].map((c) => <img class={`pb-canto ${c}`} src="/integracao-moldura/canto.svg" alt="" onerror="this.remove()" />)}
-      <i class="pb-linha cima"></i><i class="pb-linha baixo"></i><i class="pb-linha esq"></i><i class="pb-linha dir"></i>
+      {[["esq", "v"], ["dir", "v"], ["cima", "h"], ["baixo", "h"]].map(([l, o]) => <img class={`pb-div ${l}`} src={`/integracao-moldura/divisor-${o}.svg`} alt="" onerror="this.remove()" />)}
+      {["c1", "c2", "b1", "b2", "e1", "e2", "d1", "d2"].map((l) => <i class={`pb-linha ${l}`}></i>)}
     </div>
     <svg class="pb-arte" viewBox="0 0 841.89 595.28" aria-hidden="true">
       <path data-papel-titulo="o" d={tracoVindo} />

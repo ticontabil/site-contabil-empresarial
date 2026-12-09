@@ -410,19 +410,33 @@
 .pb-folha { position: relative; width: 841.89pt; height: 595.28pt; background: #f3ebdb; -webkit-print-color-adjust: exact; print-color-adjust: exact; color: #1d1d1b; overflow: hidden; font-family: var(--fonte); text-align: left; }
 /* moldura dourada: canto de 407 x 398 (desenho) em 112pt; as linhas retas continuam as do próprio canto
    (no desenho, a de cima fica em y 26.75–31.5 e a do lado em x 23.5–28.25) */
-.pb-moldura { --s: 112pt; --k: calc(var(--s) / 407); --m: 16pt; position: absolute; inset: 0; pointer-events: none; }
+/* moldura: canto ornamentado nos 4 cantos + divisor com o arabesco no meio de cada lado + linhas douradas ligando.
+   Medidas em unidades do desenho (k = s/323): linha externa do canto a 2,1 da borda, 3,7 de espessura;
+   divisor com 998 de comprimento, 42 de largura e a linha a ~21 do lado. */
+.pb-moldura { --s: 96pt; --k: calc(var(--s) / 323); --m: 16pt; --d: calc(998 * var(--k)); --e: calc(3.7 * var(--k)); position: absolute; inset: 0; pointer-events: none; }
 .pb-canto { position: absolute; width: var(--s); height: auto; }
 .pb-canto.ce { left: var(--m); top: var(--m); }
 .pb-canto.cd { right: var(--m); top: var(--m); transform: scaleX(-1); }
 .pb-canto.be { left: var(--m); bottom: var(--m); transform: scaleY(-1); }
 .pb-canto.bd { right: var(--m); bottom: var(--m); transform: scale(-1, -1); }
-.pb-linha { position: absolute; background: linear-gradient(90deg, #b08a3a, #d9b45a 30%, #7e5f22 55%, #c79e45 80%, #b08a3a); }
-.pb-linha.cima, .pb-linha.baixo { left: calc(var(--m) + var(--s) - 2pt); right: calc(var(--m) + var(--s) - 2pt); height: calc(4.75 * var(--k)); }
-.pb-linha.cima { top: calc(var(--m) + 26.75 * var(--k)); }
-.pb-linha.baixo { bottom: calc(var(--m) + 26.75 * var(--k)); }
-.pb-linha.esq, .pb-linha.dir { top: calc(var(--m) + 398 * var(--k) - 2pt); bottom: calc(var(--m) + 398 * var(--k) - 2pt); width: calc(4.75 * var(--k)); background: linear-gradient(180deg, #b08a3a, #d9b45a 30%, #7e5f22 55%, #c79e45 80%, #b08a3a); }
-.pb-linha.esq { left: calc(var(--m) + 23.5 * var(--k)); }
-.pb-linha.dir { right: calc(var(--m) + 23.5 * var(--k)); }
+.pb-div { position: absolute; }
+.pb-div.esq, .pb-div.dir { height: var(--d); width: auto; top: calc(50% - var(--d) / 2); }
+.pb-div.esq { left: calc(var(--m) - 19.4 * var(--k)); }
+.pb-div.dir { right: calc(var(--m) - 19.4 * var(--k)); transform: scaleX(-1); }
+.pb-div.cima, .pb-div.baixo { width: var(--d); height: auto; left: calc(50% - var(--d) / 2); }
+.pb-div.cima { top: calc(var(--m) - 18.4 * var(--k)); transform: scaleY(-1); }
+.pb-div.baixo { bottom: calc(var(--m) - 18.4 * var(--k)); }
+.pb-linha { position: absolute; background: #b08a3a; }
+.pb-linha.c1, .pb-linha.c2, .pb-linha.b1, .pb-linha.b2 { height: var(--e); width: calc(50% - var(--d) / 2 - var(--m) - var(--s)); }
+.pb-linha.c1, .pb-linha.c2 { top: calc(var(--m) + 2.1 * var(--k) - var(--e) / 2); }
+.pb-linha.b1, .pb-linha.b2 { bottom: calc(var(--m) + 2.1 * var(--k) - var(--e) / 2); }
+.pb-linha.c1, .pb-linha.b1 { left: calc(var(--m) + var(--s)); }
+.pb-linha.c2, .pb-linha.b2 { right: calc(var(--m) + var(--s)); }
+.pb-linha.e1, .pb-linha.e2, .pb-linha.d1, .pb-linha.d2 { width: var(--e); height: calc(50% - var(--d) / 2 - var(--m) - var(--s)); }
+.pb-linha.e1, .pb-linha.e2 { left: calc(var(--m) + 2.1 * var(--k) - var(--e) / 2); }
+.pb-linha.d1, .pb-linha.d2 { right: calc(var(--m) + 2.1 * var(--k) - var(--e) / 2); }
+.pb-linha.e1, .pb-linha.d1 { top: calc(var(--m) + var(--s)); }
+.pb-linha.e2, .pb-linha.d2 { bottom: calc(var(--m) + var(--s)); }
 .pb-arte { position: absolute; inset: 0; width: 100%; height: 100%; fill: #1d1d1b; }
 .pb-arte [hidden] { display: none; }
 /* nome de quem chega: no meio do espaço entre a borda de cima do papel e o "Seja Bem Vindo!" (que começa em 253.6pt) */
