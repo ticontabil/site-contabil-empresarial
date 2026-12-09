@@ -35,6 +35,7 @@ RewriteRule (^|/)\.(?!well-known) - [F,L]
 RewriteRule ^apresentacao-portao\.php$ - [L]
 RewriteRule ^\.portao-chave\.php$ - [F,L]
 RewriteRule ^apresentacao-portao-config\.php$ - [F,L]
+RewriteRule ^onboard-portao-config\.php$ - [F,L]
 # endereços antigos das apresentações (03/12/2026): a comercial virou /comercial e a do RH /integracao
 RewriteRule ^apresentacao(?:\.html)?/?$ /comercial [R=301,L,QSA]
 RewriteRule ^apresentacao/(configurar|apresentador)(?:\.html)?/?$ /comercial/$1 [R=301,L,QSA]

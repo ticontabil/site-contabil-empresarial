@@ -13,10 +13,14 @@
  */
 declare(strict_types=1);
 
-$config = is_file(__DIR__ . '/apresentacao-portao-config.php') ? include __DIR__ . '/apresentacao-portao-config.php' : null;
+// /onboard (boas-vindas aos clientes, 09/12/2026) tem SENHA PRÓPRIA: secret ONBOARD_PIN → onboard-portao-config.php
+// e cookie próprio. A senha das outras apresentações não abre o /onboard, e a do /onboard não abre as outras.
+$ehOnboard = strpos(ltrim(str_replace('\\', '/', (string) ($_GET['arquivo'] ?? '')), '/'), 'onboard') === 0;
+$arqConfig = __DIR__ . ($ehOnboard ? '/onboard-portao-config.php' : '/apresentacao-portao-config.php');
+$config = is_file($arqConfig) ? include $arqConfig : null;
 define('PIN_SAL', is_array($config) ? (string) ($config['sal'] ?? '') : '');
 define('PIN_HASH', is_array($config) ? (string) ($config['hash'] ?? '') : '');
-const COOKIE = 'ce_apresentacao';
+define('COOKIE', $ehOnboard ? 'ce_onboard' : 'ce_apresentacao');
 const VALIDADE = 2592000;      // 30 dias
 const TENTATIVAS = 5;          // erros permitidos...
 const JANELA = 900;            // ...a cada 15 minutos, por endereço IP
