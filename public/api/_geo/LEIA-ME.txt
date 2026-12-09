@@ -1,0 +1,3 @@
+Base de localização do Brasil para o contador do site (só cidade e estado; o IP não é guardado).
+Fonte: IP Geolocation by DB-IP (https://db-ip.com), licença CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Arquivo de origem: dbip-city-lite-2026-12.csv.gz. Gerado por tools/geo-brasil.mjs em 2026-12-09.

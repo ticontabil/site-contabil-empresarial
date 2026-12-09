@@ -140,6 +140,23 @@ $whatsPag = $lista("SELECT pagina n, COUNT(*) c FROM eventos WHERE tipo='whatsap
 $rotas = $lista("SELECT rotulo n, COUNT(*) c FROM eventos WHERE tipo='rota' AND dia BETWEEN ? AND ? GROUP BY rotulo ORDER BY c DESC", $p);
 $cookies = $lista("SELECT tipo n, COUNT(*) c FROM eventos WHERE tipo IN ('cookies-aceitos','cookies-recusados') AND dia BETWEEN ? AND ? GROUP BY tipo", $p);
 
+// de onde acessam: cidade e estado aproximados (gravados desde 12/2026, ver geoCidade em api/_comum.php)
+$geoUF = array_column($lista("SELECT uf n, COUNT(*) c FROM eventos WHERE tipo='visita' AND uf <> '' AND dia BETWEEN ? AND ? GROUP BY uf", $p), 'c', 'n');
+$geoCid = $lista("SELECT cidade n, uf, COUNT(*) c FROM eventos WHERE tipo='visita' AND cidade <> '' AND dia BETWEEN ? AND ? GROUP BY cidade, uf ORDER BY c DESC LIMIT 60", $p);
+$semLocal = (int) $um("SELECT COUNT(*) FROM eventos WHERE tipo='visita' AND uf = '' AND dia BETWEEN ? AND ? AND dia >= COALESCE((SELECT MIN(dia) FROM eventos WHERE uf <> ''), '9999')", $p);
+$coord = [];
+if ($geoCid) {
+  $base = json_decode((string) @file_get_contents(__DIR__ . '/api/_geo/cidades.json'), true) ?: [];
+  $quero = array_flip(array_map(fn($r) => $r['n'] . '|' . $r['uf'], $geoCid));
+  foreach ($base as $c) { $ch = $c[0] . '|' . $c[1]; if (isset($quero[$ch])) $coord[$ch] = [$c[2], $c[3]]; }
+}
+$mapa = [
+  'uf' => array_map('intval', $geoUF),
+  'cidades' => array_map(fn($r) => [(string) $r['n'], (string) $r['uf'], (int) $r['c'], $coord[$r['n'] . '|' . $r['uf']][0] ?? null, $coord[$r['n'] . '|' . $r['uf']][1] ?? null], $geoCid),
+  'semLocal' => $semLocal,
+  'desde' => ($x = $um("SELECT MIN(dia) FROM eventos WHERE uf <> ''")) ? date('d/m/Y', strtotime((string) $x)) : null,
+];
+
 $nomePagina = function (string $p) {
   $m = ['/' => 'Página inicial', '/trabalheconosco' => 'Trabalhe Conosco', '/noticias' => 'Notícias', '/privacidade' => 'Política de Privacidade'];
   if (isset($m[$p])) return $m[$p];
@@ -158,6 +175,7 @@ $dados = [
     'origens' => $nc($origens), 'paginas' => $nc($paginas, $nomePagina), 'botoes' => $nc($botoes), 'whatsPag' => $nc($whatsPag, $nomePagina),
     'aparelhos' => $nc(array_map(fn($a) => ['n' => ucfirst((string) $a['n']), 'c' => $a['c']], $aparelhos)), 'rotas' => $nc($rotas), 'campanhas' => $nc($campanhas),
   ],
+  'mapa' => $mapa,
   'cookiesPct' => ($ac + $rc) ? (int) round(100 * $ac / ($ac + $rc)) : null,
   'leitores' => ['t' => (int) $lt['t'], 'a' => (int) $lt['a'], 'c' => (int) $lt['c'], 'ligado' => LEITORES_LIGADO],
 ];
@@ -246,6 +264,24 @@ $v = @filemtime(__DIR__ . '/painel-arquivos/painel.js') ?: 1;
     <div><h2>Detalhes do período</h2><p class="sub" id="d-intervalo"></p></div>
     <nav class="periodos" id="periodos-2" aria-label="Período"></nav>
   </div>
+  <section class="bloco mapa-bloco" aria-labelledby="m-titulo">
+    <div class="mapa-area" id="mapa">
+      <svg id="mapa-svg" role="img" aria-label="Mapa do Brasil com as visitas do período por estado e cidade"></svg>
+      <div class="mapa-hud" aria-hidden="true">
+        <span class="hud ce">REDE / CONTÁBIL<br>VISITAS · <b id="m-hud-total">—</b><br>PERÍODO · <span id="m-hud-per">—</span></span>
+        <span class="hud cd" id="m-hud-uf">—</span>
+        <span class="hud md" id="m-hud-coord">—</span>
+        <span class="hud bd">OCEANO<br>ATLÂNTICO</span>
+      </div>
+    </div>
+    <div class="mapa-lado">
+      <div class="cab"><h3 id="m-titulo">De onde acessam</h3><span class="chip neutro" id="m-chip">—</span></div>
+      <p class="sub" id="m-sub">Cidade e estado aproximados de cada visita, pelo provedor de internet.</p>
+      <h4>Cidades</h4><div id="m-cidades"></div>
+      <h4>Estados</h4><div id="m-estados"></div>
+      <p class="sub mapa-nota" id="m-nota"></p>
+    </div>
+  </section>
   <div class="grade">
     <section class="bloco"><div class="cab"><h3>Visitas por dia</h3><span class="sub">passe o mouse ou o dedo</span></div><div class="grafico" data-serie="v" data-tipo="linha" data-cor="#fb5d02"><svg role="img" aria-label="Visitas por dia"></svg><div class="dica"></div></div></section>
     <section class="bloco"><div class="cab"><h3>Cliques no WhatsApp por dia</h3><span class="sub">todos os botões</span></div><div class="grafico" data-serie="w" data-tipo="barra" data-cor="#7ee2a8"><svg role="img" aria-label="Cliques no WhatsApp por dia"></svg><div class="dica"></div></div></section>
@@ -261,7 +297,7 @@ $v = @filemtime(__DIR__ . '/painel-arquivos/painel.js') ?: 1;
     <section class="bloco largo"><h3>Google e Meta</h3><p class="sub" id="google-meta"></p>
       <div class="links"><a href="https://analytics.google.com/" target="_blank" rel="noopener">Abrir Google Analytics ↗</a><a href="https://business.facebook.com/events_manager" target="_blank" rel="noopener">Abrir Gerenciador de Eventos da Meta ↗</a><a href="https://ads.google.com/" target="_blank" rel="noopener">Abrir Google Ads ↗</a></div></section>
   </div>
-  <p class="nota">Sem IP e sem cookies: cada visitante vira um código que muda todo dia. Os dados ficam no servidor do site por 13 meses.</p>
+  <p class="nota">Sem IP e sem cookies: cada visitante vira um código que muda todo dia, e da localização fica só a cidade e o estado aproximados. Os dados ficam no servidor do site por 13 meses. Localização: IP Geolocation by <a href="https://db-ip.com" target="_blank" rel="noopener">DB-IP</a> (CC BY 4.0). Mapa: malhas do IBGE.</p>
 </div>
 <div class="sr"><table><caption>Visitas e cliques no WhatsApp por dia</caption><thead><tr><th>Dia</th><th>Visitas</th><th>WhatsApp</th></tr></thead><tbody id="tabela-sr"></tbody></table></div>
 <script type="application/json" id="dados"><?= json_encode($dados, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?></script>

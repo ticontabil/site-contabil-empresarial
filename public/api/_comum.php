@@ -45,7 +45,37 @@ if (!defined('SITE_COMUM')) {
       visitante TEXT NOT NULL        -- código diário anônimo (não identifica a pessoa)
     )');
     $db->exec('CREATE INDEX IF NOT EXISTS idx_eventos_dia ON eventos(dia, tipo)');
+    // cidade e estado aproximados da visita (desde 12/2026; o IP continua sem ser guardado)
+    $cols = array_column($db->query('PRAGMA table_info(eventos)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+    if (!in_array('cidade', $cols, true)) { $db->exec("ALTER TABLE eventos ADD COLUMN cidade TEXT NOT NULL DEFAULT ''"); $db->exec("ALTER TABLE eventos ADD COLUMN uf TEXT NOT NULL DEFAULT ''"); }
     return $db;
+  }
+
+  /**
+   * Cidade e estado aproximados de um IP brasileiro, pela base em api/_geo (DB-IP Lite, CC BY 4.0; ver tools/geo-brasil.mjs).
+   * Devolve ['cidade' => ..., 'uf' => ...] ou null (IP de fora do Brasil, local ou desconhecido).
+   */
+  function geoCidade(string $ip): ?array {
+    $b = @inet_pton($ip);
+    if ($b === false) return null;
+    if (strlen($b) === 16 && substr($b, 0, 12) === str_repeat("\0", 10) . "\xff\xff") $b = substr($b, 12); // ::ffff:a.b.c.d
+    [$arq, $tam, $chave] = strlen($b) === 4 ? ['br4.bin', 10, $b] : ['br6.bin', 18, substr($b, 0, 8)];
+    $L = strlen($chave);
+    $f = @fopen(__DIR__ . '/_geo/' . $arq, 'rb');
+    if (!$f) return null;
+    $n = intdiv((int) fstat($f)['size'], $tam); $lo = 0; $hi = $n - 1; $achou = -1;
+    while ($lo <= $hi) { // último registro com início <= chave
+      $m = ($lo + $hi) >> 1; fseek($f, $m * $tam); $ini = (string) fread($f, $L);
+      if (strcmp($ini, $chave) <= 0) { $achou = $m; $lo = $m + 1; } else $hi = $m - 1;
+    }
+    $reg = '';
+    if ($achou >= 0) { fseek($f, $achou * $tam); $reg = (string) fread($f, $tam); }
+    fclose($f);
+    if (strlen($reg) !== $tam || strcmp(substr($reg, $L, $L), $chave) < 0) return null; // caiu num buraco: não é do Brasil
+    $i = unpack('n', substr($reg, 2 * $L, 2))[1];
+    $cid = json_decode((string) @file_get_contents(__DIR__ . '/_geo/cidades.json'), true);
+    if (!is_array($cid) || !isset($cid[$i])) return null;
+    return ['cidade' => (string) $cid[$i][0], 'uf' => (string) $cid[$i][1]];
   }
 
   /** Sal secreto do servidor (criado na 1ª vez, guardado fora do alcance do navegador). */

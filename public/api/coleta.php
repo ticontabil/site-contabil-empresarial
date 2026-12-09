@@ -3,6 +3,7 @@
  * Recebe os eventos do site (visita, clique no WhatsApp, candidatura) para o painel /painel.
  * Sem cookies e sem guardar IP: o "visitante" é um código que muda todo dia
  * (HMAC de IP + navegador + dia com um sal secreto do servidor), só para contar pessoas diferentes.
+ * Nas visitas, o IP também serve para achar a cidade e o estado aproximados (geoCidade); só esses dois são gravados.
  */
 declare(strict_types=1);
 require __DIR__ . '/_comum.php';
@@ -54,10 +55,12 @@ try {
   $q->execute([$dia, $visitante]);
   if ((int) $q->fetchColumn() >= 120) { responderJson(['ok' => true, 'ignorado' => 'limite']); exit; }
 
-  $ins = $db->prepare('INSERT INTO eventos (ts, dia, tipo, pagina, origem, utm_source, utm_medium, utm_campaign, anuncio, aparelho, rotulo, visitante)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?)');
+  // cidade e estado aproximados (só nas visitas); o IP é usado aqui e descartado
+  $geo = $tipo === 'visita' ? geoCidade($ip) : null;
+  $ins = $db->prepare('INSERT INTO eventos (ts, dia, tipo, pagina, origem, utm_source, utm_medium, utm_campaign, anuncio, aparelho, rotulo, visitante, cidade, uf)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
   $ins->execute([time(), $dia, $tipo, $pagina, $origem, $limpa($d['us'] ?? '', 60), $limpa($d['um'] ?? '', 60), $limpa($d['uc'] ?? '', 80),
-    $anuncio, $aparelho, $limpa($d['l'] ?? '', 80), $visitante]);
+    $anuncio, $aparelho, $limpa($d['l'] ?? '', 80), $visitante, $geo['cidade'] ?? '', $geo['uf'] ?? '']);
 
   // guarda só 13 meses (limpeza de vez em quando)
   if (random_int(1, 200) === 1) $db->exec("DELETE FROM eventos WHERE ts < " . (time() - 400 * 86400));

@@ -40,7 +40,7 @@ try {
 
   // eventos novos (na primeira chamada, os 20 últimos)
   $desde = max(0, (int) ($_GET['desde'] ?? 0));
-  $cols = 'id, ts, tipo, pagina, origem, anuncio, aparelho, rotulo';
+  $cols = 'id, ts, tipo, pagina, origem, anuncio, aparelho, rotulo, cidade, uf';
   $eventos = $desde > 0
     ? $lista("SELECT $cols FROM eventos WHERE id > ? AND tipo IN ('visita','whatsapp','candidatura') ORDER BY id LIMIT 200", [$desde])
     : array_reverse($lista("SELECT $cols FROM eventos WHERE tipo IN ('visita','whatsapp','candidatura') ORDER BY id DESC LIMIT 20"));

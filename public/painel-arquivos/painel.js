@@ -132,6 +132,82 @@
   new ResizeObserver(() => { if (S.ultimo) medidor(S.ultimo); }).observe($('.centro'));
   $('#tabela-sr').innerHTML = D.serie.map((s) => `<tr><td>${esc(s.dia)}</td><td>${s.v}</td><td>${s.w}</td></tr>`).join('');
 
+  // ================= MAPA: de onde acessam (período) =================
+  const UFN = { AC: 'Acre', AL: 'Alagoas', AP: 'Amapá', AM: 'Amazonas', BA: 'Bahia', CE: 'Ceará', DF: 'Distrito Federal', ES: 'Espírito Santo', GO: 'Goiás',
+    MA: 'Maranhão', MT: 'Mato Grosso', MS: 'Mato Grosso do Sul', MG: 'Minas Gerais', PA: 'Pará', PB: 'Paraíba', PR: 'Paraná', PE: 'Pernambuco', PI: 'Piauí',
+    RJ: 'Rio de Janeiro', RN: 'Rio Grande do Norte', RS: 'Rio Grande do Sul', RO: 'Rondônia', RR: 'Roraima', SC: 'Santa Catarina', SP: 'São Paulo', SE: 'Sergipe', TO: 'Tocantins' };
+  const dms = (v, pos, neg) => { const a = Math.abs(v), d = Math.floor(a), m = Math.floor((a - d) * 60), s = ((a - d) * 60 - m) * 60; return `${d}°${String(m).padStart(2, '0')}'${s.toFixed(1).padStart(4, '0')}"${v < 0 ? neg : pos}`; };
+  async function mapa() {
+    const M = D.mapa || { uf: {}, cidades: [] };
+    const lista = M.cidades || [];
+    const ufs = Object.entries(M.uf || {}).sort((a, b) => b[1] - a[1]);
+    const total = ufs.reduce((t, [, c]) => t + c, 0);
+    const cids = lista.filter((c) => c[3] != null);
+    $('#m-cidades').innerHTML = barras(lista.slice(0, 8).map((c) => ({ n: `${c[0]} · ${c[1]}`, c: c[2] })));
+    $('#m-estados').innerHTML = barras(ufs.slice(0, 6).map(([u, c]) => ({ n: UFN[u] || u, c })));
+    $('#m-chip').textContent = total ? `${nf(lista.length)} cidade${lista.length === 1 ? '' : 's'}` : 'sem dados ainda';
+    $('#m-nota').textContent = M.desde
+      ? `Contando desde ${M.desde}.${M.semLocal ? ` ${nf(M.semLocal)} visita(s) sem localização (fora do Brasil ou provedor desconhecido).` : ''} No celular (4G), a cidade costuma aparecer como a capital ou a sede da operadora.`
+      : 'A localização das visitas passa a ser registrada a partir de agora; o mapa vai se preenchendo com as próximas visitas.';
+    $('#m-hud-total').textContent = nf(total);
+    $('#m-hud-per').textContent = D.titulo;
+    const top = ufs[0];
+    $('#m-hud-uf').innerHTML = top ? `SETOR ${esc(top[0])}<br>${Math.round(100 * top[1] / total)}% DAS VISITAS<br>${esc((UFN[top[0]] || '').toUpperCase())}` : 'AGUARDANDO<br>DADOS';
+    const c0 = cids[0];
+    $('#m-hud-coord').innerHTML = c0 ? `${dms(c0[3], 'N', 'S')}<br>${dms(c0[4], 'E', 'W')}` : `15°47'38.0"S<br>47°52'58.0"W`;
+
+    let G; try { G = await (await fetch('/painel-arquivos/mapa-brasil.json?v=1')).json(); } catch { return; }
+    const svg = $('#mapa-svg'), [LON0, LAT0, K, KX] = G.proj;
+    const xy = (lat, lon) => [(lon - LON0) * KX * K, (LAT0 - lat) * K];
+    const VX = -70, VY = -40, VW = G.w + 140, VH = G.h + 80;
+    svg.setAttribute('viewBox', `${VX} ${VY} ${VW} ${VH}`);
+    const maxU = top ? top[1] : 1, maxC = cids.length ? Math.max(...cids.map((c) => c[2])) : 1;
+    let h = `<defs><radialGradient id="m-brilho"><stop offset="0" stop-color="#ffb489" stop-opacity=".9"/><stop offset=".35" stop-color="#fb5d02" stop-opacity=".45"/><stop offset="1" stop-color="#fb5d02" stop-opacity="0"/></radialGradient>
+      <filter id="m-luz" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+    // grade de setores, com cruzes em alguns quadros
+    const passo = G.w / 6;
+    h += '<g class="m-grade">';
+    for (let i = 0; i <= 7; i++) { const x = VX + 20 + i * passo; h += `<line x1="${x.toFixed(1)}" y1="${VY}" x2="${x.toFixed(1)}" y2="${VY + VH}"${i % 3 === 1 ? ' class="forte"' : ''}/>`; }
+    for (let j = 0; j <= 7; j++) { const y = VY + 30 + j * passo; h += `<line x1="${VX}" y1="${y.toFixed(1)}" x2="${VX + VW}" y2="${y.toFixed(1)}"${j % 3 === 2 ? ' class="forte"' : ''}/>`; }
+    h += '</g><g class="m-cruz">';
+    [[1, 2], [4, 1], [5, 4], [2, 5], [6, 6], [0, 4]].forEach(([i, j]) => { const x = VX + 20 + i * passo + passo / 2, y = VY + 30 + j * passo + passo / 2; h += `<path d="M${x - 7},${y}h14M${x},${y - 7}v14"/>`; });
+    h += '</g>';
+    // estados: cor pela quantidade de visitas
+    h += '<g class="m-ufs">' + Object.entries(G.uf).map(([u, d]) => {
+      const n = (M.uf || {})[u] || 0, a = n ? 0.1 + 0.55 * Math.pow(n / maxU, 0.6) : 0.025;
+      return `<path d="${d}" fill="rgba(251,93,2,${a.toFixed(3)})"><title>${esc(UFN[u] || u)}: ${nf(n)} visita${n === 1 ? '' : 's'}</title></path>`;
+    }).join('') + '</g>';
+    h += `<image href="/painel-arquivos/mapa-textura.webp" x="0" y="0" width="${G.w}" height="${G.h}" class="m-textura"/>`;
+    h += `<path class="m-contorno" d="${G.contorno}" filter="url(#m-luz)"/>`;
+    // cidades: bolha pelo número de visitas; a primeira pulsa
+    h += '<g class="m-cid">' + cids.slice().reverse().map((c) => {
+      const [x, y] = xy(c[3], c[4]), r = 3 + 13 * Math.sqrt(c[2] / maxC);
+      return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><circle r="${(r * 2.6).toFixed(1)}" fill="url(#m-brilho)"/>${c === c0 ? `<circle class="m-pulso" r="${(r + 4).toFixed(1)}"/>` : ''}<circle class="m-ponto" r="${r.toFixed(1)}"><title>${esc(c[0])} · ${esc(c[1])}: ${nf(c[2])} visita${c[2] === 1 ? '' : 's'}</title></circle></g>`;
+    }).join('') + '</g>';
+    // rótulos: a cidade que mais acessou ganha o nome grande com linha até o ponto; as seguintes, etiqueta pequena
+    if (c0) {
+      // etiquetas pequenas sem sobrepor: tenta à direita, depois à esquerda; se não couber, fica só o ponto
+      // caixas ocupadas: os pontos das cidades (marcados com a cidade) e as etiquetas já postas
+      const caixas = cids.map((c) => { const [px, py] = xy(c[3], c[4]), r = 6 + 13 * Math.sqrt(c[2] / maxC); return [px - r, py - r, px + r, py + r, c]; });
+      const bate = (b, eu) => caixas.some((o) => o[4] !== eu && b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+      let feitas = 0;
+      for (const c of cids.slice(1)) {
+        if (feitas >= 5) break;
+        const [cx, cy] = xy(c[3], c[4]), nome = c[0].toUpperCase(), larg = 22 + Math.max(nome.length * 10.5, 90);
+        const dir = [cx + 4, cy - 30, cx + 4 + larg, cy + 8], esq = [cx - 4 - larg, cy - 30, cx - 4, cy + 8];
+        const lado = !bate(dir, c) ? 1 : !bate(esq, c) ? -1 : 0;
+        if (!lado) continue;
+        caixas.push(lado > 0 ? dir : esq); feitas++;
+        const ta = lado > 0 ? '' : ' text-anchor="end"';
+        h += `<g class="m-etq" transform="translate(${(cx + 10 * lado).toFixed(1)},${(cy - 10).toFixed(1)})"><path d="M${-6 * lado},8L${6 * lado},-4H${14 * lado}"/><text x="${18 * lado}" y="-1"${ta}>${esc(nome)}</text><text x="${18 * lado}" y="15" class="n"${ta}>${nf(c[2])} VISITA${c[2] === 1 ? '' : 'S'}</text></g>`;
+      }
+      const [x, y] = xy(c0[3], c0[4]);
+      h += `<g class="m-rotulo"><text x="${VX + 30}" y="${(y - 14).toFixed(1)}" class="grande">${esc(c0[0].toUpperCase())}</text><line x1="${VX + 30}" y1="${y.toFixed(1)}" x2="${(x - 6).toFixed(1)}" y2="${y.toFixed(1)}"/><circle cx="${VX + 30}" cy="${y.toFixed(1)}" r="4"/></g>`;
+    }
+    svg.innerHTML = h;
+  }
+  mapa();
+
   // ================= AO VIVO (a cada 5 s) =================
   const S = { ultimoId: 0, feed: [], timer: null, erro: false, ultimo: null };
 
@@ -212,7 +288,7 @@
     ul.innerHTML = S.feed.map((e) => {
       const wa = e.tipo === 'whatsapp', cand = e.tipo === 'candidatura';
       const titulo = wa ? `💬 WhatsApp · ${esc(e.pagina)}` : cand ? `📄 Candidatura · ${esc(e.pagina)}` : esc(e.pagina);
-      return `<li class="cel${wa ? ' wa' : ''}${animar && !ja.has(e.id) ? ' novo' : ''}" data-id="${e.id}"><span class="h">${hora(e.ts)}</span><span><span class="p">${titulo}</span><span class="o">${esc(nomeOrigem(e))} · ${esc(e.aparelho)}</span></span><span class="chip ${wa || cand ? 'sobe' : 'neutro'}">${wa ? 'clique' : cand ? 'envio' : 'visita'}</span></li>`;
+      return `<li class="cel${wa ? ' wa' : ''}${animar && !ja.has(e.id) ? ' novo' : ''}" data-id="${e.id}"><span class="h">${hora(e.ts)}</span><span><span class="p">${titulo}</span><span class="o">${e.cidade ? esc(e.cidade + (e.uf ? '/' + e.uf : '')) + ' · ' : ''}${esc(nomeOrigem(e))} · ${esc(e.aparelho)}</span></span><span class="chip ${wa || cand ? 'sobe' : 'neutro'}">${wa ? 'clique' : cand ? 'envio' : 'visita'}</span></li>`;
     }).join('');
   }
 
