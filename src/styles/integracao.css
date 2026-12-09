@@ -405,9 +405,9 @@
 
 /* o papel: medidas em pt, iguais às da arte (folha de 841.89 x 595.28 pt = A4 deitado) */
 #papel { display: none; }
-/* fundo: bola bege (uns 20% no centro) atrás do "Seja Bem Vindo!", sumindo até o branco nas bordas; pedido da Tathiana em 09/12/2026; sai na impressão mesmo com
+/* fundo bege inteiro (o tom do centro da antiga bola, uns 20% de bege), pedido da Tathiana em 09/12/2026; sai na impressão mesmo com
    "gráficos de fundo" desligado */
-.pb-folha { position: relative; width: 841.89pt; height: 595.28pt; background: #fff radial-gradient(ellipse 52% 62% at 50% 52%, #f3ebdb 0%, #f4ecdd 12%, #f6f0e4 28%, #f9f5ee 46%, #fcfaf6 66%, #fff 88%); -webkit-print-color-adjust: exact; print-color-adjust: exact; color: #1d1d1b; overflow: hidden; font-family: var(--fonte); text-align: left; }
+.pb-folha { position: relative; width: 841.89pt; height: 595.28pt; background: #f3ebdb; -webkit-print-color-adjust: exact; print-color-adjust: exact; color: #1d1d1b; overflow: hidden; font-family: var(--fonte); text-align: left; }
 .pb-arte { position: absolute; inset: 0; width: 100%; height: 100%; fill: #1d1d1b; }
 .pb-arte [hidden] { display: none; }
 /* nome de quem chega: no meio do espaço entre a borda de cima do papel e o "Seja Bem Vindo!" (que começa em 253.6pt) */
@@ -425,7 +425,7 @@
 /* sem margem: o papel ocupa a folha toda e o navegador não tem onde pôr data, título e endereço da página */
 @page papel { size: A4 landscape; margin: 0; }
 @media print {
-  html.imprimindo-papel, html.imprimindo-papel body { background: #fff !important; margin: 0 !important; }
+  html.imprimindo-papel, html.imprimindo-papel body { background: #f3ebdb !important; margin: 0 !important; }
   html.imprimindo-papel #papel { page: papel; }
   html.imprimindo-papel body > *:not(#papel) { display: none !important; }
   html.imprimindo-papel #papel { display: block; }
