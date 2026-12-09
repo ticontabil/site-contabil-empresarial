@@ -5,6 +5,7 @@
 #   CONFRA_SENHA      (senha das fotos da confra, /confra; letras e números). Também vai só como sal + HMAC.
 #   APRESENTACAO_PIN  (senha das apresentações /comercial e /integracao; só números). Vai para o servidor como sal + HMAC,
 #                     nunca em texto puro e nunca no repositório.
+#   ONBOARD_PIN       (senha do /onboard: entrada na página e troca da logo; só números, no mínimo 4). Vai como sal + HMAC em onboard-config.php.
 #   PAINEL_PIN        (opcional; senha só do /painel de acessos e da aba "Ao vivo" do Painel de Marketing; só números,
 #                     no mínimo 6). Vai como sal + HMAC em painel-config.php. Sem ele, o /painel usa a APRESENTACAO_PIN.
 #
@@ -51,6 +52,17 @@ jobs:
           fi
           node -e 'const c=require("crypto");const sal=c.randomBytes(16).toString("hex");const pin=process.env.PIN.replace(/[^0-9]/g,"");const h=c.createHmac("sha256",sal).update(pin).digest("hex");require("fs").writeFileSync("dist/apresentacao-portao-config.php","<?php return [\"sal\" => \""+sal+"\", \"hash\" => \""+h+"\"];"+String.fromCharCode(10));'
           echo "Senha da apresentação configurada."
+      - name: Senha do onboard (gera onboard-config.php a partir do secret)
+        env:
+          PIN: ${{ secrets.ONBOARD_PIN }}
+          MODO: ${{ inputs.modo }}
+        run: |
+          if [ -z "$PIN" ]; then
+            if [ "$MODO" = "enviar" ]; then echo "::error::Falta o secret ONBOARD_PIN (senha do /onboard)."; exit 1; fi
+            echo "::warning::Sem ONBOARD_PIN: na simulação segue sem a senha (o /onboard ficaria fechado)."; exit 0
+          fi
+          node -e 'const c=require("crypto");const sal=c.randomBytes(16).toString("hex");const pin=process.env.PIN.replace(/[^0-9]/g,"");if(pin.length<4){console.error("ONBOARD_PIN precisa ter pelo menos 4 números");process.exit(1)}const h=c.createHmac("sha256",sal).update(pin).digest("hex");require("fs").writeFileSync("dist/onboard-config.php","<?php return [\"sal\" => \""+sal+"\", \"hash\" => \""+h+"\"];"+String.fromCharCode(10));'
+          echo "Senha do onboard configurada."
       - name: Senha do painel de acessos (gera painel-config.php a partir do secret)
         env:
           PIN: ${{ secrets.PAINEL_PIN }}

@@ -51,6 +51,10 @@ RewriteRule ^(comercial(?:/(?:configurar|apresentador))?(?:\.html)?)/?$ apresent
 RewriteRule ^(integracao(?:\.html)?)/?$ apresentacao-portao.php?arquivo=$1 [L,QSA,B]
 # /escala (ferramenta de escala do RH, em teste): tem nomes e salários, então passa pela mesma senha
 RewriteRule ^(escala(?:\.html)?)/?$ apresentacao-portao.php?arquivo=$1 [L,QSA,B]
+# ---- /onboard (10/12/2026): senha PRÓPRIA (ONBOARD_PIN), separada da senha das apresentações ----
+RewriteRule ^onboard-portao\.php$ - [L]
+RewriteRule ^onboard-config\.php$ - [F,L]
+RewriteRule ^(onboard(?:\.html)?)/?$ onboard-portao.php [L,QSA]
 # ---- Fotos da confraternização (08/12/2026): /confra e as fotos em /fotos-confra/ ----
 # Senha PRÓPRIA (vai para todo mundo da empresa), separada da senha das apresentações e do /escala.
 RewriteRule ^confra-portao\.php$ - [L]
@@ -69,8 +73,8 @@ RewriteRule ^(.+?)/?$ $1.html [L]
 
 ErrorDocument 404 /404.html
 
-# /onboard (boas-vindas aos clientes na sala de reunião): SEM senha desde 09/12/2026, a pedido do Hiago,
-# mas fora do Google (também tem noindex na página, Disallow no robots.txt e fica fora do sitemap)
+# /onboard (boas-vindas aos clientes na sala de reunião): senha própria ONBOARD_PIN (10/12/2026), pelo onboard-portao.php;
+# também fora do Google (noindex na página, Disallow no robots.txt e fora do sitemap)
 <IfModule mod_headers.c>
 <If "%{REQUEST_URI} =~ m#^/onboard#">
 Header always set X-Robots-Tag "noindex, nofollow, noarchive"

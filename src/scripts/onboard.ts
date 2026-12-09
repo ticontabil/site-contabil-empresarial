@@ -19,7 +19,7 @@ const salvarBtn = form.querySelector<HTMLButtonElement>("[data-ab-salvar]")!;
 const aviso = form.querySelector<HTMLElement>("[data-ab-aviso]")!;
 const SERVIDOR = "/onboard-logo.php"; // guarda a logo para todos os computadores (public/onboard-logo.php)
 let noServidor = false;                // o servidor respondeu? (no computador de desenvolvimento não há PHP)
-let pendente: { arquivo: File; fundo: Fundo } | null = null; // logo escolhida que ainda não foi salva para todos
+let pendente: { arquivo: File | null; fundo: Fundo } | null = null; // logo (ou fundo) escolhido que ainda não foi salvo para todos: só vai ao servidor no botão Salvar
 
 // ---------- logo ----------
 function ler(): Logo | null {
@@ -103,9 +103,10 @@ async function enviar(dados: FormData): Promise<Logo | "vazio" | null> {
 async function salvarParaTodos() {
   if (!pendente) return;
   const d = new FormData();
-  d.append("acao", "salvar"); d.append("arquivo", pendente.arquivo); d.append("fundo", pendente.fundo);
+  if (pendente.arquivo) { d.append("acao", "salvar"); d.append("arquivo", pendente.arquivo); } else d.append("acao", "fundo");
+  d.append("fundo", pendente.fundo);
   const l = await enviar(d);
-  if (l && l !== "vazio") { pendente = null; salvarBtn.hidden = true; salvar(l); mostrar(aviso, "Logo salva para todos os computadores."); }
+  if (l && l !== "vazio") { pendente = null; salvarBtn.hidden = true; salvar(l); mostrar(aviso, "Salvo para todos os computadores."); }
 }
 
 arquivo.addEventListener("change", () => {
@@ -127,7 +128,7 @@ arquivo.addEventListener("change", () => {
     if (!noServidor) return;
     pendente = { arquivo: new File([f], f.name, { type: tipo }), fundo };
     salvarBtn.hidden = false;
-    salvarParaTodos();
+    mostrar(aviso, "Confira a prévia e clique em Salvar para valer em todos os computadores.");
   };
   leitor.readAsDataURL(f);
 });
@@ -148,11 +149,11 @@ form.addEventListener("change", async (ev) => {
   const l = ler();
   if (!l) { document.querySelectorAll<HTMLElement>("[data-cliente]").forEach((c) => (c.dataset.fundo = fundoMarcado())); return; }
   salvar({ ...l, fundo: fundoMarcado() });
-  if (pendente) { pendente.fundo = fundoMarcado(); return; } // vai junto quando salvar a logo
+  if (pendente) { pendente.fundo = fundoMarcado(); return; } // vai junto quando clicar em Salvar
   if (noServidor && l.src.startsWith("/onboard-logo/")) {
-    const d = new FormData(); d.append("acao", "fundo"); d.append("fundo", fundoMarcado());
-    const r = await enviar(d);
-    if (r && r !== "vazio") { salvar(r); mostrar(aviso, "Fundo salvo para todos os computadores."); }
+    pendente = { arquivo: null, fundo: fundoMarcado() };
+    salvarBtn.hidden = false;
+    mostrar(aviso, "Clique em Salvar para o fundo valer em todos os computadores.");
   }
 });
 aplicar(ler());

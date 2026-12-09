@@ -8,8 +8,8 @@
  *   POST /onboard-logo.php  acao=fundo, fundo
  *   POST /onboard-logo.php  acao=tirar
  *
- * Sem senha (desde 09/12/2026, a pedido do Hiago): o /onboard também abre sem senha. Quem tem o link troca a logo.
- * Para um estranho não ficar trocando sem parar, cada endereço IP pode fazer poucas trocas por minuto (LIMITE/JANELA).
+ * Ver a logo é aberto (a página do /onboard é que pede a senha ONBOARD_PIN, no onboard-portao.php). TROCAR a logo só deixa
+ * quem já entrou (cookie ce_onboard), sem pedir a senha de novo; cada endereço IP faz poucas trocas por minuto (LIMITE/JANELA).
  * Os arquivos ficam em public_html/onboard-logo/ (o envio pelo GitHub não mexe nessa pasta).
  */
 declare(strict_types=1);
@@ -44,6 +44,10 @@ function publico(?array $e): array {
 }
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') responder(200, publico(estado()));
+
+// ---------- só troca a logo quem já entrou no /onboard (senha ONBOARD_PIN, pelo onboard-portao.php) ----------
+require __DIR__ . '/api/_onboard.php';
+if (!onboardLiberado()) responder(401, ['erro' => 'Sua entrada expirou. Recarregue a página e digite a senha do onboard.']);
 
 // ---------- limite de trocas por endereço IP ----------
 $arqLimite = sys_get_temp_dir() . '/ce-onboard-logo-' . hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? '0') . __DIR__) . '.json';
