@@ -101,6 +101,7 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
       <!-- 4 a 8 · departamentos e atendimento -->
       {departamentos.map((d) => (
         <section class:list={["slide", "dep", d.chave]} aria-label={d.nome}>
+          <div class="dep-fundo" aria-hidden="true"><Foto arquivo={d.fundo} descricao="" alt="" larguras={[1280, 1920]} tamanho="(min-width: 2400px) 1920px, 1280px" /></div>
           <p class="rotulo topo e" style="--d:.1s">{d.rotulo}</p>
           <div class="dep-texto">
             <h2 class="e" style="--d:.2s">{d.nome}</h2>

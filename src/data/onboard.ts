@@ -65,6 +65,7 @@ export const escritorio = {
 
 export type Departamento = {
   chave: string;
+  fundo: string;
   rotulo: string;
   nome: string;
   chamada: string;
@@ -77,6 +78,7 @@ export type Departamento = {
 export const departamentos: Departamento[] = [
   {
     chave: "legalizacao",
+    fundo: "onboard-fundos/legalizacao.jpg", // foto de fundo do slide no Figma
     rotulo: "(DEPARTAMENTO 01)",
     nome: "Legalização",
     chamada: "Sua empresa regularizada e pronta para operar.",
@@ -87,6 +89,7 @@ export const departamentos: Departamento[] = [
   },
   {
     chave: "fiscal",
+    fundo: "onboard-fundos/fiscal.jpg", // foto de fundo do slide no Figma
     rotulo: "(DEPARTAMENTO 02)",
     nome: "Fiscal",
     chamada: "Impostos em dia, sem surpresas.",
@@ -97,6 +100,7 @@ export const departamentos: Departamento[] = [
   },
   {
     chave: "pessoal",
+    fundo: "onboard-fundos/pessoal.jpg", // foto de fundo do slide no Figma
     rotulo: "(DEPARTAMENTO 03)",
     nome: "Departamento Pessoal",
     chamada: "Cuidando de quem faz sua empresa acontecer.",
@@ -107,6 +111,7 @@ export const departamentos: Departamento[] = [
   },
   {
     chave: "contabil",
+    fundo: "onboard-fundos/contabil.jpg", // foto de fundo do slide no Figma
     rotulo: "(DEPARTAMENTO 04)",
     nome: "Contábil",
     chamada: "Os números que orientam suas decisões.",
@@ -117,6 +122,7 @@ export const departamentos: Departamento[] = [
   },
   {
     chave: "atendimento",
+    fundo: "onboard-fundos/atendimento.jpg", // foto de fundo do slide no Figma
     rotulo: "(ATENDIMENTO)",
     nome: "Atendimento",
     chamada: "Ao seu lado do início ao fim.",
