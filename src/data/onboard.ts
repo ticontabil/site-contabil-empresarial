@@ -30,7 +30,7 @@ export const clientes: Record<string, { nome: string; arquivo: string; fundo: "c
 };
 
 export const capa = {
-  rotulo: "(COMEÇANDO JUNTOS)",
+  rotulo: "COMEÇANDO JUNTOS",
   titulo: "Bem-vindo!",
 };
 
