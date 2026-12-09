@@ -84,3 +84,8 @@ Header always set Content-Security-Policy "default-src 'none'; style-src 'unsafe
 Header always set X-Content-Type-Options nosniff
 </If>
 </IfModule>
+
+# compressão (gzip) dos arquivos de texto: o site e o /painel carregam mais rápido. Imagens e vídeos já vêm comprimidos.
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml text/javascript application/javascript application/x-javascript application/json application/manifest+json application/xml application/rss+xml image/svg+xml font/ttf font/otf application/vnd.ms-fontobject
+</IfModule>
