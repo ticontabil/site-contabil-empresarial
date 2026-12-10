@@ -5,7 +5,7 @@
 // só de opacidade/deslocamento, sem desfoque, vídeo ou 3D. Textos em src/data/onboard.ts.
 import "@fontsource-variable/montserrat";
 import Foto from "../components/apresentacao/Foto.astro";
-import { abertura, clientes, capa, boasVindas, escritorio, departamentos, encerramento } from "../data/onboard.ts";
+import { abertura, tutorial, clientes, capa, boasVindas, escritorio, departamentos, encerramento } from "../data/onboard.ts";
 import "../styles/onboard.css";
 import "../styles/natal.css"; // logo temática (gorro de Natal), a mesma do site e das outras apresentações
 
@@ -52,7 +52,22 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
         </div>
         <button type="submit" class="ab-botao">{abertura.botao}</button>
         <p class="ab-dica"><span class="so-teclado">{abertura.dica}</span><span class="so-toque">{abertura.dicaToque}</span></p>
+        <button type="button" class="ab-ajuda-link" data-tut-abrir>{abertura.verTutorial}</button>
       </form>
+      <!-- mini tutorial: abre sozinho na primeira vez em cada aparelho -->
+      <div id="tutorial" role="dialog" aria-modal="true" aria-labelledby="tut-titulo" data-passos={JSON.stringify(tutorial)} hidden>
+        <div class="tut-cartao">
+          <p class="tut-passo" data-tut-passo></p>
+          <h2 id="tut-titulo" data-tut-titulo></h2>
+          <p class="tut-texto" data-tut-texto></p>
+          <div class="tut-pontos" aria-hidden="true" data-tut-pontos></div>
+          <div class="tut-botoes">
+            <button type="button" class="tut-pular" data-tut-pular>Pular</button>
+            <button type="button" class="tut-voltar" data-tut-voltar>Voltar</button>
+            <button type="button" class="tut-prox" data-tut-prox>Próximo</button>
+          </div>
+        </div>
+      </div>
     </div>
 
     <main id="palco" data-total={total} data-clientes={JSON.stringify(clientes)} aria-roledescription="apresentação">

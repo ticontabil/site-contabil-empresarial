@@ -20,6 +20,7 @@ export const abertura = {
   dica: "Setas, espaço ou passador de slides para avançar · F para tela cheia",
   dicaToque: "Toque na direita da tela (ou deslize) para avançar, na esquerda para voltar",
   girar: "Gire o aparelho para ver a apresentação na tela toda",
+  verTutorial: "Como configurar a logo?",
 };
 
 /**
@@ -147,3 +148,11 @@ export const encerramento = {
   texto: "Conte com a {Contábil Empresarial} em cada etapa do seu negócio.",
   slogan: "Tradição que se traduz em resultados.",
 };
+
+/** Mini tutorial da abertura: aparece na primeira vez em cada aparelho (e pelo link "Como configurar a logo?"). */
+export const tutorial = [
+  { titulo: "Escolha a logo do cliente", texto: "Clique em “Escolher arquivo” e selecione a logo (PNG, JPG ou WEBP, de até 2,5 MB). Ela aparece na prévia logo abaixo." },
+  { titulo: "Confira o fundo", texto: "Se a logo ficou apagada ou cortada, troque o fundo entre Claro, Escuro e Sem fundo até ela aparecer bem na prévia." },
+  { titulo: "Clique em Salvar", texto: "A logo vai para o servidor: fica guardada e já aparece sozinha nas próximas vezes, em qualquer computador, até alguém trocar. Sem clicar em Salvar, ela vale só nesta tela." },
+  { titulo: "Inicie a apresentação", texto: "Clique em “Iniciar apresentação”. Para trocar a logo durante a apresentação, toque na logo da Contábil no canto da tela (ou aperte a tecla L)." },
+];

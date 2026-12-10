@@ -236,7 +236,44 @@ function iniciar(n = 0) {
 
 form.addEventListener("submit", (ev) => { ev.preventDefault(); iniciar(0); });
 
+// ---------- mini tutorial (primeira vez em cada aparelho; guarda só um aviso no próprio aparelho, sem cookie) ----------
+const CHAVE_TUT = "contabil-onboard-tutorial";
+const tut = document.getElementById("tutorial")!;
+const passos: { titulo: string; texto: string }[] = JSON.parse(tut.dataset.passos || "[]");
+const tutPontos = tut.querySelector<HTMLElement>("[data-tut-pontos]")!;
+const tutProx = tut.querySelector<HTMLButtonElement>("[data-tut-prox]")!;
+const tutVoltar = tut.querySelector<HTMLButtonElement>("[data-tut-voltar]")!;
+const tutPular = tut.querySelector<HTMLButtonElement>("[data-tut-pular]")!;
+let tutN = 0;
+function tutMostrar(n: number) {
+  tutN = Math.max(0, Math.min(passos.length - 1, n));
+  tut.querySelector("[data-tut-passo]")!.textContent = `Passo ${tutN + 1} de ${passos.length}`;
+  tut.querySelector("[data-tut-titulo]")!.textContent = passos[tutN].titulo;
+  tut.querySelector("[data-tut-texto]")!.textContent = passos[tutN].texto;
+  tutPontos.innerHTML = passos.map((_, i) => `<i class="${i === tutN ? "on" : ""}"></i>`).join("");
+  tutVoltar.hidden = tutN === 0;
+  tutPular.hidden = tutN === passos.length - 1;
+  tutProx.textContent = tutN === passos.length - 1 ? "Entendi" : "Próximo";
+  tutProx.focus();
+}
+function tutAbrir() { tut.hidden = false; tutMostrar(0); }
+function tutFechar() {
+  tut.hidden = true;
+  try { localStorage.setItem(CHAVE_TUT, "1"); } catch {}
+}
+tutProx.addEventListener("click", () => (tutN === passos.length - 1 ? tutFechar() : tutMostrar(tutN + 1)));
+tutVoltar.addEventListener("click", () => tutMostrar(tutN - 1));
+tutPular.addEventListener("click", tutFechar);
+document.querySelector("[data-tut-abrir]")?.addEventListener("click", tutAbrir);
+try { if (passos.length && !localStorage.getItem(CHAVE_TUT)) tutAbrir(); } catch { if (passos.length) tutAbrir(); }
+
 addEventListener("keydown", (ev) => {
+  if (!tut.hidden) { // com o tutorial aberto, as teclas não começam a apresentação
+    if (ev.key === "Escape") { ev.preventDefault(); tutFechar(); }
+    else if (ev.key === "ArrowRight") { ev.preventDefault(); tutProx.click(); }
+    else if (ev.key === "ArrowLeft") { ev.preventDefault(); tutMostrar(tutN - 1); }
+    return;
+  }
   if (!html.classList.contains("apresentando")) {
     // na abertura, Enter (ou o passador de slides) começa, se o foco não estiver num botão ou campo
     const alvo = ev.target as HTMLElement;

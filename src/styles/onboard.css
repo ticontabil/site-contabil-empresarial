@@ -70,6 +70,24 @@ html.apresentando #abertura { display: none; }
 .ab-botao:hover { background: #ff6d17; }
 .ab-dica { color: #777; font-size: 13px; }
 .so-toque { display: none; }
+.ab-ajuda-link { color: var(--laranja); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; padding: 6px 10px; }
+
+/* ---------- mini tutorial da abertura ---------- */
+#tutorial { position: fixed; inset: 0; z-index: 25; display: grid; place-items: center; padding: 24px; background: rgba(0, 0, 0, .78); }
+.tut-cartao { width: min(460px, 100%); padding: 30px 30px 24px; border-radius: 24px; background: #121212; border: 1px solid rgba(255, 255, 255, .14);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .12); text-align: left; }
+.tut-passo { color: var(--laranja); font-size: 12px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; }
+.tut-cartao h2 { margin-top: 10px; font-size: 26px; font-weight: 700; letter-spacing: -.01em; }
+.tut-texto { margin-top: 12px; font-size: 16px; line-height: 1.55; color: #cfcfcf; min-height: 100px; }
+.tut-pontos { display: flex; gap: 8px; margin-top: 18px; }
+.tut-pontos i { width: 8px; height: 8px; border-radius: 50%; background: #3a3a3a; }
+.tut-pontos i.on { background: var(--laranja); }
+.tut-botoes { display: flex; gap: 10px; align-items: center; margin-top: 22px; }
+.tut-botoes button { padding: 13px 22px; border-radius: 999px; font-size: 15px; font-weight: 700; }
+.tut-pular { margin-right: auto; color: #8a8a8a; font-weight: 600 !important; padding-left: 0 !important; }
+.tut-voltar { border: 1.5px solid #3a3a3a; color: #ddd; }
+.tut-prox { background: var(--laranja); color: #fff; }
+.tut-botoes button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 /* ---------- celular e tablet ---------- */
 @media (pointer: coarse) {
