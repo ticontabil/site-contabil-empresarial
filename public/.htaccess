@@ -55,6 +55,12 @@ RewriteRule ^(escala(?:\.html)?)/?$ apresentacao-portao.php?arquivo=$1 [L,QSA,B]
 RewriteRule ^onboard-portao\.php$ - [L]
 RewriteRule ^onboard-config\.php$ - [F,L]
 RewriteRule ^(onboard(?:\.html)?)/?$ onboard-portao.php [L,QSA]
+# ---- /papai-noel (11/12/2026): a página é papai-noel.html e as fotos ficam na PASTA papai-noel/ (subida só no dia da revelação).
+# Com a pasta no servidor, sem isto o Apache trocaria /papai-noel por /papai-noel/ e a página não abriria (mesmo caso do /comercial)
+<If "%{REQUEST_URI} =~ m#^/papai-noel/?$#">
+  DirectorySlash Off
+</If>
+RewriteRule ^papai-noel/?$ papai-noel.html [L]
 # ---- Fotos da confraternização (08/12/2026): /confra e as fotos em /fotos-confra/ ----
 # Senha PRÓPRIA (vai para todo mundo da empresa), separada da senha das apresentações e do /escala.
 RewriteRule ^confra-portao\.php$ - [L]
