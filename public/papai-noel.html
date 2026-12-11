@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#0b0b0b">
+<title>Quem era o Papai Noel? · Contábil Empresarial</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+  /* Revelação da brincadeira "Quem é o Papai Noel?" (dez/2026). Página estática, sem voto e sem dado pessoal (a votação foi no papel).
+     Quem era cada Papai Noel vem de /papai-noel/dados.json, e as fotos (olhos-NN.webp e pessoa-NN.webp) ficam na mesma pasta:
+     tudo sobe à mão no servidor só no dia da revelação (a pasta não vai para o GitHub, que é público). Antes disso a página
+     mostra "em breve". Para tirar depois do Natal: apagar este arquivo e a pasta public_html/papai-noel/. */
+  :root{--bg:#0b0b0b;--card:#161616;--line:#2a2a2a;--ink:#f4f4f4;--mute:#9a9a9a;--accent:#fb5d02;--accent-2:#ff8a3d;--natal:#c4161c}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--bg);color-scheme:dark;scrollbar-color:#3a3a3a var(--bg)}
+  body{color:var(--ink);font-family:Montserrat,Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.5;min-height:100vh;-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom);overflow-x:hidden}
+  button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none!important}
+  .wrap{width:min(1240px,100% - 32px);margin-inline:auto}
+
+  /* topo */
+  .topo{position:relative;overflow:hidden;padding:18px 0 clamp(26px,5vw,48px);border-bottom:1px solid var(--line)}
+  .topo::before{content:"";position:absolute;inset:-50% -10% auto auto;width:70vmax;height:70vmax;border-radius:50%;background:radial-gradient(closest-side,rgba(251,93,2,.2),rgba(143,53,1,.06) 50%,transparent 72%);pointer-events:none}
+  .barra{position:relative;margin-bottom:clamp(22px,4vw,40px)}
+  /* gorro do Papai Noel na logo (mesma posição de src/styles/natal.css) */
+  .logo{position:relative;display:block;width:132px;margin-top:46px}
+  .logo img{display:block;width:100%;height:auto}
+  .logo::before{content:"";position:absolute;left:57.9%;bottom:81.5%;translate:-50% 0;aspect-ratio:300/230;height:111%;background:url(/natal/gorro.webp) center/contain no-repeat;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+  .hero{position:relative;max-width:760px}
+  .hero h1{font-size:clamp(30px,6vw,56px);line-height:1.05;font-weight:700;letter-spacing:-.02em}
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .hero p{margin-top:12px;color:#cfcfcf;font-size:clamp(15px,2vw,18px);max-width:58ch}
+
+  /* em breve */
+  .breve{display:grid;place-items:center;gap:8px;text-align:center;margin:40px auto;max-width:520px;padding:36px 24px;border-radius:22px;background:var(--card);border:1px dashed #444}
+  .breve .gorro{font-size:44px}
+  .breve b{font-size:20px}
+  .breve span{color:#cfcfcf}
+
+  main{padding:26px 0 70px}
+  .titulo{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .titulo h2{font-size:22px;font-weight:700}
+  .titulo small{display:block;color:var(--mute);font-size:13px}
+  .acoes{display:flex;flex-wrap:wrap;gap:8px}
+  .btn{min-height:46px;padding:0 20px;border-radius:12px;font-weight:700;font-size:14px;background:var(--accent);color:#fff;transition:transform .15s,background .15s}
+  .btn:hover{background:var(--accent-2)}.btn:active{transform:scale(.97)}
+  .btn.sec{background:#1d1d1d;border:1px solid var(--line);color:var(--ink)}
+  .btn:focus-visible,.carta:focus-visible{outline:2px solid var(--accent-2);outline-offset:3px}
+
+  /* grade de cartas 4:5 que viram */
+  .grade{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .carta{position:relative;display:block;width:100%;aspect-ratio:4/5;perspective:1000px;text-align:left;border-radius:20px}
+  .carta .miolo{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.45,.05,.2,1)}
+  .carta[aria-pressed=true] .miolo{transform:rotateY(180deg)}
+  .carta.levanta{animation:levanta .9s cubic-bezier(.45,.05,.2,1)}
+  @keyframes levanta{0%{transform:none}45%{transform:translateY(-10px) scale(1.06);z-index:3}100%{transform:none}}
+  .carta:not([aria-pressed=true]):hover .miolo{transform:rotateY(-6deg) translateY(-3px)}
+  .face{position:absolute;inset:0;border-radius:20px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--line);background:#fff}
+  .face img{width:100%;height:100%;object-fit:cover;display:block}
+  .frente::after{content:"";position:absolute;inset:auto 0 0 0;height:34%;background:linear-gradient(180deg,transparent,rgba(0,0,0,.72))}
+  .num{position:absolute;left:10px;top:10px;z-index:2;min-width:44px;padding:5px 11px;border-radius:99px;background:var(--natal);color:#fff;font-weight:700;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+  .dica{position:absolute;left:12px;right:12px;bottom:12px;z-index:2;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:13px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+  .dica::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 rgba(251,93,2,.6);animation:pulsa 1.8s ease-out infinite}
+  @keyframes pulsa{70%{box-shadow:0 0 0 9px rgba(251,93,2,0)}100%{box-shadow:0 0 0 0 rgba(251,93,2,0)}}
+  .verso{transform:rotateY(180deg);border:2px solid var(--accent);box-shadow:0 0 0 1px rgba(251,93,2,.35),0 10px 36px rgba(251,93,2,.28)}
+  .verso::after{content:"";position:absolute;inset:auto 0 0 0;height:46%;background:linear-gradient(180deg,transparent,rgba(0,0,0,.86))}
+  .verso .quem{position:absolute;left:14px;right:14px;bottom:14px;z-index:2}
+  .verso .quem small{display:block;color:var(--accent-2);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+  .verso .quem strong{display:block;font-size:clamp(18px,8.4cqw,26px);line-height:1.12;font-weight:700;color:#fff;overflow-wrap:break-word}
+  .carta{container-type:inline-size}
+  /* o brilho passa pela foto logo depois que a carta termina de virar */
+  .verso .brilho{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.38) 50%,transparent 65%);transform:translateX(-130%)}
+  .carta[aria-pressed=true] .brilho{animation:brilha 1s ease-out .55s forwards}
+  @keyframes brilha{to{transform:translateX(130%)}}
+
+  /* confete que sai da carta ao virar */
+  .confete{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;z-index:5}
+  .confete i{position:absolute;left:0;top:0;width:8px;height:12px;border-radius:2px;background:var(--c);opacity:0;animation:solta 1.15s cubic-bezier(.15,.7,.3,1) forwards;animation-delay:var(--d)}
+  @keyframes solta{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+
+  @media (min-width:640px){.grade{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.logo{width:150px}}
+  @media (min-width:1024px){.grade{grid-template-columns:repeat(5,minmax(0,1fr))}}
+  @media (hover:none){.carta:not([aria-pressed=true]):hover .miolo{transform:none}}
+  @media (prefers-reduced-motion:reduce){
+    .carta .miolo{transition:none}.carta[aria-pressed=true] .miolo{transform:none}.carta.levanta{animation:none}
+    .carta .frente{transition:opacity .3s}.carta[aria-pressed=true] .frente{opacity:0;visibility:hidden}
+    .carta .verso{transform:none;opacity:0;visibility:hidden;transition:opacity .3s}.carta[aria-pressed=true] .verso{opacity:1;visibility:visible}
+    .carta:hover .miolo{transform:none!important}.dica::before,.brilho{animation:none!important}.confete{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="wrap">
+    <div class="barra">
+      <a class="logo" href="/" aria-label="Contábil Empresarial"><img src="/logo-negative.png" alt="Contábil Empresarial"></a>
+    </div>
+    <div class="hero">
+      <h1>Quem era o <em>Papai Noel</em>?</h1>
+      <p>Chegou a hora da revelação. Toque em cada carta para virar e descobrir quem estava por trás dos olhos.</p>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="breve" id="breve" hidden>
+    <span class="gorro" aria-hidden="true">🎅</span>
+    <b>A revelação ainda não começou</b>
+    <span>Volte no dia da revelação.</span>
+  </div>
+
+  <section id="conteudo" hidden>
+    <div class="titulo">
+      <div><h2>Os 10 Papais Noel</h2><small id="contador" aria-live="polite">0 de 10 revelados</small></div>
+      <div class="acoes">
+        <button class="btn" id="btnTodos" type="button">Revelar todos</button>
+        <button class="btn sec" id="btnEsconder" type="button" hidden>Esconder todos</button>
+      </div>
+    </div>
+    <div class="grade" id="grade"></div>
+  </section>
+</main>
+
+<script>
+(function(){
+  var $ = function(s){ return document.querySelector(s); };
+  var pad = function(n){ return String(n).padStart(2, "0"); };
+  var CH = "noel-reveladas";
+  var calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var el = function(tag, cls, txt){ var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  var santas = [], cartas = [], reveladas = {};
+  try { reveladas = JSON.parse(localStorage.getItem(CH) || "{}") || {}; } catch (e) {}
+  var salva = function(){ try { localStorage.setItem(CH, JSON.stringify(reveladas)); } catch (e) {} };
+  var qtd = function(){ return santas.filter(function(s){ return reveladas[s.n]; }).length; };
+
+  function atualiza(){
+    var q = qtd();
+    $("#contador").textContent = q + " de " + santas.length + " revelados" + (q === santas.length ? " 🎉" : "");
+    $("#btnTodos").hidden = q === santas.length;
+    $("#btnEsconder").hidden = q === 0;
+  }
+
+  /* confete: peças que saem do centro da carta */
+  var CORES = ["#c4161c", "#fb5d02", "#ffffff", "#ffd166", "#3ecf8e"];
+  function confete(b){
+    if (calmo) return;
+    var c = el("span", "confete");
+    for (var i = 0; i < 26; i++) {
+      var p = el("i"), ang = Math.random() * Math.PI * 2, dist = 90 + Math.random() * 150;
+      p.style.setProperty("--c", CORES[i % CORES.length]);
+      p.style.setProperty("--x", Math.round(Math.cos(ang) * dist) + "px");
+      p.style.setProperty("--y", Math.round(Math.sin(ang) * dist - 40) + "px");
+      p.style.setProperty("--r", Math.round((Math.random() - 0.5) * 900) + "deg");
+      p.style.setProperty("--d", Math.round(380 + Math.random() * 160) + "ms");
+      c.appendChild(p);
+    }
+    b.appendChild(c);
+    setTimeout(function(){ c.remove(); }, 1900);
+  }
+
+  function rotulo(b, s){
+    var on = !!reveladas[s.n];
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.setAttribute("aria-label", "Papai Noel número " + s.n + ". " + (on ? "Era " + s.nome + "." : "Toque para revelar quem é."));
+  }
+  function vira(b, s, ligar, festa){
+    if (!!reveladas[s.n] === ligar) return;
+    reveladas[s.n] = ligar;
+    rotulo(b, s);
+    if (ligar && festa && !calmo) {
+      b.classList.remove("levanta"); void b.offsetWidth; b.classList.add("levanta");
+      confete(b);
+    }
+    salva(); atualiza();
+  }
+
+  function carta(s){
+    var b = el("button", "carta"); b.type = "button";
+    var m = el("span", "miolo");
+    var f = el("span", "face frente");
+    var im = el("img"); im.src = "/papai-noel/olhos-" + pad(s.n) + ".webp"; im.alt = ""; im.decoding = "async";
+    f.appendChild(im); f.appendChild(el("span", "num", "Nº " + pad(s.n))); f.appendChild(el("span", "dica", "Toque para revelar"));
+    var v = el("span", "face verso");
+    var im2 = el("img"); im2.src = "/papai-noel/pessoa-" + pad(s.n) + ".webp"; im2.alt = ""; im2.decoding = "async";
+    v.appendChild(im2); v.appendChild(el("span", "brilho")); v.appendChild(el("span", "num", "Nº " + pad(s.n)));
+    var q = el("span", "quem"); q.appendChild(el("small", null, "Era")); q.appendChild(el("strong", null, s.nome)); v.appendChild(q);
+    m.appendChild(f); m.appendChild(v); b.appendChild(m);
+    rotulo(b, s);
+    b.addEventListener("click", function(){ vira(b, s, !reveladas[s.n], true); });
+    b.addEventListener("animationend", function(e){ if (e.animationName === "levanta") b.classList.remove("levanta"); });
+    return b;
+  }
+
+  fetch("/papai-noel/dados.json?v=" + Date.now(), { cache: "no-store" })
+    .then(function(r){ if (!r.ok) throw 0; return r.json(); })
+    .then(function(d){
+      santas = (d.santas || []).filter(function(s){ return s && s.n && s.nome; }).sort(function(a, b){ return a.n - b.n; });
+      if (!santas.length) throw 0;
+      var g = $("#grade");
+      santas.forEach(function(s){ var c = carta(s); cartas.push(c); g.appendChild(c); });
+      $("#conteudo").hidden = false;
+      atualiza();
+    })
+    .catch(function(){ $("#breve").hidden = false; });
+
+  $("#btnTodos").addEventListener("click", function(){
+    var fila = santas.filter(function(s){ return !reveladas[s.n]; });
+    fila.forEach(function(s, i){
+      setTimeout(function(){ vira(cartas[santas.indexOf(s)], s, true, true); }, calmo ? 0 : i * 260);
+    });
+  });
+  $("#btnEsconder").addEventListener("click", function(){
+    santas.forEach(function(s, i){ reveladas[s.n] = false; rotulo(cartas[i], s); });
+    salva(); atualiza();
+  });
+})();
+</script>
+</body>
+</html>

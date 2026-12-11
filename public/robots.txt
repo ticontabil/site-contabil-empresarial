@@ -7,6 +7,7 @@ Disallow: /onboard
 Disallow: /comercial
 Disallow: /escala
 Disallow: /confra
+Disallow: /papai-noel
 Disallow: /fotos-confra/
 Disallow: /painel
 Disallow: /api/

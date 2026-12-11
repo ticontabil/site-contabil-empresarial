@@ -18,3 +18,7 @@ public/fotos-confra/
 public/onboard-equipe/
 # canto da moldura do papel de boas-vindas (ornamento de banco de imagens): sobe direto no servidor, fora do git público
 public/integracao-moldura/
+
+# Resultado do Papai Noel (olhos dos colaboradores + gabarito): NÃO vai para o GitHub (repositório público).
+# Sobe à mão no servidor, em public_html/papai-noel/, só no dia da revelação (dados.json antes disso revelaria o resultado).
+public/papai-noel/
