@@ -50,31 +50,47 @@ if (calPapelAtual() === null) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <title>Acesso restrito · Contábil Empresarial</title>
 <link rel="icon" href="/favicon.ico">
 <style>
+  /* segue o tema do aparelho (claro ou escuro), com a mesma paleta do calendário */
+  :root{--bg:#f2f2f7;--surf:#fff;--txt:#1c1c1e;--mudo:#636366;--linha:rgba(60,60,67,.22);--acc:#f25a00;--fill:#cc4a00;--sobre:#fff;--erro:#d70015;--foco:#0a84ff;--luz:rgba(242,90,0,.10)}
+  @media (prefers-color-scheme:dark){:root{--bg:#000;--surf:#1c1c1e;--txt:#f5f5f7;--mudo:#aeaeb2;--linha:rgba(120,120,128,.5);--acc:#ff6b1a;--fill:#ff6b1a;--sobre:#000;--erro:#ff6961;--foco:#64a8ff;--luz:rgba(255,107,26,.16)}}
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;background:#000;color:#fff;font-family:Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif}
+  html,body{height:100%;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable","Segoe UI",Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
   body{display:grid;place-items:center;overflow:hidden;padding:24px}
   .luz{position:fixed;left:50%;top:50%;width:120vmax;height:120vmax;margin:-60vmax 0 0 -60vmax;border-radius:50%;
-    background:radial-gradient(closest-side,rgba(251,93,2,.18),rgba(143,53,1,.06) 45%,transparent 70%);pointer-events:none}
-  main{position:relative;width:min(420px,100%);display:flex;flex-direction:column;align-items:center;gap:26px;text-align:center}
-  img{width:220px;max-width:70%;height:auto}
-  h1{font-size:15px;font-weight:700;letter-spacing:.28em;color:#9a9a9a;text-transform:uppercase}
-  form{width:100%;display:flex;flex-direction:column;gap:16px}
-  input{width:100%;font:700 34px/1 inherit;letter-spacing:.5em;text-align:center;padding:18px 10px 18px 26px;border-radius:18px;
-    background:#141414;color:#fff;border:1.5px solid #2c2c2c;outline:none}
-  input:focus{border-color:#fb5d02}
-  button{font:700 17px inherit;padding:18px;border-radius:999px;border:0;background:#fb5d02;color:#fff;cursor:pointer}
-  .erro{color:#ff6b5a;font-size:15px;font-weight:600}
-  small{color:#6a6a6a;font-size:13px;line-height:1.5}
+    background:radial-gradient(closest-side,var(--luz),transparent 70%);pointer-events:none}
+  main{position:relative;width:min(400px,100%);display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center;background:var(--surf);border-radius:24px;padding:34px 26px 28px;
+    box-shadow:0 1px 2px rgba(0,0,0,.06),0 12px 40px rgba(0,0,0,.08)}
+  @media (prefers-color-scheme:dark){main{box-shadow:inset 0 0 0 1px var(--linha)}}
+  img{width:150px;max-width:60%;height:auto;border-radius:6px}
+  .logo-claro{display:none}
+  @media (prefers-color-scheme:light){.logo-escuro{display:none}.logo-claro{display:block}}
+  h1{font-size:1.35rem;font-weight:700;letter-spacing:-.01em}
+  p.sub{color:var(--mudo);font-size:.9rem;margin-top:-12px}
+  form{width:100%;display:flex;flex-direction:column;gap:14px}
+  input{width:100%;font:700 1.9rem/1 inherit;letter-spacing:.45em;text-align:center;padding:.8rem .6rem .8rem 1.1rem;border-radius:14px;
+    background:var(--bg);color:var(--txt);border:2px solid transparent;outline:none;transition:border-color .15s}
+  input:focus{border-color:var(--acc)}
+  input:focus-visible{outline:none}
+  button{font:700 1rem inherit;min-height:48px;padding:.85rem;border-radius:999px;border:0;background:var(--fill);color:var(--sobre);cursor:pointer;transition:filter .15s,transform .1s}
+  button:hover{filter:brightness(1.08)}
+  button:active{transform:scale(.98)}
+  :focus-visible{outline:2px solid var(--foco);outline-offset:2px}
+  .erro{color:var(--erro);font-size:.92rem;font-weight:600}
+  small{color:var(--mudo);font-size:.8rem;line-height:1.5}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="luz"></div>
 <main>
-  <img src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229">
+  <img class="logo-escuro" src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229">
+  <img class="logo-claro" src="/logo.png" alt="" width="568" height="229">
   <h1>Calendário de posts</h1>
   {$e}
   <form method="post" autocomplete="off">

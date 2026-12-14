@@ -21,7 +21,7 @@ const CAL_FORMATOS = [
   'linkedin' => ['Texto', 'Imagem', 'Video', 'Documento'],
 ];
 const CAL_ETAPAS = ['rascunho', 'para_aprovar', 'ajustes', 'aprovado', 'publicado'];
-const CAL_CAMPOS = ['titulo', 'rede', 'formato', 'data', 'hora', 'legenda', 'arte', 'obs'];
+const CAL_CAMPOS = ['titulo', 'rede', 'formato', 'tipo', 'data', 'hora', 'legenda', 'arte', 'obs'];
 const CAL_PAPEIS = ['master', 'equipe'];
 // papel => etapa de origem => etapas de destino
 const CAL_TRANSICOES = [
@@ -37,12 +37,15 @@ function calBanco(?string $arquivo = null): PDO {
   $db->exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;');
   $db->exec("CREATE TABLE IF NOT EXISTS posts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    titulo TEXT NOT NULL, rede TEXT NOT NULL, formato TEXT NOT NULL,
+    titulo TEXT NOT NULL, rede TEXT NOT NULL, formato TEXT NOT NULL, tipo TEXT NOT NULL DEFAULT '',
     data TEXT NOT NULL, hora TEXT NOT NULL DEFAULT '',
     legenda TEXT NOT NULL DEFAULT '', arte TEXT NOT NULL DEFAULT '', obs TEXT NOT NULL DEFAULT '',
     estado TEXT NOT NULL DEFAULT 'rascunho', versao INTEGER NOT NULL DEFAULT 1, apagado INTEGER NOT NULL DEFAULT 0,
     criado_por TEXT NOT NULL, criado_em INTEGER NOT NULL, atualizado_em INTEGER NOT NULL
   )");
+  // bancos criados antes do campo "tipo"
+  $cols = array_column($db->query('PRAGMA table_info(posts)')->fetchAll(), 'name');
+  if (!in_array('tipo', $cols, true)) $db->exec("ALTER TABLE posts ADD COLUMN tipo TEXT NOT NULL DEFAULT ''");
   $db->exec('CREATE TABLE IF NOT EXISTS eventos (
     id INTEGER PRIMARY KEY AUTOINCREMENT, post_id INTEGER NOT NULL, ts INTEGER NOT NULL,
     usuario TEXT NOT NULL, acao TEXT NOT NULL, detalhe TEXT NOT NULL DEFAULT \'{}\'
@@ -52,6 +55,12 @@ function calBanco(?string $arquivo = null): PDO {
     id INTEGER PRIMARY KEY AUTOINCREMENT, post_id INTEGER NOT NULL, ts INTEGER NOT NULL, usuario TEXT NOT NULL, texto TEXT NOT NULL
   )');
   $db->exec('CREATE INDEX IF NOT EXISTS idx_cal_com_post ON comentarios(post_id)');
+  // programas semanais: um por dia da semana em cada mês (tema, nome do programa e responsável)
+  $db->exec("CREATE TABLE IF NOT EXISTS programas (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, mes TEXT NOT NULL, dia INTEGER NOT NULL,
+    tema TEXT NOT NULL DEFAULT '', nome TEXT NOT NULL DEFAULT '', responsavel TEXT NOT NULL DEFAULT '',
+    versao INTEGER NOT NULL DEFAULT 1, atualizado_em INTEGER NOT NULL, UNIQUE (mes, dia)
+  )");
   return $db;
 }
 
@@ -74,6 +83,7 @@ function calValidar(array $d): array {
   if (!in_array($o['rede'], CAL_REDES, true)) throw new CalErro('Escolha a rede: Instagram, TikTok ou LinkedIn.', 422);
   $o['formato'] = (string) ($d['formato'] ?? '');
   if (!in_array($o['formato'], CAL_FORMATOS[$o['rede']], true)) throw new CalErro('Formato inválido para ' . $o['rede'] . '.', 422);
+  $o['tipo'] = calTexto($d['tipo'] ?? '', 30, 'O tipo'); // livre e opcional: Campanha, Trend, Curiosidades…
   $o['data'] = (string) ($d['data'] ?? '');
   $dt = DateTime::createFromFormat('!Y-m-d', $o['data']);
   if (!$dt || $dt->format('Y-m-d') !== $o['data']) throw new CalErro('Data inválida.', 422);
@@ -119,9 +129,9 @@ function calCriar(PDO $db, string $papel, array $d): array {
   $c = calValidar($d);
   return calTransacao($db, function () use ($db, $papel, $c) {
     $agora = time();
-    $db->prepare('INSERT INTO posts (titulo, rede, formato, data, hora, legenda, arte, obs, estado, versao, apagado, criado_por, criado_em, atualizado_em)
-                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, \'rascunho\', 1, 0, ?, ?, ?)')
-       ->execute([$c['titulo'], $c['rede'], $c['formato'], $c['data'], $c['hora'], $c['legenda'], $c['arte'], $c['obs'], $papel, $agora, $agora]);
+    $db->prepare('INSERT INTO posts (titulo, rede, formato, tipo, data, hora, legenda, arte, obs, estado, versao, apagado, criado_por, criado_em, atualizado_em)
+                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, \'rascunho\', 1, 0, ?, ?, ?)')
+       ->execute([$c['titulo'], $c['rede'], $c['formato'], $c['tipo'], $c['data'], $c['hora'], $c['legenda'], $c['arte'], $c['obs'], $papel, $agora, $agora]);
     $id = (int) $db->lastInsertId();
     calEvento($db, $id, $papel, 'criou', ['titulo' => $c['titulo'], 'rede' => $c['rede']]);
     return calPost($db, $id);
@@ -144,8 +154,8 @@ function calEditar(PDO $db, string $papel, int $id, int $versao, array $d): arra
     $estado = $p['estado'];
     $caiu = in_array($estado, ['para_aprovar', 'aprovado'], true);
     if ($caiu) $estado = 'rascunho';
-    $db->prepare('UPDATE posts SET titulo=?, rede=?, formato=?, data=?, hora=?, legenda=?, arte=?, obs=?, estado=?, versao=versao+1, atualizado_em=? WHERE id=?')
-       ->execute([$novo['titulo'], $novo['rede'], $novo['formato'], $novo['data'], $novo['hora'], $novo['legenda'], $novo['arte'], $novo['obs'], $estado, time(), $id]);
+    $db->prepare('UPDATE posts SET titulo=?, rede=?, formato=?, tipo=?, data=?, hora=?, legenda=?, arte=?, obs=?, estado=?, versao=versao+1, atualizado_em=? WHERE id=?')
+       ->execute([$novo['titulo'], $novo['rede'], $novo['formato'], $novo['tipo'], $novo['data'], $novo['hora'], $novo['legenda'], $novo['arte'], $novo['obs'], $estado, time(), $id]);
     calEvento($db, $id, $papel, 'editou', ['campos' => $mudou]);
     if ($caiu) calEvento($db, $id, $papel, 'aprovacao_caiu', ['de' => $p['estado']]);
     return calPost($db, $id);
@@ -191,7 +201,7 @@ function calDuplicar(PDO $db, string $papel, int $id, string $redeNova): array {
   $o = calPost($db, $id);
   if ($o['rede'] === $redeNova) throw new CalErro('Escolha outra rede para duplicar.', 422);
   $formato = in_array($o['formato'], CAL_FORMATOS[$redeNova], true) ? $o['formato'] : CAL_FORMATOS[$redeNova][0];
-  $n = calCriar($db, $papel, ['titulo' => $o['titulo'], 'rede' => $redeNova, 'formato' => $formato, 'data' => $o['data'], 'hora' => $o['hora'], 'legenda' => $o['legenda'], 'arte' => $o['arte'], 'obs' => $o['obs']]);
+  $n = calCriar($db, $papel, ['titulo' => $o['titulo'], 'rede' => $redeNova, 'formato' => $formato, 'tipo' => $o['tipo'], 'data' => $o['data'], 'hora' => $o['hora'], 'legenda' => $o['legenda'], 'arte' => $o['arte'], 'obs' => $o['obs']]);
   calEvento($db, $n['id'], $papel, 'duplicou', ['de_post' => $id]);
   return $n;
 }
@@ -227,12 +237,82 @@ function calHistorico(PDO $db, int $id): array {
   return array_map(function ($e) { $e['id'] = (int) $e['id']; $e['post_id'] = (int) $e['post_id']; $e['ts'] = (int) $e['ts']; $e['detalhe'] = json_decode((string) $e['detalhe'], true) ?: []; return $e; }, $st->fetchAll());
 }
 
+// ====================== programas semanais ======================
+// dia: 1 = segunda ... 7 = domingo. O histórico vai em "eventos" com post_id 0.
+
+function calMes(string $mes): string {
+  if (!preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $mes)) throw new CalErro('Mês inválido.', 422);
+  return $mes;
+}
+
+function calProgramaTipos(array $r): array {
+  foreach (['id', 'dia', 'versao', 'atualizado_em'] as $k) $r[$k] = (int) $r[$k];
+  return $r;
+}
+
+function calListarProgramas(PDO $db, string $mes): array {
+  $st = $db->prepare('SELECT * FROM programas WHERE mes = ? ORDER BY dia');
+  $st->execute([calMes($mes)]);
+  return array_map('calProgramaTipos', $st->fetchAll());
+}
+
+/** Grava o programa de um dia. $versao = 0 para um dia ainda sem programa; senão a versão que a tela viu (conflito → 409). */
+function calSalvarPrograma(PDO $db, string $papel, string $mes, int $dia, int $versao, array $d): array {
+  calPapelValido($papel);
+  calMes($mes);
+  if ($dia < 1 || $dia > 7) throw new CalErro('Dia da semana inválido.', 422);
+  $novo = ['tema' => calTexto($d['tema'] ?? '', 80, 'O tema'), 'nome' => calTexto($d['nome'] ?? '', 80, 'O nome do programa'), 'responsavel' => calTexto($d['responsavel'] ?? '', 60, 'O responsável')];
+  return calTransacao($db, function () use ($db, $papel, $mes, $dia, $versao, $novo) {
+    $st = $db->prepare('SELECT * FROM programas WHERE mes = ? AND dia = ?');
+    $st->execute([$mes, $dia]);
+    $atual = $st->fetch();
+    if (!$atual) {
+      if ($versao !== 0) throw new CalErro('Este programa foi alterado por outra pessoa. Recarregue.', 409);
+      $db->prepare('INSERT INTO programas (mes, dia, tema, nome, responsavel, versao, atualizado_em) VALUES (?, ?, ?, ?, ?, 1, ?)')
+         ->execute([$mes, $dia, $novo['tema'], $novo['nome'], $novo['responsavel'], time()]);
+      $campos = [];
+      foreach ($novo as $k => $v) if ($v !== '') $campos[$k] = ['de' => '', 'para' => $v];
+      if ($campos) calEvento($db, 0, $papel, 'programa', ['mes' => $mes, 'dia' => $dia, 'campos' => $campos]);
+    } else {
+      if ((int) $atual['versao'] !== $versao) throw new CalErro('Este programa foi alterado por outra pessoa. Recarregue.', 409);
+      $campos = [];
+      foreach ($novo as $k => $v) if ($v !== $atual[$k]) $campos[$k] = ['de' => $atual[$k], 'para' => $v];
+      if ($campos) {
+        $db->prepare('UPDATE programas SET tema=?, nome=?, responsavel=?, versao=versao+1, atualizado_em=? WHERE id=?')
+           ->execute([$novo['tema'], $novo['nome'], $novo['responsavel'], time(), $atual['id']]);
+        calEvento($db, 0, $papel, 'programa', ['mes' => $mes, 'dia' => $dia, 'campos' => $campos]);
+      }
+    }
+    $st->execute([$mes, $dia]);
+    return calProgramaTipos($st->fetch());
+  });
+}
+
+/** Copia os programas de um mês para outro que ainda está vazio. Devolve os programas do mês de destino. */
+function calCopiarProgramas(PDO $db, string $papel, string $de, string $para): array {
+  calPapelValido($papel);
+  calMes($de); calMes($para);
+  if ($de === $para) throw new CalErro('Escolha outro mês.', 422);
+  return calTransacao($db, function () use ($db, $papel, $de, $para) {
+    $cheio = function (array $r) { return $r['tema'] !== '' || $r['nome'] !== '' || $r['responsavel'] !== ''; };
+    if (array_filter(calListarProgramas($db, $para), $cheio)) throw new CalErro('Esse mês já tem programas.', 409);
+    $origem = array_values(array_filter(calListarProgramas($db, $de), $cheio));
+    if (!$origem) throw new CalErro('O mês de origem não tem programas.', 422);
+    $db->prepare('DELETE FROM programas WHERE mes = ?')->execute([$para]); // só havia dias vazios
+    $ins = $db->prepare('INSERT INTO programas (mes, dia, tema, nome, responsavel, versao, atualizado_em) VALUES (?, ?, ?, ?, ?, 1, ?)');
+    foreach ($origem as $r) $ins->execute([$para, $r['dia'], $r['tema'], $r['nome'], $r['responsavel'], time()]);
+    calEvento($db, 0, $papel, 'programas_copiados', ['de' => $de, 'para' => $para, 'quantidade' => count($origem)]);
+    return calListarProgramas($db, $para);
+  });
+}
+
 function calExportar(PDO $db): array {
   return [
     'gerado_em' => date('c'),
     'posts' => array_map('calPostTipos', $db->query('SELECT * FROM posts ORDER BY id')->fetchAll()),
     'eventos' => $db->query('SELECT * FROM eventos ORDER BY id')->fetchAll(),
     'comentarios' => $db->query('SELECT * FROM comentarios ORDER BY id')->fetchAll(),
+    'programas' => $db->query('SELECT * FROM programas ORDER BY mes, dia')->fetchAll(),
   ];
 }
 

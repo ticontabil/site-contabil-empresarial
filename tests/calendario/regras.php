@@ -30,6 +30,24 @@ erro(fn() => calCriar($db, 'estranho', ['titulo' => 'x', 'rede' => 'instagram', 
 $tk = calCriar($db, 'equipe', ['titulo' => 'Story TikTok', 'rede' => 'tiktok', 'formato' => 'Stories', 'data' => '2026-12-20']);
 ok($tk['formato'] === 'Stories', 'TikTok aceita Stories');
 
+$tp = calCriar($db, 'equipe', ['titulo' => 'Com tipo', 'rede' => 'instagram', 'formato' => 'Reels', 'tipo' => 'Campanha', 'data' => '2026-12-20']);
+ok($tp['tipo'] === 'Campanha', 'criar guarda o tipo');
+erro(fn() => calCriar($db, 'equipe', ['titulo' => 'x', 'rede' => 'instagram', 'formato' => 'Feed', 'tipo' => str_repeat('a', 31), 'data' => '2026-12-20']), 422, 'tipo longo demais');
+ok(calCriar($db, 'equipe', ['titulo' => 'x', 'rede' => 'instagram', 'formato' => 'Feed', 'tipo' => ' Datas especiais ', 'data' => '2026-12-20'])['tipo'] === 'Datas especiais', 'tipo livre, sem espacos nas pontas');
+$tp2 = calMudarEtapa($db, 'master', $tp['id'], 1, 'aprovado');
+$tp2 = calEditar($db, 'master', $tp['id'], $tp2['versao'], ['tipo' => 'Trend']);
+ok($tp2['tipo'] === 'Trend' && $tp2['estado'] === 'rascunho', 'mudar o tipo de aprovado derruba a aprovacao');
+ok(calDuplicar($db, 'equipe', $tp['id'], 'linkedin')['tipo'] === 'Trend', 'duplicar leva o tipo');
+// banco criado antes do campo tipo ganha a coluna sem perder dados
+$ant = sys_get_temp_dir() . '/cal-antigo-' . bin2hex(random_bytes(3)) . '.sqlite';
+$pdoAnt = new PDO('sqlite:' . $ant);
+$pdoAnt->exec("CREATE TABLE posts (id INTEGER PRIMARY KEY AUTOINCREMENT, titulo TEXT NOT NULL, rede TEXT NOT NULL, formato TEXT NOT NULL, data TEXT NOT NULL, hora TEXT NOT NULL DEFAULT '', legenda TEXT NOT NULL DEFAULT '', arte TEXT NOT NULL DEFAULT '', obs TEXT NOT NULL DEFAULT '', estado TEXT NOT NULL DEFAULT 'rascunho', versao INTEGER NOT NULL DEFAULT 1, apagado INTEGER NOT NULL DEFAULT 0, criado_por TEXT NOT NULL, criado_em INTEGER NOT NULL, atualizado_em INTEGER NOT NULL)");
+$pdoAnt->exec("INSERT INTO posts (titulo, rede, formato, data, criado_por, criado_em, atualizado_em) VALUES ('Antigo', 'instagram', 'Feed', '2026-12-01', 'equipe', 1, 1)");
+unset($pdoAnt);
+$dbAnt = calBanco($ant);
+ok(calListar($dbAnt)[0]['titulo'] === 'Antigo' && calListar($dbAnt)[0]['tipo'] === '', 'migracao: post antigo ganha tipo vazio');
+unset($dbAnt); @unlink($ant); @unlink($ant . '-wal'); @unlink($ant . '-shm');
+
 // ---- edicao pela equipe
 $e = calEditar($db, 'equipe', $p['id'], 1, ['titulo' => 'Novo titulo']);
 ok($e['titulo'] === 'Novo titulo' && $e['versao'] === 2 && $e['legenda'] === 'Legenda', 'edicao parcial mantem os outros campos e sobe a versao');
@@ -115,6 +133,27 @@ ok($h['titulo'] === '<script>alert(1)</script> "aspas" \'simples\'', 'texto guar
 // ---- eventos acompanham toda gravacao (versao == numero de gravacoes)
 $n = (int) $db->query("SELECT COUNT(*) FROM eventos WHERE post_id = {$p['id']}")->fetchColumn();
 ok($n >= 9, 'eventos do primeiro post');
+
+// ---- programas semanais
+$pg = calSalvarPrograma($db, 'master', '2026-10', 1, 0, ['tema' => 'Autoridade', 'nome' => 'Café com Tributos', 'responsavel' => 'Olavo Junior']);
+ok($pg['versao'] === 1 && $pg['nome'] === 'Café com Tributos' && $pg['dia'] === 1, 'salvar programa novo');
+erro(fn() => calSalvarPrograma($db, 'equipe', '2026-10', 1, 0, ['tema' => 'x']), 409, 'programa existente com versao 0 = conflito');
+$pg2 = calSalvarPrograma($db, 'equipe', '2026-10', 1, 1, ['tema' => 'Autoridade', 'nome' => 'Café com Tributos', 'responsavel' => 'Marcio']);
+ok($pg2['versao'] === 2 && $pg2['responsavel'] === 'Marcio', 'equipe tambem edita programa');
+ok(calSalvarPrograma($db, 'equipe', '2026-10', 1, 2, ['tema' => 'Autoridade', 'nome' => 'Café com Tributos', 'responsavel' => 'Marcio'])['versao'] === 2, 'salvar sem mudar nao sobe versao');
+erro(fn() => calSalvarPrograma($db, 'master', '2026-10', 1, 1, ['tema' => 'x']), 409, 'programa com versao velha');
+erro(fn() => calSalvarPrograma($db, 'master', '2026-13', 1, 0, []), 422, 'mes invalido');
+erro(fn() => calSalvarPrograma($db, 'master', '2026-10', 9, 0, []), 422, 'dia invalido');
+erro(fn() => calSalvarPrograma($db, 'master', '2026-10', 2, 0, ['nome' => str_repeat('a', 81)]), 422, 'nome longo demais');
+calSalvarPrograma($db, 'master', '2026-10', 3, 0, ['tema' => 'Curiosidades', 'nome' => 'Carrossel ou vídeo', 'responsavel' => 'Márcio']);
+ok(count(calListarProgramas($db, '2026-10')) === 2 && count(calListarProgramas($db, '2026-11')) === 0, 'listar programas por mes');
+$cp = calCopiarProgramas($db, 'equipe', '2026-10', '2026-11');
+ok(count($cp) === 2 && $cp[0]['nome'] === 'Café com Tributos' && $cp[0]['versao'] === 1, 'copiar para o mes seguinte');
+erro(fn() => calCopiarProgramas($db, 'equipe', '2026-10', '2026-11'), 409, 'copiar para mes que ja tem programas');
+erro(fn() => calCopiarProgramas($db, 'equipe', '2026-09', '2026-12'), 422, 'copiar de mes vazio');
+$ev0 = $db->query("SELECT acao FROM eventos WHERE post_id = 0 ORDER BY id")->fetchAll(PDO::FETCH_COLUMN);
+ok($ev0 === ['programa', 'programa', 'programa', 'programas_copiados'], 'historico dos programas: ' . implode(',', $ev0));
+ok(count(calExportar($db)['programas']) === 4, 'exportar traz os programas');
 
 echo $falhas === 0 ? "OK ($total verificacoes)\n" : "$falhas FALHA(S) de $total\n";
 exit($falhas === 0 ? 0 : 1);

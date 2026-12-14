@@ -115,6 +115,20 @@ ok($c === 422 && $j['ok'] === false && $j['erro'] !== '', 'erro de validação v
 [$c, $j] = api('POST', 'acao=sair', [], $ck);
 ok($c === 200, 'sair responde');
 
+// ---- programas semanais pela API
+[$c, $j] = api('GET', 'acao=programas&mes=2026-10', null, $ck);
+ok($c === 200 && $j['itens'] === [], 'programas: mês vazio');
+[$c] = api('GET', 'acao=programas&mes=2026-99', null, $ck);
+ok($c === 422, 'programas: mês inválido');
+[$c, $j] = api('POST', 'acao=programa_salvar', ['mes' => '2026-10', 'dia' => 1, 'versao' => 0, 'tema' => 'Autoridade', 'nome' => 'Café com Tributos', 'responsavel' => 'Olavo Junior'], $ck);
+ok($c === 200 && $j['programa']['versao'] === 1, 'programas: equipe salva');
+[$c, $j] = api('POST', 'acao=programa_salvar', ['mes' => '2026-10', 'dia' => 1, 'versao' => 0, 'tema' => 'x'], $cm);
+ok($c === 409, 'programas: conflito 409');
+[$c, $j] = api('POST', 'acao=programas_copiar', ['de' => '2026-10', 'para' => '2026-11'], $cm);
+ok($c === 200 && count($j['itens']) === 1, 'programas: copiar para o mês seguinte');
+[$c, $j] = api('GET', 'acao=programas&mes=2026-11', null, $ck);
+ok($c === 200 && $j['itens'][0]['nome'] === 'Café com Tributos', 'programas: leitura do mês copiado');
+
 // ---- limite de tentativas (por IP): depois de 5 erros nem a senha certa entra
 for ($i = 0; $i < 5; $i++) entrar('000000');
 ok(entrar('222222') === null, 'depois de 5 erros a senha certa também é barrada');

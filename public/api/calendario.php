@@ -24,8 +24,8 @@ if ($papel === null) calResponder(['ok' => false, 'erro' => 'Entre com a senha.'
 
 $acao = (string) ($_GET['acao'] ?? '');
 $metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-$leituras = ['eu', 'listar', 'historico', 'exportar'];
-$gravacoes = ['criar', 'editar', 'etapa', 'apagar', 'duplicar', 'comentar', 'sair'];
+$leituras = ['eu', 'listar', 'historico', 'exportar', 'programas'];
+$gravacoes = ['criar', 'editar', 'etapa', 'apagar', 'duplicar', 'comentar', 'programa_salvar', 'programas_copiar', 'sair'];
 if (!in_array($acao, array_merge($leituras, $gravacoes), true)) calResponder(['ok' => false, 'erro' => 'Ação desconhecida.'], 404);
 if (in_array($acao, $leituras, true) && $metodo !== 'GET') calResponder(['ok' => false, 'erro' => 'Método não permitido.'], 405);
 if (in_array($acao, $gravacoes, true)) {
@@ -51,6 +51,13 @@ try {
       if ($papel !== 'master') throw new CalErro('Só o master baixa a cópia.', 403);
       header('Content-Disposition: attachment; filename="calendario-copia-' . date('Y-m-d') . '.json"');
       calResponder(['ok' => true] + calExportar($db));
+    case 'programas':
+      $mes = calMes((string) ($_GET['mes'] ?? ''));
+      calResponder(['ok' => true, 'mes' => $mes, 'itens' => calListarProgramas($db, $mes)]);
+    case 'programa_salvar':
+      calResponder(['ok' => true, 'programa' => calSalvarPrograma($db, $papel, (string) ($in['mes'] ?? ''), (int) ($in['dia'] ?? 0), $versao, $in)]);
+    case 'programas_copiar':
+      calResponder(['ok' => true, 'itens' => calCopiarProgramas($db, $papel, (string) ($in['de'] ?? ''), (string) ($in['para'] ?? ''))]);
     case 'criar': calResponder(['ok' => true, 'post' => calCriar($db, $papel, $in)]);
     case 'editar': calResponder(['ok' => true, 'post' => calEditar($db, $papel, $id, $versao, $in)]);
     case 'etapa': calResponder(['ok' => true, 'post' => calMudarEtapa($db, $papel, $id, $versao, (string) ($in['para'] ?? ''), (string) ($in['motivo'] ?? ''))]);
