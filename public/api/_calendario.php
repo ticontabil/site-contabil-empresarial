@@ -17,7 +17,7 @@ class CalErro extends RuntimeException {
 const CAL_REDES = ['instagram', 'tiktok', 'linkedin'];
 const CAL_FORMATOS = [
   'instagram' => ['Feed', 'Reels', 'Stories', 'Carrossel'],
-  'tiktok' => ['Video', 'Foto'],
+  'tiktok' => ['Video', 'Foto', 'Stories'],
   'linkedin' => ['Texto', 'Imagem', 'Video', 'Documento'],
 ];
 const CAL_ETAPAS = ['rascunho', 'para_aprovar', 'ajustes', 'aprovado', 'publicado'];

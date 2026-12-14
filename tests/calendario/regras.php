@@ -27,6 +27,9 @@ erro(fn() => calCriar($db, 'equipe', ['titulo' => 'x', 'rede' => 'instagram', 'f
 erro(fn() => calCriar($db, 'equipe', ['titulo' => 'x', 'rede' => 'instagram', 'formato' => 'Feed', 'data' => '2026-12-20', 'arte' => 'javascript:alert(1)']), 422, 'link da arte so http(s)');
 erro(fn() => calCriar($db, 'estranho', ['titulo' => 'x', 'rede' => 'instagram', 'formato' => 'Feed', 'data' => '2026-12-20']), 403, 'papel desconhecido');
 
+$tk = calCriar($db, 'equipe', ['titulo' => 'Story TikTok', 'rede' => 'tiktok', 'formato' => 'Stories', 'data' => '2026-12-20']);
+ok($tk['formato'] === 'Stories', 'TikTok aceita Stories');
+
 // ---- edicao pela equipe
 $e = calEditar($db, 'equipe', $p['id'], 1, ['titulo' => 'Novo titulo']);
 ok($e['titulo'] === 'Novo titulo' && $e['versao'] === 2 && $e['legenda'] === 'Legenda', 'edicao parcial mantem os outros campos e sobe a versao');
