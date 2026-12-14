@@ -351,10 +351,12 @@ function calBancoPadrao(): PDO {
   return calBanco($t !== null ? $t . '/calendario.sqlite' : null);
 }
 
-function calPapelPorSenha(string $pin): ?string {
+/** Papel dono da senha. Com $escolhido (quem a pessoa disse ser na tela de acesso), só confere nesse papel: assim a mesma senha pode servir aos dois. */
+function calPapelPorSenha(string $pin, ?string $escolhido = null): ?string {
   $pin = preg_replace('/\D/', '', $pin);
   $c = calConfig();
   foreach (CAL_PAPEIS as $papel) {
+    if ($escolhido !== null && $papel !== $escolhido) continue;
     if ($c[$papel] && hash_equals($c[$papel]['hash'], hash_hmac('sha256', $pin, $c[$papel]['sal']))) return $papel;
   }
   return null;

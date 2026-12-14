@@ -32,8 +32,8 @@ function pedir(string $metodo, string $caminho, ?array $json = null, ?string $co
   preg_match('#HTTP/\S+ (\d+)#', $cabs[0] ?? '', $m);
   return [(int) ($m[1] ?? 0), (string) $r, $cabs];
 }
-function entrar(string $pin): ?string {
-  [$c, , $cabs] = pedir('POST', '/calendario', null, null, [], 'pin=' . $pin);
+function entrar(string $pin, ?string $papel = null): ?string {
+  [$c, , $cabs] = pedir('POST', '/calendario', null, null, [], 'pin=' . $pin . ($papel !== null ? '&papel=' . $papel : ''));
   foreach ($cabs as $l) if (preg_match('/^Set-Cookie: ce_calendario=([^;]+)/i', $l, $m)) return urldecode($m[1]);
   return null;
 }
@@ -128,6 +128,21 @@ ok($c === 409, 'programas: conflito 409');
 ok($c === 200 && count($j['itens']) === 1, 'programas: copiar para o mês seguinte');
 [$c, $j] = api('GET', 'acao=programas&mes=2026-11', null, $ck);
 ok($c === 200 && $j['itens'][0]['nome'] === 'Café com Tributos', 'programas: leitura do mês copiado');
+
+// ---- escolha de quem entra (tela de acesso): a senha só vale para o papel escolhido
+ok(entrar('222222', 'master') === null, 'senha da equipe não entra como master');
+ok(entrar('111111', 'equipe') === null, 'senha do master não entra como equipe');
+$c1 = entrar('111111', 'master'); [, $j] = api('GET', 'acao=eu', null, $c1);
+ok(($j['papel'] ?? '') === 'master', 'senha do master + escolha master entra como master');
+
+// ---- mesma senha para os dois (o servidor usa a senha do painel nos dois papéis): a escolha define o papel
+file_put_contents($tmp . '/calendario-config.php', '<?php return ' . var_export(['master' => cfg('333333'), 'equipe' => cfg('333333')], true) . ';');
+$ce = entrar('333333', 'equipe'); $cmm = entrar('333333', 'master');
+[, $j] = api('GET', 'acao=eu', null, $ce);  ok(($j['papel'] ?? '') === 'equipe', 'mesma senha + escolha Yasmin entra como equipe');
+[, $j] = api('GET', 'acao=eu', null, $cmm); ok(($j['papel'] ?? '') === 'master', 'mesma senha + escolha Hiago entra como master');
+[$c, $b] = pedir('GET', '/calendario'); ok(strpos($b, 'name="papel"') !== false, 'tela de acesso mostra a escolha de quem entra');
+file_put_contents($tmp . '/calendario-config.php', '<?php return ' . var_export(['master' => cfg('111111'), 'equipe' => cfg('222222')], true) . ';');
+$ck = entrar('222222');
 
 // ---- limite de tentativas (por IP): depois de 5 erros nem a senha certa entra
 for ($i = 0; $i < 5; $i++) entrar('000000');

@@ -26,7 +26,7 @@ if (!$cfg['ok']) {
 } elseif (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST['pin'])) {
   if (count($recentes) >= CAL_TENTATIVAS) {
     $erro = 'Muitas tentativas. Tente de novo em ' . (int) ceil(($recentes[0] + CAL_JANELA - time()) / 60) . ' min.';
-  } elseif (($papel = calPapelPorSenha((string) $_POST['pin'])) !== null) {
+  } elseif (($papel = calPapelPorSenha((string) $_POST['pin'], in_array($_POST['papel'] ?? '', CAL_PAPEIS, true) ? (string) $_POST['papel'] : null)) !== null) {
     @unlink($arqTent);
     calEntrar($papel);
     header('Location: /calendario', true, 303);
@@ -42,6 +42,11 @@ if (!$cfg['ok']) {
 
 if (calPapelAtual() === null) {
   http_response_code(401);
+  $nomeMaster = CAL_NOMES['master'];
+  $nomeEquipe = CAL_NOMES['equipe'];
+  $escolha = in_array($_POST['papel'] ?? '', CAL_PAPEIS, true) ? $_POST['papel'] : 'equipe'; // lembra a escolha após erro; padrão: equipe
+  $marcaMaster = $escolha === 'master' ? 'checked' : '';
+  $marcaEquipe = $escolha === 'equipe' ? 'checked' : '';
   $e = $erro !== '' ? '<p class="erro" role="alert">' . htmlspecialchars($erro, ENT_QUOTES, 'UTF-8') . '</p>' : '';
   echo <<<HTML
 <!doctype html>
@@ -73,6 +78,14 @@ if (calPapelAtual() === null) {
   h1{font-size:1.35rem;font-weight:700;letter-spacing:-.01em}
   p.sub{color:var(--mudo);font-size:.9rem;margin-top:-12px}
   form{width:100%;display:flex;flex-direction:column;gap:14px}
+  .quem{border:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);border-radius:12px;padding:4px}
+  .quem legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .quem label{position:relative;display:block}
+  .quem input{position:absolute;opacity:0;width:100%;height:100%;inset:0;margin:0;cursor:pointer;font-size:1rem;padding:0;border:0;background:transparent;letter-spacing:0}
+  .quem span{display:block;padding:.6rem;border-radius:9px;font-weight:600;font-size:.95rem;color:var(--mudo)}
+  .quem input:checked+span{background:var(--surf);color:var(--txt);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  @media (prefers-color-scheme:dark){.quem input:checked+span{background:#636366;color:#fff}}
+  .quem input:focus-visible+span{outline:2px solid var(--foco);outline-offset:1px}
   input{width:100%;font:700 1.9rem/1 inherit;letter-spacing:.45em;text-align:center;padding:.8rem .6rem .8rem 1.1rem;border-radius:14px;
     background:var(--bg);color:var(--txt);border:2px solid transparent;outline:none;transition:border-color .15s}
   input:focus{border-color:var(--acc)}
@@ -94,6 +107,10 @@ if (calPapelAtual() === null) {
   <h1>Calendário de posts</h1>
   {$e}
   <form method="post" autocomplete="off">
+    <fieldset class="quem"><legend>Quem está entrando?</legend>
+      <label><input type="radio" name="papel" value="master" {$marcaMaster}><span>{$nomeMaster}</span></label>
+      <label><input type="radio" name="papel" value="equipe" {$marcaEquipe}><span>{$nomeEquipe}</span></label>
+    </fieldset>
     <input name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="•••••" aria-label="Senha" autofocus required>
     <button type="submit">Entrar</button>
   </form>

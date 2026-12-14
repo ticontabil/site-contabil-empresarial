@@ -6,8 +6,9 @@
 #   APRESENTACAO_PIN  (senha das apresentações /comercial e /integracao; só números). Vai para o servidor como sal + HMAC,
 #                     nunca em texto puro e nunca no repositório.
 #   ONBOARD_PIN       (senha do /onboard: entrada na página e troca da logo; só números, no mínimo 4). Vai como sal + HMAC em onboard-config.php.
-#   CALENDARIO_PIN_MASTER / CALENDARIO_PIN_EQUIPE  (senhas do /calendario de posts: Hiago aprova, Yasmin cria; só números, mínimo 6 cada).
-#                     Vão como sal + HMAC em calendario-config.php. Sem elas, a página responde "Acesso ainda não configurado".
+#   CALENDARIO_PIN_MASTER / CALENDARIO_PIN_EQUIPE  (opcionais; senhas do /calendario de posts: Hiago aprova, Yasmin cria; só números, mínimo 6 cada).
+#                     Sem elas, o /calendario usa a MESMA senha do /painel (PAINEL_PIN, ou APRESENTACAO_PIN). Na tela de acesso a pessoa
+#                     escolhe quem é (Hiago ou Yasmin). Vão como sal + HMAC em calendario-config.php. Sem nenhuma senha: "Acesso ainda não configurado".
 #   PAINEL_PIN        (opcional; senha só do /painel de acessos e da aba "Ao vivo" do Painel de Marketing; só números,
 #                     no mínimo 6). Vai como sal + HMAC em painel-config.php. Sem ele, o /painel usa a APRESENTACAO_PIN.
 #
@@ -67,11 +68,12 @@ jobs:
           echo "Senha do onboard configurada."
       - name: Senhas do calendário de posts (gera calendario-config.php a partir dos secrets)
         env:
-          PIN_MASTER: ${{ secrets.CALENDARIO_PIN_MASTER }}
-          PIN_EQUIPE: ${{ secrets.CALENDARIO_PIN_EQUIPE }}
+          # Cada papel usa o próprio secret, se existir; senão, a mesma senha do /painel (PAINEL_PIN, ou APRESENTACAO_PIN como o /painel faz).
+          PIN_MASTER: ${{ secrets.CALENDARIO_PIN_MASTER || secrets.PAINEL_PIN || secrets.APRESENTACAO_PIN }}
+          PIN_EQUIPE: ${{ secrets.CALENDARIO_PIN_EQUIPE || secrets.PAINEL_PIN || secrets.APRESENTACAO_PIN }}
         run: |
           if [ -z "$PIN_MASTER" ] && [ -z "$PIN_EQUIPE" ]; then
-            echo "::warning::Sem CALENDARIO_PIN_MASTER e CALENDARIO_PIN_EQUIPE: o /calendario fica fechado (Acesso ainda não configurado)."; exit 0
+            echo "::warning::Sem senha para o calendário (CALENDARIO_PIN_*, PAINEL_PIN ou APRESENTACAO_PIN): o /calendario fica fechado (Acesso ainda não configurado)."; exit 0
           fi
           # só os números de cada senha (mínimo 6), HMAC-SHA256 com sal. Sal fixo para a mesma senha: quem já entrou continua entrando
           # depois de um envio (só cai se a senha mudar). A senha nunca vai em texto puro nem para o repositório.
