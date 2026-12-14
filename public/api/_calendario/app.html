@@ -1,3 +1,591 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Calendário de posts</title></head>
-<body>calendario (provisório)</body></html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b0b0b">
+<title>Calendário de posts · Contábil Empresarial</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+  :root{--bg:#0b0b0b;--card:#151515;--card2:#1b1b1b;--linha:#2a2a2a;--txt:#f2f2f2;--mudo:#9a9a9a;--laranja:#fb5d02;--laranja2:#ff8a3d;
+    --e-rascunho:#8a8a8a;--e-para_aprovar:#f5b301;--e-ajustes:#ff6b5a;--e-aprovado:#3ecf8e;--e-publicado:#6aa7ff}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--txt);font-family:Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.4}
+  body{min-height:100vh;display:flex;flex-direction:column}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  h1,h2,h3,strong,b{font-weight:700}
+
+  /* ---------- topo ---------- */
+  header.topo{position:sticky;top:0;z-index:20;background:rgba(11,11,11,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--linha);padding:12px 20px;display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
+  .marca{display:flex;align-items:center;gap:12px;min-width:0}
+  .marca img{height:28px;width:auto}
+  .marca h1{font-size:16px;letter-spacing:.02em}
+  .espaco{flex:1}
+  .eu{display:flex;align-items:center;gap:10px;color:var(--mudo);font-size:13px}
+  .eu b{color:var(--txt)}
+  .btn{border:1px solid var(--linha);background:var(--card);border-radius:999px;padding:9px 16px;font-weight:700;font-size:14px;transition:border-color .15s,background .15s}
+  .btn:hover{border-color:#555}
+  .btn.prim{background:var(--laranja);border-color:var(--laranja);color:#fff}
+  .btn.prim:hover{background:var(--laranja2);border-color:var(--laranja2)}
+  .btn.perigo{border-color:#5a2a25;color:#ff8a7c}
+  .btn.ok{background:#1f7a55;border-color:#2aa874;color:#fff}
+  .btn.ok:hover{background:#25906a}
+  .btn.dest{border-color:var(--laranja);color:var(--laranja2)}
+  .btn.peq{padding:6px 12px;font-size:13px}
+  .btn[disabled]{opacity:.5;cursor:default}
+  .aviso{display:none;align-items:center;gap:8px;border:1px solid var(--e-para_aprovar);color:var(--e-para_aprovar);background:rgba(245,179,1,.08);border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px}
+  .aviso.on{display:inline-flex}
+  .aviso.aj{border-color:var(--e-ajustes);color:var(--e-ajustes);background:rgba(255,107,90,.08)}
+
+  .barra{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--linha)}
+  .abas{display:inline-flex;background:var(--card);border:1px solid var(--linha);border-radius:999px;padding:3px}
+  .abas button{border:0;background:transparent;padding:7px 16px;border-radius:999px;font-weight:700;font-size:14px;color:var(--mudo)}
+  .abas button[aria-selected=true]{background:var(--laranja);color:#fff}
+  .filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .ch{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--linha);background:var(--card);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:700;color:var(--mudo)}
+  .ch i{width:9px;height:9px;border-radius:50%;background:var(--cor);opacity:.35}
+  .ch[aria-pressed=true]{color:var(--txt);border-color:var(--cor)}
+  .ch[aria-pressed=true] i{opacity:1}
+  select,input[type=text],input[type=url],input[type=date],input[type=time],textarea{background:var(--card);border:1px solid var(--linha);border-radius:12px;padding:9px 12px;width:100%;outline:none}
+  select:focus,input:focus,textarea:focus{border-color:var(--laranja)}
+  .filtros select{width:auto;padding:7px 12px;font-size:13px;font-weight:700;border-radius:999px}
+  textarea{resize:vertical;min-height:96px}
+  input[disabled],select[disabled],textarea[disabled]{opacity:.7}
+  ::-webkit-calendar-picker-indicator{filter:invert(.8)}
+
+  main{flex:1;padding:16px 20px 40px}
+
+  /* ---------- calendário ---------- */
+  .mes-nav{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .mes-nav h2{font-size:20px;min-width:190px}
+  .grade{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--linha);border-radius:16px;overflow:hidden;background:var(--linha);gap:1px}
+  .sem{background:var(--card);padding:8px;text-align:center;font-size:12px;font-weight:700;color:var(--mudo);letter-spacing:.08em;text-transform:uppercase}
+  .dia{background:var(--bg);min-height:122px;padding:6px;display:flex;flex-direction:column;gap:4px;cursor:cell;position:relative}
+  .dia:hover{background:#101010}
+  .dia.outro{background:#0e0e0e}
+  .dia.outro .num{color:#555}
+  .dia .num{align-self:flex-start;font-size:13px;font-weight:700;color:var(--mudo);min-width:26px;height:26px;border-radius:50%;display:grid;place-items:center;pointer-events:none}
+  .dia.hoje .num{background:var(--laranja);color:#fff}
+  .chip{display:flex;align-items:center;gap:6px;width:100%;text-align:left;border:0;border-left:3px solid var(--cor);background:var(--card2);border-radius:6px;padding:4px 7px;font-size:12px;font-weight:600;min-width:0}
+  .chip:hover{background:#262626}
+  .chip .ponto{flex:none;width:8px;height:8px;border-radius:50%;background:var(--ec)}
+  .chip .hr{flex:none;color:var(--mudo);font-weight:700}
+  .chip .tt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .mais{border:0;background:transparent;color:var(--mudo);font-size:12px;font-weight:700;text-align:left;padding:2px 4px}
+  .mais:hover{color:var(--txt)}
+  .e-rascunho{--ec:var(--e-rascunho)} .e-para_aprovar{--ec:var(--e-para_aprovar)} .e-ajustes{--ec:var(--e-ajustes)} .e-aprovado{--ec:var(--e-aprovado)} .e-publicado{--ec:var(--e-publicado)}
+  .legenda{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;color:var(--mudo);font-size:12px;font-weight:600}
+  .legenda span{display:inline-flex;align-items:center;gap:6px}
+  .legenda i{width:9px;height:9px;border-radius:50%;background:var(--ec)}
+  .vazio-dica{color:var(--mudo);font-size:13px;margin-top:10px}
+
+  /* agenda (celular) */
+  .agenda{display:none;flex-direction:column;gap:14px}
+  .agenda .d{background:var(--card);border:1px solid var(--linha);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+  .agenda .d.hoje{border-color:var(--laranja)}
+  .agenda .d h3{font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .agenda .d h3 small{color:var(--mudo);font-weight:600}
+  .agenda .chip{padding:9px 10px;font-size:14px}
+  .agenda .vz{color:var(--mudo);font-size:14px;text-align:center;padding:24px 0}
+
+  /* ---------- quadro ---------- */
+  .quadro{display:grid;grid-template-columns:repeat(5,minmax(240px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
+  .col{background:var(--card);border:1px solid var(--linha);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:240px;border-top:3px solid var(--ec)}
+  .col.sobre{outline:2px dashed var(--laranja);outline-offset:-4px}
+  .col h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;display:flex;justify-content:space-between;color:var(--mudo)}
+  .cartao{background:var(--card2);border:1px solid var(--linha);border-left:3px solid var(--cor);border-radius:10px;padding:10px;text-align:left;display:flex;flex-direction:column;gap:5px;cursor:grab;width:100%}
+  .cartao:hover{border-color:#555;border-left-color:var(--cor)}
+  .cartao.arrastando{opacity:.4}
+  .cartao b{font-size:14px;overflow-wrap:anywhere}
+  .cartao small{color:var(--mudo);font-size:12px;font-weight:600}
+  .quadro .vz{color:#555;font-size:13px;text-align:center;padding:14px 0}
+
+  /* ---------- painel do post ---------- */
+  dialog{border:0;background:transparent;color:var(--txt);max-width:none;max-height:none;margin:0 0 0 auto;width:min(580px,100vw);height:100vh;height:100dvh;padding:0}
+  dialog::backdrop{background:rgba(0,0,0,.6)}
+  dialog.motivo{margin:auto;width:min(460px,92vw);height:auto}
+  .painel{height:100%;background:var(--bg);border-left:1px solid var(--linha);display:flex;flex-direction:column}
+  dialog.motivo .painel{border:1px solid var(--linha);border-radius:18px;padding:20px;height:auto;gap:14px}
+  .painel header{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--linha)}
+  .painel header h2{font-size:17px;flex:1}
+  .estado{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--ec);color:var(--ec);border-radius:999px;padding:3px 11px;font-size:12px;font-weight:700}
+  .estado i{width:8px;height:8px;border-radius:50%;background:var(--ec)}
+  .corpo{flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+  .campo{display:flex;flex-direction:column;gap:6px}
+  .campo>label{font-size:12px;font-weight:700;color:var(--mudo);letter-spacing:.05em;text-transform:uppercase}
+  .linha2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .linha3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  .nota{border:1px solid var(--linha);background:var(--card);border-radius:12px;padding:10px 12px;color:var(--mudo);font-size:13px}
+  .nota.alerta{border-color:var(--e-para_aprovar);color:var(--e-para_aprovar)}
+  .nota.erro{border-color:var(--e-ajustes);color:var(--e-ajustes)}
+  .acoes{display:flex;flex-wrap:wrap;gap:8px}
+  .rodape{border-top:1px solid var(--linha);padding:12px 18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--bg)}
+  .sec h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mudo);margin-bottom:8px}
+  .com{background:var(--card);border:1px solid var(--linha);border-radius:12px;padding:9px 12px;margin-bottom:8px}
+  .com.master{border-color:#4a2b17}
+  .com small{display:block;color:var(--mudo);font-size:11px;font-weight:600;margin-bottom:3px}
+  .com p{white-space:pre-wrap;overflow-wrap:anywhere}
+  .novo-com{display:flex;gap:8px;align-items:flex-end}
+  .novo-com textarea{min-height:56px}
+  .hist{list-style:none;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mudo)}
+  .hist li{border-left:2px solid var(--linha);padding-left:10px;overflow-wrap:anywhere}
+  .hist b{color:var(--txt)}
+  .link-arte{color:var(--laranja2);font-size:13px;font-weight:600;overflow-wrap:anywhere}
+
+  /* ---------- aviso rápido ---------- */
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:#222;border:1px solid #444;border-radius:12px;padding:11px 18px;font-weight:600;font-size:14px;z-index:100;max-width:92vw;transition:opacity .2s,transform .2s}
+  #toast.on{opacity:1;transform:translateX(-50%)}
+  #toast.erro{border-color:var(--e-ajustes);color:#ffb0a6}
+
+  @media (max-width:700px){
+    header.topo{padding:10px 14px}
+    .marca h1{font-size:14px}
+    .eu span.papel{display:none}
+    .barra{padding:10px 14px;gap:10px}
+    .filtros{overflow-x:auto;flex-wrap:nowrap;width:100%;padding-bottom:2px}
+    .filtros>*{flex:none}
+    main{padding:12px 14px 32px}
+    .grade,.legenda.cal{display:none}
+    .agenda{display:flex}
+    .mes-nav h2{min-width:0;font-size:17px;flex:1}
+    dialog{width:100vw}
+    .linha3{grid-template-columns:1fr 1fr}
+    .quadro{grid-template-columns:repeat(5,82vw)}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="marca"><img src="/logo-negative.png" alt="Contábil Empresarial" width="70" height="28"><h1>Calendário de posts</h1></div>
+  <button class="aviso" id="aviso" type="button"></button>
+  <div class="espaco"></div>
+  <button class="btn prim" id="btnNovo" type="button">+ Novo post</button>
+  <div class="eu"><span id="euNome"></span><button class="btn peq" id="btnCopia" type="button" hidden>Baixar cópia</button><button class="btn peq" id="btnSair" type="button">Sair</button></div>
+</header>
+
+<div class="barra">
+  <div class="abas" role="tablist" aria-label="Visualização">
+    <button role="tab" id="abaCal" aria-selected="true" type="button">Calendário</button>
+    <button role="tab" id="abaQuadro" aria-selected="false" type="button">Quadro</button>
+  </div>
+  <div class="filtros" id="filtros" aria-label="Filtros"></div>
+</div>
+
+<main id="principal" aria-live="polite"></main>
+
+<dialog id="dlg" aria-labelledby="dlgTitulo"><div class="painel" id="painel"></div></dialog>
+<dialog id="dlgMotivo" class="motivo" aria-labelledby="motivoTitulo">
+  <form class="painel" method="dialog" id="formMotivo">
+    <h2 id="motivoTitulo" style="font-size:17px">O que precisa ajustar?</h2>
+    <textarea id="motivoTexto" maxlength="2000" placeholder="Explique para a Yasmin o que mudar" aria-label="Motivo do ajuste"></textarea>
+    <div class="acoes"><button class="btn prim" value="ok" id="motivoOk" type="submit">Pedir ajustes</button><button class="btn" value="cancelar" type="button" id="motivoCancela">Cancelar</button></div>
+  </form>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- constantes (espelham as regras do servidor; quem decide de verdade é o servidor) ---------- */
+var REDES = { instagram:{nome:"Instagram",cor:"#e1306c"}, tiktok:{nome:"TikTok",cor:"#25d5d0"}, linkedin:{nome:"LinkedIn",cor:"#4a90e2"} };
+var FORMATOS = { instagram:["Feed","Reels","Stories","Carrossel"], tiktok:["Video","Foto"], linkedin:["Texto","Imagem","Video","Documento"] };
+var ETAPAS = { rascunho:"Rascunho", para_aprovar:"Para aprovar", ajustes:"Ajustes pedidos", aprovado:"Aprovado", publicado:"Publicado" };
+var ORDEM = ["rascunho","para_aprovar","ajustes","aprovado","publicado"];
+var TRANS = {
+  equipe:{ rascunho:["para_aprovar"], ajustes:["para_aprovar"], para_aprovar:["rascunho"], aprovado:["publicado"] },
+  master:{ rascunho:["para_aprovar","aprovado"], ajustes:["para_aprovar","aprovado"], para_aprovar:["aprovado","ajustes","rascunho"], aprovado:["publicado","rascunho"], publicado:["rascunho"] }
+};
+var NOMES = { master:"Hiago", equipe:"Yasmin" };
+var CAMPOS = { titulo:"título", rede:"rede", formato:"formato", data:"data", hora:"hora", legenda:"legenda", arte:"link da arte", obs:"observações" };
+var MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+var DIAS = ["dom","seg","ter","qua","qui","sex","sáb"];
+
+var S = { eu:null, posts:[], mes:new Date(new Date().getFullYear(), new Date().getMonth(), 1), vista:"cal", rede:{instagram:true,tiktok:true,linkedin:true}, etapa:"", aberto:"", arrastando:0 };
+var P = null; // painel aberto: { id|0, dados, historico, dataNova }
+
+/* ---------- utilidades ---------- */
+function h(tag, props){
+  var e = document.createElement(tag), k, v;
+  for (k in (props||{})) {
+    v = props[k];
+    if (v == null || v === false) continue;
+    if (k === "class") e.className = v;
+    else if (k === "text") e.textContent = v;
+    else if (k.slice(0,2) === "on") e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (var i = 2; i < arguments.length; i++) add(e, arguments[i]);
+  return e;
+}
+function add(e, c){
+  if (c == null || c === false) return;
+  if (Array.isArray(c)) { c.forEach(function(x){ add(e, x); }); return; }
+  e.append(c.nodeType ? c : document.createTextNode(String(c)));
+}
+function $(s){ return document.querySelector(s); }
+function iso(d){ return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+function dePartes(s){ var p = s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+function fmtFormato(f){ return f === "Video" ? "Vídeo" : f; }
+function fmtData(s){ var d = dePartes(s); return DIAS[d.getDay()] + ", " + String(d.getDate()).padStart(2,"0") + "/" + String(d.getMonth()+1).padStart(2,"0"); }
+function fmtQuando(ts){ return new Date(ts*1000).toLocaleString("pt-BR", {day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}); }
+function seguro(u){ return /^https?:\/\/[^\s<>"']+$/i.test(u || ""); }
+function achar(id){ for (var i = 0; i < S.posts.length; i++) if (S.posts[i].id === id) return S.posts[i]; return null; }
+
+var tt;
+function aviso(msg, erro){
+  var t = $("#toast"); t.textContent = msg; t.className = "on" + (erro ? " erro" : "");
+  clearTimeout(tt); tt = setTimeout(function(){ t.className = ""; }, erro ? 6000 : 3000);
+}
+
+function api(acao, corpo){
+  var post = corpo !== undefined;
+  return fetch("/api/calendario.php?acao=" + acao, {
+    method: post ? "POST" : "GET", credentials: "same-origin", cache: "no-store",
+    headers: post ? {"Content-Type":"application/json","X-Requested-With":"fetch"} : {"X-Requested-With":"fetch"},
+    body: post ? JSON.stringify(corpo) : undefined
+  }).then(function(r){
+    if (r.status === 401) { location.reload(); throw new Error("sessao"); }
+    return r.json().catch(function(){ return {ok:false, erro:"Resposta inesperada do servidor."}; }).then(function(j){ j.http = r.status; return j; });
+  });
+}
+
+/* ---------- permissões (só para mostrar/esconder botões) ---------- */
+function papel(){ return S.eu ? S.eu.papel : "equipe"; }
+function podeEditar(p){ if (p.estado === "publicado") return false; return papel() === "master" ? true : (p.estado === "rascunho" || p.estado === "ajustes"); }
+function podeApagar(p){ return papel() === "master" || p.estado === "rascunho"; }
+function destinos(p){ return (TRANS[papel()][p.estado] || []); }
+function visiveis(){
+  return S.posts.filter(function(p){ return S.rede[p.rede] && (!S.etapa || p.estado === S.etapa); });
+}
+
+/* ---------- carregar ---------- */
+function carregar(silencioso){
+  return api("listar").then(function(j){
+    if (!j.ok) { if (!silencioso) aviso(j.erro || "Não consegui carregar.", true); return; }
+    S.posts = j.posts; desenhar();
+  }).catch(function(e){ if (e.message !== "sessao" && !silencioso) aviso("Sem conexão com o servidor.", true); });
+}
+
+/* ---------- topo, filtros ---------- */
+function desenharTopo(){
+  $("#euNome").replaceChildren(h("span",{class:"papel",text: papel()==="master" ? "Master · " : "Equipe · "}), h("b",{text:S.eu.nome}));
+  $("#btnCopia").hidden = papel() !== "master";
+  var a = $("#aviso");
+  var n = S.posts.filter(function(p){ return p.estado === (papel()==="master" ? "para_aprovar" : "ajustes"); }).length;
+  a.className = "aviso" + (n ? " on" : "") + (papel()==="master" ? "" : " aj");
+  a.textContent = n ? (papel()==="master" ? n + (n===1 ? " post aguardando sua aprovação" : " posts aguardando sua aprovação") : n + (n===1 ? " post com ajustes pedidos" : " posts com ajustes pedidos")) : "";
+  a.onclick = function(){ S.etapa = papel()==="master" ? "para_aprovar" : "ajustes"; desenhar(); };
+  var f = $("#filtros"); f.replaceChildren();
+  Object.keys(REDES).forEach(function(r){
+    f.append(h("button",{class:"ch",type:"button","aria-pressed":S.rede[r] ? "true" : "false",style:"--cor:"+REDES[r].cor,onclick:function(){ S.rede[r] = !S.rede[r]; desenhar(); }}, h("i"), REDES[r].nome));
+  });
+  var sel = h("select",{"aria-label":"Filtrar por etapa",onchange:function(){ S.etapa = sel.value; desenhar(); }}, h("option",{value:"",text:"Todas as etapas"}));
+  ORDEM.forEach(function(e){ sel.append(h("option",{value:e,text:ETAPAS[e]})); });
+  sel.value = S.etapa; f.append(sel);
+  if (S.etapa) f.append(h("button",{class:"btn peq",type:"button",onclick:function(){ S.etapa = ""; desenhar(); }},"Limpar filtro"));
+  $("#abaCal").setAttribute("aria-selected", S.vista === "cal");
+  $("#abaQuadro").setAttribute("aria-selected", S.vista === "quadro");
+}
+
+/* ---------- calendário ---------- */
+function chip(p){
+  var tip = p.titulo + " · " + REDES[p.rede].nome + " · " + fmtFormato(p.formato) + " · " + ETAPAS[p.estado];
+  return h("button",{class:"chip e-"+p.estado,type:"button",style:"--cor:"+REDES[p.rede].cor,title:tip,"aria-label":tip,onclick:function(ev){ ev.stopPropagation(); abrir(p.id); }},
+    h("span",{class:"ponto"}), p.hora ? h("span",{class:"hr",text:p.hora}) : null, h("span",{class:"tt",text:p.titulo}));
+}
+function porDia(){
+  var m = {}; visiveis().forEach(function(p){ (m[p.data] = m[p.data] || []).push(p); });
+  Object.keys(m).forEach(function(k){ m[k].sort(function(a,b){ return (a.hora||"99:99") < (b.hora||"99:99") ? -1 : 1; }); });
+  return m;
+}
+function legendaEtapas(extra){
+  var l = h("div",{class:"legenda "+(extra||"")});
+  ORDEM.forEach(function(e){ l.append(h("span",{class:"e-"+e}, h("i"), ETAPAS[e])); });
+  return l;
+}
+function desenharCalendario(){
+  var y = S.mes.getFullYear(), m = S.mes.getMonth(), hoje = iso(new Date());
+  var mapa = porDia();
+  var primeiro = new Date(y, m, 1), total = new Date(y, m+1, 0).getDate();
+  var semanas = Math.ceil((primeiro.getDay() + total) / 7);
+  var nav = h("div",{class:"mes-nav"},
+    h("button",{class:"btn peq",type:"button","aria-label":"Mês anterior",onclick:function(){ S.mes = new Date(y, m-1, 1); desenhar(); }},"‹"),
+    h("h2",{text:MESES[m].charAt(0).toUpperCase() + MESES[m].slice(1) + " de " + y}),
+    h("button",{class:"btn peq",type:"button","aria-label":"Próximo mês",onclick:function(){ S.mes = new Date(y, m+1, 1); desenhar(); }},"›"),
+    h("button",{class:"btn peq",type:"button",onclick:function(){ var n = new Date(); S.mes = new Date(n.getFullYear(), n.getMonth(), 1); desenhar(); }},"Hoje"));
+  var grade = h("div",{class:"grade",role:"grid"});
+  DIAS.forEach(function(d){ grade.append(h("div",{class:"sem",text:d})); });
+  for (var i = 0; i < semanas*7; i++) {
+    (function(i){
+      var d = new Date(y, m, 1 - primeiro.getDay() + i), k = iso(d), lista = mapa[k] || [];
+      var celula = h("div",{class:"dia"+(d.getMonth()!==m?" outro":"")+(k===hoje?" hoje":""),title:"Clique para criar um post em "+fmtData(k),onclick:function(){ abrir(0, k); }}, h("span",{class:"num",text:d.getDate()}));
+      var limite = S.aberto === k ? 99 : 3;
+      lista.slice(0, limite).forEach(function(p){ celula.append(chip(p)); });
+      if (lista.length > limite) celula.append(h("button",{class:"mais",type:"button",onclick:function(ev){ ev.stopPropagation(); S.aberto = k; desenhar(); }},"+" + (lista.length-limite) + " mais"));
+      grade.append(celula);
+    })(i);
+  }
+  // agenda (celular): só os dias com post + hoje
+  var agenda = h("div",{class:"agenda"}), hojeNoMes = hoje.slice(0,7) === iso(new Date(y,m,1)).slice(0,7), tem = false;
+  for (var dd = 1; dd <= total; dd++) {
+    var k2 = iso(new Date(y, m, dd)), l2 = mapa[k2] || [];
+    if (!l2.length && !(hojeNoMes && k2 === hoje)) continue;
+    tem = true;
+    (function(k2, l2){
+      agenda.append(h("div",{class:"d"+(k2===hoje?" hoje":"")}, h("h3",{}, h("span",{text:fmtData(k2)+(k2===hoje?" · hoje":"")}), h("button",{class:"btn peq",type:"button",onclick:function(){ abrir(0,k2); }},"+ Post")), l2.map(chip)));
+    })(k2, l2);
+  }
+  if (!tem) agenda.append(h("div",{class:"vz",text:"Nenhum post neste mês. Toque em “+ Novo post”."}));
+  var vazio = S.posts.length === 0 ? h("p",{class:"vazio-dica",text:"Dica: clique em um dia do calendário para criar o primeiro post."}) : null;
+  $("#principal").replaceChildren.apply($("#principal"), [nav, grade, agenda, legendaEtapas("cal"), vazio].filter(Boolean));
+}
+
+/* ---------- quadro ---------- */
+function mover(id, para){
+  var p = achar(id); if (!p || p.estado === para) return;
+  if (destinos(p).indexOf(para) < 0) { aviso(papel()==="equipe" && (para==="aprovado"||para==="ajustes") ? "Só o master aprova ou pede ajustes." : "Não dá para mover para essa etapa.", true); return; }
+  mudarEtapa(p, para);
+}
+function desenharQuadro(){
+  var q = h("div",{class:"quadro"}), lista = visiveis();
+  ORDEM.forEach(function(e){
+    var itens = lista.filter(function(p){ return p.estado === e; });
+    var col = h("div",{class:"col e-"+e,ondragover:function(ev){ if (S.arrastando) { ev.preventDefault(); col.classList.add("sobre"); } },ondragleave:function(){ col.classList.remove("sobre"); },
+      ondrop:function(ev){ ev.preventDefault(); col.classList.remove("sobre"); var id = S.arrastando; S.arrastando = 0; if (id) mover(id, e); }},
+      h("h3",{}, h("span",{text:ETAPAS[e]}), h("span",{text:itens.length})));
+    itens.forEach(function(p){
+      col.append(h("div",{class:"cartao",role:"button",tabindex:"0",draggable:"true",style:"--cor:"+REDES[p.rede].cor,
+        onclick:function(){ abrir(p.id); },onkeydown:function(ev){ if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); abrir(p.id); } },
+        ondragstart:function(ev){ S.arrastando = p.id; ev.dataTransfer.setData("text/plain", String(p.id)); ev.dataTransfer.effectAllowed = "move"; ev.target.classList.add("arrastando"); },
+        ondragend:function(ev){ ev.target.classList.remove("arrastando"); S.arrastando = 0; }},
+        h("b",{text:p.titulo}), h("small",{text:REDES[p.rede].nome + " · " + fmtFormato(p.formato)}), h("small",{text:fmtData(p.data) + (p.hora ? " · " + p.hora : "")})));
+    });
+    if (!itens.length) col.append(h("div",{class:"vz",text:"—"}));
+    q.append(col);
+  });
+  $("#principal").replaceChildren(q, h("p",{class:"vazio-dica",text:"Arraste um card para outra coluna, ou abra o card e use os botões."}));
+}
+
+function desenhar(){
+  if (!S.eu) return;
+  desenharTopo();
+  if (S.vista === "cal") desenharCalendario(); else desenharQuadro();
+}
+
+/* ---------- painel do post ---------- */
+function campo(rotulo, el, id){ return h("div",{class:"campo"}, h("label",{for:id,text:rotulo}), el); }
+
+function abrir(id, dataNova){
+  var p = id ? achar(id) : null;
+  if (id && !p) { aviso("Esse post não existe mais.", true); carregar(true); return; }
+  P = { id:id, dados:p ? JSON.parse(JSON.stringify(p)) : null, historico:null, dataNova:dataNova || iso(new Date()) };
+  desenharPainel();
+  var d = $("#dlg"); if (!d.open) d.showModal();
+  if (id) api("historico&id="+id).then(function(j){ if (P && P.id === id && j.ok) { P.historico = j.eventos; desenharHistorico(); } });
+}
+function fechar(){ var d = $("#dlg"); if (d.open) d.close(); P = null; }
+
+function opcoesFormato(rede, atual){
+  return FORMATOS[rede].map(function(f){ var o = h("option",{value:f,text:fmtFormato(f)}); if (f === atual) o.selected = true; return o; });
+}
+function lerForm(){
+  var g = function(i){ return $("#" + i).value; };
+  return { titulo:g("fTitulo").trim(), rede:g("fRede"), formato:g("fFormato"), data:g("fData"), hora:g("fHora"), legenda:g("fLegenda").trim(), arte:g("fArte").trim(), obs:g("fObs").trim() };
+}
+function mudou(p){
+  var f = lerForm(), k;
+  for (k in CAMPOS) if ((f[k] || "") !== (p[k] || "")) return true;
+  return false;
+}
+
+function desenharPainel(){
+  var p = P.dados, novo = !P.id, edit = novo || podeEditar(p), painel = $("#painel");
+  var rede0 = p ? p.rede : "instagram";
+  var selRede = h("select",{id:"fRede",onchange:function(){ var s = $("#fFormato"); s.replaceChildren.apply(s, opcoesFormato(this.value, "")); }});
+  Object.keys(REDES).forEach(function(r){ var o = h("option",{value:r,text:REDES[r].nome}); if (r === rede0) o.selected = true; selRede.append(o); });
+  var selFormato = h("select",{id:"fFormato"}, opcoesFormato(rede0, p ? p.formato : ""));
+  var campos = [
+    campo("Título", h("input",{type:"text",id:"fTitulo",maxlength:"160",value:p ? p.titulo : "",placeholder:"Ex.: Dica de MEI para dezembro"}), "fTitulo"),
+    h("div",{class:"linha2"}, campo("Rede", selRede, "fRede"), campo("Formato", selFormato, "fFormato")),
+    h("div",{class:"linha2"}, campo("Data", h("input",{type:"date",id:"fData",value:p ? p.data : P.dataNova}), "fData"), campo("Hora (opcional)", h("input",{type:"time",id:"fHora",value:p ? p.hora : ""}), "fHora")),
+    campo("Legenda", h("textarea",{id:"fLegenda",maxlength:"5000",rows:"6",text:p ? p.legenda : ""}), "fLegenda"),
+    campo("Link da arte (Drive, Canva…)", h("input",{type:"url",id:"fArte",maxlength:"500",value:p ? p.arte : "",placeholder:"https://"}), "fArte"),
+    p && seguro(p.arte) ? h("a",{class:"link-arte",href:p.arte,target:"_blank",rel:"noopener noreferrer",text:"Abrir a arte ↗"}) : null,
+    campo("Observações", h("textarea",{id:"fObs",maxlength:"2000",rows:"3",text:p ? p.obs : ""}), "fObs")
+  ];
+  var notas = [];
+  if (!novo && !edit) notas.push(h("div",{class:"nota"}, p.estado === "publicado" ? "Post publicado: está travado. " + (papel()==="master" ? "Reabra para editar." : "Só o Hiago reabre.") : "Este post está em aprovação. Para editar, retire-o da aprovação."));
+  if (!novo && edit && papel()==="master" && (p.estado === "para_aprovar" || p.estado === "aprovado")) notas.push(h("div",{class:"nota alerta"}, "Se você mudar o conteúdo, a aprovação cai e o post volta a rascunho."));
+  var corpo = h("div",{class:"corpo"}, h("div",{id:"erroPainel"}), notas, campos);
+  var rodape = h("div",{class:"rodape"});
+  if (edit) rodape.append(h("button",{class:"btn prim",type:"button",id:"btnSalvar",onclick:salvar},novo ? "Criar post" : "Salvar"));
+  if (!novo) {
+    destinos(p).forEach(function(para){
+      var rot = para === "aprovado" ? "Aprovar" : para === "ajustes" ? "Pedir ajustes" : para === "publicado" ? "Marcar como publicado" :
+        para === "para_aprovar" ? "Enviar para aprovação" : (p.estado === "para_aprovar" ? "Retirar da aprovação" : "Reabrir (volta a rascunho)");
+      rodape.append(h("button",{class:"btn" + (para==="ajustes" ? " perigo" : para==="aprovado" ? " ok" : (para==="para_aprovar"||para==="publicado") ? " dest" : ""),type:"button",onclick:function(){ acaoEtapa(para); }}, rot));
+    });
+  }
+  rodape.append(h("span",{class:"espaco"}));
+  if (!novo && podeApagar(p)) rodape.append(h("button",{class:"btn perigo",type:"button",onclick:apagar},"Apagar"));
+  rodape.append(h("button",{class:"btn",type:"button",onclick:fechar},"Fechar"));
+
+  var extras = [];
+  if (!novo) {
+    var outras = Object.keys(REDES).filter(function(r){ return r !== p.rede; });
+    var selDup = h("select",{id:"fDup","aria-label":"Duplicar para a rede"}); outras.forEach(function(r){ selDup.append(h("option",{value:r,text:REDES[r].nome})); });
+    extras.push(h("div",{class:"sec"}, h("h3",{text:"Duplicar para outra rede"}), h("div",{class:"novo-com"}, selDup, h("button",{class:"btn",type:"button",onclick:duplicar},"Duplicar"))));
+    extras.push(h("div",{class:"sec",id:"secCom"}));
+    extras.push(h("div",{class:"sec",id:"secHist"}, h("h3",{text:"Histórico"}), h("ul",{class:"hist",id:"listaHist"}, h("li",{text:"Carregando…"}))));
+  }
+  add(corpo, extras);
+  if (!edit) corpo.querySelectorAll("input,select,textarea").forEach(function(e){ if (e.id !== "fDup" && e.id !== "novoCom") e.disabled = true; });
+
+  var cab = h("header",{}, h("h2",{id:"dlgTitulo",text: novo ? "Novo post" : p.titulo}),
+    novo ? null : h("span",{class:"estado e-"+p.estado}, h("i"), ETAPAS[p.estado]));
+  painel.replaceChildren(cab, corpo, rodape);
+  if (!novo) { desenharComentarios(); desenharHistorico(); }
+}
+
+function desenharComentarios(){
+  var sec = $("#secCom"); if (!sec) return;
+  var p = achar(P.id) || P.dados, lista = h("div",{});
+  (p.comentarios || []).forEach(function(c){
+    lista.append(h("div",{class:"com "+c.usuario}, h("small",{text:NOMES[c.usuario] + " · " + fmtQuando(c.ts)}), h("p",{text:c.texto})));
+  });
+  var caixa = h("textarea",{id:"novoCom",maxlength:"2000",placeholder:"Escreva um recado sobre este post",rows:"2","aria-label":"Novo comentário"});
+  sec.replaceChildren(h("h3",{text:"Conversa"}), lista, h("div",{class:"novo-com"}, caixa, h("button",{class:"btn",type:"button",onclick:comentar},"Enviar")));
+}
+
+function descrever(e){
+  var d = e.detalhe || {}, quem = NOMES[e.usuario] || e.usuario;
+  var txt;
+  if (e.acao === "criou") txt = "criou o post";
+  else if (e.acao === "editou") txt = "editou " + Object.keys(d.campos || {}).map(function(k){ return CAMPOS[k] || k; }).join(", ");
+  else if (e.acao === "etapa") txt = "moveu de “" + (ETAPAS[d.de] || d.de) + "” para “" + (ETAPAS[d.para] || d.para) + "”" + (d.motivo ? " — " + d.motivo : "");
+  else if (e.acao === "aprovacao_caiu") txt = "a aprovação caiu (o conteúdo mudou)";
+  else if (e.acao === "apagou") txt = "apagou o post";
+  else if (e.acao === "duplicou") txt = "criou a partir de outro post";
+  else if (e.acao === "comentou") txt = "comentou";
+  else txt = e.acao;
+  return [h("b",{text:quem}), " " + txt + " · " + fmtQuando(e.ts)];
+}
+function desenharHistorico(){
+  var ul = $("#listaHist"); if (!ul || !P || !P.historico) return;
+  ul.replaceChildren();
+  P.historico.slice().reverse().forEach(function(e){ ul.append(h("li",{}, descrever(e))); });
+}
+
+function erroPainel(msg, recarregar){
+  var el = $("#erroPainel"); if (!el) { aviso(msg, true); return; }
+  el.replaceChildren(h("div",{class:"nota erro",role:"alert"}, msg + " ", recarregar ? h("button",{class:"btn peq",type:"button",onclick:function(){ recarregarPost(); }},"Recarregar post") : null));
+  var c = el.closest(".corpo"); if (c) c.scrollTop = 0;
+}
+function recarregarPost(){
+  var id = P && P.id; carregar(true).then(function(){ if (id && achar(id)) abrir(id); else fechar(); });
+}
+function guardar(post){
+  var i, achou = false;
+  for (i = 0; i < S.posts.length; i++) if (S.posts[i].id === post.id) { post.comentarios = post.comentarios || S.posts[i].comentarios || []; S.posts[i] = post; achou = true; }
+  if (!achou) { post.comentarios = post.comentarios || []; S.posts.push(post); }
+  S.posts.sort(function(a,b){ return (a.data + (a.hora||"99:99") + a.id) < (b.data + (b.hora||"99:99") + b.id) ? -1 : 1; });
+}
+function ocupado(on){ document.querySelectorAll("#painel .rodape .btn").forEach(function(b){ b.disabled = on; }); }
+
+/** Salva o que foi digitado (cria ou edita). Devolve uma promessa com o post salvo, ou null se deu erro. */
+function gravarForm(){
+  var f = lerForm();
+  if (!P.id) return api("criar", f).then(function(j){ if (!j.ok) { erroPainel(j.erro); return null; } guardar(j.post); return j.post; });
+  var atual = achar(P.id);
+  if (!mudou(atual)) return Promise.resolve(atual);
+  f.id = atual.id; f.versao = atual.versao;
+  return api("editar", f).then(function(j){ if (!j.ok) { erroPainel(j.erro, j.http === 409); return null; } guardar(j.post); return j.post; });
+}
+function salvar(){
+  ocupado(true);
+  var novo = !P.id;
+  gravarForm().then(function(p){
+    ocupado(false); if (!p) return;
+    desenhar();
+    if (novo) { aviso("Post criado."); abrir(p.id); } else { aviso("Salvo."); abrir(p.id); }
+  }).catch(function(e){ ocupado(false); if (e.message !== "sessao") erroPainel("Sem conexão com o servidor."); });
+}
+
+function pedirMotivo(){
+  return new Promise(function(res){
+    var d = $("#dlgMotivo"), t = $("#motivoTexto"); t.value = "";
+    var fim = function(v){ d.onclose = null; $("#motivoCancela").onclick = null; res(v); };
+    $("#motivoCancela").onclick = function(){ d.close(); };
+    d.onclose = function(){ var v = d.returnValue === "ok" ? t.value.trim() : null; d.returnValue = ""; fim(v || null); };
+    d.showModal(); t.focus();
+  });
+}
+function mudarEtapa(p, para){
+  var passo = para === "ajustes" ? pedirMotivo() : Promise.resolve("");
+  return passo.then(function(motivo){
+    if (motivo === null) return;
+    return api("etapa", {id:p.id, versao:p.versao, para:para, motivo:motivo}).then(function(j){
+      if (!j.ok) { if (P && P.id === p.id) erroPainel(j.erro, j.http === 409); else { aviso(j.erro, true); if (j.http === 409) carregar(true); } return; }
+      guardar(j.post); desenhar();
+      aviso(para === "aprovado" ? "Post aprovado." : para === "ajustes" ? "Ajustes pedidos." : para === "publicado" ? "Marcado como publicado." : para === "para_aprovar" ? "Enviado para aprovação." : "Post voltou a rascunho.");
+      // recarrega a lista: o motivo dos ajustes entra como comentário no servidor
+      return carregar(true).then(function(){ if (P && P.id === p.id) abrir(p.id); });
+    });
+  }).catch(function(e){ if (e.message !== "sessao") aviso("Sem conexão com o servidor.", true); });
+}
+function acaoEtapa(para){
+  ocupado(true);
+  gravarForm().then(function(p){
+    ocupado(false); if (!p) return;
+    return mudarEtapa(p, para);
+  }).catch(function(e){ ocupado(false); if (e.message !== "sessao") erroPainel("Sem conexão com o servidor."); });
+}
+function apagar(){
+  var p = achar(P.id);
+  if (!confirm("Apagar este post? Ele some das telas, mas continua guardado no histórico.")) return;
+  api("apagar", {id:p.id, versao:p.versao}).then(function(j){
+    if (!j.ok) { erroPainel(j.erro, j.http === 409); return; }
+    S.posts = S.posts.filter(function(x){ return x.id !== p.id; }); fechar(); desenhar(); aviso("Post apagado.");
+  });
+}
+function duplicar(){
+  var rede = $("#fDup").value, id = P.id;
+  api("duplicar", {id:id, rede:rede}).then(function(j){
+    if (!j.ok) { erroPainel(j.erro); return; }
+    guardar(j.post); desenhar(); aviso("Duplicado para " + REDES[rede].nome + ". Ajuste a legenda e o formato."); abrir(j.post.id);
+  });
+}
+function comentar(){
+  var t = $("#novoCom").value.trim(); if (!t) return;
+  var id = P.id;
+  api("comentar", {id:id, texto:t}).then(function(j){
+    if (!j.ok) { erroPainel(j.erro); return; }
+    var p = achar(id); if (p) { p.comentarios = (p.comentarios || []).concat([j.comentario]); }
+    desenharComentarios();
+    api("historico&id="+id).then(function(h2){ if (P && P.id === id && h2.ok) { P.historico = h2.eventos; desenharHistorico(); } });
+  });
+}
+
+/* ---------- partida ---------- */
+$("#btnNovo").onclick = function(){ abrir(0, iso(new Date())); };
+$("#btnSair").onclick = function(){ api("sair", {}).then(function(){ location.reload(); }); };
+$("#btnCopia").onclick = function(){ location.href = "/api/calendario.php?acao=exportar"; };
+$("#abaCal").onclick = function(){ S.vista = "cal"; desenhar(); };
+$("#abaQuadro").onclick = function(){ S.vista = "quadro"; desenhar(); };
+$("#dlg").addEventListener("close", function(){ P = null; });
+window.addEventListener("resize", (function(){ var t; return function(){ clearTimeout(t); t = setTimeout(function(){ if (S.eu && !$("#dlg").open) desenhar(); }, 150); }; })());
+setInterval(function(){ if (S.eu && !document.hidden && !$("#dlg").open && !$("#dlgMotivo").open) carregar(true); }, 25000);
+
+api("eu").then(function(j){
+  if (!j.ok) { document.body.textContent = j.erro || "Não foi possível entrar."; return; }
+  S.eu = { papel:j.papel, nome:j.nome };
+  return carregar(false);
+}).catch(function(){});
+})();
+</script>
+</body>
+</html>
