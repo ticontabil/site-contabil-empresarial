@@ -104,13 +104,30 @@ erro(fn() => calMudarEtapa($db, 'equipe', $q['id'], 1, 'banana'), 422, 'etapa in
 $q = calMudarEtapa($db, 'master', $q['id'], 1, 'aprovado');
 ok($q['estado'] === 'aprovado', 'master aprova direto do rascunho');
 
+// ---- master volta uma etapa (o quadro permite arrastar para tras)
+$q = calMudarEtapa($db, 'master', $q['id'], $q['versao'], 'para_aprovar');
+ok($q['estado'] === 'para_aprovar', 'master volta aprovado para para_aprovar');
+$q = calMudarEtapa($db, 'master', $q['id'], $q['versao'], 'ajustes', 'Ajustar o titulo');
+$q = calMudarEtapa($db, 'master', $q['id'], $q['versao'], 'rascunho');
+ok($q['estado'] === 'rascunho', 'master volta ajustes para rascunho');
+$q = calMudarEtapa($db, 'master', $q['id'], $q['versao'], 'aprovado');
+$q = calMudarEtapa($db, 'equipe', $q['id'], $q['versao'], 'publicado');
+$q = calMudarEtapa($db, 'master', $q['id'], $q['versao'], 'aprovado');
+ok($q['estado'] === 'aprovado', 'master volta publicado para aprovado');
+erro(fn() => calMudarEtapa($db, 'equipe', $q['id'], $q['versao'], 'para_aprovar'), 403, 'equipe nao volta aprovado para para_aprovar');
+
 // ---- editar aprovado derruba a aprovacao
 $q = calEditar($db, 'master', $q['id'], $q['versao'], ['legenda' => 'Mudou']);
 ok($q['estado'] === 'rascunho', 'editar aprovado volta a rascunho');
 ok(in_array('aprovacao_caiu', eventos($db, $q['id']), true), 'evento aprovacao_caiu');
 $q = calMudarEtapa($db, 'master', $q['id'], $q['versao'], 'aprovado');
 $q = calEditar($db, 'master', $q['id'], $q['versao'], ['data' => '2026-12-22']);
-ok($q['estado'] === 'rascunho', 'mudar so a data de aprovado tambem derruba');
+ok($q['estado'] === 'aprovado' && $q['data'] === '2026-12-22', 'remarcar so a data de aprovado mantem a aprovacao');
+$q = calEditar($db, 'master', $q['id'], $q['versao'], ['data' => '2026-12-23', 'hora' => '09:30']);
+ok($q['estado'] === 'aprovado' && $q['hora'] === '09:30', 'remarcar data e hora mantem a aprovacao');
+ok(!in_array('aprovacao_caiu', array_slice(eventos($db, $q['id']), -2), true), 'remarcar nao registra aprovacao_caiu');
+$q = calEditar($db, 'master', $q['id'], $q['versao'], ['data' => '2026-12-24', 'titulo' => 'Outro titulo']);
+ok($q['estado'] === 'rascunho', 'data junto com conteudo derruba a aprovacao');
 $q = calMudarEtapa($db, 'master', $q['id'], $q['versao'], 'aprovado');
 $q2 = calEditar($db, 'master', $q['id'], $q['versao'], ['titulo' => $q['titulo']]);
 ok($q2['estado'] === 'aprovado', 'salvar sem mudar nada nao derruba');

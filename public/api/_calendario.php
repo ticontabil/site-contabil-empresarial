@@ -28,8 +28,8 @@ const CAL_PAPEIS = ['master', 'equipe'];
 const CAL_TRANSICOES = [
   'equipe' => ['rascunho' => ['para_aprovar'], 'ajustes' => ['para_aprovar'], 'para_aprovar' => ['rascunho'], 'aprovado' => ['publicado']],
   'master' => [
-    'rascunho' => ['para_aprovar', 'aprovado'], 'ajustes' => ['para_aprovar', 'aprovado'],
-    'para_aprovar' => ['aprovado', 'ajustes', 'rascunho'], 'aprovado' => ['publicado', 'rascunho'], 'publicado' => ['rascunho'],
+    'rascunho' => ['para_aprovar', 'aprovado'], 'ajustes' => ['para_aprovar', 'aprovado', 'rascunho'],
+    'para_aprovar' => ['aprovado', 'ajustes', 'rascunho'], 'aprovado' => ['publicado', 'para_aprovar', 'rascunho'], 'publicado' => ['aprovado', 'rascunho'],
   ],
 ];
 
@@ -159,7 +159,9 @@ function calEditar(PDO $db, string $papel, int $id, int $versao, array $d): arra
     foreach (CAL_CAMPOS as $k) if ($novo[$k] !== $p[$k]) $mudou[$k] = ['de' => $p[$k], 'para' => $novo[$k]];
     if (!$mudou) return $p;
     $estado = $p['estado'];
-    $caiu = in_array($estado, ['para_aprovar', 'aprovado'], true);
+    // Remarcar (só data e/ou hora) não muda o conteúdo aprovado: a aprovação fica.
+    $soAgenda = !array_diff(array_keys($mudou), ['data', 'hora']);
+    $caiu = !$soAgenda && in_array($estado, ['para_aprovar', 'aprovado'], true);
     if ($caiu) $estado = 'rascunho';
     $db->prepare('UPDATE posts SET titulo=?, projeto=?, rede=?, formato=?, tipo=?, data=?, hora=?, copy=?, legenda=?, arte=?, obs=?, estado=?, versao=versao+1, atualizado_em=? WHERE id=?')
        ->execute([$novo['titulo'], $novo['projeto'], $novo['rede'], $novo['formato'], $novo['tipo'], $novo['data'], $novo['hora'], $novo['copy'], $novo['legenda'], $novo['arte'], $novo['obs'], $estado, time(), $id]);
