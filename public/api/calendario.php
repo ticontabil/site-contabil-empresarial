@@ -1,0 +1,66 @@
+<?php
+/**
+ * API do calendário de posts (/calendario). Só responde a quem entrou com senha (cookie assinado).
+ * Leitura por GET (eu, listar, historico, exportar); gravação por POST com JSON e o cabeçalho X-Requested-With: fetch
+ * (um site de fora não consegue mandar esse cabeçalho). Quem pode o quê é decidido em _calendario.php.
+ */
+declare(strict_types=1);
+
+require __DIR__ . '/_calendario.php';
+
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+header('X-Content-Type-Options: nosniff');
+header('X-Robots-Tag: noindex, nofollow, noarchive');
+
+function calResponder(array $d, int $http = 200): void {
+  http_response_code($http);
+  echo json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+  exit;
+}
+
+$papel = calPapelAtual();
+if ($papel === null) calResponder(['ok' => false, 'erro' => 'Entre com a senha.'], 401);
+
+$acao = (string) ($_GET['acao'] ?? '');
+$metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+$leituras = ['eu', 'listar', 'historico', 'exportar'];
+$gravacoes = ['criar', 'editar', 'etapa', 'apagar', 'duplicar', 'comentar', 'sair'];
+if (!in_array($acao, array_merge($leituras, $gravacoes), true)) calResponder(['ok' => false, 'erro' => 'Ação desconhecida.'], 404);
+if (in_array($acao, $leituras, true) && $metodo !== 'GET') calResponder(['ok' => false, 'erro' => 'Método não permitido.'], 405);
+if (in_array($acao, $gravacoes, true)) {
+  if ($metodo !== 'POST') calResponder(['ok' => false, 'erro' => 'Método não permitido.'], 405);
+  if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') !== 'fetch') calResponder(['ok' => false, 'erro' => 'Pedido não permitido.'], 403);
+}
+$in = [];
+if ($metodo === 'POST') {
+  $in = json_decode((string) file_get_contents('php://input'), true);
+  if (!is_array($in)) $in = [];
+}
+$id = (int) ($in['id'] ?? $_GET['id'] ?? 0);
+$versao = (int) ($in['versao'] ?? 0);
+
+try {
+  if ($acao === 'sair') { calSair(); calResponder(['ok' => true]); }
+  $db = calBancoPadrao();
+  switch ($acao) {
+    case 'eu': calResponder(['ok' => true, 'papel' => $papel, 'nome' => CAL_NOMES[$papel]]);
+    case 'listar': calResponder(['ok' => true, 'posts' => calListar($db)]);
+    case 'historico': calPost($db, $id); calResponder(['ok' => true, 'eventos' => calHistorico($db, $id)]);
+    case 'exportar':
+      if ($papel !== 'master') throw new CalErro('Só o master baixa a cópia.', 403);
+      header('Content-Disposition: attachment; filename="calendario-copia-' . date('Y-m-d') . '.json"');
+      calResponder(['ok' => true] + calExportar($db));
+    case 'criar': calResponder(['ok' => true, 'post' => calCriar($db, $papel, $in)]);
+    case 'editar': calResponder(['ok' => true, 'post' => calEditar($db, $papel, $id, $versao, $in)]);
+    case 'etapa': calResponder(['ok' => true, 'post' => calMudarEtapa($db, $papel, $id, $versao, (string) ($in['para'] ?? ''), (string) ($in['motivo'] ?? ''))]);
+    case 'apagar': calApagar($db, $papel, $id, $versao); calResponder(['ok' => true]);
+    case 'duplicar': calResponder(['ok' => true, 'post' => calDuplicar($db, $papel, $id, (string) ($in['rede'] ?? ''))]);
+    case 'comentar': calResponder(['ok' => true, 'comentario' => calComentar($db, $papel, $id, (string) ($in['texto'] ?? ''))]);
+  }
+} catch (CalErro $e) {
+  calResponder(['ok' => false, 'erro' => $e->getMessage()], $e->http);
+} catch (Throwable $e) {
+  error_log('calendario: ' . $e->getMessage());
+  calResponder(['ok' => false, 'erro' => 'Erro no servidor. Tente de novo.'], 500);
+}

@@ -235,3 +235,69 @@ function calExportar(PDO $db): array {
     'comentarios' => $db->query('SELECT * FROM comentarios ORDER BY id')->fetchAll(),
   ];
 }
+
+// ====================== acesso (duas senhas: master e equipe) ======================
+// As senhas NÃO ficam no código: o envio pelo GitHub lê os secrets CALENDARIO_PIN_MASTER e CALENDARIO_PIN_EQUIPE e grava
+// calendario-config.php no servidor só com o sal e o HMAC-SHA256 de cada senha. Quem entra recebe um cookie assinado de 30 dias.
+
+const CAL_COOKIE = 'ce_calendario';
+const CAL_VALIDADE = 2592000; // 30 dias
+const CAL_NOMES = ['master' => 'Hiago', 'equipe' => 'Yasmin'];
+
+/** Pasta só dos testes (variável de ambiente que só o teste local define): config e banco ficam lá. */
+function calPastaTeste(): ?string {
+  $t = getenv('CALENDARIO_TESTE');
+  return is_string($t) && $t !== '' && is_dir($t) ? $t : null;
+}
+
+function calConfig(): array {
+  static $c = null;
+  if ($c !== null) return $c;
+  $arq = (calPastaTeste() ?? dirname(__DIR__)) . '/calendario-config.php';
+  $a = is_file($arq) ? include $arq : null;
+  $c = ['ok' => false, 'master' => null, 'equipe' => null];
+  foreach (CAL_PAPEIS as $papel) {
+    $e = is_array($a) && is_array($a[$papel] ?? null) ? $a[$papel] : null;
+    if ($e && strlen((string) ($e['sal'] ?? '')) >= 16 && preg_match('/^[a-f0-9]{64}$/', (string) ($e['hash'] ?? ''))) {
+      $c[$papel] = ['sal' => (string) $e['sal'], 'hash' => (string) $e['hash']];
+      $c['ok'] = true;
+    }
+  }
+  return $c;
+}
+
+function calBancoPadrao(): PDO {
+  $t = calPastaTeste();
+  return calBanco($t !== null ? $t . '/calendario.sqlite' : null);
+}
+
+function calPapelPorSenha(string $pin): ?string {
+  $pin = preg_replace('/\D/', '', $pin);
+  $c = calConfig();
+  foreach (CAL_PAPEIS as $papel) {
+    if ($c[$papel] && hash_equals($c[$papel]['hash'], hash_hmac('sha256', $pin, $c[$papel]['sal']))) return $papel;
+  }
+  return null;
+}
+
+function calAssinatura(string $papel, int $expira): string {
+  $c = calConfig()[$papel];
+  return hash_hmac('sha256', $papel . '|' . $expira, $c ? $c['hash'] . '|' . $c['sal'] : 'sem-config');
+}
+
+function calEntrar(string $papel): void {
+  $expira = time() + CAL_VALIDADE;
+  $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+  setcookie(CAL_COOKIE, $papel . '.' . $expira . '.' . calAssinatura($papel, $expira), ['expires' => $expira, 'path' => '/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Lax']);
+}
+
+function calSair(): void {
+  setcookie(CAL_COOKIE, '', ['expires' => 1, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax']);
+}
+
+/** Papel de quem está logado (cookie válido), ou null. */
+function calPapelAtual(): ?string {
+  if (!preg_match('/^(master|equipe)\.(\d{10})\.([a-f0-9]{64})$/', (string) ($_COOKIE[CAL_COOKIE] ?? ''), $m)) return null;
+  if (!calConfig()[$m[1]] || (int) $m[2] <= time()) return null;
+  return hash_equals(calAssinatura($m[1], (int) $m[2]), $m[3]) ? $m[1] : null;
+}

@@ -6,6 +6,8 @@
 #   APRESENTACAO_PIN  (senha das apresentações /comercial e /integracao; só números). Vai para o servidor como sal + HMAC,
 #                     nunca em texto puro e nunca no repositório.
 #   ONBOARD_PIN       (senha do /onboard: entrada na página e troca da logo; só números, no mínimo 4). Vai como sal + HMAC em onboard-config.php.
+#   CALENDARIO_PIN_MASTER / CALENDARIO_PIN_EQUIPE  (senhas do /calendario de posts: Hiago aprova, Yasmin cria; só números, mínimo 6 cada).
+#                     Vão como sal + HMAC em calendario-config.php. Sem elas, a página responde "Acesso ainda não configurado".
 #   PAINEL_PIN        (opcional; senha só do /painel de acessos e da aba "Ao vivo" do Painel de Marketing; só números,
 #                     no mínimo 6). Vai como sal + HMAC em painel-config.php. Sem ele, o /painel usa a APRESENTACAO_PIN.
 #
@@ -63,6 +65,18 @@ jobs:
           fi
           node -e 'const c=require("crypto");const sal=c.randomBytes(16).toString("hex");const pin=process.env.PIN.replace(/[^0-9]/g,"");if(pin.length<4){console.error("ONBOARD_PIN precisa ter pelo menos 4 números");process.exit(1)}const h=c.createHmac("sha256",sal).update(pin).digest("hex");require("fs").writeFileSync("dist/onboard-config.php","<?php return [\"sal\" => \""+sal+"\", \"hash\" => \""+h+"\"];"+String.fromCharCode(10));'
           echo "Senha do onboard configurada."
+      - name: Senhas do calendário de posts (gera calendario-config.php a partir dos secrets)
+        env:
+          PIN_MASTER: ${{ secrets.CALENDARIO_PIN_MASTER }}
+          PIN_EQUIPE: ${{ secrets.CALENDARIO_PIN_EQUIPE }}
+        run: |
+          if [ -z "$PIN_MASTER" ] && [ -z "$PIN_EQUIPE" ]; then
+            echo "::warning::Sem CALENDARIO_PIN_MASTER e CALENDARIO_PIN_EQUIPE: o /calendario fica fechado (Acesso ainda não configurado)."; exit 0
+          fi
+          # só os números de cada senha (mínimo 6), HMAC-SHA256 com sal. Sal fixo para a mesma senha: quem já entrou continua entrando
+          # depois de um envio (só cai se a senha mudar). A senha nunca vai em texto puro nem para o repositório.
+          node -e 'const c=require("crypto");const o={};for(const [papel,v] of [["master",process.env.PIN_MASTER],["equipe",process.env.PIN_EQUIPE]]){const pin=(v||"").replace(/[^0-9]/g,"");if(!v)continue;if(pin.length<6){console.error("A senha do calendario ("+papel+") precisa ter pelo menos 6 numeros");process.exit(1)}const sal=c.createHash("sha256").update("ce-calendario-sal|"+papel+"|"+pin).digest("hex").slice(0,32);o[papel]={sal:sal,hash:c.createHmac("sha256",sal).update(pin).digest("hex")}}let t="<?php return [";for(const k in o){t+="\""+k+"\" => [\"sal\" => \""+o[k].sal+"\", \"hash\" => \""+o[k].hash+"\"], "}t+="];"+String.fromCharCode(10);require("fs").writeFileSync("dist/calendario-config.php",t);'
+          echo "Senhas do calendário configuradas."
       - name: Senha do painel de acessos (gera painel-config.php a partir do secret)
         env:
           PIN: ${{ secrets.PAINEL_PIN }}
