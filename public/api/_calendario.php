@@ -1,0 +1,237 @@
+<?php
+/**
+ * Calendário de posts (/calendario): regras do fluxo de aprovação e banco (SQLite, fora da pasta pública).
+ * Duas pessoas usam: "master" (Hiago, aprova) e "equipe" (Yasmin, cria). O SERVIDOR decide o que cada um pode fazer;
+ * a tela só reflete. Todo post tem um número de versão (evita sobrescrever alteração de outra pessoa) e toda gravação
+ * gera um evento no histórico, na mesma transação. O histórico só acrescenta; apagar é lógico.
+ */
+declare(strict_types=1);
+
+require_once __DIR__ . '/_comum.php';
+
+class CalErro extends RuntimeException {
+  public int $http;
+  public function __construct(string $msg, int $http = 422) { parent::__construct($msg); $this->http = $http; }
+}
+
+const CAL_REDES = ['instagram', 'tiktok', 'linkedin'];
+const CAL_FORMATOS = [
+  'instagram' => ['Feed', 'Reels', 'Stories', 'Carrossel'],
+  'tiktok' => ['Video', 'Foto'],
+  'linkedin' => ['Texto', 'Imagem', 'Video', 'Documento'],
+];
+const CAL_ETAPAS = ['rascunho', 'para_aprovar', 'ajustes', 'aprovado', 'publicado'];
+const CAL_CAMPOS = ['titulo', 'rede', 'formato', 'data', 'hora', 'legenda', 'arte', 'obs'];
+const CAL_PAPEIS = ['master', 'equipe'];
+// papel => etapa de origem => etapas de destino
+const CAL_TRANSICOES = [
+  'equipe' => ['rascunho' => ['para_aprovar'], 'ajustes' => ['para_aprovar'], 'para_aprovar' => ['rascunho'], 'aprovado' => ['publicado']],
+  'master' => [
+    'rascunho' => ['para_aprovar', 'aprovado'], 'ajustes' => ['para_aprovar', 'aprovado'],
+    'para_aprovar' => ['aprovado', 'ajustes', 'rascunho'], 'aprovado' => ['publicado', 'rascunho'], 'publicado' => ['rascunho'],
+  ],
+];
+
+function calBanco(?string $arquivo = null): PDO {
+  $db = new PDO('sqlite:' . ($arquivo ?? (pastaDados() . '/calendario.sqlite')), null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+  $db->exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;');
+  $db->exec("CREATE TABLE IF NOT EXISTS posts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    titulo TEXT NOT NULL, rede TEXT NOT NULL, formato TEXT NOT NULL,
+    data TEXT NOT NULL, hora TEXT NOT NULL DEFAULT '',
+    legenda TEXT NOT NULL DEFAULT '', arte TEXT NOT NULL DEFAULT '', obs TEXT NOT NULL DEFAULT '',
+    estado TEXT NOT NULL DEFAULT 'rascunho', versao INTEGER NOT NULL DEFAULT 1, apagado INTEGER NOT NULL DEFAULT 0,
+    criado_por TEXT NOT NULL, criado_em INTEGER NOT NULL, atualizado_em INTEGER NOT NULL
+  )");
+  $db->exec('CREATE TABLE IF NOT EXISTS eventos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, post_id INTEGER NOT NULL, ts INTEGER NOT NULL,
+    usuario TEXT NOT NULL, acao TEXT NOT NULL, detalhe TEXT NOT NULL DEFAULT \'{}\'
+  )');
+  $db->exec('CREATE INDEX IF NOT EXISTS idx_cal_eventos_post ON eventos(post_id)');
+  $db->exec('CREATE TABLE IF NOT EXISTS comentarios (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, post_id INTEGER NOT NULL, ts INTEGER NOT NULL, usuario TEXT NOT NULL, texto TEXT NOT NULL
+  )');
+  $db->exec('CREATE INDEX IF NOT EXISTS idx_cal_com_post ON comentarios(post_id)');
+  return $db;
+}
+
+function calPapelValido(string $papel): void {
+  if (!in_array($papel, CAL_PAPEIS, true)) throw new CalErro('Sem permissão.', 403);
+}
+
+function calTexto($v, int $max, string $nome): string {
+  $v = trim((string) $v);
+  if (function_exists('mb_strlen') ? mb_strlen($v, 'UTF-8') > $max : strlen($v) > $max) throw new CalErro("$nome passou de $max caracteres.", 422);
+  return $v;
+}
+
+/** Confere e normaliza os campos de um post (já completos). */
+function calValidar(array $d): array {
+  $o = [];
+  $o['titulo'] = calTexto($d['titulo'] ?? '', 160, 'O título');
+  if ($o['titulo'] === '') throw new CalErro('Dê um título ao post.', 422);
+  $o['rede'] = (string) ($d['rede'] ?? '');
+  if (!in_array($o['rede'], CAL_REDES, true)) throw new CalErro('Escolha a rede: Instagram, TikTok ou LinkedIn.', 422);
+  $o['formato'] = (string) ($d['formato'] ?? '');
+  if (!in_array($o['formato'], CAL_FORMATOS[$o['rede']], true)) throw new CalErro('Formato inválido para ' . $o['rede'] . '.', 422);
+  $o['data'] = (string) ($d['data'] ?? '');
+  $dt = DateTime::createFromFormat('!Y-m-d', $o['data']);
+  if (!$dt || $dt->format('Y-m-d') !== $o['data']) throw new CalErro('Data inválida.', 422);
+  $o['hora'] = trim((string) ($d['hora'] ?? ''));
+  if ($o['hora'] !== '' && !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $o['hora'])) throw new CalErro('Hora inválida (use HH:MM).', 422);
+  $o['legenda'] = calTexto($d['legenda'] ?? '', 5000, 'A legenda');
+  $o['arte'] = calTexto($d['arte'] ?? '', 500, 'O link da arte');
+  if ($o['arte'] !== '' && !preg_match('#^https?://[^\s<>"\']+$#i', $o['arte'])) throw new CalErro('O link da arte precisa começar com http:// ou https://.', 422);
+  $o['obs'] = calTexto($d['obs'] ?? '', 2000, 'As observações');
+  return $o;
+}
+
+function calEvento(PDO $db, int $postId, string $papel, string $acao, array $detalhe = []): void {
+  $db->prepare('INSERT INTO eventos (post_id, ts, usuario, acao, detalhe) VALUES (?, ?, ?, ?, ?)')
+     ->execute([$postId, time(), $papel, $acao, json_encode($detalhe, JSON_UNESCAPED_UNICODE)]);
+}
+
+function calPost(PDO $db, int $id): array {
+  $st = $db->prepare('SELECT * FROM posts WHERE id = ? AND apagado = 0');
+  $st->execute([$id]);
+  $p = $st->fetch();
+  if (!$p) throw new CalErro('Post não encontrado.', 404);
+  return calPostTipos($p);
+}
+
+function calPostTipos(array $p): array {
+  foreach (['id', 'versao', 'apagado', 'criado_em', 'atualizado_em'] as $k) $p[$k] = (int) $p[$k];
+  return $p;
+}
+
+function calTransacao(PDO $db, callable $f) {
+  $db->exec('BEGIN IMMEDIATE');
+  try { $r = $f(); $db->exec('COMMIT'); return $r; }
+  catch (Throwable $e) { try { $db->exec('ROLLBACK'); } catch (Throwable $ignorar) {} throw $e; }
+}
+
+function calConferirVersao(array $p, int $versao): void {
+  if ($p['versao'] !== $versao) throw new CalErro('Este post foi alterado por outra pessoa. Recarregue para ver a versão nova.', 409);
+}
+
+function calCriar(PDO $db, string $papel, array $d): array {
+  calPapelValido($papel);
+  $c = calValidar($d);
+  return calTransacao($db, function () use ($db, $papel, $c) {
+    $agora = time();
+    $db->prepare('INSERT INTO posts (titulo, rede, formato, data, hora, legenda, arte, obs, estado, versao, apagado, criado_por, criado_em, atualizado_em)
+                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, \'rascunho\', 1, 0, ?, ?, ?)')
+       ->execute([$c['titulo'], $c['rede'], $c['formato'], $c['data'], $c['hora'], $c['legenda'], $c['arte'], $c['obs'], $papel, $agora, $agora]);
+    $id = (int) $db->lastInsertId();
+    calEvento($db, $id, $papel, 'criou', ['titulo' => $c['titulo'], 'rede' => $c['rede']]);
+    return calPost($db, $id);
+  });
+}
+
+function calEditar(PDO $db, string $papel, int $id, int $versao, array $d): array {
+  calPapelValido($papel);
+  return calTransacao($db, function () use ($db, $papel, $id, $versao, $d) {
+    $p = calPost($db, $id);
+    if ($p['estado'] === 'publicado') throw new CalErro('Post publicado está travado. Só o master reabre.', 403);
+    if ($papel === 'equipe' && !in_array($p['estado'], ['rascunho', 'ajustes'], true)) throw new CalErro('Este post está em aprovação. Retire-o da aprovação para editar.', 403);
+    calConferirVersao($p, $versao);
+    $novo = [];
+    foreach (CAL_CAMPOS as $k) $novo[$k] = array_key_exists($k, $d) ? $d[$k] : $p[$k];
+    $novo = calValidar($novo);
+    $mudou = [];
+    foreach (CAL_CAMPOS as $k) if ($novo[$k] !== $p[$k]) $mudou[$k] = ['de' => $p[$k], 'para' => $novo[$k]];
+    if (!$mudou) return $p;
+    $estado = $p['estado'];
+    $caiu = in_array($estado, ['para_aprovar', 'aprovado'], true);
+    if ($caiu) $estado = 'rascunho';
+    $db->prepare('UPDATE posts SET titulo=?, rede=?, formato=?, data=?, hora=?, legenda=?, arte=?, obs=?, estado=?, versao=versao+1, atualizado_em=? WHERE id=?')
+       ->execute([$novo['titulo'], $novo['rede'], $novo['formato'], $novo['data'], $novo['hora'], $novo['legenda'], $novo['arte'], $novo['obs'], $estado, time(), $id]);
+    calEvento($db, $id, $papel, 'editou', ['campos' => $mudou]);
+    if ($caiu) calEvento($db, $id, $papel, 'aprovacao_caiu', ['de' => $p['estado']]);
+    return calPost($db, $id);
+  });
+}
+
+function calMudarEtapa(PDO $db, string $papel, int $id, int $versao, string $para, string $motivo = ''): array {
+  calPapelValido($papel);
+  return calTransacao($db, function () use ($db, $papel, $id, $versao, $para, $motivo) {
+    $p = calPost($db, $id);
+    $de = $p['estado'];
+    if (!in_array($para, CAL_ETAPAS, true)) throw new CalErro('Etapa inexistente.', 422);
+    $alguem = array_unique(array_merge(CAL_TRANSICOES['master'][$de] ?? [], CAL_TRANSICOES['equipe'][$de] ?? []));
+    if (!in_array($para, $alguem, true)) throw new CalErro("Não dá para ir de \"$de\" para \"$para\".", 422);
+    if (!in_array($para, CAL_TRANSICOES[$papel][$de] ?? [], true)) throw new CalErro('Só o master pode fazer essa mudança.', 403);
+    calConferirVersao($p, $versao);
+    $motivo = trim($motivo);
+    if ($para === 'ajustes') {
+      if ($motivo === '') throw new CalErro('Explique o que precisa ajustar.', 422);
+      $motivo = calTexto($motivo, 2000, 'O motivo');
+    }
+    $db->prepare('UPDATE posts SET estado=?, versao=versao+1, atualizado_em=? WHERE id=?')->execute([$para, time(), $id]);
+    calEvento($db, $id, $papel, 'etapa', ['de' => $de, 'para' => $para] + ($para === 'ajustes' ? ['motivo' => $motivo] : []));
+    if ($para === 'ajustes') $db->prepare('INSERT INTO comentarios (post_id, ts, usuario, texto) VALUES (?, ?, ?, ?)')->execute([$id, time(), $papel, $motivo]);
+    return calPost($db, $id);
+  });
+}
+
+function calApagar(PDO $db, string $papel, int $id, int $versao): void {
+  calPapelValido($papel);
+  calTransacao($db, function () use ($db, $papel, $id, $versao) {
+    $p = calPost($db, $id);
+    if ($papel === 'equipe' && $p['estado'] !== 'rascunho') throw new CalErro('Só dá para apagar post em rascunho. Peça ao master.', 403);
+    calConferirVersao($p, $versao);
+    $db->prepare('UPDATE posts SET apagado=1, versao=versao+1, atualizado_em=? WHERE id=?')->execute([time(), $id]);
+    calEvento($db, $id, $papel, 'apagou', ['titulo' => $p['titulo'], 'estado' => $p['estado']]);
+  });
+}
+
+function calDuplicar(PDO $db, string $papel, int $id, string $redeNova): array {
+  calPapelValido($papel);
+  if (!in_array($redeNova, CAL_REDES, true)) throw new CalErro('Rede inválida.', 422);
+  $o = calPost($db, $id);
+  if ($o['rede'] === $redeNova) throw new CalErro('Escolha outra rede para duplicar.', 422);
+  $formato = in_array($o['formato'], CAL_FORMATOS[$redeNova], true) ? $o['formato'] : CAL_FORMATOS[$redeNova][0];
+  $n = calCriar($db, $papel, ['titulo' => $o['titulo'], 'rede' => $redeNova, 'formato' => $formato, 'data' => $o['data'], 'hora' => $o['hora'], 'legenda' => $o['legenda'], 'arte' => $o['arte'], 'obs' => $o['obs']]);
+  calEvento($db, $n['id'], $papel, 'duplicou', ['de_post' => $id]);
+  return $n;
+}
+
+function calComentar(PDO $db, string $papel, int $id, string $texto): array {
+  calPapelValido($papel);
+  calPost($db, $id);
+  $texto = calTexto($texto, 2000, 'O comentário');
+  if ($texto === '') throw new CalErro('Escreva o comentário.', 422);
+  return calTransacao($db, function () use ($db, $papel, $id, $texto) {
+    $ts = time();
+    $db->prepare('INSERT INTO comentarios (post_id, ts, usuario, texto) VALUES (?, ?, ?, ?)')->execute([$id, $ts, $papel, $texto]);
+    $cid = (int) $db->lastInsertId();
+    calEvento($db, $id, $papel, 'comentou', ['comentario' => $cid]);
+    return ['id' => $cid, 'post_id' => $id, 'ts' => $ts, 'usuario' => $papel, 'texto' => $texto];
+  });
+}
+
+function calListar(PDO $db): array {
+  $posts = array_map('calPostTipos', $db->query('SELECT * FROM posts WHERE apagado = 0 ORDER BY data, hora, id')->fetchAll());
+  $por = [];
+  foreach ($db->query('SELECT c.* FROM comentarios c JOIN posts p ON p.id = c.post_id WHERE p.apagado = 0 ORDER BY c.id')->fetchAll() as $c) {
+    $c['id'] = (int) $c['id']; $c['post_id'] = (int) $c['post_id']; $c['ts'] = (int) $c['ts'];
+    $por[$c['post_id']][] = $c;
+  }
+  foreach ($posts as &$p) $p['comentarios'] = $por[$p['id']] ?? [];
+  return $posts;
+}
+
+function calHistorico(PDO $db, int $id): array {
+  $st = $db->prepare('SELECT * FROM eventos WHERE post_id = ? ORDER BY id');
+  $st->execute([$id]);
+  return array_map(function ($e) { $e['id'] = (int) $e['id']; $e['post_id'] = (int) $e['post_id']; $e['ts'] = (int) $e['ts']; $e['detalhe'] = json_decode((string) $e['detalhe'], true) ?: []; return $e; }, $st->fetchAll());
+}
+
+function calExportar(PDO $db): array {
+  return [
+    'gerado_em' => date('c'),
+    'posts' => array_map('calPostTipos', $db->query('SELECT * FROM posts ORDER BY id')->fetchAll()),
+    'eventos' => $db->query('SELECT * FROM eventos ORDER BY id')->fetchAll(),
+    'comentarios' => $db->query('SELECT * FROM comentarios ORDER BY id')->fetchAll(),
+  ];
+}

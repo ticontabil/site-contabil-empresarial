@@ -1,0 +1,117 @@
+<?php
+// Testes das regras do calendário (linha de comando): php tests/calendario/regras.php
+declare(strict_types=1);
+require __DIR__ . '/../../public/api/_calendario.php';
+
+$falhas = 0; $total = 0;
+function ok(bool $c, string $msg): void { global $falhas, $total; $total++; if (!$c) { $falhas++; echo "FALHOU: $msg\n"; } }
+function erro(callable $f, int $http, string $msg): void {
+  try { $f(); ok(false, "$msg (nao deu erro)"); }
+  catch (CalErro $e) { ok($e->http === $http, "$msg (esperava $http, veio {$e->http}: {$e->getMessage()})"); }
+}
+function novoPost(PDO $db, string $papel = 'equipe', array $extra = []): array {
+  return calCriar($db, $papel, $extra + ['titulo' => 'Post teste', 'rede' => 'instagram', 'formato' => 'Reels', 'data' => '2026-12-20', 'legenda' => 'Legenda']);
+}
+function eventos(PDO $db, int $id): array { return array_column(calHistorico($db, $id), 'acao'); }
+
+// ---- criar e validar
+$db = calBanco(':memory:');
+$p = novoPost($db);
+ok($p['estado'] === 'rascunho' && $p['versao'] === 1 && $p['criado_por'] === 'equipe', 'criar nasce em rascunho, versao 1');
+ok(eventos($db, $p['id']) === ['criou'], 'criar gera evento criou');
+erro(fn() => calCriar($db, 'equipe', ['titulo' => '', 'rede' => 'instagram', 'formato' => 'Feed', 'data' => '2026-12-20']), 422, 'titulo vazio');
+erro(fn() => calCriar($db, 'equipe', ['titulo' => 'x', 'rede' => 'facebook', 'formato' => 'Feed', 'data' => '2026-12-20']), 422, 'rede invalida');
+erro(fn() => calCriar($db, 'equipe', ['titulo' => 'x', 'rede' => 'tiktok', 'formato' => 'Reels', 'data' => '2026-12-20']), 422, 'formato que nao existe na rede');
+erro(fn() => calCriar($db, 'equipe', ['titulo' => 'x', 'rede' => 'instagram', 'formato' => 'Feed', 'data' => '2026-13-45']), 422, 'data invalida');
+erro(fn() => calCriar($db, 'equipe', ['titulo' => 'x', 'rede' => 'instagram', 'formato' => 'Feed', 'data' => '2026-12-20', 'hora' => '25:99']), 422, 'hora invalida');
+erro(fn() => calCriar($db, 'equipe', ['titulo' => 'x', 'rede' => 'instagram', 'formato' => 'Feed', 'data' => '2026-12-20', 'arte' => 'javascript:alert(1)']), 422, 'link da arte so http(s)');
+erro(fn() => calCriar($db, 'estranho', ['titulo' => 'x', 'rede' => 'instagram', 'formato' => 'Feed', 'data' => '2026-12-20']), 403, 'papel desconhecido');
+
+// ---- edicao pela equipe
+$e = calEditar($db, 'equipe', $p['id'], 1, ['titulo' => 'Novo titulo']);
+ok($e['titulo'] === 'Novo titulo' && $e['versao'] === 2 && $e['legenda'] === 'Legenda', 'edicao parcial mantem os outros campos e sobe a versao');
+erro(fn() => calEditar($db, 'equipe', $p['id'], 1, ['titulo' => 'Velho']), 409, 'versao velha');
+ok(calListar($db)[0]['titulo'] === 'Novo titulo', 'conflito nao sobrescreve');
+
+// ---- fluxo de aprovacao
+$e = calMudarEtapa($db, 'equipe', $p['id'], 2, 'para_aprovar');
+ok($e['estado'] === 'para_aprovar' && $e['versao'] === 3, 'equipe envia para aprovar');
+erro(fn() => calEditar($db, 'equipe', $p['id'], 3, ['titulo' => 'x']), 403, 'equipe nao edita para_aprovar');
+erro(fn() => calMudarEtapa($db, 'equipe', $p['id'], 3, 'aprovado'), 403, 'equipe nao aprova');
+erro(fn() => calMudarEtapa($db, 'equipe', $p['id'], 3, 'ajustes', 'quero'), 403, 'equipe nao pede ajustes');
+erro(fn() => calApagar($db, 'equipe', $p['id'], 3), 403, 'equipe nao apaga fora de rascunho');
+erro(fn() => calMudarEtapa($db, 'master', $p['id'], 3, 'ajustes'), 422, 'ajustes sem motivo');
+$e = calMudarEtapa($db, 'master', $p['id'], 3, 'ajustes', 'Trocar a primeira frase');
+ok($e['estado'] === 'ajustes', 'master pede ajustes');
+$com = calListar($db)[0]['comentarios'];
+ok(count($com) === 1 && $com[0]['texto'] === 'Trocar a primeira frase' && $com[0]['usuario'] === 'master', 'motivo vira comentario');
+$e = calEditar($db, 'equipe', $p['id'], 4, ['legenda' => 'Legenda ajustada']);
+ok($e['estado'] === 'ajustes', 'equipe edita em ajustes e continua em ajustes');
+$e = calMudarEtapa($db, 'equipe', $p['id'], 5, 'para_aprovar');
+$e = calMudarEtapa($db, 'master', $p['id'], $e['versao'], 'aprovado');
+ok($e['estado'] === 'aprovado', 'master aprova');
+erro(fn() => calMudarEtapa($db, 'equipe', $p['id'], $e['versao'], 'rascunho'), 403, 'equipe nao desfaz aprovacao');
+erro(fn() => calMudarEtapa($db, 'equipe', $p['id'], $e['versao'], 'ajustes', 'x'), 422, 'aprovado nao vai para ajustes');
+$e = calMudarEtapa($db, 'equipe', $p['id'], $e['versao'], 'publicado');
+ok($e['estado'] === 'publicado', 'equipe publica o aprovado');
+erro(fn() => calEditar($db, 'equipe', $p['id'], $e['versao'], ['titulo' => 'x']), 403, 'equipe nao edita publicado');
+erro(fn() => calEditar($db, 'master', $p['id'], $e['versao'], ['titulo' => 'x']), 403, 'publicado travado ate reabrir, ate para o master');
+erro(fn() => calMudarEtapa($db, 'equipe', $p['id'], $e['versao'], 'rascunho'), 403, 'equipe nao reabre publicado');
+$e = calMudarEtapa($db, 'master', $p['id'], $e['versao'], 'rascunho');
+ok($e['estado'] === 'rascunho', 'master reabre publicado');
+ok(eventos($db, $p['id']) === ['criou', 'editou', 'etapa', 'etapa', 'editou', 'etapa', 'etapa', 'etapa', 'etapa'], 'historico em ordem: ' . implode(',', eventos($db, $p['id'])));
+
+// ---- transicoes invalidas e master
+$q = novoPost($db, 'equipe', ['titulo' => 'Q', 'rede' => 'linkedin', 'formato' => 'Texto']);
+erro(fn() => calMudarEtapa($db, 'equipe', $q['id'], 1, 'publicado'), 422, 'rascunho -> publicado invalido');
+erro(fn() => calMudarEtapa($db, 'equipe', $q['id'], 1, 'banana'), 422, 'etapa inexistente');
+$q = calMudarEtapa($db, 'master', $q['id'], 1, 'aprovado');
+ok($q['estado'] === 'aprovado', 'master aprova direto do rascunho');
+
+// ---- editar aprovado derruba a aprovacao
+$q = calEditar($db, 'master', $q['id'], $q['versao'], ['legenda' => 'Mudou']);
+ok($q['estado'] === 'rascunho', 'editar aprovado volta a rascunho');
+ok(in_array('aprovacao_caiu', eventos($db, $q['id']), true), 'evento aprovacao_caiu');
+$q = calMudarEtapa($db, 'master', $q['id'], $q['versao'], 'aprovado');
+$q = calEditar($db, 'master', $q['id'], $q['versao'], ['data' => '2026-12-22']);
+ok($q['estado'] === 'rascunho', 'mudar so a data de aprovado tambem derruba');
+$q = calMudarEtapa($db, 'master', $q['id'], $q['versao'], 'aprovado');
+$q2 = calEditar($db, 'master', $q['id'], $q['versao'], ['titulo' => $q['titulo']]);
+ok($q2['estado'] === 'aprovado', 'salvar sem mudar nada nao derruba');
+
+// ---- apagar
+$r = novoPost($db, 'equipe', ['titulo' => 'R']);
+calApagar($db, 'equipe', $r['id'], 1);
+ok(!in_array($r['id'], array_column(calListar($db), 'id'), true), 'apagado some da lista');
+$exp = calExportar($db);
+ok(in_array($r['id'], array_column($exp['posts'], 'id'), true) && count($exp['eventos']) > 5, 'exportar traz apagados e historico');
+ok(in_array('apagou', eventos($db, $r['id']), true), 'evento apagou fica');
+erro(fn() => calEditar($db, 'master', $r['id'], 2, ['titulo' => 'x']), 404, 'post apagado nao existe mais para edicao');
+erro(fn() => calMudarEtapa($db, 'master', 99999, 1, 'aprovado'), 404, 'post inexistente');
+// master apaga qualquer coisa
+calApagar($db, 'master', $q2['id'], $q2['versao']);
+ok(!in_array($q2['id'], array_column(calListar($db), 'id'), true), 'master apaga aprovado');
+
+// ---- duplicar
+$s = novoPost($db);
+$d = calDuplicar($db, 'equipe', $s['id'], 'tiktok');
+ok($d['rede'] === 'tiktok' && $d['estado'] === 'rascunho' && $d['titulo'] === $s['titulo'] && $d['id'] !== $s['id'], 'duplicar cria rascunho na outra rede');
+ok($d['formato'] === 'Video', 'formato do original que nao existe na rede nova cai no primeiro da nova rede');
+erro(fn() => calDuplicar($db, 'equipe', $s['id'], 'instagram'), 422, 'duplicar na mesma rede');
+
+// ---- comentarios
+$c = calComentar($db, 'equipe', $s['id'], '  Oi  ');
+ok($c['texto'] === 'Oi', 'comentario sem espacos nas pontas');
+erro(fn() => calComentar($db, 'equipe', $s['id'], '   '), 422, 'comentario vazio');
+erro(fn() => calComentar($db, 'equipe', 99999, 'x'), 404, 'comentar em post inexistente');
+
+// ---- texto perigoso fica como texto
+$h = novoPost($db, 'equipe', ['titulo' => '<script>alert(1)</script> "aspas" \'simples\'']);
+ok($h['titulo'] === '<script>alert(1)</script> "aspas" \'simples\'', 'texto guardado como veio (a tela escapa)');
+
+// ---- eventos acompanham toda gravacao (versao == numero de gravacoes)
+$n = (int) $db->query("SELECT COUNT(*) FROM eventos WHERE post_id = {$p['id']}")->fetchColumn();
+ok($n >= 9, 'eventos do primeiro post');
+
+echo $falhas === 0 ? "OK ($total verificacoes)\n" : "$falhas FALHA(S) de $total\n";
+exit($falhas === 0 ? 0 : 1);
