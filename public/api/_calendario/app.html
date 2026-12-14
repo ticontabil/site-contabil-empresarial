@@ -131,6 +131,15 @@
   .chip .ponto{flex:none;width:.5rem;height:.5rem;border-radius:50%;background:var(--ec);order:3;margin-left:auto}
   .chip .hr{flex:none;color:var(--mudo);font-weight:600;font-variant-numeric:tabular-nums}
   .chip .tt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  /* etiqueta do projeto (só aparece quando há mais de um projeto em uso) */
+  .pj{flex:none;max-width:6.2em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.62rem;font-weight:700;letter-spacing:.02em;text-transform:uppercase;padding:.08rem .38rem;border-radius:999px;
+    color:color-mix(in srgb,var(--tc) var(--mix-tipo),var(--txt));background:color-mix(in srgb,var(--tc) 16%,transparent)}
+  .agenda .pj,.cartao .pj,.sc .pj{max-width:100%;font-size:.68rem}
+  .cartao .pj{align-self:flex-start}
+  #fProjetoNovo{margin-top:.4rem}
+  .campo.destaque{background:var(--acc-fundo);border-radius:12px;padding:.7rem .8rem .8rem}
+  .campo.destaque textarea{background:var(--surf)}
+  .dica-campo{display:block;color:var(--mudo);font-size:.76rem;font-weight:500;margin:-.1rem 0 .4rem}
   .mais{border:0;background:transparent;color:var(--mudo);font-size:.72rem;font-weight:700;text-align:left;padding:.1rem .3rem}
   .mais:hover{color:var(--txt)}
   .e-rascunho{--ec:var(--e-rascunho);--ect:var(--et-rascunho)} .e-para_aprovar{--ec:var(--e-para_aprovar);--ect:var(--et-para_aprovar)} .e-ajustes{--ec:var(--e-ajustes);--ect:var(--et-ajustes)} .e-aprovado{--ec:var(--e-aprovado);--ect:var(--et-aprovado)} .e-publicado{--ec:var(--e-publicado);--ect:var(--et-publicado)}
@@ -345,7 +354,9 @@ var TRANS = {
   master:{ rascunho:["para_aprovar","aprovado"], ajustes:["para_aprovar","aprovado"], para_aprovar:["aprovado","ajustes","rascunho"], aprovado:["publicado","rascunho"], publicado:["rascunho"] }
 };
 var NOMES = { master:"Hiago", equipe:"Yasmin" };
-var CAMPOS = { titulo:"título", rede:"rede", formato:"formato", tipo:"tipo", data:"data", hora:"hora", legenda:"legenda", arte:"link da arte", obs:"observações" };
+var CAMPOS = { titulo:"título", projeto:"projeto", rede:"rede", formato:"formato", tipo:"tipo", data:"data", hora:"hora", copy:"copy", legenda:"legenda", arte:"link da arte", obs:"observações" };
+var PROJETO_PADRAO = "Contábil Empresarial";
+var PROJETOS_SUGERIDOS = [PROJETO_PADRAO, "Capacita", "Nexxos"];
 var MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 var DIAS = ["dom","seg","ter","qua","qui","sex","sáb"];
 var DIAS_LONGO = ["Domingo","Segunda-Feira","Terça-Feira","Quarta-Feira","Quinta-Feira","Sexta-Feira","Sábado"];
@@ -371,7 +382,7 @@ var hoje0 = new Date();
 var S = {
   eu:null, posts:[], vista:(VISTAS.indexOf(guardado("cal-vista","cal")) >= 0 ? guardado("cal-vista","cal") : "cal"),
   mes:new Date(hoje0.getFullYear(), hoje0.getMonth(), 1), semana:segundaDe(hoje0), fds:false,
-  rede:{instagram:true,tiktok:true,linkedin:true}, etapa:"", aberto:"", arrastando:0,
+  rede:{instagram:true,tiktok:true,linkedin:true}, etapa:"", projeto:guardado("cal-projeto",""), aberto:"", arrastando:0,
   prog:{ mes:hoje0.getFullYear() + "-" + String(hoje0.getMonth()+1).padStart(2,"0"), itens:[], pronto:false }
 };
 var P = null; // painel aberto: { id|0, dados, historico, dataNova, pre }
@@ -444,7 +455,21 @@ function papel(){ return S.eu ? S.eu.papel : "equipe"; }
 function podeEditar(p){ if (p.estado === "publicado") return false; return papel() === "master" ? true : (p.estado === "rascunho" || p.estado === "ajustes"); }
 function podeApagar(p){ return papel() === "master" || p.estado === "rascunho"; }
 function destinos(p){ return (TRANS[papel()][p.estado] || []); }
-function visiveis(){ return S.posts.filter(function(p){ return S.rede[p.rede] && (!S.etapa || p.estado === S.etapa); }); }
+function visiveis(){ return S.posts.filter(function(p){ return S.rede[p.rede] && (!S.etapa || p.estado === S.etapa) && (!S.projeto || normTipo(p.projeto) === normTipo(S.projeto)); }); }
+/** projetos que existem: os sugeridos + os que já têm post (sem repetir por maiúscula/acento) */
+function listaProjetos(){
+  var v = PROJETOS_SUGERIDOS.slice();
+  S.posts.forEach(function(p){ if (p.projeto && v.map(normTipo).indexOf(normTipo(p.projeto)) < 0) v.push(p.projeto); });
+  return v;
+}
+/** mostra o projeto nos cartões só quando há mais de um em uso e o filtro está em "todos" */
+function mostrarProjeto(){
+  if (S.projeto) return false;
+  var vistos = {}, n = 0;
+  S.posts.forEach(function(p){ var k = normTipo(p.projeto); if (!vistos[k]) { vistos[k] = 1; n++; } });
+  return n > 1;
+}
+function etiquetaProjeto(p){ return mostrarProjeto() ? h("span",{class:"pj",style:"--tc:"+corTipo(p.projeto),text:p.projeto}) : null; }
 
 /* ---------- carregar ---------- */
 function carregar(silencioso){
@@ -476,10 +501,14 @@ function desenharTopo(){
     Object.keys(REDES).forEach(function(r){
       f.append(h("button",{class:"ch",type:"button","aria-pressed":S.rede[r] ? "true" : "false",style:"--cor:"+REDES[r].cor,onclick:function(){ S.rede[r] = !S.rede[r]; desenhar(); }}, h("i"), REDES[r].nome));
     });
+    var selP = h("select",{"aria-label":"Filtrar por projeto",id:"filtroProjeto",onchange:function(){ S.projeto = selP.value; guardar_("cal-projeto", S.projeto); desenhar(); }}, h("option",{value:"",text:"Todos os projetos"}));
+    var projs = listaProjetos(); if (S.projeto && projs.map(normTipo).indexOf(normTipo(S.projeto)) < 0) projs.push(S.projeto);
+    projs.forEach(function(x){ selP.append(h("option",{value:x,text:x})); });
+    selP.value = S.projeto; f.append(selP);
     var sel = h("select",{"aria-label":"Filtrar por etapa",onchange:function(){ S.etapa = sel.value; desenhar(); }}, h("option",{value:"",text:"Todas as etapas"}));
     ORDEM.forEach(function(e){ sel.append(h("option",{value:e,text:ETAPAS[e]})); });
     sel.value = S.etapa; f.append(sel);
-    if (S.etapa) f.append(h("button",{class:"btn peq plano",type:"button",onclick:function(){ S.etapa = ""; desenhar(); }},"Limpar filtro"));
+    if (S.etapa || S.projeto) f.append(h("button",{class:"btn peq plano",type:"button",onclick:function(){ S.etapa = ""; S.projeto = ""; guardar_("cal-projeto", ""); desenhar(); }},"Limpar filtros"));
   }
   $(".barra").hidden = S.vista === "prog";
   [["#abaCal","cal"],["#abaSemana","semana"],["#abaQuadro","quadro"],["#abaProg","prog"]].forEach(function(x){ $(x[0]).setAttribute("aria-selected", S.vista === x[1] ? "true" : "false"); });
@@ -487,9 +516,9 @@ function desenharTopo(){
 
 /* ---------- mês ---------- */
 function chip(p){
-  var tip = p.titulo + " · " + REDES[p.rede].nome + " · " + fmtFormato(p.formato) + " · " + ETAPAS[p.estado];
+  var tip = p.titulo + " · " + p.projeto + " · " + REDES[p.rede].nome + " · " + fmtFormato(p.formato) + " · " + ETAPAS[p.estado];
   return h("button",{class:"chip e-"+p.estado,type:"button",style:"--cor:"+REDES[p.rede].cor,title:tip,"aria-label":tip,onclick:function(ev){ ev.stopPropagation(); abrir(p.id); }},
-    p.hora ? h("span",{class:"hr",text:p.hora}) : null, h("span",{class:"tt",text:p.titulo}), h("span",{class:"ponto"}));
+    p.hora ? h("span",{class:"hr",text:p.hora}) : null, etiquetaProjeto(p), h("span",{class:"tt",text:p.titulo}), h("span",{class:"ponto"}));
 }
 function porDia(){
   var m = {}; visiveis().forEach(function(p){ (m[p.data] = m[p.data] || []).push(p); });
@@ -543,6 +572,7 @@ function desenharCalendario(){
 function cartaoSemana(p){
   return h("button",{class:"sc e-"+p.estado,type:"button",style:"--tc:"+corTipo(p.tipo)+";--cor:"+REDES[p.rede].cor,title:p.titulo,onclick:function(ev){ ev.stopPropagation(); abrir(p.id); }},
     h("span",{class:"sc-f",text:fmtFormato(p.formato)}),
+    etiquetaProjeto(p),
     h("span",{class:"sc-t",text:p.titulo}),
     h("span",{class:"sc-r"}, h("i"), REDES[p.rede].nome + (p.hora ? " · " + p.hora : "")),
     h("span",{class:"sc-e"}, h("i"), ETAPAS[p.estado]));
@@ -685,7 +715,7 @@ function desenharQuadro(){
         onclick:function(){ abrir(p.id); },onkeydown:function(ev){ if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); abrir(p.id); } },
         ondragstart:function(ev){ S.arrastando = p.id; ev.dataTransfer.setData("text/plain", String(p.id)); ev.dataTransfer.effectAllowed = "move"; ev.target.classList.add("arrastando"); },
         ondragend:function(ev){ ev.target.classList.remove("arrastando"); S.arrastando = 0; }},
-        h("b",{text:p.titulo}), p.tipo ? h("small",{class:"tipo-tag",text:p.tipo}) : null, h("small",{text:REDES[p.rede].nome + " · " + fmtFormato(p.formato)}), h("small",{text:fmtData(p.data) + (p.hora ? " · " + p.hora : "")})));
+        h("b",{text:p.titulo}), etiquetaProjeto(p), p.tipo ? h("small",{class:"tipo-tag",text:p.tipo}) : null, h("small",{text:REDES[p.rede].nome + " · " + fmtFormato(p.formato)}), h("small",{text:fmtData(p.data) + (p.hora ? " · " + p.hora : "")})));
     });
     if (!itens.length) col.append(h("div",{class:"vz",text:"—"}));
     q.append(col);
@@ -722,12 +752,27 @@ function tiposDatalist(){
   S.posts.forEach(function(p){ if (p.tipo && v.map(normTipo).indexOf(normTipo(p.tipo)) < 0) v.push(p.tipo); });
   return h("datalist",{id:"listaTipos"}, v.map(function(t){ return h("option",{value:t}); }));
 }
+/** Projeto: lista fechada (evita "Nexos" x "Nexxos"), com opção de cadastrar um novo na hora */
+function projetoCampo(p){
+  var atual = p ? p.projeto : (S.projeto || guardado("cal-projeto-ultimo", PROJETO_PADRAO));
+  var lista = listaProjetos(); if (lista.map(normTipo).indexOf(normTipo(atual)) < 0) lista.push(atual);
+  var novo = h("input",{type:"text",id:"fProjetoNovo",maxlength:"30",placeholder:"Nome do novo projeto",autocomplete:"off","aria-label":"Nome do novo projeto",hidden:true});
+  var sel = h("select",{id:"fProjeto",onchange:function(){ novo.hidden = sel.value !== "__novo"; if (!novo.hidden) novo.focus(); }});
+  lista.forEach(function(x){ var o = h("option",{value:x,text:x}); if (normTipo(x) === normTipo(atual)) o.selected = true; sel.append(o); });
+  sel.append(h("option",{value:"__novo",text:"＋ Novo projeto…"}));
+  return campo("Projeto", h("div",{}, sel, novo), "fProjeto");
+}
 function opcoesFormato(rede, atual){
   return FORMATOS[rede].map(function(f){ var o = h("option",{value:f,text:fmtFormato(f)}); if (f === atual) o.selected = true; return o; });
 }
 function lerForm(){
   var g = function(i){ return $("#" + i).value; };
-  return { titulo:g("fTitulo").trim(), rede:g("fRede"), formato:g("fFormato"), tipo:g("fTipo").trim(), data:g("fData"), hora:g("fHora"), legenda:g("fLegenda").trim(), arte:g("fArte").trim(), obs:g("fObs").trim() };
+  var pj = g("fProjeto");
+  if (pj === "__novo") {
+    pj = g("fProjetoNovo").trim();
+    listaProjetos().forEach(function(x){ if (normTipo(x) === normTipo(pj)) pj = x; }); // "capacita" vira "Capacita"
+  }
+  return { titulo:g("fTitulo").trim(), projeto:pj, rede:g("fRede"), formato:g("fFormato"), tipo:g("fTipo").trim(), data:g("fData"), hora:g("fHora"), copy:g("fCopy").trim(), legenda:g("fLegenda").trim(), arte:g("fArte").trim(), obs:g("fObs").trim() };
 }
 function mudou(p){
   var f = lerForm(), k;
@@ -743,10 +788,14 @@ function desenharPainel(){
   var selFormato = h("select",{id:"fFormato"}, opcoesFormato(rede0, p ? p.formato : (P.pre.formato || "")));
   var campos = [
     campo("Título", h("input",{type:"text",id:"fTitulo",maxlength:"160",value:p ? p.titulo : "",placeholder:"Ex.: Dica de MEI para dezembro"}), "fTitulo"),
+    projetoCampo(p),
     h("div",{class:"linha2"}, campo("Rede", selRede, "fRede"), campo("Formato", selFormato, "fFormato")),
     campo("Tipo do post (opcional)", h("div",{}, h("input",{type:"text",id:"fTipo",maxlength:"30",list:"listaTipos",value:p ? p.tipo : "",placeholder:"Ex.: Campanha, Trend, Curiosidades",autocomplete:"off"}), tiposDatalist()), "fTipo"),
     h("div",{class:"linha2"}, campo("Data", h("input",{type:"date",id:"fData",value:p ? p.data : P.dataNova}), "fData"), campo("Hora (opcional)", h("input",{type:"time",id:"fHora",value:p ? p.hora : ""}), "fHora")),
-    campo("Legenda", h("textarea",{id:"fLegenda",maxlength:"5000",rows:"6",text:p ? p.legenda : ""}), "fLegenda"),
+    h("div",{class:"campo destaque"}, h("label",{for:"fCopy",text:"Copy (texto da arte ou do vídeo)"}),
+      h("small",{class:"dica-campo",text:"O que aparece escrito na arte, nos slides ou na tela do vídeo, e a fala."}),
+      h("textarea",{id:"fCopy",maxlength:"5000",rows:"7",placeholder:"Ex.: título da arte, texto de cada slide, roteiro ou texto na tela do vídeo",text:p ? p.copy : ""})),
+    campo("Legenda (texto que acompanha a publicação)", h("textarea",{id:"fLegenda",maxlength:"5000",rows:"5",text:p ? p.legenda : ""}), "fLegenda"),
     campo("Link da arte (Drive, Canva…)", h("input",{type:"url",id:"fArte",maxlength:"500",value:p ? p.arte : "",placeholder:"https://"}), "fArte"),
     p && seguro(p.arte) ? h("a",{class:"link-arte",href:p.arte,target:"_blank",rel:"noopener noreferrer",text:"Abrir a arte ↗"}) : null,
     campo("Observações", h("textarea",{id:"fObs",maxlength:"2000",rows:"3",text:p ? p.obs : ""}), "fObs")
@@ -833,7 +882,7 @@ function ocupado(on){ document.querySelectorAll("#painel .rodape .btn").forEach(
 /** Salva o que foi digitado (cria ou edita). Devolve uma promessa com o post salvo, ou null se deu erro. */
 function gravarForm(){
   var f = lerForm();
-  if (!P.id) return api("criar", f).then(function(j){ if (!j.ok) { erroPainel(j.erro); return null; } guardar(j.post); return j.post; });
+  if (!P.id) return api("criar", f).then(function(j){ if (!j.ok) { erroPainel(j.erro); return null; } guardar(j.post); guardar_("cal-projeto-ultimo", j.post.projeto); return j.post; });
   var atual = achar(P.id);
   if (!mudou(atual)) return Promise.resolve(atual);
   f.id = atual.id; f.versao = atual.versao;

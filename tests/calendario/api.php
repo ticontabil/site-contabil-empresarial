@@ -88,9 +88,10 @@ ok($c === 200 && isset($j['posts']), 'master exporta');
 ok($c === 404, 'ação desconhecida: 404');
 
 // ---- fluxo feliz pela API
-$d = ['titulo' => 'Post da Yasmin', 'rede' => 'tiktok', 'formato' => 'Video', 'data' => '2026-12-21', 'legenda' => 'Oi'];
+$d = ['titulo' => 'Post da Yasmin', 'rede' => 'tiktok', 'formato' => 'Video', 'data' => '2026-12-21', 'legenda' => 'Oi', 'projeto' => 'Capacita', 'copy' => 'Texto da arte'];
 [$c, $j] = api('POST', 'acao=criar', $d, $ck);
 ok($c === 200 && $j['post']['estado'] === 'rascunho', 'equipe cria');
+ok($j['post']['projeto'] === 'Capacita' && $j['post']['copy'] === 'Texto da arte', 'a API devolve projeto e copy');
 $id = $j['post']['id']; $v = $j['post']['versao'];
 [$c, $j] = api('POST', 'acao=etapa', ['id' => $id, 'versao' => $v, 'para' => 'para_aprovar'], $ck);
 ok($c === 200 && $j['post']['estado'] === 'para_aprovar', 'equipe envia');
@@ -108,6 +109,7 @@ ok($c === 200 && array_column($j['eventos'], 'acao') === ['criou', 'etapa', 'eta
 ok($c === 200 && $j['comentario']['usuario'] === 'master', 'comentar');
 [$c, $j] = api('GET', 'acao=listar', null, $ck);
 ok($c === 200 && count($j['posts']) === 1 && count($j['posts'][0]['comentarios']) === 1, 'listar traz post com comentários');
+ok($j['posts'][0]['projeto'] === 'Capacita' && $j['posts'][0]['copy'] === 'Texto da arte', 'listar traz projeto e copy');
 [$c, $j] = api('POST', 'acao=editar', ['id' => $id, 'versao' => 1, 'titulo' => 'Velho'], $cm);
 ok($c === 403 || $c === 409, 'editar publicado/versão velha recusa');
 [$c, $j] = api('POST', 'acao=criar', ['titulo' => '', 'rede' => 'tiktok'], $ck);

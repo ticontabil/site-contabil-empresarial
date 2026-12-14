@@ -38,6 +38,20 @@ $tp2 = calMudarEtapa($db, 'master', $tp['id'], 1, 'aprovado');
 $tp2 = calEditar($db, 'master', $tp['id'], $tp2['versao'], ['tipo' => 'Trend']);
 ok($tp2['tipo'] === 'Trend' && $tp2['estado'] === 'rascunho', 'mudar o tipo de aprovado derruba a aprovacao');
 ok(calDuplicar($db, 'equipe', $tp['id'], 'linkedin')['tipo'] === 'Trend', 'duplicar leva o tipo');
+// ---- projeto e copy
+ok($tp['projeto'] === 'Contábil Empresarial', 'sem projeto informado, vai para o Contábil Empresarial');
+$pc = calCriar($db, 'equipe', ['titulo' => 'Do Capacita', 'projeto' => ' Capacita ', 'copy' => "Slide 1: título\nSlide 2: texto", 'rede' => 'instagram', 'formato' => 'Carrossel', 'data' => '2026-12-21']);
+ok($pc['projeto'] === 'Capacita' && $pc['copy'] === "Slide 1: título\nSlide 2: texto", 'criar guarda projeto (sem espaços nas pontas) e copy');
+erro(fn() => calCriar($db, 'equipe', ['titulo' => 'x', 'projeto' => str_repeat('a', 31), 'rede' => 'instagram', 'formato' => 'Feed', 'data' => '2026-12-21']), 422, 'projeto longo demais');
+erro(fn() => calCriar($db, 'equipe', ['titulo' => 'x', 'copy' => str_repeat('a', 5001), 'rede' => 'instagram', 'formato' => 'Feed', 'data' => '2026-12-21']), 422, 'copy longa demais');
+$pc2 = calEditar($db, 'equipe', $pc['id'], $pc['versao'], ['copy' => 'Texto novo na arte']);
+ok($pc2['copy'] === 'Texto novo na arte' && $pc2['projeto'] === 'Capacita' && $pc2['versao'] === $pc['versao'] + 1, 'editar a copy mantém o projeto e sobe a versão');
+$pc3 = calEditar($db, 'equipe', $pc2['id'], $pc2['versao'], ['projeto' => 'Nexxos']);
+ok($pc3['projeto'] === 'Nexxos', 'dá para trocar o post de projeto');
+ok(calDuplicar($db, 'equipe', $pc3['id'], 'tiktok')['projeto'] === 'Nexxos', 'duplicar leva o projeto');
+ok(calDuplicar($db, 'equipe', $pc3['id'], 'linkedin')['copy'] === 'Texto novo na arte', 'duplicar leva a copy');
+$evP = array_values(array_filter(calHistorico($db, $pc3['id']), fn($e) => $e['acao'] === 'editou'));
+ok(isset(end($evP)['detalhe']['campos']['projeto']), 'o histórico registra a troca de projeto');
 // banco criado antes do campo tipo ganha a coluna sem perder dados
 $ant = sys_get_temp_dir() . '/cal-antigo-' . bin2hex(random_bytes(3)) . '.sqlite';
 $pdoAnt = new PDO('sqlite:' . $ant);
@@ -46,6 +60,7 @@ $pdoAnt->exec("INSERT INTO posts (titulo, rede, formato, data, criado_por, criad
 unset($pdoAnt);
 $dbAnt = calBanco($ant);
 ok(calListar($dbAnt)[0]['titulo'] === 'Antigo' && calListar($dbAnt)[0]['tipo'] === '', 'migracao: post antigo ganha tipo vazio');
+ok(calListar($dbAnt)[0]['projeto'] === 'Contábil Empresarial' && calListar($dbAnt)[0]['copy'] === '', 'migracao: post antigo vai para o projeto principal e ganha copy vazia');
 unset($dbAnt); @unlink($ant); @unlink($ant . '-wal'); @unlink($ant . '-shm');
 
 // ---- edicao pela equipe

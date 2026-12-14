@@ -21,7 +21,8 @@ const CAL_FORMATOS = [
   'linkedin' => ['Texto', 'Imagem', 'Video', 'Documento'],
 ];
 const CAL_ETAPAS = ['rascunho', 'para_aprovar', 'ajustes', 'aprovado', 'publicado'];
-const CAL_CAMPOS = ['titulo', 'rede', 'formato', 'tipo', 'data', 'hora', 'legenda', 'arte', 'obs'];
+const CAL_CAMPOS = ['titulo', 'projeto', 'rede', 'formato', 'tipo', 'data', 'hora', 'copy', 'legenda', 'arte', 'obs'];
+const CAL_PROJETO_PADRAO = 'Contábil Empresarial';
 const CAL_PAPEIS = ['master', 'equipe'];
 // papel => etapa de origem => etapas de destino
 const CAL_TRANSICOES = [
@@ -37,15 +38,18 @@ function calBanco(?string $arquivo = null): PDO {
   $db->exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;');
   $db->exec("CREATE TABLE IF NOT EXISTS posts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    titulo TEXT NOT NULL, rede TEXT NOT NULL, formato TEXT NOT NULL, tipo TEXT NOT NULL DEFAULT '',
+    titulo TEXT NOT NULL, projeto TEXT NOT NULL DEFAULT 'Contábil Empresarial', rede TEXT NOT NULL, formato TEXT NOT NULL, tipo TEXT NOT NULL DEFAULT '',
     data TEXT NOT NULL, hora TEXT NOT NULL DEFAULT '',
-    legenda TEXT NOT NULL DEFAULT '', arte TEXT NOT NULL DEFAULT '', obs TEXT NOT NULL DEFAULT '',
+    copy TEXT NOT NULL DEFAULT '', legenda TEXT NOT NULL DEFAULT '', arte TEXT NOT NULL DEFAULT '', obs TEXT NOT NULL DEFAULT '',
     estado TEXT NOT NULL DEFAULT 'rascunho', versao INTEGER NOT NULL DEFAULT 1, apagado INTEGER NOT NULL DEFAULT 0,
     criado_por TEXT NOT NULL, criado_em INTEGER NOT NULL, atualizado_em INTEGER NOT NULL
   )");
   // bancos criados antes do campo "tipo"
   $cols = array_column($db->query('PRAGMA table_info(posts)')->fetchAll(), 'name');
   if (!in_array('tipo', $cols, true)) $db->exec("ALTER TABLE posts ADD COLUMN tipo TEXT NOT NULL DEFAULT ''");
+  // bancos criados antes dos campos "projeto" e "copy" (posts antigos ficam no projeto principal)
+  if (!in_array('projeto', $cols, true)) $db->exec("ALTER TABLE posts ADD COLUMN projeto TEXT NOT NULL DEFAULT 'Contábil Empresarial'");
+  if (!in_array('copy', $cols, true)) $db->exec("ALTER TABLE posts ADD COLUMN copy TEXT NOT NULL DEFAULT ''");
   $db->exec('CREATE TABLE IF NOT EXISTS eventos (
     id INTEGER PRIMARY KEY AUTOINCREMENT, post_id INTEGER NOT NULL, ts INTEGER NOT NULL,
     usuario TEXT NOT NULL, acao TEXT NOT NULL, detalhe TEXT NOT NULL DEFAULT \'{}\'
@@ -79,6 +83,8 @@ function calValidar(array $d): array {
   $o = [];
   $o['titulo'] = calTexto($d['titulo'] ?? '', 160, 'O título');
   if ($o['titulo'] === '') throw new CalErro('Dê um título ao post.', 422);
+  $o['projeto'] = calTexto($d['projeto'] ?? '', 30, 'O projeto'); // Contábil Empresarial, Capacita, Nexxos…
+  if ($o['projeto'] === '') $o['projeto'] = CAL_PROJETO_PADRAO;
   $o['rede'] = (string) ($d['rede'] ?? '');
   if (!in_array($o['rede'], CAL_REDES, true)) throw new CalErro('Escolha a rede: Instagram, TikTok ou LinkedIn.', 422);
   $o['formato'] = (string) ($d['formato'] ?? '');
@@ -89,6 +95,7 @@ function calValidar(array $d): array {
   if (!$dt || $dt->format('Y-m-d') !== $o['data']) throw new CalErro('Data inválida.', 422);
   $o['hora'] = trim((string) ($d['hora'] ?? ''));
   if ($o['hora'] !== '' && !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $o['hora'])) throw new CalErro('Hora inválida (use HH:MM).', 422);
+  $o['copy'] = calTexto($d['copy'] ?? '', 5000, 'A copy'); // texto que vai na arte ou no vídeo
   $o['legenda'] = calTexto($d['legenda'] ?? '', 5000, 'A legenda');
   $o['arte'] = calTexto($d['arte'] ?? '', 500, 'O link da arte');
   if ($o['arte'] !== '' && !preg_match('#^https?://[^\s<>"\']+$#i', $o['arte'])) throw new CalErro('O link da arte precisa começar com http:// ou https://.', 422);
@@ -129,9 +136,9 @@ function calCriar(PDO $db, string $papel, array $d): array {
   $c = calValidar($d);
   return calTransacao($db, function () use ($db, $papel, $c) {
     $agora = time();
-    $db->prepare('INSERT INTO posts (titulo, rede, formato, tipo, data, hora, legenda, arte, obs, estado, versao, apagado, criado_por, criado_em, atualizado_em)
-                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, \'rascunho\', 1, 0, ?, ?, ?)')
-       ->execute([$c['titulo'], $c['rede'], $c['formato'], $c['tipo'], $c['data'], $c['hora'], $c['legenda'], $c['arte'], $c['obs'], $papel, $agora, $agora]);
+    $db->prepare('INSERT INTO posts (titulo, projeto, rede, formato, tipo, data, hora, copy, legenda, arte, obs, estado, versao, apagado, criado_por, criado_em, atualizado_em)
+                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, \'rascunho\', 1, 0, ?, ?, ?)')
+       ->execute([$c['titulo'], $c['projeto'], $c['rede'], $c['formato'], $c['tipo'], $c['data'], $c['hora'], $c['copy'], $c['legenda'], $c['arte'], $c['obs'], $papel, $agora, $agora]);
     $id = (int) $db->lastInsertId();
     calEvento($db, $id, $papel, 'criou', ['titulo' => $c['titulo'], 'rede' => $c['rede']]);
     return calPost($db, $id);
@@ -154,8 +161,8 @@ function calEditar(PDO $db, string $papel, int $id, int $versao, array $d): arra
     $estado = $p['estado'];
     $caiu = in_array($estado, ['para_aprovar', 'aprovado'], true);
     if ($caiu) $estado = 'rascunho';
-    $db->prepare('UPDATE posts SET titulo=?, rede=?, formato=?, tipo=?, data=?, hora=?, legenda=?, arte=?, obs=?, estado=?, versao=versao+1, atualizado_em=? WHERE id=?')
-       ->execute([$novo['titulo'], $novo['rede'], $novo['formato'], $novo['tipo'], $novo['data'], $novo['hora'], $novo['legenda'], $novo['arte'], $novo['obs'], $estado, time(), $id]);
+    $db->prepare('UPDATE posts SET titulo=?, projeto=?, rede=?, formato=?, tipo=?, data=?, hora=?, copy=?, legenda=?, arte=?, obs=?, estado=?, versao=versao+1, atualizado_em=? WHERE id=?')
+       ->execute([$novo['titulo'], $novo['projeto'], $novo['rede'], $novo['formato'], $novo['tipo'], $novo['data'], $novo['hora'], $novo['copy'], $novo['legenda'], $novo['arte'], $novo['obs'], $estado, time(), $id]);
     calEvento($db, $id, $papel, 'editou', ['campos' => $mudou]);
     if ($caiu) calEvento($db, $id, $papel, 'aprovacao_caiu', ['de' => $p['estado']]);
     return calPost($db, $id);
@@ -201,7 +208,7 @@ function calDuplicar(PDO $db, string $papel, int $id, string $redeNova): array {
   $o = calPost($db, $id);
   if ($o['rede'] === $redeNova) throw new CalErro('Escolha outra rede para duplicar.', 422);
   $formato = in_array($o['formato'], CAL_FORMATOS[$redeNova], true) ? $o['formato'] : CAL_FORMATOS[$redeNova][0];
-  $n = calCriar($db, $papel, ['titulo' => $o['titulo'], 'rede' => $redeNova, 'formato' => $formato, 'tipo' => $o['tipo'], 'data' => $o['data'], 'hora' => $o['hora'], 'legenda' => $o['legenda'], 'arte' => $o['arte'], 'obs' => $o['obs']]);
+  $n = calCriar($db, $papel, ['titulo' => $o['titulo'], 'projeto' => $o['projeto'], 'rede' => $redeNova, 'formato' => $formato, 'tipo' => $o['tipo'], 'data' => $o['data'], 'hora' => $o['hora'], 'copy' => $o['copy'], 'legenda' => $o['legenda'], 'arte' => $o['arte'], 'obs' => $o['obs']]);
   calEvento($db, $n['id'], $papel, 'duplicou', ['de_post' => $id]);
   return $n;
 }
