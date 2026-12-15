@@ -182,6 +182,125 @@ $ce = entrar('333333', 'equipe'); $cmm = entrar('333333', 'master');
 file_put_contents($tmp . '/calendario-config.php', '<?php return ' . var_export(['master' => cfg('111111'), 'equipe' => cfg('222222')], true) . ';');
 $ck = entrar('222222');
 
+// ---- pedidos ao marketing: página aberta (sem senha) e API pública
+function pub(string $metodo, string $acao, ?array $json = null, bool $xhr = true): array {
+  [$c, $b] = pedir($metodo, '/api/pedidos.php?' . $acao, $json, null, $xhr ? ['X-Requested-With: fetch'] : []);
+  return [$c, json_decode($b, true) ?? []];
+}
+[$c, $b, $cabs] = pedir('GET', '/pedidos');
+ok($c === 200 && strpos($b, 'O que você precisa') !== false, 'página de pedidos abre sem senha');
+ok((bool) preg_grep('/^X-Robots-Tag: noindex/i', $cabs) && (bool) preg_grep('/^X-Frame-Options: DENY/i', $cabs), 'página de pedidos fora do Google e sem moldura');
+[$c] = pedir('GET', '/api/_pedidos.php');
+ok($c === 403, '_pedidos.php não abre por endereço direto');
+$form = ['servico' => 'design', 'nome' => 'Ana', 'setor' => 'RH', 'descricao' => 'Arte da vaga de auxiliar', 'tempo' => 6000];
+[$c, $j] = pub('POST', 'acao=enviar', $form, false);
+ok($c === 403, 'enviar sem o cabeçalho do site: 403');
+[$c, $j] = pub('GET', 'acao=enviar');
+ok($c === 405, 'enviar por GET: 405');
+[$c, $j] = pub('POST', 'acao=enviar', ['site' => 'http://spam'] + $form);
+ok($c === 200 && ($j['numero'] ?? '') === '—', 'robô (campo escondido) recebe ok falso');
+[$c, $j] = pub('POST', 'acao=enviar', ['tempo' => 300] + $form);
+ok($c === 200 && ($j['numero'] ?? '') === '—', 'robô (rápido demais) recebe ok falso');
+[$c, $j] = pub('POST', 'acao=enviar', ['nome' => ''] + $form);
+ok($c === 422, 'pedido sem nome: 422');
+[$c, $j] = pub('POST', 'acao=enviar', $form);
+ok($c === 200 && preg_match('/^\d{4}-001$/', $j['numero'] ?? '') === 1 && preg_match('#^/pedidos\?os=[a-f0-9]{24}$#', $j['link'] ?? '') === 1, 'pedido aceito: número 001 e link de acompanhamento');
+$token = substr($j['link'] ?? '', strlen('/pedidos?os='));
+[$c, $j] = pub('GET', 'acao=ver&os=' . $token);
+ok($c === 200 && ($j['pedido']['estado'] ?? '') === 'nova' && !isset($j['pedido']['token']) && !isset($j['pedido']['id']), 'acompanhar mostra o estado sem dados internos');
+[$c] = pub('GET', 'acao=ver&os=abc');
+ok($c === 404, 'link inválido: 404');
+[$c, $b] = pedir('GET', '/pedidos?os=' . $token);
+ok($c === 200, 'página de acompanhamento abre');
+[, $j] = pub('POST', 'acao=enviar', ['servico' => 'captacao', 'grav_data' => '2026-12-20', 'grav_local' => 'Sede'] + $form);
+ok(isset($j['numero']) && $j['numero'] !== '—', 'pedido de gravação aceito');
+
+// o Hiago vê na aba Pedidos, passa para a Yasmin, ela vê e manda para revisão
+$cmp = entrar('111111');
+[$c, $j] = api('GET', 'acao=os_listar', null, $cmp);
+ok($c === 200 && count($j['pedidos'] ?? []) === 2 && count($j['servicos'] ?? []) === 5, 'master lista os pedidos e as áreas');
+$os = null; foreach ($j['pedidos'] ?? [] as $x) if ($x['servico'] === 'design') $os = $x;
+[$c, $j] = api('GET', 'acao=os_listar', null, $ck);
+ok($c === 200 && ($j['pedidos'] ?? null) === [], 'Yasmin não vê pedido que não foi passado');
+[$c, $j] = api('POST', 'acao=os_acao', ['id' => $os['id'], 'versao' => $os['versao'], 'passo' => 'aceitar', 'responsavel' => 'equipe'], $cmp, false);
+ok($c === 403, 'ação sem o cabeçalho do app: 403');
+[$c, $j] = api('POST', 'acao=os_acao', ['id' => $os['id'], 'versao' => $os['versao'], 'passo' => 'aceitar', 'responsavel' => 'equipe'], $ck);
+ok($c === 403, 'Yasmin não aceita pedido');
+[$c, $j] = api('POST', 'acao=os_acao', ['id' => $os['id'], 'versao' => $os['versao'], 'passo' => 'aceitar', 'responsavel' => 'equipe', 'prioridade' => 'alta'], $cmp);
+ok($c === 200 && ($j['pedido']['estado'] ?? '') === 'producao' && ($j['pedido']['responsavel'] ?? '') === 'equipe', 'Hiago aceita e passa para a Yasmin');
+[$c, $j2] = api('POST', 'acao=os_acao', ['id' => $os['id'], 'versao' => $os['versao'], 'passo' => 'passar', 'responsavel' => 'master'], $cmp);
+ok($c === 409, 'versão velha: 409');
+[$c, $j] = api('GET', 'acao=os_listar', null, $ck);
+ok(count($j['pedidos'] ?? []) === 1 && ($j['pedidos'][0]['prioridade'] ?? '') === 'alta', 'agora a Yasmin vê a demanda, com a urgência');
+$v = $j['pedidos'][0]['versao'];
+[$c, $j] = api('GET', 'acao=os_historico&id=' . $os['id'], null, $ck);
+ok($c === 200 && array_column($j['eventos'] ?? [], 'acao') === ['criou', 'aceitar'], 'histórico da OS');
+[$c, $j] = api('POST', 'acao=os_acao', ['id' => $os['id'], 'versao' => $v, 'passo' => 'revisao', 'entrega' => 'https://drive.google.com/x'], $ck);
+ok($c === 200 && ($j['pedido']['estado'] ?? '') === 'revisao', 'Yasmin manda para revisão');
+[, $j] = pub('GET', 'acao=ver&os=' . $token);
+ok(($j['pedido']['estado'] ?? '') === 'producao' && ($j['pedido']['entrega'] ?? 'x') === '', 'quem pediu vê "em produção" (a revisão é interna) e ainda não vê o link');
+[$c, $j] = api('POST', 'acao=os_criar', ['servico' => 'design', 'descricao' => 'Carrossel', 'responsavel' => 'equipe'], $ck);
+ok($c === 403, 'Yasmin não cria demanda');
+[$c, $j] = api('POST', 'acao=os_criar', ['servico' => 'design', 'descricao' => 'Carrossel', 'responsavel' => 'equipe'], $cmp);
+ok($c === 200 && ($j['pedido']['origem'] ?? '') === 'interno' && ($j['pedido']['estado'] ?? '') === 'producao', 'Hiago cria demanda para a Yasmin');
+
+// anexos no Design (envio multipart)
+function multipart(string $caminho, array $dados, array $arquivos, bool $xhr = true): array {
+  global $porta;
+  $b = '----teste' . bin2hex(random_bytes(6)); $corpo = '';
+  $corpo .= "--$b\r\nContent-Disposition: form-data; name=\"dados\"\r\n\r\n" . json_encode($dados) . "\r\n";
+  foreach ($arquivos as [$nome, $conteudo]) $corpo .= "--$b\r\nContent-Disposition: form-data; name=\"arquivos[]\"; filename=\"$nome\"\r\nContent-Type: application/octet-stream\r\n\r\n$conteudo\r\n";
+  $corpo .= "--$b--\r\n";
+  $h = ["Content-Type: multipart/form-data; boundary=$b"]; if ($xhr) $h[] = 'X-Requested-With: fetch';
+  $ctx = stream_context_create(['http' => ['method' => 'POST', 'header' => implode("\r\n", $h), 'content' => $corpo, 'ignore_errors' => true, 'timeout' => 15]]);
+  $r = @file_get_contents("http://127.0.0.1:$porta$caminho", false, $ctx);
+  preg_match('#HTTP/\S+ (\d+)#', $http_response_header[0] ?? '', $m);
+  return [(int) ($m[1] ?? 0), json_decode((string) $r, true) ?? [], $http_response_header ?? [], (string) $r];
+}
+$png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+$pdf = "%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF";
+[$c, $j] = multipart('/api/pedidos.php?acao=enviar', $form, [['logo.png', $png], ['briefing.pdf', $pdf]]);
+ok($c === 200 && preg_match('/^\d{4}-\d{3}$/', $j['numero'] ?? '') === 1, 'pedido de Design com 2 anexos aceito');
+$tokA = substr($j['link'] ?? '', strlen('/pedidos?os='));
+[$c, $j] = pub('GET', 'acao=ver&os=' . $tokA);
+ok(($j['pedido']['arquivos'] ?? []) === ['logo.png', 'briefing.pdf'], 'quem pediu vê o nome dos anexos');
+[$c, $j] = multipart('/api/pedidos.php?acao=enviar', $form, [['virus.php', '<?php echo 1;']]);
+ok($c === 422, 'arquivo .php recusado');
+[$c, $j] = multipart('/api/pedidos.php?acao=enviar', $form, [['foto.png', 'isto não é imagem']]);
+ok($c === 422, 'imagem falsa recusada');
+[$c, $j] = multipart('/api/pedidos.php?acao=enviar', ['servico' => 'web'] + $form, [['logo.png', $png]]);
+ok($c === 422, 'área sem anexo recusa arquivo');
+[$c, $j] = multipart('/api/pedidos.php?acao=enviar', $form, array_fill(0, 6, ['a.png', $png]));
+ok($c === 422, 'mais de 5 anexos recusado');
+[$c] = multipart('/api/pedidos.php?acao=enviar', $form, [['logo.png', $png]], false);
+ok($c === 403, 'envio com arquivo sem o cabeçalho do site: 403');
+[$c, $j] = api('GET', 'acao=os_listar', null, $cmp);
+$osA = null; foreach ($j['pedidos'] ?? [] as $x) if (count($x['arquivos'] ?? []) === 2) $osA = $x;
+ok($osA && $osA['arquivos'][0]['imagem'] === true && $osA['arquivos'][1]['imagem'] === false && !isset($osA['arquivos'][0]['arquivo']), 'calendário lista os anexos sem o nome no disco');
+[$c, $b, $cabs] = pedir('GET', '/api/calendario.php?acao=os_arquivo&id=' . $osA['arquivos'][0]['id'], null, $cmp);
+ok($c === 200 && $b === $png && (bool) preg_grep('/^Content-Type: image\/png/i', $cabs) && (bool) preg_grep('/^Content-Disposition: inline/i', $cabs), 'Hiago abre a imagem anexada');
+[$c, $b, $cabs] = pedir('GET', '/api/calendario.php?acao=os_arquivo&id=' . $osA['arquivos'][1]['id'], null, $cmp);
+ok($c === 200 && $b === $pdf && (bool) preg_grep('/^Content-Disposition: attachment/i', $cabs) && (bool) preg_grep('/^Content-Security-Policy: sandbox/i', $cabs), 'PDF baixa como anexo, em caixa de areia');
+[$c] = pedir('GET', '/api/calendario.php?acao=os_arquivo&id=' . $osA['arquivos'][0]['id'], null, $ck);
+ok($c === 403, 'Yasmin não abre anexo de pedido que não é dela');
+[$c] = pedir('GET', '/api/calendario.php?acao=os_arquivo&id=' . $osA['arquivos'][0]['id']);
+ok($c === 401, 'anexo não abre sem senha');
+$pastaAnexos = $tmp . '/pedidos-arquivos/' . $osA['id'];
+$noDisco = array_values(array_diff(scandir($pastaAnexos), ['.', '..']));
+ok(count($noDisco) === 2 && !in_array('logo.png', $noDisco, true) && count(preg_grep('/^[a-f0-9]{24}\.(png|pdf)$/', $noDisco)) === 2 && is_file($tmp . '/pedidos-arquivos/.htaccess'), 'no disco o nome é aleatório');
+[$c, $j] = pub('POST', 'acao=avisar', ['os' => $tokA, 'inscricao' => ['endpoint' => 'https://exemplo.com/x', 'keys' => []]]);
+ok($c === 422, 'aviso com serviço desconhecido recusado');
+[$c, $j] = pub('POST', 'acao=avisar', ['os' => $tokA, 'inscricao' => ['endpoint' => 'https://fcm.googleapis.com/fcm/send/t', 'keys' => ['p256dh' => rtrim(strtr(base64_encode("\x04" . random_bytes(64)), '+/', '-_'), '='), 'auth' => rtrim(strtr(base64_encode(random_bytes(16)), '+/', '-_'), '=')]]]);
+ok($c === 200 && ($j['ok'] ?? false), 'quem pediu liga o aviso no aparelho');
+[$c, $j] = api('POST', 'acao=os_acao', ['id' => $osA['id'], 'versao' => $osA['versao'], 'passo' => 'aceitar', 'responsavel' => 'master', 'prazo_interno' => '2026-12-18'], $cmp);
+[, $j] = pub('GET', 'acao=ver&os=' . $tokA);
+ok(($j['pedido']['previsao'] ?? '') === '2026-12-18', 'depois de iniciar, quem pediu vê a previsão');
+
+// limite por endereço: 6 por hora (já foram 3)
+for ($i = 0; $i < 3; $i++) pub('POST', 'acao=enviar', $form);
+[$c] = pub('POST', 'acao=enviar', $form);
+ok($c === 429, 'sétimo pedido na mesma hora: 429');
+
 // ---- limite de tentativas (por IP): depois de 5 erros nem a senha certa entra
 for ($i = 0; $i < 5; $i++) entrar('000000');
 ok(entrar('222222') === null, 'depois de 5 erros a senha certa também é barrada');

@@ -72,6 +72,31 @@ function calBanco(?string $arquivo = null): PDO {
     id INTEGER PRIMARY KEY AUTOINCREMENT, papel TEXT NOT NULL, endpoint TEXT NOT NULL UNIQUE,
     p256dh TEXT NOT NULL, auth TEXT NOT NULL, criado_em INTEGER NOT NULL
   )");
+  // pedidos de serviço ao marketing (OS), feitos pela página /pedidos ou criados pelo Hiago. Regras em _pedidos.php.
+  $db->exec("CREATE TABLE IF NOT EXISTS pedidos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, numero TEXT NOT NULL UNIQUE, token TEXT NOT NULL UNIQUE,
+    servico TEXT NOT NULL, projeto TEXT NOT NULL DEFAULT '', nome TEXT NOT NULL, setor TEXT NOT NULL DEFAULT '', contato TEXT NOT NULL DEFAULT '',
+    descricao TEXT NOT NULL, uso TEXT NOT NULL DEFAULT '', prazo TEXT NOT NULL DEFAULT '', links TEXT NOT NULL DEFAULT '',
+    grav_data TEXT NOT NULL DEFAULT '', grav_hora TEXT NOT NULL DEFAULT '', grav_local TEXT NOT NULL DEFAULT '',
+    estado TEXT NOT NULL DEFAULT 'nova', responsavel TEXT NOT NULL DEFAULT '', prioridade TEXT NOT NULL DEFAULT 'normal', prazo_interno TEXT NOT NULL DEFAULT '',
+    recado TEXT NOT NULL DEFAULT '', entrega TEXT NOT NULL DEFAULT '', origem TEXT NOT NULL DEFAULT 'site', ip TEXT NOT NULL DEFAULT '',
+    versao INTEGER NOT NULL DEFAULT 1, apagado INTEGER NOT NULL DEFAULT 0, criado_em INTEGER NOT NULL, atualizado_em INTEGER NOT NULL
+  )");
+  // aparelhos de quem pediu (sem login): recebem aviso quando a OS começa, quando o marketing pergunta, entrega ou recusa
+  $db->exec('CREATE TABLE IF NOT EXISTS pedidos_avisos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, pedido_id INTEGER NOT NULL, endpoint TEXT NOT NULL,
+    p256dh TEXT NOT NULL, auth TEXT NOT NULL, criado_em INTEGER NOT NULL
+  )');
+  // anexos que quem pediu mandou (Design). O arquivo fica na pasta de dados, fora do site, com nome aleatório
+  $db->exec('CREATE TABLE IF NOT EXISTS pedidos_arquivos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, pedido_id INTEGER NOT NULL, nome TEXT NOT NULL, arquivo TEXT NOT NULL,
+    ext TEXT NOT NULL, tamanho INTEGER NOT NULL, criado_em INTEGER NOT NULL
+  )');
+  $db->exec('CREATE TABLE IF NOT EXISTS pedidos_eventos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, pedido_id INTEGER NOT NULL, ts INTEGER NOT NULL,
+    usuario TEXT NOT NULL, acao TEXT NOT NULL, detalhe TEXT NOT NULL DEFAULT \'{}\'
+  )');
+  $db->exec('CREATE INDEX IF NOT EXISTS idx_pedidos_ev ON pedidos_eventos(pedido_id)');
   return $db;
 }
 

@@ -9,6 +9,7 @@ declare(strict_types=1);
 require __DIR__ . '/_calendario.php';
 require __DIR__ . '/_calendario_previa.php';
 require __DIR__ . '/_calendario_push.php';
+require __DIR__ . '/_pedidos.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -26,8 +27,8 @@ if ($papel === null) calResponder(['ok' => false, 'erro' => 'Entre com a senha.'
 
 $acao = (string) ($_GET['acao'] ?? '');
 $metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-$leituras = ['eu', 'listar', 'historico', 'exportar', 'programas', 'previa', 'push_chave'];
-$gravacoes = ['criar', 'criar_lote', 'editar', 'etapa', 'etapa_lote', 'apagar', 'duplicar', 'comentar', 'programa_salvar', 'programas_copiar', 'visto', 'push_inscrever', 'push_cancelar', 'sair'];
+$leituras = ['eu', 'listar', 'historico', 'exportar', 'programas', 'previa', 'push_chave', 'os_listar', 'os_historico', 'os_arquivo'];
+$gravacoes = ['criar', 'criar_lote', 'editar', 'etapa', 'etapa_lote', 'apagar', 'duplicar', 'comentar', 'programa_salvar', 'programas_copiar', 'visto', 'push_inscrever', 'push_cancelar', 'os_criar', 'os_acao', 'sair'];
 if (!in_array($acao, array_merge($leituras, $gravacoes), true)) calResponder(['ok' => false, 'erro' => 'Ação desconhecida.'], 404);
 if (in_array($acao, $leituras, true) && $metodo !== 'GET') calResponder(['ok' => false, 'erro' => 'Método não permitido.'], 405);
 if (in_array($acao, $gravacoes, true)) {
@@ -61,6 +62,28 @@ try {
       pushDepoisDeResponder($db, pushMensagemEtapa($papel, $para, $posts, $motivo));
       calResponder(['ok' => true, 'posts' => $posts]);
     case 'listar': calResponder(['ok' => true, 'posts' => calListar($db)]);
+    case 'os_listar': calResponder(['ok' => true, 'pedidos' => osListar($db, $papel), 'servicos' => OS_SERVICOS, 'projetos' => OS_PROJETOS]);
+    case 'os_arquivo':
+      $a = osArquivo($db, $papel, $id);
+      header('Content-Type: ' . ($a['imagem'] ? $a['tipo'] : 'application/octet-stream'));
+      header('Content-Disposition: ' . ($a['imagem'] ? 'inline' : 'attachment') . "; filename*=UTF-8''" . rawurlencode($a['nome']));
+      header('Content-Length: ' . filesize($a['caminho']));
+      header("Content-Security-Policy: sandbox; default-src 'none'; img-src 'self'");
+      header('Cache-Control: private, max-age=0');
+      readfile($a['caminho']);
+      exit;
+    case 'os_historico': calResponder(['ok' => true, 'eventos' => osHistorico($db, $papel, $id)]);
+    case 'os_criar':
+      $os = osCriar($db, $papel, $in);
+      pushDepoisDeResponder($db, osMensagem($papel, 'criou', $os));
+      calResponder(['ok' => true, 'pedido' => $os]);
+    case 'os_acao':
+      $passo = (string) ($in['passo'] ?? '');
+      $antes = osPedido($db, $id);
+      $os = osAcao($db, $papel, $id, $versao, $passo, $in);
+      pushDepoisDeResponder($db, osMensagem($papel, $passo, $os, $in));
+      osAvisarQuemPediuDepois($db, osMensagemQuemPediu($passo, $os, $antes));
+      calResponder(['ok' => true, 'pedido' => $os]);
     case 'historico': calPost($db, $id); calResponder(['ok' => true, 'eventos' => calHistorico($db, $id)]);
     case 'exportar':
       if ($papel !== 'master') throw new CalErro('Só o master baixa a cópia.', 403);

@@ -1,0 +1,73 @@
+<?php
+/**
+ * API pública da página /pedidos (sem senha). Só três coisas: enviar um pedido, ver um pedido pelo link (token) e
+ * responder quando o marketing pede mais informação. Gravação por POST com JSON e o cabeçalho X-Requested-With: fetch
+ * (formulário de outro site não consegue mandar esse cabeçalho). Robôs: campo escondido, tempo mínimo de preenchimento e
+ * limite de pedidos por endereço (ver _pedidos.php). A lista e o andamento ficam no /calendario, com senha.
+ */
+declare(strict_types=1);
+
+require __DIR__ . '/_pedidos.php';
+require __DIR__ . '/_calendario_push.php';
+
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+header('X-Content-Type-Options: nosniff');
+header('X-Robots-Tag: noindex, nofollow, noarchive');
+
+function osResponder(array $d, int $http = 200): void {
+  http_response_code($http);
+  echo json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+  exit;
+}
+
+$acao = (string) ($_GET['acao'] ?? '');
+$metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+if (!in_array($acao, ['ver', 'enviar', 'complementar', 'avisar'], true)) osResponder(['ok' => false, 'erro' => 'Ação desconhecida.'], 404);
+if ($acao === 'ver' && $metodo !== 'GET') osResponder(['ok' => false, 'erro' => 'Método não permitido.'], 405);
+if ($acao !== 'ver') {
+  if ($metodo !== 'POST') osResponder(['ok' => false, 'erro' => 'Método não permitido.'], 405);
+  if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') !== 'fetch') osResponder(['ok' => false, 'erro' => 'Pedido não permitido.'], 403);
+}
+$in = [];
+$multipart = stripos((string) ($_SERVER['CONTENT_TYPE'] ?? ''), 'multipart/form-data') === 0;
+if ($metodo === 'POST' && $multipart) {
+  // envio com anexos: os campos vêm em "dados" (JSON) e os arquivos em arquivos[]
+  if (empty($_POST) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) osResponder(['ok' => false, 'erro' => 'Os arquivos passam do tamanho que o servidor aceita. Mande o link do Drive no campo de referências.'], 413);
+  $in = json_decode(substr((string) ($_POST['dados'] ?? ''), 0, 64000), true);
+  if (!is_array($in)) $in = [];
+} elseif ($metodo === 'POST') {
+  $bruto = (string) file_get_contents('php://input', false, null, 0, 64000);
+  $in = json_decode($bruto, true);
+  if (!is_array($in)) $in = [];
+}
+
+try {
+  $db = calBancoPadrao();
+  switch ($acao) {
+    case 'ver':
+      osResponder(['ok' => true, 'pedido' => osPublico($db, osPorToken($db, (string) ($_GET['os'] ?? '')))]);
+    case 'enviar':
+      // robô: preencheu o campo escondido ou mandou rápido demais. Responde "ok" sem gravar, para não ensinar o robô.
+      if (trim((string) ($in['site'] ?? '')) !== '' || (int) ($in['tempo'] ?? 0) < 2500) osResponder(['ok' => true, 'numero' => '—', 'link' => '/pedidos']);
+      $anexos = $multipart && $acao === 'enviar' ? osArquivosDoEnvio($_FILES) : [];
+      if ($anexos && empty(osServico((string) ($in['servico'] ?? ''))['arquivos'])) throw new CalErro('Esta área não recebe arquivos. Mande o link no campo de referências.', 422);
+      osConferirVolume($db, $anexos);
+      $p = osCriar($db, null, $in, osIp());
+      osGuardarArquivos($db, (int) $p['id'], $anexos);
+      pushDepoisDeResponder($db, osMensagem(null, 'criou', $p));
+      osResponder(['ok' => true, 'numero' => $p['numero'], 'link' => '/pedidos?os=' . $p['token']]);
+    case 'avisar':
+      osInscreverAviso($db, (string) ($in['os'] ?? ''), is_array($in['inscricao'] ?? null) ? $in['inscricao'] : []);
+      osResponder(['ok' => true]);
+    case 'complementar':
+      $p = osComplementar($db, (string) ($in['os'] ?? ''), (string) ($in['texto'] ?? ''));
+      pushDepoisDeResponder($db, osMensagem(null, 'complemento', $p, $in));
+      osResponder(['ok' => true, 'pedido' => osPublico($db, $p)]);
+  }
+} catch (CalErro $e) {
+  osResponder(['ok' => false, 'erro' => $e->getMessage()], $e->http);
+} catch (Throwable $e) {
+  error_log('pedidos: ' . $e->getMessage());
+  osResponder(['ok' => false, 'erro' => 'Erro no servidor. Tente de novo.'], 500);
+}

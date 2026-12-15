@@ -724,7 +724,7 @@
   .av-push{display:flex;align-items:center;gap:.7rem;width:100%;font-size:.8rem;color:var(--mudo)}
   .av-push span{flex:1}
   /* convite para ligar as notificações (primeiro acesso) */
-  .convite{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);z-index:90;width:min(27rem,94vw);background:var(--vidro);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
+  .convite{position:fixed;left:0;right:0;margin-inline:auto;bottom:1.2rem;z-index:90;width:min(27rem,calc(100vw - 1.5rem));box-sizing:border-box;background:var(--vidro);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
     border-radius:16px;box-shadow:var(--sombra-g),inset 0 0 0 1px var(--linha);padding:.95rem 1rem;display:flex;flex-direction:column;gap:.7rem;animation:entra-pop .25s cubic-bezier(.2,.8,.2,1) both}
   .convite b{font-size:.95rem}
   .convite p{color:var(--mudo);font-size:.84rem;margin-top:.15rem}
@@ -744,6 +744,61 @@
     .convite{bottom:calc(5.6rem + env(safe-area-inset-bottom))}
 
     .painel header .modo button{padding:.32rem .7rem}
+  }
+  /* aba Pedidos (OS) */
+  #abaPed .cont{display:inline-grid;place-items:center;min-width:1.15rem;height:1.15rem;padding:0 .32rem;margin-left:.35rem;border-radius:999px;background:var(--acc-fill);color:var(--sobre-acc);font-size:.68rem;font-weight:700;vertical-align:1px}
+  .pedidos{display:flex;flex-direction:column;gap:1.2rem}
+  .ped-topo{display:flex;align-items:flex-end;gap:.6rem;flex-wrap:wrap}
+  .ped-topo h2{font-size:1.25rem}
+  .ped-sub{color:var(--mudo);font-size:.86rem;margin-top:.15rem}
+  .ped-sec{display:flex;flex-direction:column;gap:.55rem}
+  .ped-sec h3{font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mudo);display:flex;gap:.45rem;align-items:center}
+  .ped-sec h3 .n{background:var(--surf3);color:var(--txt);border-radius:999px;padding:.05rem .45rem;letter-spacing:0;font-size:.72rem}
+  .os-item{cursor:pointer;background:var(--glass-tile);transition:background .15s}
+  .os-item:hover{background:var(--glass-tile-h)}
+  .os-res{font-weight:400;color:var(--mudo)}
+  .os-anexos b{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mudo);margin-bottom:.4rem}
+  .os-anexos-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.5rem,1fr));gap:.5rem}
+  .os-anexo{display:flex;flex-direction:column;gap:.3rem;text-decoration:none;color:var(--txt);border-radius:12px;padding:.4rem;background:var(--surf2);box-shadow:inset 0 0 0 1px var(--linha)}
+  .os-anexo:hover{box-shadow:inset 0 0 0 1px var(--acc)}
+  .os-anexo img,.os-anexo .ext{width:100%;aspect-ratio:4/3;border-radius:8px;object-fit:cover;background:var(--surf3)}
+  .os-anexo .ext{display:grid;place-items:center;font-weight:700;font-size:.9rem;color:var(--acc-t)}
+  .os-anexo small{font-size:.72rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .os-num{color:var(--mudo);font-weight:600;font-variant-numeric:tabular-nums;margin-right:.4rem}
+  .os-selo{font-size:.72rem;font-weight:700;padding:.18rem .55rem;border-radius:999px;background:var(--surf3);white-space:nowrap}
+  .os-selo.alta{background:color-mix(in srgb,var(--e-ajustes) 16%,transparent);color:var(--et-ajustes)}
+  .os-cab{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}
+  .os-dados{display:grid;grid-template-columns:auto 1fr;gap:.3rem .9rem;font-size:.88rem}
+  .os-dados dt{color:var(--mudo)}
+  .os-desc{white-space:pre-wrap;background:var(--campo);border-radius:12px;padding:.75rem .85rem;font-size:.9rem;overflow-wrap:anywhere}
+  .os-links{display:flex;flex-direction:column;gap:.3rem;font-size:.86rem}
+  .os-links b,.os-recado b,.os-hist b{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mudo)}
+  .os-links a{color:var(--acc-t);word-break:break-all}
+  .os-recado{background:var(--surf2);box-shadow:inset 0 0 0 1px var(--linha);border-radius:12px;padding:.65rem .8rem;font-size:.88rem}
+  .os-form{display:flex;flex-direction:column;gap:.8rem;background:var(--surf2);border-radius:14px;padding:.85rem .95rem;box-shadow:inset 0 0 0 1px var(--linha)}
+  .os-form.solto{background:none;box-shadow:none;padding:0}
+  .os-form h4{font-size:.86rem}
+  .os-linha{display:flex;flex-wrap:wrap;gap:.8rem 1rem;align-items:flex-end}
+  .os-campo{display:flex;flex-direction:column;gap:.3rem;font-size:.74rem;font-weight:700;color:var(--mudo);min-width:9rem;flex:1}
+  .os-campo.largo{flex-basis:100%}
+  .os-campo input,.os-campo select,.os-campo textarea{width:100%;background:var(--campo-f);border:1px solid var(--linha);border-radius:10px;padding:.5rem .65rem;color:var(--txt);font-weight:400;font-size:.9rem;min-height:2.45rem}
+  .os-campo textarea{resize:vertical;line-height:1.4}
+  .os-campo input:focus,.os-campo select:focus,.os-campo textarea:focus{outline:none;border-color:var(--acc)}
+  .seg-os{display:inline-flex;gap:.3rem;flex-wrap:wrap}
+  .seg-os button{border:1px solid var(--linha);background:var(--campo-f);border-radius:999px;padding:.45rem .85rem;font-weight:600;font-size:.84rem;color:var(--txt)}
+  .seg-os button[aria-pressed=true]{background:var(--acc-fill);border-color:var(--acc-fill);color:var(--sobre-acc)}
+  .os-check{display:flex;align-items:center;gap:.45rem;font-size:.86rem;font-weight:600;min-height:2.45rem}
+  .os-check input{width:1.1rem;height:1.1rem;accent-color:var(--acc-fill)}
+  .os-hist{font-size:.8rem;color:var(--mudo);display:flex;flex-direction:column;gap:.3rem;border-top:1px solid var(--linha);padding-top:.75rem}
+  .os-hist i{font-style:normal;font-variant-numeric:tabular-nums;color:var(--txt);font-weight:600}
+  .chip.os{background:color-mix(in srgb,var(--acc) 14%,var(--chip-base));--ec:var(--acc)}
+  .chip.os svg,.ag-card.os svg{flex:none;color:var(--acc-t)}
+  .ag-card.os{background:color-mix(in srgb,var(--acc) 9%,var(--chip-base))}
+  @media (max-width:760px){
+    #abaPed .cont{position:absolute;top:1px;right:1px;margin:0;min-width:1.05rem;height:1.05rem;font-size:.62rem;padding:0 .25rem}
+    .ped-topo .btn{flex:1;white-space:nowrap}
+    .os-dados{grid-template-columns:1fr;gap:.1rem}
+    .os-dados dd{margin-bottom:.35rem}
   }
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -769,6 +824,7 @@
     <button role="tab" id="abaSemana" aria-selected="false" type="button" title="Semana (tecla 2)">Semana</button>
     <button role="tab" id="abaQuadro" aria-selected="false" type="button" title="Quadro por etapa (tecla 3)">Quadro</button>
     <button role="tab" id="abaProg" aria-selected="false" type="button" title="Programas da semana (tecla 4)">Programas</button>
+    <button role="tab" id="abaPed" aria-selected="false" type="button" title="Pedidos de serviço (tecla 6)">Pedidos</button>
     <button role="tab" id="abaMet" aria-selected="false" type="button" title="Métricas do site (tecla 5)" hidden>Métricas</button>
   </div>
   <div class="filtros" id="filtros" aria-label="Filtros"></div>
@@ -880,13 +936,13 @@ function lerProjetosGuardados(){
 }
 function gravarProjetos(){ guardar_("cal-projetos", JSON.stringify(S.projetos)); }
 
-var VISTAS = ["cal","semana","quadro","prog","met"];
+var VISTAS = ["cal","semana","quadro","prog","met","ped"];
 var hoje0 = new Date();
 var S = {
   eu:null, posts:[], vista:(VISTAS.indexOf(guardado("cal-vista","cal")) >= 0 ? guardado("cal-vista","cal") : "cal"),
   mes:new Date(hoje0.getFullYear(), hoje0.getMonth(), 1), semana:segundaDe(hoje0), fds:false,
   rede:{instagram:true,tiktok:true,linkedin:true}, etapa:"", projetos:lerProjetosGuardados(), menuProj:false, menuEtapa:false, menuBaixar:false, menuRede:false, menuMais:false, aberto:"", arrastando:0, arrastoData:"", chegou:0, desfazer:null, busca:"", diaSel:"",
-  visto:0, vistoAntes:0, lista:null, pushOn:false,
+  visto:0, vistoAntes:0, lista:null, pushOn:false, os:{ itens:[], servicos:[], projetos:[], pronto:false, hist:{} },
   prog:{ mes:hoje0.getFullYear() + "-" + String(hoje0.getMonth()+1).padStart(2,"0"), itens:[], pronto:false }
 };
 var P = null; // painel aberto: { id|0, dados, historico, dataNova, pre }
@@ -1039,7 +1095,10 @@ function desenharTopo(){
   a.replaceChildren(svgFixo(SVG_SINO), h("span",{class:"so-leitor",text:s.msg}));
   if (s.n) a.append(h("b",{class:"cont","aria-hidden":"true",text:String(s.n)}));
   a.onclick = abrirAvisos;
-  var semFiltro = S.vista === "prog" || S.vista === "met";
+  var semFiltro = S.vista === "prog" || S.vista === "met" || S.vista === "ped";
+  var nOs = osContagem(), abaPed = $("#abaPed");
+  abaPed.replaceChildren("Pedidos"); if (nOs) abaPed.append(h("b",{class:"cont",text:String(nOs)}));
+  abaPed.title = "Pedidos de serviço (tecla 6)" + (nOs ? " · " + nOs + (papel() === "master" ? " pedindo sua atenção" : " para fazer") : "");
   $("#buscaCx").hidden = semFiltro;
   $("#abaMet").hidden = papel() !== "master";
   var f = $("#filtros"); f.replaceChildren();
@@ -1053,7 +1112,7 @@ function desenharTopo(){
     if (S.etapa || S.projetos.length || S.busca) f.append(h("button",{class:"btn peq plano",type:"button",onclick:function(){ S.etapa = ""; S.projetos = []; S.busca = ""; $("#busca").value = ""; gravarProjetos(); desenhar(); if (S.menuProj) montarMenuProjetos(); }},"Limpar filtros"));
   } else fecharMenus("mais");
   f.hidden = semFiltro;
-  [["#abaCal","cal"],["#abaSemana","semana"],["#abaQuadro","quadro"],["#abaProg","prog"],["#abaMet","met"]].forEach(function(x){ $(x[0]).setAttribute("aria-selected", S.vista === x[1] ? "true" : "false"); });
+  [["#abaCal","cal"],["#abaSemana","semana"],["#abaQuadro","quadro"],["#abaProg","prog"],["#abaPed","ped"],["#abaMet","met"]].forEach(function(x){ $(x[0]).setAttribute("aria-selected", S.vista === x[1] ? "true" : "false"); });
   if (abasEl) { posicionarPilula(!primeiraPilula); primeiraPilula = false; }
 }
 
@@ -1149,6 +1208,7 @@ function abrirMenuMais(){
   }
   var pref = guardado("cal-tema","auto"), tipo = S.vista === "semana" ? "semana" : "mes";
   m.append(h("div",{class:"op-quem"}, h("span",{text: papel()==="master" ? "Master" : "Equipe"}), h("b",{text:S.eu.nome})));
+  m.append(item("Pedidos" + (osContagem() ? " (" + osContagem() + ")" : ""), "Pedidos de serviço feitos pela página /pedidos.", function(){ irVista(S.vista === "ped" ? "cal" : "ped"); }));
   if (papel() === "master") m.append(item("Métricas do site", "O Painel de Marketing: site ao vivo e acessos.", function(){ irVista(S.vista === "met" ? "cal" : "met"); }));
   if (!$("#btnInstalar").hidden) m.append(item("Instalar app", "Abre como aplicativo, sem passar pela loja.", function(){ $("#btnInstalar").click(); }));
   if (pushPrecisaInstalar()) m.append(item("Notificações no celular", "No iPhone, instale o app primeiro (veja como).", function(){ $("#dlgApp").showModal(); }));
@@ -1629,7 +1689,8 @@ function lateralDia(k, mapa){
   var topo = h("div",{class:"lat-topo"},
     h("div",{class:"lat-tit"}, h("h3",{text:"Agendado"}), h("span",{class:"lat-data",text:nomeDiaLongo(k)})),
     btnNav("Dia anterior", "‹", function(){ irDia(-1); }), btnNav("Próximo dia", "›", function(){ irDia(1); }));
-  var corpo = lista.length ? h("div",{class:"lat-lista"}, rot)
+  osDoDia(k).forEach(function(o){ rot.push(h("div",{class:"hora-rot",text:o.grav_hora ? o.grav_hora + " · gravação" : "Gravação"}), cartaoOS(o)); });
+  var corpo = rot.length ? h("div",{class:"lat-lista"}, rot)
     : h("div",{class:"lat-vazio"}, h("b",{text:"Nada agendado"}), "Este dia está livre.");
   return h("aside",{class:"lateral","aria-label":"Posts do dia"}, topo, corpo,
     h("div",{class:"acoes"},
@@ -1647,7 +1708,7 @@ function atualizarFab(){
   var t = $("#fabTxt"); if (!t) return;
   if (S.vista === "cal" && S.diaSel) { var d = dePartes(S.diaSel); t.textContent = "Novo post em " + d.getDate() + " de " + MESES[d.getMonth()].slice(0, 3) + "."; }
   else t.textContent = "Novo post";
-  $("#fabNovo").hidden = S.vista === "prog" || S.vista === "met";
+  $("#fabNovo").hidden = S.vista === "prog" || S.vista === "met" || S.vista === "ped";
 }
 function selecionarDia(k){
   S.diaSel = k; atualizarFab();
@@ -1689,6 +1750,7 @@ function desenharCalendario(){
         h("button",{class:"novo-dia",type:"button","aria-label":"Novo post em "+fmtData(k),title:"Novo post neste dia",onclick:function(ev){ ev.stopPropagation(); abrir(0, k); },ondblclick:function(ev){ ev.stopPropagation(); }})), k);
       var limite = S.aberto === k ? 99 : 3;
       lista.slice(0, limite).forEach(function(p){ celula.append(chipItem(p)); });
+      osDoDia(k).forEach(function(o){ celula.append(chipOS(o)); });
       if (lista.length > limite) celula.append(h("button",{class:"mais",type:"button",onclick:function(ev){ ev.stopPropagation(); S.aberto = k; desenhar(); }},"+" + (lista.length-limite) + " mais"));
       grade.append(celula);
     })(i);
@@ -1696,10 +1758,10 @@ function desenharCalendario(){
   var agenda = h("div",{class:"agenda"}), hojeNoMes = hoje.slice(0,7) === iso(new Date(y,m,1)).slice(0,7), tem = false;
   for (var dd = 1; dd <= total; dd++) {
     var k2 = iso(new Date(y, m, dd)), l2 = mapa[k2] || [];
-    if (!l2.length && !(hojeNoMes && k2 === hoje)) continue;
+    if (!l2.length && !osDoDia(k2).length && !(hojeNoMes && k2 === hoje)) continue;
     tem = true;
     (function(k2, l2){
-      agenda.append(h("div",{class:"d"+(k2===hoje?" hoje":"")}, h("h3",{}, h("span",{text:fmtData(k2)+(k2===hoje?" · hoje":"")}), h("button",{class:"btn peq dest",type:"button",onclick:function(){ abrir(0,k2); }},"+ Post")), agrupar(l2).map(chipItem)));
+      agenda.append(h("div",{class:"d"+(k2===hoje?" hoje":"")}, h("h3",{}, h("span",{text:fmtData(k2)+(k2===hoje?" · hoje":"")}), h("button",{class:"btn peq dest",type:"button",onclick:function(){ abrir(0,k2); }},"+ Post")), agrupar(l2).map(chipItem), osDoDia(k2).map(chipOS)));
     })(k2, l2);
   }
   if (!tem) agenda.append(h("div",{class:"vazio"}, h("b",{text:"Nenhum post neste mês"}), "Toque em “+ Novo post” para começar."));
@@ -1879,7 +1941,7 @@ function desenhar(){
   if (!S.eu) return;
   desenharTopo();
   if (S.vista === "met" && papel() !== "master") S.vista = "cal";
-  if (S.vista === "cal") desenharCalendario(); else if (S.vista === "semana") desenharSemana(); else if (S.vista === "prog") desenharProgramas(); else if (S.vista === "met") desenharMetricas(); else desenharQuadro();
+  if (S.vista === "cal") desenharCalendario(); else if (S.vista === "semana") desenharSemana(); else if (S.vista === "prog") desenharProgramas(); else if (S.vista === "met") desenharMetricas(); else if (S.vista === "ped") desenharPedidos(); else desenharQuadro();
   atualizarFab();
   // a tela só entra animada quando muda de tela, mês ou semana (e do lado de onde se vem); filtros e arrastos não piscam
   var k = chaveVista(), v = $("#principal .vista");
@@ -2414,7 +2476,7 @@ function abrirLista(tipo, data){
 }
 function redesenharLista(forcar){
   var d = $("#dlgLista"); if (!S.lista || (!forcar && !d.open)) return;
-  var c = S.lista.tipo === "grupo" ? conteudoGrupo(S.lista.data) : conteudoAvisos();
+  var c = S.lista.tipo === "grupo" ? conteudoGrupo(S.lista.data) : S.lista.tipo === "os" ? conteudoOS(S.lista.data) : S.lista.tipo === "os_nova" ? conteudoOSNova() : conteudoAvisos();
   var cab = h("header",{}, h("h2",{id:"listaTitulo",text:c.titulo}), h("button",{class:"x",type:"button","data-fecha":"","aria-label":"Fechar",title:"Fechar (Esc)"},"✕"));
   troca($("#painelLista"), cab, h("div",{class:"corpo"}, c.corpo), c.rodape);
 }
@@ -2593,7 +2655,7 @@ function linhaPush(){
 /** primeiro acesso: convida a ligar (o navegador só deixa pedir depois de um toque) */
 function convidarPush(){
   if (!pushPossivel() || pushPrecisaInstalar() || Notification.permission !== "default" || guardado("cal-push-perguntado", "")) return;
-  var quem = papel() === "master" ? "quando a Yasmin enviar posts para você aprovar" : "quando o Hiago aprovar ou pedir ajustes nos seus posts";
+  var quem = papel() === "master" ? "quando chegar pedido novo ou a Yasmin enviar algo para você aprovar" : "quando o Hiago passar uma demanda ou responder seus posts";
   var c = h("div",{class:"convite",role:"dialog","aria-label":"Notificações no celular"},
     h("div",{}, h("b",{text:"Receber notificações?"}), h("p",{text:"Chega um aviso no celular " + quem + ". Dá para desligar depois."})),
     h("div",{class:"acoes"},
@@ -2609,8 +2671,268 @@ function sincronizarPush(){
 /** /calendario?post=12 abre o post; ?avisos=1 abre o sino (é para onde a notificação leva) */
 function abrirPorEndereco(q){
   var u = new URLSearchParams(q || ""), id = +u.get("post");
-  if (id) { if (achar(id)) abrir(id); else aviso("Esse post não existe mais.", true); }
+  var os = +u.get("os");
+  if (os) { if (osAchar(os)) abrirOS(os); else aviso("Esse pedido não está mais na lista.", true); }
+  else if (id) { if (achar(id)) abrir(id); else aviso("Esse post não existe mais.", true); }
   else if (u.get("avisos")) abrirAvisos();
+}
+
+/* ---------- Pedidos (OS): o que a equipe pede pela página /pedidos, e as demandas que o Hiago passa ---------- */
+var OS_ETAPAS = { nova:"Novo", aguardando:"Aguardando resposta", producao:"Em produção", revisao:"Em revisão", entregue:"Entregue", recusada:"Recusado" };
+var OS_TOM = { nova:"para_aprovar", aguardando:"rascunho", producao:"publicado", revisao:"para_aprovar", entregue:"aprovado", recusada:"ajustes" };
+var OS_ATIVOS = ["nova","aguardando","producao","revisao"];
+var SVG_CAMERA = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>';
+function tomOS(e){ var t = OS_TOM[e] || "rascunho"; return "--cor:var(--e-" + t + ");--ec:var(--e-" + t + ");--ect:var(--et-" + t + ")"; }
+function osAchar(id){ for (var i = 0; i < S.os.itens.length; i++) if (S.os.itens[i].id === id) return S.os.itens[i]; return null; }
+function osGuardar(o){ var i = S.os.itens.findIndex(function(x){ return x.id === o.id; }); if (i >= 0) S.os.itens[i] = Object.assign({}, S.os.itens[i], o); else S.os.itens.unshift(o); }
+function resumoOS(o){ var t = (o.descricao || "").split("\n")[0].trim(); return t.length > 70 ? t.slice(0, 68).trim() + "…" : t; }
+function diaTs(ts){ var d = new Date(ts * 1000); return String(d.getDate()).padStart(2,"0") + "/" + String(d.getMonth()+1).padStart(2,"0"); }
+/** número na aba: o Hiago vê os novos e os que esperam revisão; a Yasmin, o que está com ela para fazer */
+function osContagem(){
+  if (!S.os.pronto) return 0;
+  return S.os.itens.filter(function(o){ return papel() === "master" ? (o.estado === "nova" || o.estado === "revisao") : o.estado === "producao"; }).length;
+}
+function carregarPedidos(){
+  return api("os_listar").then(function(j){
+    if (!j.ok) return;
+    // só redesenha se algo mudou, e só nas telas que mostram pedidos (mês tem as gravações): redesenhar à toa atrapalha um clique em andamento
+    var assinatura = JSON.stringify(j.pedidos), mudou = assinatura !== S.os.assinatura, primeira = !S.os.pronto;
+    S.os.itens = j.pedidos; S.os.servicos = j.servicos; S.os.projetos = j.projetos; S.os.pronto = true; S.os.assinatura = assinatura;
+    if (!mudou) return;
+    desenharTopo();
+    if ((primeira || S.vista === "ped" || S.vista === "cal") && !document.querySelector("dialog[open]") && !S.arrastando) desenhar();
+  }).catch(function(){});
+}
+function copiarLinkPedidos(){
+  var u = location.origin + "/pedidos";
+  (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function(){ aviso("Link copiado: " + u); }, function(){ aviso("Link da página: " + u); });
+}
+function osDoDia(k){ return S.os.pronto ? S.os.itens.filter(function(o){ return o.grav_data === k && OS_ATIVOS.indexOf(o.estado) >= 0; }) : []; }
+function chipOS(o){
+  var tip = "Gravação: " + resumoOS(o) + " · OS " + o.numero + (o.grav_local ? " · " + o.grav_local : "");
+  return h("div",{class:"chip os",role:"button",tabindex:"0",title:tip,"aria-label":tip,onclick:function(ev){ ev.stopPropagation(); abrirOS(o.id); },onkeydown:teclaBotao},
+    o.grav_hora ? h("span",{class:"hr",text:o.grav_hora}) : null, svgFixo(SVG_CAMERA), h("span",{class:"tt",text:resumoOS(o)}), h("span",{class:"ponto"}));
+}
+function cartaoOS(o){
+  return h("div",{class:"ag-card os",role:"button",tabindex:"0",title:"Abrir a OS " + o.numero,onclick:function(){ abrirOS(o.id); },onkeydown:teclaBotao},
+    h("b",{class:"ag-tt"}, svgFixo(SVG_CAMERA), " " + resumoOS(o)),
+    h("span",{class:"ag-sub",text:"OS " + o.numero + " · " + o.nome + (o.grav_local ? " · " + o.grav_local : "")}),
+    h("div",{class:"ag-meta"}, h("span",{class:"estado",style:tomOS(o.estado)}, h("i"), OS_ETAPAS[o.estado])));
+}
+function ordemOS(a, b){
+  var pa = a.prioridade === "alta" ? 0 : 1, pb = b.prioridade === "alta" ? 0 : 1;
+  if (pa !== pb) return pa - pb;
+  var da = a.prazo_interno || a.prazo || a.grav_data || "9999", db = b.prazo_interno || b.prazo || b.grav_data || "9999";
+  if (da !== db) return da < db ? -1 : 1;
+  return b.criado_em - a.criado_em;
+}
+function linhaOS(o){
+  var prazo = o.prazo_interno || o.prazo, sub = [o.nome + (o.setor ? " · " + o.setor : ""), "pedido em " + diaTs(o.criado_em)];
+  if (prazo) sub.push("para " + fmtData(prazo));
+  if (o.grav_data) sub.push("gravação " + fmtData(o.grav_data) + (o.grav_hora ? " " + o.grav_hora : ""));
+  return h("div",{class:"av-item os-item",role:"button",tabindex:"0",style:tomOS(o.estado),title:"Abrir a OS " + o.numero,onclick:function(){ abrirOS(o.id); },onkeydown:teclaBotao},
+    h("span",{class:"av-bola","aria-hidden":"true"}),
+    h("div",{class:"av-txt"}, h("b",{}, h("span",{class:"os-num",text:o.numero}), o.servico_nome, h("span",{class:"os-res",text:" · " + resumoOS(o)})), h("small",{text:sub.join(" · ")})),
+    o.prioridade === "alta" ? h("span",{class:"os-selo alta",text:"Urgente"}) : null,
+    papel() === "master" && o.responsavel && OS_ATIVOS.indexOf(o.estado) >= 0 ? h("span",{class:"os-selo",text:NOMES[o.responsavel]}) : null,
+    h("span",{class:"estado"}, h("i"), OS_ETAPAS[o.estado]));
+}
+function desenharPedidos(){
+  var m = papel();
+  var topo = h("div",{class:"ped-topo"},
+    h("div",{}, h("h2",{text:"Pedidos"}), h("p",{class:"ped-sub",text: m === "master" ? "O que a equipe pede pela página de pedidos e as demandas que você passa." : "Demandas que o Hiago passou para você."})),
+    h("span",{class:"espaco"}),
+    botao("Copiar link", "", copiarLinkPedidos, "Copia o link da página de pedidos, para mandar à equipe: " + location.origin + "/pedidos"),
+    m === "master" ? botao("+ Nova demanda", "prim", function(){ abrirLista("os_nova"); }) : null);
+  var corpo;
+  if (!S.os.pronto) corpo = h("p",{class:"ped-sub",text:"Carregando os pedidos…"});
+  else {
+    var secoes = m === "master"
+      ? [["Novos","nova"],["Em revisão","revisao"],["Em produção","producao"],["Aguardando resposta de quem pediu","aguardando"],["Entregues","entregue"],["Recusados","recusada"]]
+      : [["Para fazer","producao"],["Em revisão com o Hiago","revisao"],["Entregues","entregue"]];
+    corpo = secoes.map(function(s){
+      var l = S.os.itens.filter(function(o){ return o.estado === s[1]; });
+      if (!l.length) return null;
+      l.sort(s[1] === "entregue" || s[1] === "recusada" ? function(a, b){ return b.atualizado_em - a.atualizado_em; } : ordemOS);
+      return h("section",{class:"ped-sec"}, h("h3",{}, s[0], h("span",{class:"n",text:String(l.length)})), h("div",{class:"av-lista"}, l.map(linhaOS)));
+    }).filter(Boolean);
+    if (!corpo.length) corpo = vazio(m === "master" ? "Nenhum pedido ainda" : "Nada com você agora",
+      m === "master" ? "Mande o link da página para a equipe (botão “Copiar link”). Os pedidos aparecem aqui." : "Quando o Hiago passar uma demanda, ela aparece aqui e chega um aviso no celular.");
+  }
+  troca($("#principal"), h("div",{class:"vista pedidos"}, topo, corpo));
+}
+
+/* janela de uma OS (usa a mesma janela de lista do sino) */
+function abrirOS(id){
+  abrirLista("os", id);
+  api("os_historico&id=" + id).then(function(j){
+    if (!j.ok) return;
+    S.os.hist[id] = j.eventos;
+    var c = document.getElementById("osHist"); if (c && S.lista && S.lista.tipo === "os" && S.lista.data === id) troca.apply(null, [c].concat(histOS(id)));
+  }).catch(function(){});
+}
+function textoEvento(e){
+  var d = e.detalhe || {}, quem = e.usuario === "site" ? "Quem pediu" : NOMES[e.usuario] || e.usuario;
+  switch (e.acao) {
+    case "criou": return e.usuario === "site" ? "Pedido recebido pela página" : quem + " criou a demanda" + (d.responsavel ? " para " + (d.responsavel === "master" ? "ele mesmo" : NOMES[d.responsavel]) : "");
+    case "aceitar": return quem + " iniciou" + (d.responsavel ? " e passou para " + NOMES[d.responsavel] : "") + (d.prazo_interno ? " · prazo " + fmtData(d.prazo_interno) : "");
+    case "pedir_info": return quem + " pediu mais informação: " + (d.recado || "");
+    case "recusar": return quem + " recusou: " + (d.recado || "");
+    case "passar": return quem + " mudou o andamento" + (d.responsavel ? " (agora com " + NOMES[d.responsavel] + ")" : "");
+    case "revisao": return quem + " enviou para revisão" + (d.obs ? ": " + d.obs : "");
+    case "ajustes": return quem + " pediu ajustes: " + (d.motivo || "");
+    case "entregar": return quem + " entregou";
+    case "reabrir": return quem + " reabriu";
+    case "complemento": return "Quem pediu respondeu: " + (d.texto || "");
+  }
+  return quem + ": " + e.acao;
+}
+function histOS(id){
+  var ev = S.os.hist[id];
+  if (!ev) return [h("b",{text:"Histórico"}), h("span",{text:"Carregando…"})];
+  return [h("b",{text:"Histórico"})].concat(ev.slice().reverse().map(function(e){ return h("span",{}, h("i",{text:fmtQuando(e.ts)}), " " + textoEvento(e)); }));
+}
+function campoOS(rot, el, cls){ return h("label",{class:"os-campo" + (cls ? " " + cls : "")}, h("span",{text:rot}), el); }
+function seletorQuem(inicial){
+  var v = inicial || "", bts = ["equipe","master"].map(function(p){
+    return h("button",{type:"button","data-p":p,"aria-pressed":v === p ? "true" : "false",onclick:function(){ v = p; bts.forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-p") === v ? "true" : "false"); }); }}, p === "master" ? "Eu mesmo" : "Yasmin");
+  });
+  return { el:h("div",{class:"os-campo"}, h("span",{text:"Quem faz"}), h("div",{class:"seg-os",role:"group","aria-label":"Quem faz"}, bts)), valor:function(){ return v; } };
+}
+function camposAndamento(o){
+  var quem = seletorQuem(o.responsavel);
+  var prazo = h("input",{type:"date",value:o.prazo_interno || o.prazo || ""});
+  var urg = h("input",{type:"checkbox"}); urg.checked = o.prioridade === "alta";
+  return { el:h("div",{class:"os-linha"}, quem.el, campoOS(o.origem === "site" ? "Prazo de entrega (quem pediu vê)" : "Prazo de entrega", prazo), h("label",{class:"os-check"}, urg, "Urgente")),
+    ler:function(){ return { responsavel:quem.valor(), prazo_interno:prazo.value, prioridade:urg.checked ? "alta" : "normal" }; } };
+}
+function camposEntrega(o, rotTexto, dicaTexto){
+  var link = h("input",{type:"url",value:o.entrega || "",placeholder:"https:// (Drive, Canva, pasta…)"});
+  var txt = h("textarea",{rows:"2",maxlength:"1000",placeholder:dicaTexto});
+  return { el:h("div",{class:"os-linha"}, campoOS("Link do que foi feito", link, "largo"), campoOS(rotTexto, txt, "largo")), link:link, txt:txt };
+}
+function acaoOS(o, passo, extra, msg){
+  return api("os_acao", Object.assign({ id:o.id, versao:o.versao, passo:passo }, extra || {})).then(function(j){
+    if (!j.ok) { aviso(j.erro, true); if (j.http === 409) carregarPedidos().then(function(){ redesenharLista(); }); return; }
+    osGuardar(j.pedido); delete S.os.hist[o.id]; aviso(msg); desenharTopo();
+    if (S.vista === "ped" || S.vista === "cal") desenhar();
+    if (S.lista && S.lista.tipo === "os") abrirOS(o.id);
+  }).catch(function(e){ if (e.message !== "sessao") aviso("Sem conexão com o servidor.", true); });
+}
+/** texto obrigatório numa janelinha (reaproveita a do "pedir ajustes", com outro título) */
+function pedirTexto(op){
+  return new Promise(function(res){
+    var d = $("#dlgMotivo"), t = $("#motivoTexto"), tit = $("#motivoTitulo"), ok = $("#motivoOk"), dica = d.querySelector(".dica-campo");
+    var antes = [tit.textContent, t.placeholder, ok.textContent, dica.textContent];
+    tit.textContent = op.titulo; t.placeholder = op.placeholder || ""; ok.textContent = op.rotulo; dica.textContent = op.dica || ""; d.setAttribute("data-erro", op.erro || "Escreva o texto.");
+    t.value = ""; $("#erroMotivo").replaceChildren();
+    $("#motivoCancela").onclick = function(){ d.close(); };
+    d.onclose = function(){
+      if (d.open) return;
+      var v = d.returnValue === "ok" ? t.value.trim() : null; d.returnValue = ""; d.onclose = null; $("#motivoCancela").onclick = null;
+      tit.textContent = antes[0]; t.placeholder = antes[1]; ok.textContent = antes[2]; dica.textContent = antes[3]; d.removeAttribute("data-erro");
+      res(v || null);
+    };
+    d.showModal(); t.focus();
+  });
+}
+function textoRecusa(o){
+  return pedirTexto({ titulo:"Por que não vai ser feito?", placeholder:"Esse recado aparece para quem pediu", rotulo:"Recusar", erro:"Explique o motivo." })
+    .then(function(t){ if (t) acaoOS(o, "recusar", { recado:t }, "Pedido recusado. Quem pediu vê o motivo no link."); });
+}
+function conteudoOS(id){
+  var o = osAchar(id), m = papel();
+  if (!o) return { titulo:"Pedido", corpo:vazio("Pedido não encontrado", "Ele pode ter sido encerrado há mais de 60 dias."), rodape:null };
+  var dados = [["Área", o.servico_nome], ["Pedido por", o.nome + (o.setor ? " · " + o.setor : "")], ["Empresa", o.projeto]];
+  if (o.contato) dados.push(["Contato", o.contato]);
+  if (o.uso) dados.push(["Onde vai usar", o.uso]);
+  if (o.prazo) dados.push(["Quer para", fmtData(o.prazo)]);
+  if (o.grav_data) dados.push(["Gravação", fmtData(o.grav_data) + (o.grav_hora ? " às " + o.grav_hora : "") + (o.grav_local ? " · " + o.grav_local : "")]);
+  dados.push(["Recebido", fmtQuando(o.criado_em)]);
+  var links = (o.links || "").split(/\s+/).filter(seguro);
+  var tituloRecado = { aguardando:"Você perguntou para quem pediu", recusada:"Motivo enviado para quem pediu", entregue:"Recado para quem pediu" }[o.estado];
+  var rodape = h("div",{class:"rodape"});
+  if (m === "master") rodape.append(botao("Copiar link de quem pediu", "plano", function(){
+    var u = location.origin + "/pedidos?os=" + o.token;
+    (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function(){ aviso("Link de acompanhamento copiado."); }, function(){ aviso(u); });
+  }, "O mesmo link que a pessoa recebeu para acompanhar"));
+  rodape.append(h("span",{class:"espaco"}));
+  var form = null;
+  if (m === "master") {
+    if (o.estado === "nova" || o.estado === "aguardando") {
+      var and = camposAndamento(o);
+      form = h("div",{class:"os-form"}, h("h4",{text:"Iniciar a OS"}), h("p",{class:"ped-sub",text: o.origem === "site" ? "Quem pediu é avisado e vê o prazo no link do pedido." : "Defina quem faz e o prazo."}), and.el);
+      rodape.append(
+        botao("Recusar", "perigo", function(){ textoRecusa(o); }),
+        botao("Pedir informação", "", function(){ pedirTexto({ titulo:"O que falta saber?", placeholder:"Ex.: qual o tamanho da placa? Tem o texto da vaga?", rotulo:"Perguntar", dica:"Quem pediu vê a pergunta no link do pedido e responde por lá.", erro:"Escreva a pergunta." }).then(function(t){ if (t) acaoOS(o, "pedir_info", { recado:t }, "Pergunta enviada. Quem pediu responde pelo link."); }); }),
+        botao("Iniciar", "prim", function(){ var v = and.ler(); if (!v.responsavel) { aviso("Escolha quem vai fazer.", true); return; } acaoOS(o, "aceitar", v, (v.responsavel === "equipe" ? "OS iniciada e passada para a Yasmin." : "OS iniciada. Está com você.") + (o.origem === "site" ? " Quem pediu foi avisado." : "")); }));
+    } else if (o.estado === "producao" || o.estado === "revisao") {
+      var and2 = camposAndamento(o), ent = camposEntrega(o, "Recado para quem pediu", "Opcional. Ex.: arte pronta na pasta do Drive.");
+      form = h("div",{class:"os-form"}, h("h4",{text: o.estado === "revisao" ? "Revisar e entregar" : "Andamento"}), and2.el, ent.el);
+      rodape.append(botao("Recusar", "perigo", function(){ textoRecusa(o); }));
+      if (o.estado === "revisao") rodape.append(botao("Pedir ajustes", "perigo", function(){ pedirTexto({ titulo:"O que precisa ajustar?", placeholder:"Explique para a Yasmin o que mudar", rotulo:"Pedir ajustes", erro:"Explique o que precisa ajustar." }).then(function(t){ if (t) acaoOS(o, "ajustes", { motivo:t }, "Ajustes pedidos. Voltou para a Yasmin."); }); }));
+      rodape.append(
+        botao("Salvar andamento", "", function(){ var v = and2.ler(); if (!v.responsavel) { aviso("Escolha quem vai fazer.", true); return; } acaoOS(o, "passar", v, v.responsavel !== o.responsavel && v.responsavel === "equipe" ? "Passado para a Yasmin." : "Andamento salvo."); }),
+        botao(o.estado === "revisao" ? "Aprovar e entregar" : "Entregar", "ok", function(){ acaoOS(o, "entregar", { entrega:ent.link.value.trim(), recado:ent.txt.value.trim() }, "Entregue. Quem pediu vê no link do pedido."); }));
+    } else {
+      rodape.append(botao("Reabrir", "", function(){ acaoOS(o, "reabrir", {}, "Pedido reaberto."); }));
+    }
+  } else if (o.estado === "producao") {
+    var ent2 = camposEntrega(o, "Observação para o Hiago", "Opcional");
+    form = h("div",{class:"os-form"}, h("h4",{text:"Terminou? Mande para o Hiago revisar"}), ent2.el);
+    rodape.append(botao("Enviar para revisão", "prim", function(){ acaoOS(o, "revisao", { entrega:ent2.link.value.trim(), obs:ent2.txt.value.trim() }, "Enviado para o Hiago revisar."); }));
+  } else if (o.estado === "revisao") form = h("p",{class:"ped-sub",text:"Com o Hiago para revisão. Se ele pedir ajustes, volta para você com o recado."});
+  var corpo = [
+    h("div",{class:"os-cab"}, h("span",{class:"estado",style:tomOS(o.estado)}, h("i"), OS_ETAPAS[o.estado]),
+      o.prioridade === "alta" ? h("span",{class:"os-selo alta",text:"Urgente"}) : null,
+      o.responsavel ? h("span",{class:"os-selo",text:"Com " + NOMES[o.responsavel]}) : null,
+      o.prazo_interno ? h("span",{class:"os-selo",text:"Prazo " + fmtData(o.prazo_interno)}) : null,
+      o.origem === "interno" ? h("span",{class:"os-selo",text:"Demanda interna"}) : null),
+    h("dl",{class:"os-dados"}, dados.map(function(d){ return [h("dt",{text:d[0]}), h("dd",{text:d[1]})]; })),
+    h("div",{class:"os-desc",text:o.descricao}),
+    o.arquivos && o.arquivos.length ? h("div",{class:"os-anexos"}, h("b",{text:"Anexos de quem pediu"}), h("div",{class:"os-anexos-lista"}, o.arquivos.map(function(a){
+      var url = "/api/calendario.php?acao=os_arquivo&id=" + a.id;
+      return h("a",{class:"os-anexo" + (a.imagem ? " img" : ""),href:url,target:"_blank",rel:"noopener",title:a.nome + " · " + (a.tamanho / 1048576).toFixed(1).replace(".", ",") + " MB"},
+        a.imagem ? h("img",{src:url,alt:"",loading:"lazy"}) : h("span",{class:"ext",text:a.ext.toUpperCase()}), h("small",{text:a.nome}));
+    }))) : null,
+    links.length ? h("div",{class:"os-links"}, h("b",{text:"Arquivos e referências"}), links.map(function(l){ return h("a",{href:l,target:"_blank",rel:"noopener noreferrer",text:l}); })) : null,
+    o.recado && tituloRecado ? h("div",{class:"os-recado"}, h("b",{text:tituloRecado}), o.recado) : null,
+    seguro(o.entrega) ? h("p",{}, h("a",{class:"btn peq dest",href:o.entrega,target:"_blank",rel:"noopener noreferrer"},"Abrir o que foi feito ↗")) : null,
+    form,
+    h("div",{class:"os-hist",id:"osHist"}, histOS(o.id))
+  ];
+  return { titulo:"OS " + o.numero + " · " + o.servico_nome, corpo:corpo, rodape:rodape };
+}
+/** demanda criada pelo Hiago (para ele mesmo ou para a Yasmin) */
+function conteudoOSNova(){
+  var sel = h("select",{}, S.os.servicos.map(function(s){ return h("option",{value:s.id,text:s.nome}); }));
+  var proj = h("select",{}, S.os.projetos.map(function(p){ return h("option",{value:p,text:p}); }));
+  var desc = h("textarea",{rows:"4",maxlength:"4000",placeholder:"Qual é o serviço, para quem é e o que não pode faltar"});
+  var quem = seletorQuem("equipe");
+  var prazo = h("input",{type:"date"}), urg = h("input",{type:"checkbox"});
+  var gData = h("input",{type:"date"}), gHora = h("input",{type:"time"}), gLocal = h("input",{maxlength:"160",placeholder:"Local"});
+  var links = h("textarea",{rows:"2",maxlength:"1500",placeholder:"Links de arquivos ou referências, um por linha"});
+  var grav = h("div",{class:"os-linha"}, campoOS("Dia da gravação", gData), campoOS("Hora", gHora), campoOS("Local", gLocal, "largo"));
+  var mostrarGrav = function(){ var s = S.os.servicos.filter(function(x){ return x.id === sel.value; })[0]; grav.hidden = !(s && s.grav); };
+  sel.addEventListener("change", mostrarGrav); mostrarGrav();
+  var criar = botao("Criar demanda", "prim", function(){
+    if (!desc.value.trim()) { aviso("Conte o que precisa ser feito.", true); desc.focus(); return; }
+    criar.disabled = true;
+    api("os_criar", { servico:sel.value, projeto:proj.value, descricao:desc.value, responsavel:quem.valor(), prazo_interno:prazo.value, prioridade:urg.checked ? "alta" : "normal",
+      grav_data:grav.hidden ? "" : gData.value, grav_hora:grav.hidden ? "" : gHora.value, grav_local:grav.hidden ? "" : gLocal.value, links:links.value }).then(function(j){
+      criar.disabled = false;
+      if (!j.ok) { aviso(j.erro, true); return; }
+      osGuardar(j.pedido); desenhar();
+      aviso("Demanda OS " + j.pedido.numero + " criada" + (j.pedido.responsavel === "equipe" ? " e passada para a Yasmin." : "."));
+      abrirOS(j.pedido.id);
+    }).catch(function(e){ criar.disabled = false; if (e.message !== "sessao") aviso("Sem conexão com o servidor.", true); });
+  });
+  var corpo = h("div",{class:"os-form solto"},
+    h("div",{class:"os-linha"}, campoOS("Área", sel), campoOS("Empresa", proj)),
+    campoOS("O que precisa", desc, "largo"),
+    h("div",{class:"os-linha"}, quem.el, campoOS("Prazo", prazo), h("label",{class:"os-check"}, urg, "Urgente")),
+    grav, campoOS("Arquivos e referências", links, "largo"));
+  return { titulo:"Nova demanda", corpo:corpo, rodape:h("div",{class:"rodape"}, h("span",{class:"espaco"}), botao("Cancelar", "", function(){ $("#dlgLista").close(); }), criar) };
 }
 
 /* ---------- atalhos de teclado ---------- */
@@ -2639,6 +2961,7 @@ document.addEventListener("keydown", function(ev){
   else if (k === "n" || k === "N") { abrir(0, iso(new Date())); ev.preventDefault(); }
   else if (k >= "1" && k <= "4") irVista(VISTAS[+k - 1]);
   else if (k === "5" && papel() === "master") irVista("met");
+  else if (k === "6") irVista("ped");
   else if (k === "/" && !$("#buscaCx").hidden) { ev.preventDefault(); $("#busca").focus(); }
 });
 (function(){
@@ -2660,6 +2983,7 @@ $("#abaSemana").onclick = function(){ irVista("semana"); };
 $("#abaQuadro").onclick = function(){ irVista("quadro"); };
 $("#abaProg").onclick = function(){ irVista("prog"); };
 $("#abaMet").onclick = function(){ irVista("met"); };
+$("#abaPed").onclick = function(){ irVista("ped"); };
 $("#dlg").addEventListener("close", function(){ P = null; });
 
 /* ---------- janelas: mesma saída animada em todas ---------- */
@@ -2697,7 +3021,7 @@ if ("serviceWorker" in navigator) {
   navigator.serviceWorker.addEventListener("message", function(ev){
     var a = ev.data && ev.data.abrir;
     if (typeof a !== "string" || a.indexOf("/calendario") !== 0 || !S.eu) return;
-    carregar(true).then(function(){
+    Promise.all([carregar(true), carregarPedidos()]).then(function(){
       if (document.querySelector("#dlg[open], #dlgMotivo[open], #dlgConfirma[open], #dlgProg[open]")) { aviso("Chegou um aviso novo. Veja no sino."); return; }
       abrirPorEndereco(a.split("?")[1] || "");
     });
@@ -2710,12 +3034,12 @@ document.addEventListener("click", function(ev){ var b = ev.target.closest && ev
 $("#dlgMotivo form").addEventListener("submit", function(ev){
   ev.preventDefault();
   var ok = ev.submitter && ev.submitter.value === "ok", t = $("#motivoTexto");
-  if (ok && !t.value.trim()) { troca($("#erroMotivo"), h("div",{class:"nota erro",role:"alert",text:"Explique o que precisa ajustar."})); t.focus(); return; }
+  if (ok && !t.value.trim()) { troca($("#erroMotivo"), h("div",{class:"nota erro",role:"alert",text:$("#dlgMotivo").getAttribute("data-erro") || "Explique o que precisa ajustar."})); t.focus(); return; }
   $("#dlgMotivo").close(ev.submitter ? ev.submitter.value : "");
 });
 $("#dlgConfirma form").addEventListener("submit", function(ev){ ev.preventDefault(); $("#dlgConfirma").close(ev.submitter ? ev.submitter.value : ""); });
 window.addEventListener("resize", (function(){ var t; return function(){ clearTimeout(t); t = setTimeout(function(){ if (S.eu && !document.querySelector("dialog[open]")) desenhar(); }, 150); }; })());
-setInterval(function(){ if (S.eu && !S.arrastando && !document.hidden && !document.querySelector("dialog[open]")) { carregar(true); if (S.vista === "prog") carregarProgramas(); } }, 25000);
+setInterval(function(){ if (S.eu && !S.arrastando && !document.hidden && !document.querySelector("dialog[open]")) { carregar(true); carregarPedidos(); if (S.vista === "prog") carregarProgramas(); } }, 25000);
 aplicarTema();
 
 api("eu").then(function(j){
@@ -2723,7 +3047,7 @@ api("eu").then(function(j){
   S.eu = { papel:j.papel, nome:j.nome }; S.visto = j.visto || 0; S.vistoAntes = S.visto;
   if (S.vista === "met" && j.papel !== "master") S.vista = "cal";
   if (S.vista === "prog") carregarProgramas();
-  return carregar(false).then(function(){
+  return Promise.all([carregar(false), carregarPedidos()]).then(function(){
     if (location.search) { abrirPorEndereco(location.search); history.replaceState(null, "", "/calendario"); }
     sincronizarPush();
     setTimeout(convidarPush, 1500);

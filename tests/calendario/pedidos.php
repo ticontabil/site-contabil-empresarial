@@ -1,0 +1,137 @@
+<?php
+// Testes das regras dos pedidos ao marketing (OS): php tests/calendario/pedidos.php
+declare(strict_types=1);
+require __DIR__ . '/../../public/api/_pedidos.php';
+require __DIR__ . '/../../public/api/_calendario_push.php';
+
+$falhas = 0; $total = 0;
+function ok(bool $c, string $msg): void { global $falhas, $total; $total++; if (!$c) { $falhas++; echo "FALHOU: $msg\n"; } }
+function erro(callable $f, int $http, string $msg): void {
+  try { $f(); ok(false, "$msg (nao deu erro)"); }
+  catch (CalErro $e) { ok($e->http === $http, "$msg (esperava $http, veio {$e->http}: {$e->getMessage()})"); }
+}
+function pedido(array $extra = []): array {
+  return $extra + ['servico' => 'design', 'nome' => 'Ana', 'setor' => 'RH', 'descricao' => 'Arte para vaga de auxiliar fiscal', 'prazo' => '2026-12-22'];
+}
+function acoes(PDO $db, string $papel, int $id): array { return array_column(osHistorico($db, $papel, $id), 'acao'); }
+
+$db = calBanco(':memory:');
+$ano = agoraBrasilia()->format('Y');
+
+// ---- pedido pela página
+$p = osCriar($db, null, pedido(), 'ip-a');
+ok($p['estado'] === 'nova' && $p['origem'] === 'site' && $p['versao'] === 1, 'pedido da página nasce como novo');
+ok($p['numero'] === "$ano-001" && preg_match('/^[a-f0-9]{24}$/', $p['token']) === 1, 'número do ano e link secreto');
+ok($p['servico_nome'] === 'Design', 'nome da área');
+ok(!isset($p['ip']), 'o endereço não sai na lista');
+ok(osCriar($db, null, pedido(), 'ip-b')['numero'] === "$ano-002", 'números seguem em ordem');
+erro(fn() => osCriar($db, null, pedido(['servico' => 'xyz']), 'ip-a'), 422, 'serviço que não existe');
+erro(fn() => osCriar($db, null, pedido(['nome' => '']), 'ip-a'), 422, 'sem nome');
+erro(fn() => osCriar($db, null, pedido(['setor' => ' ']), 'ip-a'), 422, 'sem setor');
+erro(fn() => osCriar($db, null, pedido(['descricao' => '']), 'ip-a'), 422, 'sem descrição');
+erro(fn() => osCriar($db, null, pedido(['prazo' => '2026-02-31']), 'ip-a'), 422, 'data inválida');
+erro(fn() => osCriar($db, null, pedido(['links' => 'javascript:alert(1)']), 'ip-a'), 422, 'link só http(s)');
+ok(osCriar($db, null, pedido(['servico' => 'captacao', 'descricao' => 'Editar a palestra de ontem']), 'ip-e')['grav_data'] === '', 'captação só de edição vai sem dia nem local');
+ok(osCriar($db, null, pedido(['servico' => 'endomarketing']), 'ip-e')['servico_nome'] === 'Endomarketing', 'área Endomarketing');
+erro(fn() => osCriar($db, null, pedido(['servico' => 'edicao']), 'ip-e'), 422, 'Edição de vídeo não é mais área');
+$g = osCriar($db, null, pedido(['servico' => 'captacao', 'grav_data' => '2026-12-20', 'grav_hora' => '14:30', 'grav_local' => 'Escritório do cliente']), 'ip-a');
+ok($g['grav_data'] === '2026-12-20' && $g['grav_local'] === 'Escritório do cliente', 'gravação guarda dia e local');
+ok(osCriar($db, null, pedido(['projeto' => 'Inventada']), 'ip-c')['projeto'] === 'Contábil Empresarial', 'empresa desconhecida vira a principal');
+
+// ---- limite por endereço
+for ($i = 0; $i < 4; $i++) osCriar($db, null, pedido(), 'ip-a');
+erro(fn() => osCriar($db, null, pedido(), 'ip-a'), 429, 'mais de 6 pedidos por hora do mesmo endereço');
+ok(osCriar($db, null, pedido(), 'ip-z')['estado'] === 'nova', 'outro endereço continua pedindo');
+
+// ---- o master aceita e passa para a Yasmin
+erro(fn() => osAcao($db, 'master', $p['id'], 1, 'aceitar', []), 422, 'aceitar sem dizer quem faz');
+erro(fn() => osAcao($db, 'master', $p['id'], 9, 'aceitar', ['responsavel' => 'equipe']), 409, 'versão velha');
+erro(fn() => osAcao($db, 'equipe', $p['id'], 1, 'aceitar', ['responsavel' => 'equipe']), 403, 'a Yasmin não aceita pedido que não é dela');
+$p = osAcao($db, 'master', $p['id'], 1, 'aceitar', ['responsavel' => 'equipe', 'prazo_interno' => '2026-12-21', 'prioridade' => 'alta']);
+ok($p['estado'] === 'producao' && $p['responsavel'] === 'equipe' && $p['prioridade'] === 'alta' && $p['prazo_interno'] === '2026-12-21', 'aceitar passa para a Yasmin com prazo e urgência');
+$m = osMensagem('master', 'aceitar', $p);
+ok($m['destino'] === 'equipe' && strpos($m['msg']['titulo'], 'Hiago passou uma demanda') === 0 && $m['msg']['url'] === '/calendario?os=' . $p['id'], 'aviso no celular da Yasmin');
+
+// ---- a Yasmin vê só o que é dela
+$ids = array_column(osListar($db, 'equipe'), 'id');
+ok($ids === [$p['id']], 'a Yasmin só vê o que foi passado para ela');
+ok(count(osListar($db, 'master')) >= 8, 'o master vê todos');
+erro(fn() => osHistorico($db, 'equipe', $g['id']), 403, 'a Yasmin não abre pedido de outro');
+erro(fn() => osAcao($db, 'equipe', $p['id'], $p['versao'], 'entregar', []), 403, 'a Yasmin não entrega direto');
+$p = osAcao($db, 'equipe', $p['id'], $p['versao'], 'revisao', ['entrega' => 'https://drive.google.com/x', 'obs' => 'Duas opções']);
+ok($p['estado'] === 'revisao' && $p['entrega'] === 'https://drive.google.com/x', 'a Yasmin envia para revisão com o link');
+ok(osMensagem('equipe', 'revisao', $p)['destino'] === 'master', 'aviso de revisão vai para o Hiago');
+erro(fn() => osAcao($db, 'equipe', $p['id'], $p['versao'], 'revisao', []), 409, 'não envia duas vezes');
+
+// ---- ajustes e entrega
+erro(fn() => osAcao($db, 'master', $p['id'], $p['versao'], 'ajustes', ['motivo' => '']), 422, 'ajustes sem motivo');
+$p = osAcao($db, 'master', $p['id'], $p['versao'], 'ajustes', ['motivo' => 'Trocar a cor']);
+ok($p['estado'] === 'producao', 'ajustes volta para produção');
+ok(osMensagem('master', 'ajustes', $p, ['motivo' => 'Trocar a cor'])['msg']['corpo'] === 'Trocar a cor', 'aviso de ajustes leva o motivo');
+$p = osAcao($db, 'equipe', $p['id'], $p['versao'], 'revisao', []);
+ok($p['entrega'] === 'https://drive.google.com/x', 'sem link novo, mantém o anterior');
+$p = osAcao($db, 'master', $p['id'], $p['versao'], 'entregar', ['recado' => 'Arte na pasta do RH']);
+ok($p['estado'] === 'entregue' && $p['recado'] === 'Arte na pasta do RH', 'entregar guarda o recado');
+ok(acoes($db, 'master', $p['id']) === ['criou', 'aceitar', 'revisao', 'ajustes', 'revisao', 'entregar'], 'histórico completo');
+$pub = osPublico($db, osPorToken($db, $p['token']));
+ok($pub['estado'] === 'entregue' && $pub['entrega'] === 'https://drive.google.com/x' && $pub['recado'] === 'Arte na pasta do RH', 'quem pediu vê a entrega e o recado');
+ok(!isset($pub['responsavel']) && !isset($pub['token']) && !isset($pub['id']), 'quem pediu não vê dados internos');
+ok(array_column($pub['linha'], 'texto') === ['Pedido recebido', 'Em produção', 'Entregue'], 'linha do tempo simples (sem a revisão interna)');
+$p = osAcao($db, 'master', $p['id'], $p['versao'], 'reabrir', []);
+ok($p['estado'] === 'producao' && $p['recado'] === '', 'reabrir volta para produção');
+
+// ---- pedir informação e resposta pelo link
+$q = osPorToken($db, $g['token']);
+erro(fn() => osComplementar($db, $q['token'], 'oi'), 409, 'responder sem pergunta');
+erro(fn() => osAcao($db, 'master', $q['id'], $q['versao'], 'pedir_info', ['recado' => '']), 422, 'pergunta vazia');
+$q = osAcao($db, 'master', $q['id'], $q['versao'], 'pedir_info', ['recado' => 'Quem vai aparecer no vídeo?']);
+$pub = osPublico($db, osPorToken($db, $q['token']));
+ok($pub['estado'] === 'aguardando' && $pub['recado'] === 'Quem vai aparecer no vídeo?', 'quem pediu vê a pergunta');
+$q = osComplementar($db, $q['token'], 'O sócio, Dr. Paulo');
+ok($q['estado'] === 'nova' && strpos($q['descricao'], 'O sócio, Dr. Paulo') !== false, 'a resposta entra no pedido e volta para novo');
+ok(osMensagem(null, 'complemento', $q, ['texto' => 'O sócio'])['destino'] === 'master', 'aviso da resposta vai para o Hiago');
+erro(fn() => osPorToken($db, 'abc'), 404, 'link inválido');
+erro(fn() => osPorToken($db, str_repeat('0', 24)), 404, 'link que não existe');
+
+// ---- recusar
+$q = osAcao($db, 'master', $q['id'], $q['versao'], 'recusar', ['recado' => 'Sem agenda nesta data']);
+ok($q['estado'] === 'recusada' && osPublico($db, $q)['rotulo'] === 'Não vai ser feito', 'recusar mostra o motivo para quem pediu');
+erro(fn() => osAcao($db, 'master', $q['id'], $q['versao'], 'entregar', []), 409, 'não entrega recusado');
+
+// ---- demanda criada pelo Hiago
+erro(fn() => osCriar($db, 'equipe', pedido()), 403, 'a Yasmin não cria demanda');
+erro(fn() => osCriar($db, 'master', ['servico' => 'design', 'descricao' => 'Carrossel do IR']), 422, 'demanda sem quem faz');
+$d = osCriar($db, 'master', ['servico' => 'design', 'descricao' => 'Carrossel do IR', 'responsavel' => 'equipe', 'prazo_interno' => '2026-12-28']);
+ok($d['estado'] === 'producao' && $d['origem'] === 'interno' && $d['nome'] === 'Hiago' && $d['setor'] === 'Marketing', 'demanda interna já entra em produção');
+ok(osMensagem('master', 'criou', $d)['destino'] === 'equipe', 'demanda para a Yasmin avisa no celular dela');
+ok(osMensagem('master', 'criou', osCriar($db, 'master', ['servico' => 'design', 'descricao' => 'x', 'responsavel' => 'master'])) === null, 'demanda para ele mesmo não avisa ninguém');
+ok(osMensagem(null, 'criou', $g)['destino'] === 'master', 'pedido novo avisa o Hiago');
+
+// ---- quem pediu: aviso no aparelho e prazo
+$a = osCriar($db, null, pedido(['descricao' => "Arte da vaga de auxiliar fiscal\nSegunda linha"]), 'ip-w');
+ok(osTitulo($a) === 'Design: Arte da vaga de auxiliar fiscal', 'título curto: área e começo da descrição');
+ok(osMensagemQuemPediu('criou', $a) === null, 'pedido novo não avisa quem pediu');
+$a = osAcao($db, 'master', $a['id'], $a['versao'], 'aceitar', ['responsavel' => 'equipe', 'prazo_interno' => '2026-12-18']);
+$m = osMensagemQuemPediu('aceitar', $a);
+ok($m['pedido_id'] === $a['id'] && strpos($m['msg']['titulo'], 'Seu pedido começou') === 0 && strpos($m['msg']['corpo'], 'Previsão de entrega: 18/12') === 0, 'iniciar avisa quem pediu com o prazo');
+ok($m['msg']['url'] === '/pedidos?os=' . $a['token'], 'o aviso abre o link do pedido');
+ok(osPublico($db, osPorToken($db, $a['token']))['previsao'] === '2026-12-18', 'quem pediu vê a previsão de entrega');
+$antes = $a;
+$a = osAcao($db, 'master', $a['id'], $a['versao'], 'passar', ['responsavel' => 'equipe', 'prazo_interno' => '2026-12-21']);
+ok(strpos(osMensagemQuemPediu('passar', $a, $antes)['msg']['titulo'], 'Prazo atualizado') === 0, 'mudar o prazo avisa quem pediu');
+ok(osMensagemQuemPediu('passar', $a, $a) === null, 'salvar sem mudar o prazo não avisa');
+$a = osAcao($db, 'master', $a['id'], $a['versao'], 'entregar', ['recado' => 'Pronto no Drive']);
+ok(osMensagemQuemPediu('entregar', $a)['msg']['corpo'] === 'Pronto no Drive', 'entregar avisa com o recado');
+ok(osPublico($db, $a)['previsao'] === '', 'entregue não mostra mais previsão');
+ok(osMensagemQuemPediu('aceitar', $d) === null, 'demanda interna não avisa ninguém de fora');
+ok(osPublico($db, $a)['arquivos'] === [] && osPedido($db, $a['id'])['arquivos'] === [], 'sem anexos, lista vazia');
+ok(osArqNome('../../etc/<x>"a.php') === 'xa.php' && osArqNome('') === 'arquivo', 'nome do anexo sem caminho nem caracteres perigosos');
+erro(fn() => osInscreverAviso($db, $a['token'], ['endpoint' => 'https://exemplo.com/x', 'keys' => ['p256dh' => 'a', 'auth' => 'b']]), 422, 'aviso com serviço desconhecido');
+erro(fn() => osInscreverAviso($db, str_repeat('0', 24), []), 404, 'aviso de pedido que não existe');
+$chave = pushB64("\x04" . random_bytes(64)); $seg = pushB64(random_bytes(16));
+for ($i = 0; $i < 7; $i++) osInscreverAviso($db, $a['token'], ['endpoint' => 'https://fcm.googleapis.com/fcm/send/a' . $i, 'keys' => ['p256dh' => $chave, 'auth' => $seg]]);
+osInscreverAviso($db, $a['token'], ['endpoint' => 'https://fcm.googleapis.com/fcm/send/a6', 'keys' => ['p256dh' => $chave, 'auth' => $seg]]);
+ok((int) $db->query('SELECT COUNT(*) FROM pedidos_avisos WHERE pedido_id = ' . $a['id'])->fetchColumn() === 5, 'no máximo 5 aparelhos por pedido, sem repetir');
+
+echo $falhas === 0 ? "OK ($total verificacoes)\n" : "$falhas FALHA(S) de $total\n";
+exit($falhas === 0 ? 0 : 1);

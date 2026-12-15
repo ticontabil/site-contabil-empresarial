@@ -9,6 +9,7 @@ Disallow: /escala
 Disallow: /confra
 Disallow: /papai-noel
 Disallow: /calendario
+Disallow: /pedidos
 Disallow: /fotos-confra/
 Disallow: /painel
 Disallow: /api/
