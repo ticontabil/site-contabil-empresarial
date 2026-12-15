@@ -560,6 +560,16 @@
   .passos-app{margin:.6rem 0 0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.6rem;line-height:1.45}
   #btnInstalar[hidden]{display:none}
 
+  /* peças que só existem no celular */
+  .so-cel{display:none!important}
+  .fab,.filtros .ch.redes{display:none}
+  .pontos-rede{display:inline-flex}
+  .pontos-rede i{width:.55rem;height:.55rem;border-radius:50%;background:var(--cor);box-shadow:0 0 0 2px var(--glass-painel)}
+  .pontos-rede i+i{margin-left:-.18rem}
+  .bola-rede{flex:none;width:.75rem;height:.75rem;border-radius:50%;background:var(--cor)}
+  .op-quem{display:flex;flex-direction:column;gap:.05rem;padding:.55rem .75rem .7rem;margin-bottom:.3rem;border-bottom:1px solid var(--linha);font-size:.74rem;font-weight:600;color:var(--mudo)}
+  .op-quem b{font-size:1rem;color:var(--txt)}
+
   @media (max-width:1180px){
     .mes-layout{grid-template-columns:1fr}
     .lateral{position:static;max-height:none}
@@ -581,8 +591,62 @@
     .filtros{overflow-x:auto;flex-wrap:nowrap;width:100%;padding-bottom:.2rem;scrollbar-width:none}
     .filtros>*{flex:none}
     main{padding:.3rem .9rem 2.5rem}
-    .grade,.legenda.cal{display:none}
-    .agenda{display:flex}
+    /* ---- celular: 60% fundo neutro, 30% superfícies (cartões e grade), 10% laranja (só o dia escolhido e o botão de novo post) ---- */
+    body{background:var(--bg)}
+    button,.dia,label{-webkit-tap-highlight-color:transparent}
+    header.topo{padding:calc(.7rem + env(safe-area-inset-top)) 1rem .75rem;gap:.7rem}
+    header.topo>.espaco,#btnNovo,#btnTema,.eu{display:none}
+    .marca{gap:.75rem}
+    .logo-painel{height:1.55rem}
+    .saud h1{font-size:1.05rem}
+    .acoes-topo{flex-wrap:nowrap;gap:.5rem}
+    .acoes-topo>.busca{flex:1 1 auto;min-width:0;width:auto}
+    .so-cel{display:inline-grid!important}
+    .filtros .ch.rede{display:none}
+    .filtros .ch.redes{display:inline-flex}
+    .barra{padding:.85rem 1rem .2rem;gap:.7rem}
+    .abas .pilula{background:color-mix(in srgb,var(--txt) 15%,transparent);box-shadow:none}
+    .abas.arrastando .pilula{box-shadow:none}
+    .abas button[aria-selected=true],.abas button.sob{color:var(--txt)}
+    .filtros{gap:.5rem}
+    .filtros .ch{flex:1 0 auto;justify-content:center}
+    main{padding:.75rem 1rem calc(6.5rem + env(safe-area-inset-bottom))}
+    /* mês: grade compacta para tocar no dia; os posts do dia aparecem embaixo */
+    .agenda,.legenda.cal{display:none}
+    .painel-mes{background:var(--glass-painel);border:1px solid var(--borda-tile);border-radius:24px;padding:.85rem .55rem .55rem}
+    .mes-nav{margin:0 .3rem .55rem;flex-wrap:nowrap;min-height:2.4rem}
+    .mes-nav h2{font-size:1.3rem;font-weight:700;flex:1;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+    .mes-nav h2 b{display:inline}
+    .mes-nav .espaco{display:none}
+    .mes-nav{gap:.4rem}
+    .grade{gap:.1rem;touch-action:pan-y}
+    .sem{text-align:center;padding:.1rem 0 .4rem;font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+    .dia{min-height:3.2rem;padding:.25rem 0 .3rem;border:0;border-radius:14px;background:transparent;display:flex;flex-flow:row wrap;justify-content:center;align-content:flex-start;gap:.22rem;outline:0;-webkit-tap-highlight-color:transparent}
+    .dia:hover,.dia.outro:hover{background:transparent}
+    .dia:active{background:var(--glass-tile)}
+    .dia .num{flex:0 0 100%;height:2.15rem;display:grid;place-items:center;padding:0;font-size:1rem;font-weight:500;border-radius:0}
+    .dia.outro{background:transparent}
+    .dia.outro .num{opacity:.32}
+    .dia.outro .chip{opacity:.4}
+    .dia.hoje{background:transparent;border:0;box-shadow:none}
+    .dia.hoje .num{color:var(--acc-t);font-weight:700}
+    .dia.sel,.dia.sel:not(.hoje){background:transparent;outline:0}
+    .dia.sel .num,.dia.hoje.sel .num{background:radial-gradient(circle closest-side,var(--acc-fill) 95%,transparent 100%);color:var(--sobre-acc);font-weight:700}
+    .grade .chip{flex:none;width:.4rem;height:.4rem;min-width:0;padding:0;border-radius:50%;background:var(--cor);font-size:0;pointer-events:none;box-shadow:none}
+    .grade .chip>*{display:none}
+    .grade .mais,.novo-dia{display:none}
+    .lateral{display:flex;position:static;margin-top:1.4rem;padding:0 .15rem;max-height:none;overflow:visible;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;gap:.7rem}
+    .lateral>.btn{display:none}
+    .lat-tit h3{font-size:1.2rem}
+    .lat-data{font-size:.82rem}
+    .lat-lista{gap:.65rem}
+    .ag-card{padding:1rem 1rem .85rem}
+    /* botão de novo post, sempre à mão no polegar */
+    .fab{position:fixed;left:50%;bottom:calc(1rem + env(safe-area-inset-bottom));z-index:15;transform:translateX(-50%);display:inline-flex;align-items:center;gap:.75rem;height:3.3rem;padding:0 1.15rem 0 1.45rem;border:0;border-radius:999px;background:var(--acc-fill);color:var(--sobre-acc);font-weight:700;font-size:.98rem;white-space:nowrap;box-shadow:0 12px 30px color-mix(in srgb,var(--acc) 38%,transparent),0 2px 8px rgba(0,0,0,.3);transition:transform .12s}
+    .fab:active{transform:translateX(-50%) scale(.96)}
+    .fab[hidden]{display:none}
+    .menu-proj{max-width:calc(100vw - 16px)}
+    .menu-proj.mais{min-width:16rem}
     .mes-nav h2,.sem-topo h2{font-size:1.45rem;flex:1}
     .abas{display:flex;width:100%}
     .abas button{flex:1;padding-inline:.3rem}
@@ -628,6 +692,7 @@
     <button class="aviso sino" id="aviso" type="button" aria-label="Sem avisos"></button>
     <button class="btn prim" id="btnNovo" type="button" title="Novo post (tecla N)">+ Novo post</button>
     <button class="btn icone plano" id="btnTema" type="button" aria-label="Tema">◐</button>
+    <button class="btn icone so-cel" id="btnMais" type="button" aria-label="Mais opções" title="Mais opções" aria-haspopup="true" aria-expanded="false" aria-controls="menuMais"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
     <div class="eu"><span id="euNome"></span><button class="btn peq plano" id="btnInstalar" type="button" hidden title="Instalar o calendário no celular, como um aplicativo">Instalar app</button><button class="btn peq plano" id="btnBaixar" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menuBaixar" title="Baixar o calendário em imagem">Baixar</button><button class="btn peq plano" id="btnSair" type="button">Sair</button></div>
   </div>
 </header>
@@ -643,6 +708,8 @@
 </div>
 
 <main id="principal" aria-live="polite"><div class="esqueleto"><div></div><div></div><div></div></div></main>
+
+<button class="fab" id="fabNovo" type="button"><span id="fabTxt">Novo post</span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 
 <dialog id="dlg" aria-labelledby="dlgTitulo"><div class="painel" id="painel"></div></dialog>
 
@@ -748,7 +815,7 @@ var hoje0 = new Date();
 var S = {
   eu:null, posts:[], vista:(VISTAS.indexOf(guardado("cal-vista","cal")) >= 0 ? guardado("cal-vista","cal") : "cal"),
   mes:new Date(hoje0.getFullYear(), hoje0.getMonth(), 1), semana:segundaDe(hoje0), fds:false,
-  rede:{instagram:true,tiktok:true,linkedin:true}, etapa:"", projetos:lerProjetosGuardados(), menuProj:false, menuEtapa:false, menuBaixar:false, aberto:"", arrastando:0, arrastoData:"", chegou:0, desfazer:null, busca:"", diaSel:"",
+  rede:{instagram:true,tiktok:true,linkedin:true}, etapa:"", projetos:lerProjetosGuardados(), menuProj:false, menuEtapa:false, menuBaixar:false, menuRede:false, menuMais:false, aberto:"", arrastando:0, arrastoData:"", chegou:0, desfazer:null, busca:"", diaSel:"",
   prog:{ mes:hoje0.getFullYear() + "-" + String(hoje0.getMonth()+1).padStart(2,"0"), itens:[], pronto:false }
 };
 var P = null; // painel aberto: { id|0, dados, historico, dataNova, pre }
@@ -907,12 +974,13 @@ function desenharTopo(){
   var f = $("#filtros"); f.replaceChildren();
   if (S.vista !== "prog") {
     Object.keys(REDES).forEach(function(r){
-      f.append(h("button",{class:"ch",type:"button","aria-pressed":S.rede[r] ? "true" : "false",style:"--cor:"+REDES[r].cor,onclick:function(){ S.rede[r] = !S.rede[r]; desenhar(); }}, h("i"), REDES[r].nome));
+      f.append(h("button",{class:"ch rede",type:"button","aria-pressed":S.rede[r] ? "true" : "false",style:"--cor:"+REDES[r].cor,onclick:function(){ S.rede[r] = !S.rede[r]; desenhar(); }}, h("i"), REDES[r].nome));
     });
+    f.append(botaoRedes());
     f.append(botaoProjetos());
     f.append(botaoEtapas());
     if (S.etapa || S.projetos.length || S.busca) f.append(h("button",{class:"btn peq plano",type:"button",onclick:function(){ S.etapa = ""; S.projetos = []; S.busca = ""; $("#busca").value = ""; gravarProjetos(); desenhar(); if (S.menuProj) montarMenuProjetos(); }},"Limpar filtros"));
-  } else { if (S.menuProj) fecharMenuProjetos(false); if (S.menuEtapa) fecharMenuEtapas(false); }
+  } else fecharMenus("mais");
   f.hidden = S.vista === "prog";
   [["#abaCal","cal"],["#abaSemana","semana"],["#abaQuadro","quadro"],["#abaProg","prog"]].forEach(function(x){ $(x[0]).setAttribute("aria-selected", S.vista === x[1] ? "true" : "false"); });
   if (abasEl) { posicionarPilula(!primeiraPilula); primeiraPilula = false; }
@@ -921,7 +989,7 @@ function desenharTopo(){
 /* ---------- filtro de projetos: um botão que abre a lista para marcar ---------- */
 function botaoProjetos(){
   var n = S.projetos.length, rot, marca = null;
-  if (!n) rot = "Todos os projetos";
+  if (!n) rot = estreito() ? "Projetos" : "Todos os projetos";
   else if (n === 1) { rot = S.projetos[0]; marca = marcaProjeto(rot); }
   else { rot = n + " projetos"; marca = h("span",{class:"pilha","aria-hidden":"true"}, S.projetos.slice(0, 3).map(function(x){ return marcaProjeto(x); })); }
   return h("button",{class:"ch pjmenu"+(n ? " ativo" : ""),id:"btnProjetos",type:"button","aria-haspopup":"true","aria-expanded":S.menuProj ? "true" : "false","aria-controls":"menuProjetos",
@@ -933,11 +1001,92 @@ function botaoEtapas(){
   var e = S.etapa;
   return h("button",{class:"ch pjmenu"+(e ? " ativo" : ""),id:"btnEtapas",type:"button","aria-haspopup":"true","aria-expanded":S.menuEtapa ? "true" : "false","aria-controls":"menuEtapas",
     onclick:function(){ if (S.menuEtapa) fecharMenuEtapas(true); else abrirMenuEtapas(); }},
-    e ? h("i",{class:"e-"+e+" bolaetapa"}) : null, e ? ETAPAS[e] : "Todas as etapas", h("span",{class:"seta","aria-hidden":"true"}));
+    e ? h("i",{class:"e-"+e+" bolaetapa"}) : null, e ? ETAPAS[e] : (estreito() ? "Etapas" : "Todas as etapas"), h("span",{class:"seta","aria-hidden":"true"}));
+}
+
+/* ---------- celular: as redes num botão só e as ações do topo no botão "Mais" ---------- */
+var telaEstreita = matchMedia("(max-width:760px)"), porToque = false;
+/* no toque não se pinta o contorno de foco no menu que abriu (ele é para quem usa teclado) */
+document.addEventListener("pointerdown", function(ev){ porToque = ev.pointerType === "touch"; }, true);
+document.addEventListener("keydown", function(){ porToque = false; }, true);
+function estreito(){ return telaEstreita.matches; }
+telaEstreita.addEventListener("change", function(){ fecharMenus(""); desenhar(); });
+var MENUS_S = { rede:{ menu:"menuRedes", btn:"btnRedes", flag:"menuRede" }, mais:{ menu:"menuMais", btn:"btnMais", flag:"menuMais" } };
+function fecharMenus(exceto){
+  if (exceto !== "proj" && S.menuProj) fecharMenuProjetos(false);
+  if (exceto !== "etapa" && S.menuEtapa) fecharMenuEtapas(false);
+  if (exceto !== "baixar" && S.menuBaixar) fecharMenuBaixar(false);
+  if (exceto !== "rede" && S.menuRede) fecharMenuSimples("rede", false);
+  if (exceto !== "mais" && S.menuMais) fecharMenuSimples("mais", false);
+}
+function fecharMenuSimples(qual, devolverFoco){
+  var c = MENUS_S[qual]; S[c.flag] = false;
+  var b = document.getElementById(c.btn); if (b) b.setAttribute("aria-expanded", "false");
+  var m = document.getElementById(c.menu);
+  if (m) { m.removeAttribute("id"); m.classList.add("saindo"); setTimeout(function(){ m.remove(); }, semMovimento.matches ? 0 : 130); }
+  if (devolverFoco && b) b.focus();
+}
+function abrirMenuSimples(qual, m){
+  var c = MENUS_S[qual];
+  fecharMenus(qual);
+  document.querySelectorAll("#" + c.menu).forEach(function(x){ x.remove(); });
+  S[c.flag] = true; m.id = c.menu;
+  m.addEventListener("keydown", function(ev){
+    if (ev.key !== "ArrowDown" && ev.key !== "ArrowUp") return;
+    ev.preventDefault();
+    var bs = Array.prototype.slice.call(m.querySelectorAll("button:not([disabled]),input")), i = bs.indexOf(document.activeElement);
+    bs[(i + (ev.key === "ArrowDown" ? 1 : -1) + bs.length) % bs.length].focus();
+  });
+  m.addEventListener("focusout", function(ev){ var r = ev.relatedTarget; if (r && !m.contains(r) && r.id !== c.btn) fecharMenuSimples(qual, false); });
+  document.body.append(m);
+  var b = document.getElementById(c.btn); if (b) b.setAttribute("aria-expanded", "true");
+  posicionarMenu();
+  var f = m.querySelector("input,button"); if (f && !porToque) f.focus({ preventScroll:true });
+}
+function redesLigadas(){ return Object.keys(REDES).filter(function(r){ return S.rede[r]; }); }
+function botaoRedes(){
+  var lig = redesLigadas(), todas = lig.length === Object.keys(REDES).length;
+  var rot = todas ? "Redes" : lig.length === 1 ? REDES[lig[0]].nome : lig.length ? lig.length + " redes" : "Nenhuma rede";
+  return h("button",{class:"ch pjmenu redes"+(todas ? "" : " ativo"),id:"btnRedes",type:"button","aria-haspopup":"true","aria-expanded":S.menuRede ? "true" : "false","aria-controls":"menuRedes","aria-label":"Filtrar por rede social: " + (todas ? "todas" : rot),
+    onclick:function(){ if (S.menuRede) fecharMenuSimples("rede", true); else abrirMenuRedes(); }},
+    h("span",{class:"pontos-rede","aria-hidden":"true"}, (lig.length ? lig : Object.keys(REDES)).map(function(r){ return h("i",{style:"--cor:"+REDES[r].cor}); })), rot, h("span",{class:"seta","aria-hidden":"true"}));
+}
+function montarMenuRedes(m){
+  var lista = h("div",{class:"op-lista"});
+  Object.keys(REDES).forEach(function(r){
+    var cx = h("input",{type:"checkbox","data-rede":r}); cx.checked = !!S.rede[r];
+    cx.addEventListener("change", function(){
+      S.rede[r] = cx.checked; desenhar(); montarMenuRedes(m); posicionarMenu();
+      var novo = m.querySelector('input[data-rede="' + r + '"]'); if (novo && !porToque) novo.focus({ preventScroll:true });
+    });
+    lista.append(h("label",{class:"op"}, cx, h("span",{class:"bola-rede",style:"--cor:"+REDES[r].cor,"aria-hidden":"true"}), h("span",{class:"n",text:REDES[r].nome}),
+      h("span",{class:"q",title:"posts nesta rede",text:String(S.posts.filter(function(p){ return p.rede === r; }).length)})));
+  });
+  var todas = redesLigadas().length === Object.keys(REDES).length;
+  m.replaceChildren(lista, h("div",{class:"op-rodape"}, h("span",{text: todas ? "Mostrando todas" : "Filtrando por rede"}),
+    h("button",{class:"btn peq plano",type:"button",disabled:todas,onclick:function(){ Object.keys(REDES).forEach(function(r){ S.rede[r] = true; }); desenhar(); montarMenuRedes(m); var c = m.querySelector("input"); if (c) c.focus({ preventScroll:true }); }},"Mostrar todas")));
+}
+function abrirMenuRedes(){
+  var m = h("div",{class:"menu-proj",role:"group","aria-label":"Escolher as redes que aparecem"});
+  montarMenuRedes(m); abrirMenuSimples("rede", m);
+}
+function abrirMenuMais(){
+  var m = h("div",{class:"menu-proj mais",role:"menu","aria-label":"Mais opções"});
+  function item(titulo, dica, fn){
+    return h("button",{class:"op",type:"button",role:"menuitem",onclick:function(){ fecharMenuSimples("mais", true); fn(); }},
+      h("span",{class:"txt"}, h("b",{text:titulo}), dica ? h("small",{text:dica}) : null));
+  }
+  var pref = guardado("cal-tema","auto"), tipo = S.vista === "semana" ? "semana" : "mes";
+  m.append(h("div",{class:"op-quem"}, h("span",{text: papel()==="master" ? "Master" : "Equipe"}), h("b",{text:S.eu.nome})));
+  if (!$("#btnInstalar").hidden) m.append(item("Instalar app", "Abre como aplicativo, sem passar pela loja.", function(){ $("#btnInstalar").click(); }));
+  m.append(item("Tema: " + ROT_TEMA[pref], "Toque para trocar entre automático, claro e escuro.", function(){ $("#btnTema").click(); }));
+  m.append(item(tipo === "semana" ? "Baixar imagem da semana" : "Baixar imagem do mês", "JPG do jeito que está na tela, com os filtros.", function(){ baixarImagem(tipo); }));
+  if (papel() === "master") m.append(item("Cópia dos dados (JSON)", "Backup de todos os posts. Não é uma imagem.", function(){ location.href = "/api/calendario.php?acao=exportar"; }));
+  m.append(item("Sair", null, function(){ $("#btnSair").click(); }));
+  abrirMenuSimples("mais", m);
 }
 function abrirMenuEtapas(){
-  if (S.menuProj) fecharMenuProjetos(false);
-  if (S.menuBaixar) fecharMenuBaixar(false);
+  fecharMenus("etapa");
   document.querySelectorAll("#menuEtapas").forEach(function(x){ x.remove(); });
   S.menuEtapa = true;
   var m = h("div",{id:"menuEtapas",class:"menu-proj",role:"radiogroup","aria-label":"Filtrar por etapa"});
@@ -968,8 +1117,7 @@ function fecharMenuEtapas(devolverFoco){
 }
 
 function abrirMenuProjetos(){
-  if (S.menuEtapa) fecharMenuEtapas(false);
-  if (S.menuBaixar) fecharMenuBaixar(false);
+  fecharMenus("proj");
   document.querySelectorAll("#menuProjetos").forEach(function(x){ x.remove(); });
   S.menuProj = true;
   var m = h("div",{id:"menuProjetos",class:"menu-proj",role:"group","aria-label":"Escolher os projetos que aparecem"});
@@ -1002,7 +1150,7 @@ function alternarProjeto(nome, ligado){
   gravarProjetos(); desenhar(); montarMenuProjetos(); posicionarMenu();
 }
 function posicionarMenu(){
-  [["#menuProjetos","#btnProjetos"],["#menuEtapas","#btnEtapas"],["#menuBaixar","#btnBaixar"]].forEach(function(par){
+  [["#menuProjetos","#btnProjetos"],["#menuEtapas","#btnEtapas"],["#menuBaixar","#btnBaixar"],["#menuRedes","#btnRedes"],["#menuMais","#btnMais"]].forEach(function(par){
     var m = $(par[0]), b = $(par[1]); if (!m || !b) return;
     var r = b.getBoundingClientRect();
     m.style.top = Math.round(r.bottom + 6) + "px";
@@ -1016,17 +1164,17 @@ function fecharMenuProjetos(devolverFoco){
   if (m) { m.removeAttribute("id"); m.classList.add("saindo"); setTimeout(function(){ m.remove(); }, semMovimento.matches ? 0 : 130); }
   if (devolverFoco && b) b.focus();
 }
-document.addEventListener("mousedown", function(ev){
-  if (ev.target.closest("#menuProjetos, #btnProjetos, #menuEtapas, #btnEtapas, #menuBaixar, #btnBaixar")) return;
-  if (S.menuProj) fecharMenuProjetos(false);
-  if (S.menuEtapa) fecharMenuEtapas(false);
-  if (S.menuBaixar) fecharMenuBaixar(false);
+document.addEventListener("pointerdown", function(ev){
+  if (ev.target.closest("#menuProjetos, #btnProjetos, #menuEtapas, #btnEtapas, #menuBaixar, #btnBaixar, #menuRedes, #btnRedes, #menuMais, #btnMais")) return;
+  fecharMenus("");
 });
 document.addEventListener("keydown", function(ev){
   if (ev.key !== "Escape") return;
   if (S.menuProj) { ev.preventDefault(); ev.stopPropagation(); fecharMenuProjetos(true); }
   else if (S.menuEtapa) { ev.preventDefault(); ev.stopPropagation(); fecharMenuEtapas(true); }
   else if (S.menuBaixar) { ev.preventDefault(); ev.stopPropagation(); fecharMenuBaixar(true); }
+  else if (S.menuRede) { ev.preventDefault(); ev.stopPropagation(); fecharMenuSimples("rede", true); }
+  else if (S.menuMais) { ev.preventDefault(); ev.stopPropagation(); fecharMenuSimples("mais", true); }
 }, true);
 window.addEventListener("resize", posicionarMenu);
 window.addEventListener("scroll", posicionarMenu, true);
@@ -1094,8 +1242,7 @@ function desfazerRemarcar(id, de){
 /* ---------- baixar: imagem JPG do mês ou da semana, e cópia dos dados ---------- */
 function alternarMenuBaixar(){ if (S.menuBaixar) fecharMenuBaixar(true); else abrirMenuBaixar(); }
 function abrirMenuBaixar(){
-  if (S.menuProj) fecharMenuProjetos(false);
-  if (S.menuEtapa) fecharMenuEtapas(false);
+  fecharMenus("baixar");
   document.querySelectorAll("#menuBaixar").forEach(function(x){ x.remove(); });
   S.menuBaixar = true;
   var tipo = S.vista === "semana" ? "semana" : "mes";
@@ -1376,12 +1523,29 @@ function irDia(delta){
   desenhar();
 }
 /** muda o dia do painel sem refazer a grade (assim o duplo clique para criar post continua valendo) */
+function atualizarFab(){
+  var t = $("#fabTxt"); if (!t) return;
+  if (S.vista === "cal" && S.diaSel) { var d = dePartes(S.diaSel); t.textContent = "Novo post em " + d.getDate() + " de " + MESES[d.getMonth()].slice(0, 3) + "."; }
+  else t.textContent = "Novo post";
+  $("#fabNovo").hidden = S.vista === "prog";
+}
 function selecionarDia(k){
-  S.diaSel = k;
+  S.diaSel = k; atualizarFab();
   document.querySelectorAll(".grade .dia").forEach(function(c){ var s = c.getAttribute("data-k") === k; c.classList.toggle("sel", s); c.setAttribute("aria-selected", s ? "true" : "false"); });
   var lat = $(".lateral"); if (lat) lat.replaceWith(lateralDia(k, porDia()));
 }
 
+/** no celular, arrastar o dedo para o lado na grade troca de mês */
+function deslizarMes(grade, y, m){
+  var x0 = null, y0 = 0;
+  grade.addEventListener("touchstart", function(ev){ if (ev.touches.length !== 1) { x0 = null; return; } x0 = ev.touches[0].clientX; y0 = ev.touches[0].clientY; }, { passive:true });
+  grade.addEventListener("touchend", function(ev){
+    if (x0 === null) return;
+    var t = ev.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
+    if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx) * .7) return;
+    S.mes = new Date(y, m + (dx < 0 ? 1 : -1), 1); desenhar();
+  });
+}
 function desenharCalendario(){
   var y = S.mes.getFullYear(), m = S.mes.getMonth(), hoje = iso(new Date());
   var mapa = porDia();
@@ -1420,7 +1584,9 @@ function desenharCalendario(){
   }
   if (!tem) agenda.append(h("div",{class:"vazio"}, h("b",{text:"Nenhum post neste mês"}), "Toque em “+ Novo post” para começar."));
   var vazio = S.posts.length === 0 ? h("p",{class:"dica",text:"Dica: clique em um dia para ver os posts dele; dê dois cliques para criar um post."}) : null;
+  deslizarMes(grade, y, m);
   troca($("#principal"), h("div",{class:"vista"}, h("div",{class:"mes-layout"}, h("section",{class:"painel-mes"}, nav, grade), lateralDia(sel, mapa)), agenda, legendaEtapas("cal"), vazio));
+  atualizarFab();
 }
 
 /* ---------- semana ---------- */
@@ -1592,6 +1758,7 @@ function desenhar(){
   if (!S.eu) return;
   desenharTopo();
   if (S.vista === "cal") desenharCalendario(); else if (S.vista === "semana") desenharSemana(); else if (S.vista === "prog") desenharProgramas(); else desenharQuadro();
+  atualizarFab();
   // a tela só entra animada quando muda de tela, mês ou semana (e do lado de onde se vem); filtros e arrastos não piscam
   var k = chaveVista(), v = $("#principal .vista");
   if (v && k !== ultimaChave) {
@@ -2025,6 +2192,8 @@ document.addEventListener("keydown", function(ev){
 
 /* ---------- partida ---------- */
 $("#btnNovo").onclick = function(){ abrir(0, iso(new Date())); };
+$("#fabNovo").onclick = function(){ abrir(0, S.vista === "cal" && S.diaSel ? S.diaSel : iso(new Date())); };
+$("#btnMais").onclick = function(){ if (S.menuMais) fecharMenuSimples("mais", true); else abrirMenuMais(); };
 $("#btnSair").onclick = function(){ api("sair", {}).then(function(){ location.reload(); }); };
 $("#btnBaixar").onclick = alternarMenuBaixar;
 iniciarAbas();
