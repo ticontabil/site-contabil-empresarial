@@ -1,10 +1,11 @@
 // /onboard — abertura (logo do cliente) e navegação das telas. Feito para um PC fraco:
 // sem bibliotecas, sem laço de animação; só troca de classes e transições de CSS.
 
-const CHAVE = "contabil-onboard-logo"; // { src: dataURL, fundo: "claro" | "escuro" | "nenhum" }
+const CHAVE = "contabil-onboard-logo"; // { src: dataURL, fundo } ou, para cliente sem logo, { nome, fundo }
 const MAX_BYTES = 2.5 * 1024 * 1024; // cabe com folga no localStorage (que guarda ~5 MB)
+const MAX_NOME = 60;
 type Fundo = "claro" | "escuro" | "nenhum";
-type Logo = { src: string; fundo: Fundo };
+type Logo = { src?: string; nome?: string; fundo: Fundo }; // ou a imagem (src) ou o nome escrito no lugar dela
 
 const html = document.documentElement;
 const palco = document.getElementById("palco") as HTMLElement;
@@ -17,37 +18,67 @@ const limpar = form.querySelector<HTMLButtonElement>("[data-ab-limpar]")!;
 const erro = form.querySelector<HTMLElement>("[data-ab-erro]")!;
 const salvarBtn = form.querySelector<HTMLButtonElement>("[data-ab-salvar]")!;
 const aviso = form.querySelector<HTMLElement>("[data-ab-aviso]")!;
-const SERVIDOR = "/onboard-logo.php"; // guarda a logo para todos os computadores (public/onboard-logo.php)
+const nomeInput = form.querySelector<HTMLInputElement>("[data-ab-nome]")!;
+const SERVIDOR = "/onboard-logo.php"; // guarda a logo (ou o nome) para todos os computadores (public/onboard-logo.php)
 let noServidor = false;                // o servidor respondeu? (no computador de desenvolvimento não há PHP)
-let pendente: { arquivo: File | null; fundo: Fundo } | null = null; // logo (ou fundo) escolhido que ainda não foi salvo para todos: só vai ao servidor no botão Salvar
+// logo, nome (ou só o fundo) escolhido que ainda não foi salvo para todos: só vai ao servidor no botão Salvar
+let pendente: { arquivo?: File; nome?: string; tirar?: boolean; fundo: Fundo } | null = null;
 
-// ---------- logo ----------
+// ---------- logo (ou nome do cliente sem logo) ----------
+// nome numa linha só, sem espaços repetidos (o servidor faz a mesma limpeza)
+const limparNome = (s: string) => s.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, MAX_NOME).trim();
+const fundoValido = (f: unknown): Fundo => (["claro", "escuro", "nenhum"].includes(f as string) ? (f as Fundo) : "claro");
+
 function ler(): Logo | null {
   try {
     const l = JSON.parse(localStorage.getItem(CHAVE) || "null");
-    if (l && typeof l.src === "string" && (l.src.startsWith("data:image/") || l.src.startsWith("/onboard-clientes/") || l.src.startsWith("/onboard-logo/"))) return { src: l.src, fundo: ["claro", "escuro", "nenhum"].includes(l.fundo) ? l.fundo : "claro" };
+    if (l && typeof l.nome === "string" && limparNome(l.nome)) return { nome: limparNome(l.nome), fundo: fundoValido(l.fundo) };
+    if (l && typeof l.src === "string" && (l.src.startsWith("data:image/") || l.src.startsWith("/onboard-clientes/") || l.src.startsWith("/onboard-logo/"))) return { src: l.src, fundo: fundoValido(l.fundo) };
   } catch {}
   return null;
 }
 
+// nome curto fica bem grande; nome comprido diminui para caber em até 2 ou 3 linhas
+const tamanhoNome = (n: string) => (n.length <= 12 ? "p" : n.length <= 24 ? "m" : "g");
+
+function tipoMarcado() { return form.querySelector<HTMLInputElement>("input[name=tipo]:checked")?.value === "nome" ? "nome" : "logo"; }
+function mostrarTipo() {
+  const t = tipoMarcado();
+  form.querySelectorAll<HTMLElement>("[data-ab-so]").forEach((el) => (el.hidden = el.dataset.abSo !== t));
+}
+
 function aplicar(l: Logo | null) {
   html.classList.toggle("tem-logo", !!l);
+  html.classList.toggle("tem-nome", !!l?.nome);
   document.querySelectorAll<HTMLElement>("[data-cliente]").forEach((c) => {
     c.dataset.fundo = l?.fundo ?? "claro";
     const img = c.querySelector<HTMLImageElement>("[data-cliente-img]")!;
     c.classList.remove("com-fundo");
-    if (l) { img.src = l.src; img.hidden = false; } else { img.removeAttribute("src"); img.hidden = true; }
+    if (l?.src) { img.src = l.src; img.hidden = false; } else { img.removeAttribute("src"); img.hidden = true; }
+    const nome = c.querySelector<HTMLElement>("[data-cliente-nome]");
+    if (nome) { nome.textContent = l?.nome ?? ""; nome.hidden = !l?.nome; }
+    c.classList.toggle("e-nome", !!l?.nome);
+    if (l?.nome) c.dataset.tam = tamanhoNome(l.nome); else delete c.dataset.tam;
     const vazio = c.querySelector<HTMLElement>("[data-cliente-vazio]");
     if (vazio) vazio.hidden = !!l;
   });
   limpar.hidden = !l;
-  if (l) temFundoProprio(l.src).then((sim) => {
+  limpar.textContent = l?.nome ? "Tirar nome" : "Tirar logo";
+  const src = l?.src;
+  if (src) temFundoProprio(src).then((sim) => {
     document.querySelectorAll<HTMLElement>("[data-cliente]").forEach((c) => {
-      if (c.querySelector("[data-cliente-img]")?.getAttribute("src") === l.src) c.classList.toggle("com-fundo", sim); // ainda é a mesma logo
+      if (c.querySelector("[data-cliente-img]")?.getAttribute("src") === src) c.classList.toggle("com-fundo", sim); // ainda é a mesma logo
     });
   });
   const r = form.querySelector<HTMLInputElement>(`input[name=fundo][value=${l?.fundo ?? "claro"}]`);
   if (r) r.checked = true;
+  // a aba (Logo ou Nome) segue o que está valendo; enquanto a pessoa digita, o campo não é mexido
+  if (l) {
+    const t = form.querySelector<HTMLInputElement>(`input[name=tipo][value=${l.nome ? "nome" : "logo"}]`);
+    if (t) t.checked = true;
+    mostrarTipo();
+  }
+  if (document.activeElement !== nomeInput) nomeInput.value = l?.nome ?? "";
 }
 
 // a logo já vem com fundo (JPG, ou PNG sem transparência nos cantos)? Então ela vira um retângulo ou quadrado
@@ -93,7 +124,8 @@ async function enviar(dados: FormData): Promise<Logo | "vazio" | null> {
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { mostrar(aviso, ""); mostrar(erro, j.erro || "Não deu para salvar no servidor."); return null; }
     mostrar(erro, "");
-    return j.vazio ? "vazio" : { src: j.src, fundo: j.fundo };
+    if (j.vazio) return "vazio";
+    return typeof j.nome === "string" && j.nome ? { nome: j.nome, fundo: fundoValido(j.fundo) } : { src: j.src, fundo: fundoValido(j.fundo) };
   } catch {
     mostrar(aviso, ""); mostrar(erro, "Sem conexão com o servidor. A logo ficou só neste computador.");
     return null;
@@ -103,10 +135,16 @@ async function enviar(dados: FormData): Promise<Logo | "vazio" | null> {
 async function salvarParaTodos() {
   if (!pendente) return;
   const d = new FormData();
-  if (pendente.arquivo) { d.append("acao", "salvar"); d.append("arquivo", pendente.arquivo); } else d.append("acao", "fundo");
+  if (pendente.tirar) d.append("acao", "tirar");
+  else if (pendente.arquivo) { d.append("acao", "salvar"); d.append("arquivo", pendente.arquivo); }
+  else if (pendente.nome) { d.append("acao", "nome"); d.append("nome", pendente.nome); }
+  else d.append("acao", "fundo");
   d.append("fundo", pendente.fundo);
   const l = await enviar(d);
-  if (l && l !== "vazio") { pendente = null; salvarBtn.hidden = true; salvar(l); mostrar(aviso, "Salvo para todos os computadores."); }
+  if (!l) return;
+  pendente = null; salvarBtn.hidden = true;
+  if (l === "vazio") { salvar(null); mostrar(aviso, "Tirado de todos os computadores."); }
+  else { salvar(l); mostrar(aviso, "Salvo para todos os computadores."); }
 }
 
 arquivo.addEventListener("change", () => {
@@ -138,9 +176,10 @@ limpar.addEventListener("click", async () => {
   if (noServidor && !pendente) {
     const d = new FormData(); d.append("acao", "tirar");
     if ((await enviar(d)) !== "vazio") return;
-    mostrar(aviso, "Logo tirada de todos os computadores.");
+    mostrar(aviso, "Tirado de todos os computadores.");
   }
   pendente = null; salvarBtn.hidden = true;
+  nomeInput.value = "";
   salvar(null);
 });
 const fundoMarcado = () => (form.querySelector<HTMLInputElement>("input[name=fundo]:checked")?.value ?? "claro") as Fundo;
@@ -150,21 +189,52 @@ form.addEventListener("change", async (ev) => {
   if (!l) { document.querySelectorAll<HTMLElement>("[data-cliente]").forEach((c) => (c.dataset.fundo = fundoMarcado())); return; }
   salvar({ ...l, fundo: fundoMarcado() });
   if (pendente) { pendente.fundo = fundoMarcado(); return; } // vai junto quando clicar em Salvar
-  if (noServidor && l.src.startsWith("/onboard-logo/")) {
-    pendente = { arquivo: null, fundo: fundoMarcado() };
+  if (noServidor && (l.nome || l.src?.startsWith("/onboard-logo/"))) {
+    pendente = { fundo: fundoMarcado() };
     salvarBtn.hidden = false;
     mostrar(aviso, "Clique em Salvar para o fundo valer em todos os computadores.");
   }
+});
+
+// Logo ou Nome: trocar a aba só mostra o campo; o que está valendo só muda ao escolher um arquivo ou escrever o nome
+form.addEventListener("change", (ev) => {
+  if ((ev.target as HTMLInputElement).name !== "tipo") return;
+  mostrarTipo();
+  mostrar(erro, "");
+  const atualL = ler();
+  if (tipoMarcado() === "nome") {
+    if (limparNome(nomeInput.value)) escreveuNome();
+    else if (atualL?.src) mostrar(aviso, "Escreva o nome do cliente: ele entra no lugar da logo.");
+  } else if (atualL?.nome) mostrar(aviso, "Escolha o arquivo da logo: ela entra no lugar do nome.");
+});
+
+// cliente sem logo: o nome escrito aparece na prévia na hora e vai para todos no botão Salvar
+function escreveuNome() {
+  mostrar(erro, "");
+  const nome = limparNome(nomeInput.value);
+  const fundo = ler()?.fundo ?? fundoMarcado();
+  salvar(nome ? { nome, fundo } : null);
+  if (!noServidor) return;
+  pendente = nome ? { nome, fundo } : { tirar: true, fundo };
+  salvarBtn.hidden = false;
+  mostrar(aviso, nome ? "Confira a prévia e clique em Salvar para valer em todos os computadores." : "Clique em Salvar para tirar o nome de todos os computadores.");
+}
+nomeInput.addEventListener("input", escreveuNome);
+// Enter no campo do nome salva (não começa a apresentação)
+nomeInput.addEventListener("keydown", (ev) => {
+  if (ev.key !== "Enter") return;
+  ev.preventDefault();
+  if (pendente && !salvarBtn.hidden) salvarParaTodos();
 });
 aplicar(ler());
 
 // /onboard?cliente=barcelos-advocacia → já entra com a logo guardada no site (lista em src/data/onboard.ts), só nessa abertura
 const chaveCliente = new URLSearchParams(location.search).get("cliente");
 {
-  let lista: Record<string, { arquivo: string; fundo: Fundo }> = {};
+  let lista: Record<string, { nome: string; arquivo?: string; fundo: Fundo }> = {};
   try { lista = JSON.parse(palco.dataset.clientes || "{}"); } catch {}
   const c = chaveCliente ? lista[chaveCliente] : undefined;
-  if (c) salvar({ src: c.arquivo, fundo: c.fundo });
+  if (c) salvar(c.arquivo ? { src: c.arquivo, fundo: c.fundo } : { nome: limparNome(c.nome), fundo: c.fundo });
 }
 
 // a logo salva no servidor vale para todos os computadores (e fica guardada aqui também, para abrir sem internet)
@@ -174,7 +244,8 @@ fetch(SERVIDOR, { cache: "no-store" })
     noServidor = true;
     if (chaveCliente || pendente) return; // o link de um cliente (ou uma logo recém-escolhida) manda nesta abertura
     if (j.vazio) salvar(null);
-    else if (typeof j.src === "string" && j.src.startsWith("/onboard-logo/")) salvar({ src: j.src, fundo: j.fundo });
+    else if (typeof j.nome === "string" && limparNome(j.nome)) salvar({ nome: limparNome(j.nome), fundo: fundoValido(j.fundo) });
+    else if (typeof j.src === "string" && j.src.startsWith("/onboard-logo/")) salvar({ src: j.src, fundo: fundoValido(j.fundo) });
   })
   .catch(() => {}); // sem servidor (ou sem internet): fica a logo guardada neste computador
 

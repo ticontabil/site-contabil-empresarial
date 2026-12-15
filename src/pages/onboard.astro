@@ -31,13 +31,22 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
         <p class="ab-rotulo">{abertura.rotulo}</p>
         <h1 class="ab-titulo">{abertura.titulo}</h1>
         <p class="ab-ajuda">{abertura.ajuda}</p>
-        <div class="ab-linha">
+        <!-- cliente sem logo: escreve o nome, que aparece no lugar da logo -->
+        <div class="ab-tipo" role="radiogroup" aria-label="O que aparece do cliente">
+          <label><input type="radio" name="tipo" value="logo" checked /><span>Logo</span></label>
+          <label><input type="radio" name="tipo" value="nome" /><span>Nome</span></label>
+        </div>
+        <div class="ab-linha" data-ab-so="logo">
           <label class="ab-arquivo">
             <input type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" data-ab-arquivo />
             <span>Escolher arquivo</span>
           </label>
-          <button type="button" class="ab-limpar" data-ab-limpar hidden>Tirar logo</button>
         </div>
+        <div class="ab-linha ab-linha-nome" data-ab-so="nome" hidden>
+          <label class="sr-only" for="ab-nome">Nome do cliente</label>
+          <input id="ab-nome" class="ab-nome" type="text" maxlength="60" autocomplete="off" spellcheck="false" placeholder={abertura.nomeExemplo} data-ab-nome />
+        </div>
+        <button type="button" class="ab-limpar" data-ab-limpar hidden>Tirar logo</button>
         <button type="button" class="ab-salvar" data-ab-salvar hidden>Salvar</button>
         <p class="ab-aviso" data-ab-aviso role="status" hidden></p>
         <p class="ab-erro" data-ab-erro role="alert" hidden></p>
@@ -48,7 +57,7 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
           <label><input type="radio" name="fundo" value="nenhum" /><span>Sem fundo</span></label>
         </div>
         <div class="ab-previa">
-          <div class="cliente" data-cliente><img alt="" data-cliente-img hidden /><span class="cliente-vazio" data-cliente-vazio>sem logo</span></div>
+          <div class="cliente" data-cliente><img alt="" data-cliente-img hidden /><span class="cliente-nome" data-cliente-nome hidden></span><span class="cliente-vazio" data-cliente-vazio>sem logo</span></div>
         </div>
         <button type="submit" class="ab-botao">{abertura.botao}</button>
         <p class="ab-dica"><span class="so-teclado">{abertura.dica}</span><span class="so-toque">{abertura.dicaToque}</span></p>
@@ -79,7 +88,7 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
         <div class="capa-logos e" style="--d:.55s">
           <img class="capa-contabil" src="/logo-negative-hd.webp" alt="Contábil Empresarial" width="1800" height="712" />
           <span class="capa-mais" aria-hidden="true">+</span>
-          <div class="cliente grande" data-cliente><img alt="Logo do cliente" data-cliente-img hidden /></div>
+          <div class="cliente grande" data-cliente><img alt="Logo do cliente" data-cliente-img hidden /><span class="cliente-nome" data-cliente-nome hidden></span></div>
         </div>
       </section>
 
@@ -142,7 +151,7 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
       <!-- 9 · encerramento -->
       <section class="slide fim" aria-label="Obrigado">
         <p class="fim-topo e" style="--d:.15s">{encerramento.topo}</p>
-        <div class="cliente grande e" style="--d:.3s" data-cliente><img alt="Logo do cliente" data-cliente-img hidden /></div>
+        <div class="cliente grande e" style="--d:.3s" data-cliente><img alt="Logo do cliente" data-cliente-img hidden /><span class="cliente-nome" data-cliente-nome hidden></span></div>
         <h2 class="e" style="--d:.45s">{encerramento.titulo}</h2>
         <p class="fim-texto e" style="--d:.6s" set:html={negrito(encerramento.texto)} />
         <img class="fim-contabil e" style="--d:.75s" src="/logo-negative-hd.webp" alt="Contábil Empresarial" width="1800" height="712" />

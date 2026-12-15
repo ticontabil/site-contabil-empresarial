@@ -15,7 +15,8 @@ import { numeroClientes } from "./apresentacao.ts";
 export const abertura = {
   rotulo: "(REUNIÃO DE BOAS-VINDAS)",
   titulo: "Logo do cliente",
-  ajuda: "Escolha o arquivo da logo: PNG, JPG ou WEBP, de no máximo 2,5 MB. Ela vale para todos os computadores até alguém trocar.",
+  ajuda: "Escolha o arquivo da logo (PNG, JPG ou WEBP, de no máximo 2,5 MB). Se o cliente não tiver logo, toque em Nome e escreva o nome dele. Vale para todos os computadores até alguém trocar.",
+  nomeExemplo: "Nome do cliente",
   botao: "Iniciar apresentação",
   dica: "Setas, espaço ou passador de slides para avançar · F para tela cheia",
   dicaToque: "Toque na direita da tela (ou deslize) para avançar, na esquerda para voltar",
@@ -27,8 +28,9 @@ export const abertura = {
  * Logos de clientes já guardadas no site (public/onboard-clientes/). Abrem pelo link /onboard?cliente=<chave>,
  * que já entra com a logo escolhida. Sem link, a logo continua sendo escolhida do computador na abertura.
  * fundo: "claro" (cartão branco), "escuro" (cartão preto, para logo branca) ou "nenhum".
+ * Cliente sem logo: deixe sem `arquivo` e o nome aparece no lugar da logo.
  */
-export const clientes: Record<string, { nome: string; arquivo: string; fundo: "claro" | "escuro" | "nenhum" }> = {
+export const clientes: Record<string, { nome: string; arquivo?: string; fundo: "claro" | "escuro" | "nenhum" }> = {
   "barcelos-advocacia": { nome: "Barcelos Advocacia", arquivo: "/onboard-clientes/barcelos-advocacia.svg", fundo: "nenhum" }, // 09/12/2026
 };
 
@@ -151,7 +153,7 @@ export const encerramento = {
 
 /** Mini tutorial da abertura: aparece na primeira vez em cada aparelho (e pelo link "Como configurar a logo?"). */
 export const tutorial = [
-  { titulo: "Escolha a logo do cliente", texto: "Clique em “Escolher arquivo” e selecione a logo (PNG, JPG ou WEBP, de até 2,5 MB). Ela aparece na prévia logo abaixo." },
+  { titulo: "Escolha a logo do cliente", texto: "Clique em “Escolher arquivo” e selecione a logo (PNG, JPG ou WEBP, de até 2,5 MB). Ela aparece na prévia logo abaixo. Cliente sem logo? Clique em “Nome” e escreva o nome dele: ele aparece no lugar da logo." },
   { titulo: "Confira o fundo", texto: "Se a logo ficou apagada ou cortada, troque o fundo entre Claro, Escuro e Sem fundo até ela aparecer bem na prévia." },
   { titulo: "Clique em Salvar", texto: "A logo vai para o servidor: fica guardada e já aparece sozinha nas próximas vezes, em qualquer computador, até alguém trocar. Sem clicar em Salvar, ela vale só nesta tela." },
   { titulo: "Inicie a apresentação", texto: "Clique em “Iniciar apresentação”. Para trocar a logo durante a apresentação, toque na logo da Contábil no canto da tela (ou aperte a tecla L)." },

@@ -34,6 +34,9 @@ strong { font-weight: 700; }
 .fim .cliente.grande.com-fundo img { border-radius: 30px; }
 .ab-caixa:has(.cliente.com-fundo) .ab-fundo { display: none; }
 .cliente-vazio { color: #888; font-size: 15px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+/* cliente sem logo: o nome escrito fica no lugar dela (escuro no cartão claro, branco no escuro ou sem fundo) */
+.cliente-nome { display: block; max-width: 100%; color: #111; font-weight: 700; letter-spacing: -.02em; line-height: 1.04; text-align: center; overflow-wrap: anywhere; text-wrap: balance; }
+.cliente[data-fundo="escuro"] .cliente-nome, .cliente[data-fundo="nenhum"] .cliente-nome { color: #fff; }
 html:not(.tem-logo) #palco .cliente { display: none; }
 html:not(.tem-logo) .capa-mais { display: none; }
 
@@ -50,6 +53,20 @@ html.apresentando #abertura { display: none; }
 .ab-titulo { font-size: clamp(34px, 5vw, 56px); font-weight: 700; letter-spacing: -.02em; }
 .ab-ajuda { color: var(--cinza); font-size: 16px; line-height: 1.5; max-width: 480px; }
 .ab-linha { display: flex; gap: 12px; align-items: center; }
+/* Logo | Nome */
+.ab-tipo { display: inline-flex; padding: 4px; border-radius: 999px; background: #141414; border: 1px solid #2c2c2c; }
+.ab-tipo label { position: relative; }
+.ab-tipo input { position: absolute; opacity: 0; }
+.ab-tipo label span { display: inline-block; min-width: 112px; padding: 10px 22px; border-radius: 999px; color: #bdbdbd; font-size: 15px; font-weight: 700; cursor: pointer; transition: background .2s, color .2s; }
+.ab-tipo input:checked + span { background: #fff; color: #111; }
+.ab-tipo input:focus-visible + span { outline: 2px solid var(--laranja); outline-offset: 2px; }
+.ab-linha-nome { width: 100%; justify-content: center; }
+.ab-nome { width: min(440px, 100%); padding: 14px 24px; border-radius: 999px; border: 1.5px solid #3a3a3a; background: #0d0d0d; font-size: 16px; font-weight: 600; text-align: center; }
+.ab-nome::placeholder { color: #6f6f6f; }
+.ab-nome:focus { outline: none; border-color: var(--laranja); }
+.ab-previa .cliente-nome { font-size: 34px; }
+.ab-previa [data-tam="m"] .cliente-nome { font-size: 27px; }
+.ab-previa [data-tam="g"] .cliente-nome { font-size: 21px; }
 .ab-arquivo { position: relative; display: inline-flex; padding: 14px 26px; border-radius: 999px; border: 1.5px solid #3a3a3a; font-weight: 700; font-size: 15px; cursor: pointer; }
 .ab-arquivo:hover, .ab-arquivo:focus-within { border-color: var(--laranja); }
 .ab-arquivo input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
@@ -153,6 +170,12 @@ html.fundo-laranja .progresso-barra { background: #fff; }
 .capa .cliente.grande { width: 1300px; height: auto; }
 .capa .cliente.grande img { width: 100%; height: auto; max-height: 440px; } /* segue a proporção da logo: larga ou alta, o grupo fica no centro */
 html.tem-logo .capa-contabil, html.tem-logo .capa-mais { display: none; }
+/* capa com o nome no lugar da logo: o cartão abraça o texto */
+.capa .cliente.grande.e-nome { width: auto; max-width: 1500px; padding: 56px 96px; border-radius: 44px; }
+.capa .cliente.grande.e-nome[data-fundo="nenhum"] { padding: 0; }
+.capa .cliente-nome { font-size: 150px; }
+.capa [data-tam="m"] .cliente-nome { font-size: 112px; }
+.capa [data-tam="g"] .cliente-nome { font-size: 84px; }
 
 /* 2 · boas-vindas */
 /* fundo laranja, como no Figma; mosaico da equipe em pé, na esquerda, sumindo num degradê longo até o laranja
@@ -237,6 +260,11 @@ html.tem-logo .capa-contabil, html.tem-logo .capa-mais { display: none; }
 .fim { background: var(--laranja); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .fim-topo { font-size: 36px; font-weight: 700; }
 .fim .cliente.grande { margin-top: 56px; }
+.fim .cliente.grande.e-nome { width: auto; height: auto; max-width: 1500px; padding: 34px 72px; border-radius: 32px; }
+.fim .cliente.grande.e-nome[data-fundo="nenhum"] { padding: 0; }
+.fim .cliente-nome { font-size: 96px; }
+.fim [data-tam="m"] .cliente-nome { font-size: 74px; }
+.fim [data-tam="g"] .cliente-nome { font-size: 54px; }
 .fim h2 { margin-top: 56px; font-size: 76px; font-weight: 700; letter-spacing: -.02em; }
 html:not(.tem-logo) .fim h2 { margin-top: 90px; font-size: 110px; }
 .fim-texto { margin-top: 34px; font-size: 34px; }

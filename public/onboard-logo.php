@@ -3,8 +3,10 @@
  * Logo do cliente do /onboard, guardada no servidor: quem sobe uma logo troca para todos os computadores,
  * e ela fica até alguém subir outra (ou tirar).
  *
- *   GET  /onboard-logo.php                      → {"src": "/onboard-logo/logo-…png", "fundo": "escuro", "versao": 123} ou {"vazio": true}
+ *   GET  /onboard-logo.php                      → {"src": "/onboard-logo/logo-…png", "fundo": "escuro", "versao": 123},
+ *                                                  {"nome": "Padaria Pão Quente", "fundo": "claro", "versao": 123} ou {"vazio": true}
  *   POST /onboard-logo.php  acao=salvar, arquivo (PNG/JPG/WEBP até 2,5 MB; SVG não), fundo
+ *   POST /onboard-logo.php  acao=nome, nome (até 60 letras), fundo   → cliente sem logo: o nome aparece no lugar dela
  *   POST /onboard-logo.php  acao=fundo, fundo
  *   POST /onboard-logo.php  acao=tirar
  *
@@ -25,6 +27,14 @@ const MAX_BYTES = 2621440;  // 2,5 MB
 const LIMITE = 12;         // trocas permitidas...
 const JANELA = 60;         // ...por minuto, por endereço IP
 const FUNDOS = ['claro', 'escuro', 'nenhum'];
+const MAX_NOME = 60;       // letras do nome do cliente (quando ele não tem logo)
+
+// nome do cliente sem quebras de linha, sem caracteres de controle e sem espaços repetidos
+function limparNome(string $s): string {
+  $s = preg_replace('/[\p{C}]+/u', ' ', $s) ?? '';
+  $s = trim(preg_replace('/\s+/u', ' ', $s) ?? '');
+  return preg_match('/^.{0,' . MAX_NOME . '}/u', $s, $m) ? trim($m[0]) : ''; // corta por letra, sem depender do mbstring
+}
 
 function responder(int $status, array $dados): void {
   http_response_code($status);
@@ -34,13 +44,17 @@ function responder(int $status, array $dados): void {
 
 function estado(): ?array {
   $e = @json_decode((string) @file_get_contents(ESTADO), true);
-  if (!is_array($e) || !is_string($e['arquivo'] ?? null) || !is_file(PASTA . '/' . basename($e['arquivo']))) return null;
+  if (!is_array($e)) return null;
+  if (is_string($e['nome'] ?? null) && limparNome($e['nome']) !== '') return $e;
+  if (!is_string($e['arquivo'] ?? null) || !is_file(PASTA . '/' . basename($e['arquivo']))) return null;
   return $e;
 }
 
 function publico(?array $e): array {
   if (!$e) return ['vazio' => true];
-  return ['src' => '/onboard-logo/' . basename($e['arquivo']), 'fundo' => in_array($e['fundo'] ?? '', FUNDOS, true) ? $e['fundo'] : 'claro', 'versao' => (int) ($e['versao'] ?? 0)];
+  $fundo = in_array($e['fundo'] ?? '', FUNDOS, true) ? $e['fundo'] : 'claro';
+  if (is_string($e['nome'] ?? null)) return ['nome' => limparNome($e['nome']), 'fundo' => $fundo, 'versao' => (int) ($e['versao'] ?? 0)];
+  return ['src' => '/onboard-logo/' . basename($e['arquivo']), 'fundo' => $fundo, 'versao' => (int) ($e['versao'] ?? 0)];
 }
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') responder(200, publico(estado()));
@@ -80,11 +94,20 @@ if ($acao === 'tirar') {
 }
 
 if ($acao === 'fundo') {
-  if (!$atual) responder(409, ['erro' => 'Ainda não há logo salva.']);
+  if (!$atual) responder(409, ['erro' => 'Ainda não há logo nem nome salvo.']);
   $atual['fundo'] = $fundo;
   $atual['versao'] = time();
   gravarEstado($atual);
   responder(200, publico($atual));
+}
+
+if ($acao === 'nome') {
+  $nome = limparNome((string) ($_POST['nome'] ?? ''));
+  if ($nome === '') responder(400, ['erro' => 'Escreva o nome do cliente.']);
+  $novo = ['nome' => $nome, 'fundo' => $fundo, 'versao' => time()];
+  gravarEstado($novo);
+  apagarAntigos(null); // a logo anterior sai: agora vale o nome
+  responder(200, publico($novo));
 }
 
 if ($acao !== 'salvar') responder(400, ['erro' => 'Pedido inválido.']);
