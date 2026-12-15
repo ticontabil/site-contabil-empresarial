@@ -94,10 +94,16 @@
   .aviso.aj{background:color-mix(in srgb,var(--e-ajustes) 16%,transparent);color:var(--et-ajustes)}
 
   /* controle segmentado */
-  .abas{display:inline-flex;background:var(--surf3);border-radius:10px;padding:2px;gap:2px}
-  .abas button{border:0;background:transparent;padding:.35rem 1rem;border-radius:8px;font-weight:600;font-size:.86rem;color:var(--mudo);min-height:2rem}
-  .abas button[aria-selected=true]{background:var(--surf);color:var(--txt);box-shadow:0 1px 3px rgba(0,0,0,.18)}
-  :root[data-tema=escuro] .abas button[aria-selected=true]{background:#636366}
+  .abas{display:inline-flex;position:relative;background:var(--surf3);border-radius:10px;padding:2px;gap:2px;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+  .abas button{position:relative;z-index:1}
+  .abas .pilula{position:absolute;z-index:0;top:2px;left:0;height:calc(100% - 4px);width:0;border-radius:8px;background:var(--surf);box-shadow:0 1px 3px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.04);pointer-events:none;
+    transition:transform .38s cubic-bezier(.32,.72,0,1),width .38s cubic-bezier(.32,.72,0,1),scale .2s ease,box-shadow .2s ease}
+  .abas.arrastando{cursor:grabbing}
+  .abas.arrastando .pilula{scale:1.06;box-shadow:0 4px 14px rgba(0,0,0,.22),0 0 0 .5px rgba(0,0,0,.05)}
+  .abas button.sob{color:var(--txt)}
+  :root[data-tema=escuro] .abas .pilula{background:#636366}
+  .abas button{border:0;background:transparent;padding:.35rem 1rem;border-radius:8px;font-weight:600;font-size:.86rem;color:var(--mudo);min-height:2rem;cursor:pointer}
+  .abas button[aria-selected=true]{color:var(--txt)}
 
   .barra{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;padding:.7rem 1.25rem}
   .filtros{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
@@ -174,6 +180,9 @@
   .op .ok{flex:none;width:1rem;text-align:center;color:var(--acc-t);font-weight:700}
   .op[aria-checked=true] .ok::after{content:"✓"}
   .op[aria-checked=true]{background:var(--acc-fundo)}
+  .op .txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:.1rem}
+  .op .txt small{color:var(--mudo);font-size:.76rem;font-weight:500;line-height:1.3}
+  #menuBaixar{width:min(19rem,calc(100vw - 1rem))}
   .op-lista{display:flex;flex-direction:column;max-height:55vh;overflow:auto}
   .op{display:flex;align-items:center;gap:.7rem;padding:.55rem .6rem;border-radius:9px;cursor:pointer;font-size:.9rem;font-weight:600;transition:background .12s}
   .op:hover{background:var(--surf2)}
@@ -399,7 +408,7 @@
     <button class="aviso" id="aviso" type="button"></button>
     <button class="btn prim" id="btnNovo" type="button" title="Novo post (tecla N)">+ Novo post</button>
     <button class="btn icone plano" id="btnTema" type="button" aria-label="Tema">◐</button>
-    <div class="eu"><span id="euNome"></span><button class="btn peq plano" id="btnCopia" type="button" hidden>Baixar cópia</button><button class="btn peq plano" id="btnSair" type="button">Sair</button></div>
+    <div class="eu"><span id="euNome"></span><button class="btn peq plano" id="btnBaixar" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menuBaixar" title="Baixar o calendário em imagem">Baixar</button><button class="btn peq plano" id="btnSair" type="button">Sair</button></div>
   </div>
 </header>
 
@@ -496,7 +505,7 @@ var hoje0 = new Date();
 var S = {
   eu:null, posts:[], vista:(VISTAS.indexOf(guardado("cal-vista","cal")) >= 0 ? guardado("cal-vista","cal") : "cal"),
   mes:new Date(hoje0.getFullYear(), hoje0.getMonth(), 1), semana:segundaDe(hoje0), fds:false,
-  rede:{instagram:true,tiktok:true,linkedin:true}, etapa:"", projetos:lerProjetosGuardados(), menuProj:false, menuEtapa:false, aberto:"", arrastando:0, arrastoData:"", chegou:0, desfazer:null,
+  rede:{instagram:true,tiktok:true,linkedin:true}, etapa:"", projetos:lerProjetosGuardados(), menuProj:false, menuEtapa:false, menuBaixar:false, aberto:"", arrastando:0, arrastoData:"", chegou:0, desfazer:null,
   prog:{ mes:hoje0.getFullYear() + "-" + String(hoje0.getMonth()+1).padStart(2,"0"), itens:[], pronto:false }
 };
 var P = null; // painel aberto: { id|0, dados, historico, dataNova, pre }
@@ -631,7 +640,6 @@ function carregarProgramas(){
 /* ---------- topo e filtros ---------- */
 function desenharTopo(){
   troca($("#euNome"), h("span",{class:"papel",text: papel()==="master" ? "Master · " : "Equipe · "}), h("b",{text:S.eu.nome}));
-  $("#btnCopia").hidden = papel() !== "master";
   var a = $("#aviso");
   var n = S.posts.filter(function(p){ return p.estado === (papel()==="master" ? "para_aprovar" : "ajustes"); }).length;
   a.className = "aviso" + (n ? " on" : "") + (papel()==="master" ? "" : " aj");
@@ -648,6 +656,7 @@ function desenharTopo(){
   } else { if (S.menuProj) fecharMenuProjetos(false); if (S.menuEtapa) fecharMenuEtapas(false); }
   $(".barra").hidden = S.vista === "prog";
   [["#abaCal","cal"],["#abaSemana","semana"],["#abaQuadro","quadro"],["#abaProg","prog"]].forEach(function(x){ $(x[0]).setAttribute("aria-selected", S.vista === x[1] ? "true" : "false"); });
+  if (abasEl) { posicionarPilula(!primeiraPilula); primeiraPilula = false; }
 }
 
 /* ---------- filtro de projetos: um botão que abre a lista para marcar ---------- */
@@ -669,6 +678,7 @@ function botaoEtapas(){
 }
 function abrirMenuEtapas(){
   if (S.menuProj) fecharMenuProjetos(false);
+  if (S.menuBaixar) fecharMenuBaixar(false);
   document.querySelectorAll("#menuEtapas").forEach(function(x){ x.remove(); });
   S.menuEtapa = true;
   var m = h("div",{id:"menuEtapas",class:"menu-proj",role:"radiogroup","aria-label":"Filtrar por etapa"});
@@ -700,6 +710,7 @@ function fecharMenuEtapas(devolverFoco){
 
 function abrirMenuProjetos(){
   if (S.menuEtapa) fecharMenuEtapas(false);
+  if (S.menuBaixar) fecharMenuBaixar(false);
   document.querySelectorAll("#menuProjetos").forEach(function(x){ x.remove(); });
   S.menuProj = true;
   var m = h("div",{id:"menuProjetos",class:"menu-proj",role:"group","aria-label":"Escolher os projetos que aparecem"});
@@ -732,7 +743,7 @@ function alternarProjeto(nome, ligado){
   gravarProjetos(); desenhar(); montarMenuProjetos(); posicionarMenu();
 }
 function posicionarMenu(){
-  [["#menuProjetos","#btnProjetos"],["#menuEtapas","#btnEtapas"]].forEach(function(par){
+  [["#menuProjetos","#btnProjetos"],["#menuEtapas","#btnEtapas"],["#menuBaixar","#btnBaixar"]].forEach(function(par){
     var m = $(par[0]), b = $(par[1]); if (!m || !b) return;
     var r = b.getBoundingClientRect();
     m.style.top = Math.round(r.bottom + 6) + "px";
@@ -747,14 +758,16 @@ function fecharMenuProjetos(devolverFoco){
   if (devolverFoco && b) b.focus();
 }
 document.addEventListener("mousedown", function(ev){
-  if (ev.target.closest("#menuProjetos, #btnProjetos, #menuEtapas, #btnEtapas")) return;
+  if (ev.target.closest("#menuProjetos, #btnProjetos, #menuEtapas, #btnEtapas, #menuBaixar, #btnBaixar")) return;
   if (S.menuProj) fecharMenuProjetos(false);
   if (S.menuEtapa) fecharMenuEtapas(false);
+  if (S.menuBaixar) fecharMenuBaixar(false);
 });
 document.addEventListener("keydown", function(ev){
   if (ev.key !== "Escape") return;
   if (S.menuProj) { ev.preventDefault(); ev.stopPropagation(); fecharMenuProjetos(true); }
   else if (S.menuEtapa) { ev.preventDefault(); ev.stopPropagation(); fecharMenuEtapas(true); }
+  else if (S.menuBaixar) { ev.preventDefault(); ev.stopPropagation(); fecharMenuBaixar(true); }
 }, true);
 window.addEventListener("resize", posicionarMenu);
 window.addEventListener("scroll", posicionarMenu, true);
@@ -817,6 +830,232 @@ function desfazerRemarcar(id, de){
     if (!j.ok) { p.data = k; ordenarPosts(); desenhar(); aviso(j.erro || "Não consegui desfazer.", true); if (j.http === 409) carregar(true); return; }
     guardar(j.post); aviso("Voltou para " + fmtData(de) + ".");
   }).catch(function(e){ if (e.message !== "sessao") { p.data = k; ordenarPosts(); desenhar(); aviso("Sem conexão com o servidor.", true); } });
+}
+
+/* ---------- baixar: imagem JPG do mês ou da semana, e cópia dos dados ---------- */
+function alternarMenuBaixar(){ if (S.menuBaixar) fecharMenuBaixar(true); else abrirMenuBaixar(); }
+function abrirMenuBaixar(){
+  if (S.menuProj) fecharMenuProjetos(false);
+  if (S.menuEtapa) fecharMenuEtapas(false);
+  document.querySelectorAll("#menuBaixar").forEach(function(x){ x.remove(); });
+  S.menuBaixar = true;
+  var tipo = S.vista === "semana" ? "semana" : "mes";
+  var m = h("div",{id:"menuBaixar",class:"menu-proj",role:"menu","aria-label":"Baixar"});
+  function item(titulo, dica, fn){
+    return h("button",{class:"op",type:"button",role:"menuitem",onclick:function(){ fecharMenuBaixar(true); fn(); }},
+      h("span",{class:"txt"}, h("b",{text:titulo}), h("small",{text:dica})));
+  }
+  m.append(item(tipo === "semana" ? "Imagem da semana (JPG)" : "Imagem do mês (JPG)", "Do jeito que está na tela, com os filtros. Pronta para enviar ou postar.", function(){ baixarImagem(tipo); }));
+  if (papel() === "master") m.append(item("Cópia dos dados (JSON)", "Backup de todos os posts. Não é uma imagem.", function(){ location.href = "/api/calendario.php?acao=exportar"; }));
+  m.addEventListener("keydown", function(ev){
+    if (ev.key !== "ArrowDown" && ev.key !== "ArrowUp") return;
+    ev.preventDefault();
+    var bs = Array.prototype.slice.call(m.querySelectorAll("button")), i = bs.indexOf(document.activeElement);
+    bs[(i + (ev.key === "ArrowDown" ? 1 : -1) + bs.length) % bs.length].focus();
+  });
+  m.addEventListener("focusout", function(ev){ var r = ev.relatedTarget; if (r && !m.contains(r) && r.id !== "btnBaixar") fecharMenuBaixar(false); });
+  document.body.append(m);
+  $("#btnBaixar").setAttribute("aria-expanded", "true");
+  posicionarMenu();
+  m.querySelector("button").focus();
+}
+function fecharMenuBaixar(devolverFoco){
+  S.menuBaixar = false;
+  var b = $("#btnBaixar"); if (b) b.setAttribute("aria-expanded", "false");
+  var m = $("#menuBaixar");
+  if (m) { m.removeAttribute("id"); m.classList.add("saindo"); setTimeout(function(){ m.remove(); }, semMovimento.matches ? 0 : 130); }
+  if (devolverFoco && b) b.focus();
+}
+
+var COR_ETAPA = { rascunho:"#8e8e93", para_aprovar:"#ff9f0a", ajustes:"#ff3b30", aprovado:"#34c759", publicado:"#0a84ff" };
+var FONTE_IMG = '"Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif';
+var cacheImg = {};
+function carregarImagem(src){
+  if (!cacheImg[src]) cacheImg[src] = new Promise(function(res){ var i = new Image(); i.onload = function(){ res(i); }; i.onerror = function(){ res(null); }; i.src = src; });
+  return cacheImg[src];
+}
+function caminho(c, x, y, w, hh, r){ c.beginPath(); c.moveTo(x+r, y); c.arcTo(x+w, y, x+w, y+hh, r); c.arcTo(x+w, y+hh, x, y+hh, r); c.arcTo(x, y+hh, x, y, r); c.arcTo(x, y, x+w, y, r); c.closePath(); }
+function hexOk(cor){ return /^#[0-9a-f]{6}$/i.test(cor) ? cor : "#8e8e93"; }
+function tinta(cor, a){ var n = parseInt(hexOk(cor).slice(1), 16); return "rgba(" + (n >> 16 & 255) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + a + ")"; }
+function elipse(c, t, larg){
+  if (c.measureText(t).width <= larg) return t;
+  while (t.length > 1 && c.measureText(t + "…").width > larg) t = t.slice(0, -1);
+  return t.replace(/\s+$/, "") + "…";
+}
+/** quebra o texto em linhas que cabem na largura; passando do máximo, a última termina em reticências */
+function quebrar(c, texto, larg, max){
+  var pal = String(texto).replace(/\s+/g, " ").trim().split(" "), linhas = [], atual = "";
+  pal.forEach(function(w){
+    var t = atual ? atual + " " + w : w;
+    if (!atual || c.measureText(t).width <= larg) atual = t; else { linhas.push(atual); atual = w; }
+  });
+  if (atual) linhas.push(atual);
+  var corte = linhas.length > max;
+  linhas = linhas.slice(0, max).map(function(l){ return elipse(c, l, larg); });
+  if (corte) { var u = linhas[max-1].replace(/…$/, ""); while (u.length > 1 && c.measureText(u + "…").width > larg) u = u.slice(0, -1); linhas[max-1] = u.replace(/\s+$/, "") + "…"; }
+  return linhas;
+}
+function novaTela(W, H){
+  var cv = document.createElement("canvas"), k = 2;
+  cv.width = W * k; cv.height = H * k;
+  var c = cv.getContext("2d"); c.scale(k, k);
+  c.fillStyle = "#ffffff"; c.fillRect(0, 0, W, H); c.textBaseline = "top";
+  return { cv:cv, c:c };
+}
+function quadradinho(c, nome, imgs, x, y, s){
+  var k = chaveLogo(nome);
+  caminho(c, x, y, s, s, s * .26);
+  if (k && imgs[k]) { c.save(); c.fillStyle = "#fff"; c.fill(); c.clip(); c.drawImage(imgs[k], x, y, s, s); c.restore(); caminho(c, x, y, s, s, s * .26); c.strokeStyle = "#d1d1d6"; c.lineWidth = 1; c.stroke(); return; }
+  var cor = hexOk(corTipo(nome)); c.fillStyle = tinta(cor, .22); c.fill();
+  c.fillStyle = cor; c.font = "700 " + Math.round(s * .62) + "px " + FONTE_IMG; c.textAlign = "center";
+  c.fillText(String(nome || "?").trim().charAt(0).toUpperCase() || "?", x + s / 2, y + s * .17); c.textAlign = "left";
+}
+/** um post como cartão; com o.medir só calcula a altura */
+function cartaoImagem(c, p, x, y, w, o){
+  var cor = REDES[p.rede].cor, pad = 9, ind = o.logo ? 24 : 0, tx = x + 5 + pad + ind, larg = w - (tx - x) - pad - 14;
+  c.font = "700 13px " + FONTE_IMG;
+  var linhas = quebrar(c, p.titulo, larg, o.maxL), alt = pad + linhas.length * 17 + 16 + pad - 1;
+  if (o.medir) return alt;
+  caminho(c, x, y, w, alt, 8); c.fillStyle = tinta(cor, .13); c.fill();
+  c.save(); caminho(c, x, y, w, alt, 8); c.clip(); c.fillStyle = cor; c.fillRect(x, y, 5, alt); c.restore();
+  if (o.logo) quadradinho(c, p.projeto, o.imgs, x + 5 + pad, y + pad - 1, 18);
+  c.fillStyle = "#1d1d1f"; c.font = "700 13px " + FONTE_IMG;
+  linhas.forEach(function(l, i){ c.fillText(l, tx, y + pad + i * 17); });
+  c.fillStyle = "#555559"; c.font = "500 11px " + FONTE_IMG;
+  c.fillText(elipse(c, REDES[p.rede].nome + " · " + fmtFormato(p.formato) + (p.hora ? " · " + p.hora : ""), w - (tx - x) - pad), tx, y + pad + linhas.length * 17 + 1);
+  c.beginPath(); c.arc(x + w - pad - 3, y + pad + 7, 4.5, 0, Math.PI * 2); c.fillStyle = COR_ETAPA[p.estado] || "#8e8e93"; c.fill();
+  return alt;
+}
+function resumoFiltros(){
+  var v = [];
+  if (S.projetos.length) v.push("Projetos: " + S.projetos.join(", "));
+  if (S.etapa) v.push("Etapa: " + ETAPAS[S.etapa]);
+  var redes = Object.keys(REDES).filter(function(r){ return S.rede[r]; });
+  if (redes.length < 3) v.push("Redes: " + (redes.map(function(r){ return REDES[r].nome; }).join(", ") || "nenhuma"));
+  return v.length ? v.join("  ·  ") : "Todos os projetos, redes e etapas";
+}
+function cabecalhoImagem(c, W, M, titulo, logo){
+  if (logo) { var hl = 40, wl = logo.naturalWidth / logo.naturalHeight * hl; c.drawImage(logo, M, 28, wl, hl); }
+  c.fillStyle = "#1d1d1f"; c.font = "700 40px " + FONTE_IMG; c.textAlign = "left"; c.fillText(titulo, M, 86);
+  c.textAlign = "right"; c.fillStyle = "#1d1d1f"; c.font = "700 15px " + FONTE_IMG; c.fillText("Calendário de posts", W - M, 44);
+  c.fillStyle = "#555559"; c.font = "500 13px " + FONTE_IMG; c.fillText(elipse(c, resumoFiltros(), 900), W - M, 66);
+  c.textAlign = "left";
+}
+function rodapeImagem(c, W, M, y){
+  var x = M; c.font = "600 12px " + FONTE_IMG; c.fillStyle = "#555559";
+  ORDEM.forEach(function(e){
+    c.beginPath(); c.arc(x + 5, y + 7, 5, 0, Math.PI * 2); c.fillStyle = COR_ETAPA[e]; c.fill();
+    c.fillStyle = "#555559"; c.fillText(ETAPAS[e], x + 16, y); x += 16 + c.measureText(ETAPAS[e]).width + 22;
+  });
+  x += 14;
+  Object.keys(REDES).forEach(function(r){
+    c.fillStyle = REDES[r].cor; caminho(c, x, y - 1, 5, 16, 2.5); c.fill();
+    c.fillStyle = "#555559"; c.fillText(REDES[r].nome, x + 12, y); x += 12 + c.measureText(REDES[r].nome).width + 22;
+  });
+  var d = new Date();
+  c.fillStyle = "#8a8a8e"; c.font = "500 11px " + FONTE_IMG; c.textAlign = "right";
+  c.fillText("Gerado em " + String(d.getDate()).padStart(2,"0") + "/" + String(d.getMonth()+1).padStart(2,"0") + "/" + d.getFullYear() + " às " + String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"), W - M, y + 1);
+  c.textAlign = "left";
+}
+function carregarLogosImagem(){
+  var chaves = Object.keys(LOGOS);
+  return Promise.all(chaves.map(function(k){ return carregarImagem(LOGOS[k]); })).then(function(v){ var o = {}; chaves.forEach(function(k, i){ o[k] = v[i]; }); return o; });
+}
+function sufixoProjeto(){ return S.projetos.length === 1 ? "-" + normTipo(S.projetos[0]).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") : ""; }
+
+function renderMes(logo, imgs){
+  var y = S.mes.getFullYear(), m = S.mes.getMonth(), mapa = porDia(), hoje = iso(new Date());
+  var primeiro = new Date(y, m, 1), total = new Date(y, m + 1, 0).getDate(), semanas = Math.ceil((primeiro.getDay() + total) / 7);
+  var W = 1600, M = 40, G = W - M * 2, cw = G / 7, logoP = mostrarProjeto(), medidor = document.createElement("canvas").getContext("2d");
+  var alturas = [], i, j;
+  for (i = 0; i < semanas; i++) {
+    var maior = 0;
+    for (j = 0; j < 7; j++) {
+      var lista = mapa[iso(new Date(y, m, 1 - primeiro.getDay() + i * 7 + j))] || [], soma = 36;
+      lista.forEach(function(p){ soma += cartaoImagem(medidor, p, 0, 0, cw - 12, { medir:true, maxL:2, logo:logoP }) + 6; });
+      maior = Math.max(maior, soma);
+    }
+    alturas.push(Math.max(122, maior + 4));
+  }
+  var topo = 150, cab = 34, corpo = alturas.reduce(function(a, b){ return a + b; }, 0), H = topo + cab + corpo + 74;
+  var t = novaTela(W, H), c = t.c;
+  cabecalhoImagem(c, W, M, maiuscula(MESES[m]) + " " + y, logo);
+  c.save(); caminho(c, M, topo, G, cab + corpo, 14); c.clip();
+  c.fillStyle = "#f2f2f7"; c.fillRect(M, topo, G, cab);
+  c.fillStyle = "#636366"; c.font = "700 12px " + FONTE_IMG; c.textAlign = "center";
+  DIAS.forEach(function(d, k){ c.fillText(d.toUpperCase(), M + cw * k + cw / 2, topo + 11); });
+  c.textAlign = "left";
+  var yy = topo + cab;
+  for (i = 0; i < semanas; i++) {
+    for (j = 0; j < 7; j++) {
+      var d = new Date(y, m, 1 - primeiro.getDay() + i * 7 + j), k = iso(d), x = M + cw * j;
+      c.fillStyle = d.getMonth() === m ? "#ffffff" : "#f7f7fa"; c.fillRect(x, yy, cw, alturas[i]);
+      c.strokeStyle = "#e5e5ea"; c.lineWidth = 1; c.strokeRect(x + .5, yy + .5, cw, alturas[i]);
+      if (k === hoje) { c.beginPath(); c.arc(x + 21, yy + 18, 12, 0, Math.PI * 2); c.fillStyle = "#cc4a00"; c.fill(); c.fillStyle = "#fff"; }
+      else c.fillStyle = d.getMonth() === m ? "#1d1d1f" : "#aeaeb2";
+      c.font = "700 13px " + FONTE_IMG; c.textAlign = "center"; c.fillText(String(d.getDate()), x + 21, yy + 11); c.textAlign = "left";
+      var cy = yy + 36;
+      (mapa[k] || []).forEach(function(p){ cy += cartaoImagem(c, p, x + 6, cy, cw - 12, { maxL:2, logo:logoP, imgs:imgs }) + 6; });
+    }
+    yy += alturas[i];
+  }
+  c.restore();
+  caminho(c, M + .5, topo + .5, G - 1, cab + corpo - 1, 14); c.strokeStyle = "#d1d1d6"; c.lineWidth = 1; c.stroke();
+  rodapeImagem(c, W, M, topo + cab + corpo + 28);
+  return { cv:t.cv, nome:"calendario-" + y + "-" + String(m + 1).padStart(2, "0") + sufixoProjeto() + ".jpg" };
+}
+
+function renderSemana(logo, imgs){
+  var seg = S.semana, mapa = porDia(), dias = [], i;
+  for (i = 0; i < 7; i++) dias.push(new Date(seg.getFullYear(), seg.getMonth(), seg.getDate() + i));
+  var temFds = [5, 6].some(function(j){ return (mapa[iso(dias[j])] || []).length > 0; });
+  var n = (S.fds || temFds) ? 7 : 5; dias = dias.slice(0, n);
+  var W = 1600, M = 40, gap = 14, cw = (W - M * 2 - gap * (n - 1)) / n, logoP = mostrarProjeto(), medidor = document.createElement("canvas").getContext("2d");
+  var faixa = function(lista){ return lista.filter(function(p){ return p.formato !== "Stories"; }); }, stor = function(lista){ return lista.filter(function(p){ return p.formato === "Stories"; }); };
+  var altura = function(sel){
+    var maior = 0;
+    dias.forEach(function(d){ var s = 8; sel(mapa[iso(d)] || []).forEach(function(p){ s += cartaoImagem(medidor, p, 0, 0, cw - 16, { medir:true, maxL:3, logo:logoP }) + 8; }); maior = Math.max(maior, s); });
+    return Math.max(120, maior + 4);
+  };
+  var hFeed = altura(faixa), hStor = altura(stor), topo = 150, cabDia = 84, H = topo + cabDia + 22 + hFeed + 18 + 22 + hStor + 80;
+  var t = novaTela(W, H), c = t.c, ult = dias[n - 1], p2 = function(v){ return String(v).padStart(2, "0"); };
+  cabecalhoImagem(c, W, M, "Semana de " + p2(seg.getDate()) + "/" + p2(seg.getMonth() + 1) + " a " + p2(ult.getDate()) + "/" + p2(ult.getMonth() + 1) + "/" + ult.getFullYear(), logo);
+  var hoje = iso(new Date());
+  dias.forEach(function(d, k){
+    var x = M + k * (cw + gap), ch = iso(d), lista = mapa[ch] || [], tipos = [], yy = topo;
+    lista.forEach(function(p){ if (p.tipo && tipos.indexOf(p.tipo) < 0) tipos.push(p.tipo); });
+    if (tipos.length) {
+      c.beginPath(); c.arc(x + 5, yy + 8, 5, 0, Math.PI * 2); c.fillStyle = hexOk(corTipo(tipos[0])); c.fill();
+      c.fillStyle = "#1d1d1f"; c.font = "700 13px " + FONTE_IMG; c.fillText(elipse(c, tipos.join(" · "), cw - 16), x + 16, yy + 1);
+    }
+    c.fillStyle = ch === hoje ? "#cc4a00" : "#1d1d1f"; c.font = "700 28px " + FONTE_IMG; c.fillText(p2(d.getDate()) + "/" + p2(d.getMonth() + 1), x, yy + 24);
+    c.fillStyle = "#555559"; c.font = "600 13px " + FONTE_IMG; c.fillText(DIAS_LONGO[d.getDay()], x, yy + 59);
+    var lane = function(rot, y0, alt, itens){
+      c.fillStyle = "#636366"; c.font = "700 11px " + FONTE_IMG; c.fillText(rot, x, y0);
+      caminho(c, x, y0 + 20, cw, alt, 14); c.fillStyle = "#f2f2f7"; c.fill();
+      var cy = y0 + 20 + 8;
+      itens.forEach(function(p){ cy += cartaoImagem(c, p, x + 8, cy, cw - 16, { maxL:3, logo:logoP, imgs:imgs }) + 8; });
+    };
+    lane("FEED / REELS / VÍDEO", topo + cabDia, hFeed, faixa(lista));
+    lane("STORIES", topo + cabDia + 22 + hFeed + 18, hStor, stor(lista));
+  });
+  rodapeImagem(c, W, M, H - 46);
+  return { cv:t.cv, nome:"calendario-semana-" + iso(seg) + sufixoProjeto() + ".jpg" };
+}
+
+function baixarImagem(tipo){
+  aviso("Gerando a imagem…");
+  var logoUrl = "/logo.png";
+  Promise.all([carregarImagem(logoUrl), carregarLogosImagem()]).then(function(r){
+    var res = tipo === "semana" ? renderSemana(r[0], r[1]) : renderMes(r[0], r[1]);
+    res.cv.toBlob(function(blob){
+      if (!blob) { aviso("Não consegui gerar a imagem.", true); return; }
+      var url = URL.createObjectURL(blob), a = h("a",{href:url,download:res.nome});
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+      aviso("Imagem baixada: " + res.nome);
+    }, "image/jpeg", 0.92);
+  }).catch(function(){ aviso("Não consegui gerar a imagem.", true); });
 }
 
 /* ---------- mês ---------- */
@@ -1050,6 +1289,78 @@ function desenhar(){
   }
   ultimaChave = k;
 }
+/* ---------- abas: pílula que desliza até a aba escolhida e pode ser arrastada ---------- */
+var abasEl = null, pilulaEl = null;
+function abasBotoes(){ return Array.prototype.slice.call(abasEl.querySelectorAll("button")); }
+function abaAtual(){ return abasBotoes().filter(function(b){ return b.getAttribute("aria-selected") === "true"; })[0] || abasEl.querySelector("button"); }
+function posicionarPilula(animar){
+  if (!abasEl || !abasEl.offsetWidth) return;
+  var b = abaAtual();
+  if (!pilulaEl.style.width) animar = false; // primeira vez: já nasce no lugar, sem deslizar do zero
+  if (!animar) pilulaEl.style.transition = "none";
+  pilulaEl.style.width = b.offsetWidth + "px";
+  pilulaEl.style.transform = "translateX(" + b.offsetLeft + "px)";
+  if (!animar) { void pilulaEl.offsetWidth; pilulaEl.style.transition = ""; }
+}
+function iniciarAbas(){
+  abasEl = $(".abas"); pilulaEl = h("span",{class:"pilula","aria-hidden":"true"}); abasEl.prepend(pilulaEl);
+  var arr = null, suprimir = false, ultimaEntrada = "mouse", focoPorTeclado = false;
+  document.addEventListener("keydown", function(){ ultimaEntrada = "teclado"; }, true);
+  document.addEventListener("pointerdown", function(){ ultimaEntrada = "mouse"; }, true);
+  abasEl.addEventListener("focusin", function(){ focoPorTeclado = ultimaEntrada === "teclado"; });
+  function maisPerto(cx){
+    var melhor = null, dist = 1e9;
+    abasBotoes().forEach(function(b){ var r = b.getBoundingClientRect(), d = Math.abs(cx - (r.left + r.width / 2)); if (d < dist) { dist = d; melhor = b; } });
+    return melhor;
+  }
+  abasEl.addEventListener("pointerdown", function(ev){
+    if (ev.pointerType === "mouse" && ev.button !== 0) return;
+    var pr = pilulaEl.getBoundingClientRect();
+    arr = { x0: ev.clientX, id: ev.pointerId, desloc: ev.clientX - (pr.left + pr.width / 2), ativo: false, alvo: null };
+  });
+  abasEl.addEventListener("pointermove", function(ev){
+    if (!arr || ev.pointerId !== arr.id) return;
+    if (!arr.ativo) {
+      if (Math.abs(ev.clientX - arr.x0) < 6) return;
+      arr.ativo = true; abasEl.classList.add("arrastando");
+      try { abasEl.setPointerCapture(ev.pointerId); } catch (e) {}
+      pilulaEl.style.transition = "scale .2s ease,box-shadow .2s ease"; // acompanha o mouse sem atraso
+    }
+    var cr = abasEl.getBoundingClientRect(), pw = pilulaEl.offsetWidth;
+    var x = Math.max(2, Math.min(ev.clientX - arr.desloc - cr.left - pw / 2, cr.width - 2 - pw));
+    pilulaEl.style.transform = "translateX(" + x + "px)";
+    var alvo = maisPerto(cr.left + x + pw / 2);
+    if (alvo !== arr.alvo) { abasBotoes().forEach(function(b){ b.classList.toggle("sob", b === alvo); }); arr.alvo = alvo; }
+  });
+  function soltar(ev, cancelou){
+    if (!arr || ev.pointerId !== arr.id) return;
+    var a = arr; arr = null;
+    if (!a.ativo) return;
+    abasEl.classList.remove("arrastando"); pilulaEl.style.transition = "";
+    abasBotoes().forEach(function(b){ b.classList.remove("sob"); });
+    try { abasEl.releasePointerCapture(ev.pointerId); } catch (e) {}
+    if (!cancelou && a.alvo && a.alvo !== abaAtual()) a.alvo.click(); else posicionarPilula(true);
+    suprimir = true; setTimeout(function(){ suprimir = false; }, 0); // o clique que o navegador solta depois do arrasto não conta
+  }
+  abasEl.addEventListener("pointerup", function(ev){ soltar(ev, false); });
+  abasEl.addEventListener("pointercancel", function(ev){ soltar(ev, true); });
+  abasEl.addEventListener("click", function(ev){ if (suprimir) { ev.stopPropagation(); ev.preventDefault(); } }, true);
+  // setas esquerda/direita trocam de aba quando o foco está nelas
+  abasEl.addEventListener("keydown", function(ev){
+    if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+    // só quando o foco chegou pelo teclado; depois de um clique do mouse, as setas continuam navegando mês/semana
+    if (!focoPorTeclado) return;
+    ev.preventDefault(); ev.stopPropagation();
+    var bs = abasBotoes(), i = bs.indexOf(document.activeElement); if (i < 0) i = bs.indexOf(abaAtual());
+    var prox = bs[(i + (ev.key === "ArrowRight" ? 1 : -1) + bs.length) % bs.length];
+    prox.click(); prox.focus();
+  });
+  window.addEventListener("resize", function(){ posicionarPilula(false); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ posicionarPilula(false); });
+  posicionarPilula(false);
+}
+var primeiraPilula = true;
+
 function irVista(v){
   S.vista = v; guardar_("cal-vista", v);
   if (v === "prog" && !S.prog.pronto) carregarProgramas();
@@ -1352,7 +1663,8 @@ document.addEventListener("keydown", function(ev){
 /* ---------- partida ---------- */
 $("#btnNovo").onclick = function(){ abrir(0, iso(new Date())); };
 $("#btnSair").onclick = function(){ api("sair", {}).then(function(){ location.reload(); }); };
-$("#btnCopia").onclick = function(){ location.href = "/api/calendario.php?acao=exportar"; };
+$("#btnBaixar").onclick = alternarMenuBaixar;
+iniciarAbas();
 $("#abaCal").onclick = function(){ irVista("cal"); };
 $("#abaSemana").onclick = function(){ irVista("semana"); };
 $("#abaQuadro").onclick = function(){ irVista("quadro"); };
