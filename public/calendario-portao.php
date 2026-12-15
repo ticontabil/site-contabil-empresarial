@@ -44,9 +44,16 @@ if (calPapelAtual() === null) {
   http_response_code(401);
   $nomeMaster = CAL_NOMES['master'];
   $nomeEquipe = CAL_NOMES['equipe'];
+  // quem ainda não tem senha cadastrada aparece apagado (não dá para escolher) até a senha subir pelo GitHub
+  $semMaster = !$cfg['master'];
+  $semEquipe = !$cfg['equipe'];
   $escolha = in_array($_POST['papel'] ?? '', CAL_PAPEIS, true) ? $_POST['papel'] : 'equipe'; // lembra a escolha após erro; padrão: equipe
-  $marcaMaster = $escolha === 'master' ? 'checked' : '';
-  $marcaEquipe = $escolha === 'equipe' ? 'checked' : '';
+  if ($escolha === 'equipe' && $semEquipe) $escolha = 'master';
+  if ($escolha === 'master' && $semMaster) $escolha = 'equipe';
+  $marcaMaster = ($escolha === 'master' ? 'checked' : '') . ($semMaster ? ' disabled' : '');
+  $marcaEquipe = ($escolha === 'equipe' ? 'checked' : '') . ($semEquipe ? ' disabled' : '');
+  $notaMaster = $semMaster ? '<em>sem senha ainda</em>' : '';
+  $notaEquipe = $semEquipe ? '<em>sem senha ainda</em>' : '';
   $e = $erro !== '' ? '<p class="erro" role="alert">' . htmlspecialchars($erro, ENT_QUOTES, 'UTF-8') . '</p>' : '';
   echo <<<HTML
 <!doctype html>
@@ -87,6 +94,9 @@ if (calPapelAtual() === null) {
   .quem input:checked+span{background:var(--surf);color:var(--txt);box-shadow:0 1px 3px rgba(0,0,0,.2)}
   @media (prefers-color-scheme:dark){.quem input:checked+span{background:#636366;color:#fff}}
   .quem input:focus-visible+span{outline:2px solid var(--foco);outline-offset:1px}
+  .quem input:disabled{cursor:not-allowed}
+  .quem input:disabled+span{opacity:.5}
+  .quem em{display:block;font-style:normal;font-weight:500;font-size:.72rem;margin-top:1px}
   input{width:100%;font:700 1.9rem/1 inherit;letter-spacing:.45em;text-align:center;padding:.8rem .6rem .8rem 1.1rem;border-radius:14px;
     background:var(--bg);color:var(--txt);border:2px solid transparent;outline:none;transition:border-color .15s}
   input:focus{border-color:var(--acc)}
@@ -109,8 +119,8 @@ if (calPapelAtual() === null) {
   {$e}
   <form method="post" autocomplete="off">
     <fieldset class="quem"><legend>Quem está entrando?</legend>
-      <label><input type="radio" name="papel" value="master" {$marcaMaster}><span>{$nomeMaster}</span></label>
-      <label><input type="radio" name="papel" value="equipe" {$marcaEquipe}><span>{$nomeEquipe}</span></label>
+      <label><input type="radio" name="papel" value="master" {$marcaMaster}><span>{$nomeMaster}{$notaMaster}</span></label>
+      <label><input type="radio" name="papel" value="equipe" {$marcaEquipe}><span>{$nomeEquipe}{$notaEquipe}</span></label>
     </fieldset>
     <input name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="•••••" aria-label="Senha" autofocus required>
     <button type="submit">Entrar</button>

@@ -6,9 +6,11 @@
 #   APRESENTACAO_PIN  (senha das apresentações /comercial e /integracao; só números). Vai para o servidor como sal + HMAC,
 #                     nunca em texto puro e nunca no repositório.
 #   ONBOARD_PIN       (senha do /onboard: entrada na página e troca da logo; só números, no mínimo 4). Vai como sal + HMAC em onboard-config.php.
-#   CALENDARIO_PIN_MASTER / CALENDARIO_PIN_EQUIPE  (opcionais; senhas do /calendario de posts: Hiago aprova, Yasmin cria; só números, mínimo 6 cada).
-#                     Sem elas, o /calendario usa a MESMA senha do /painel (PAINEL_PIN, ou APRESENTACAO_PIN). Na tela de acesso a pessoa
-#                     escolhe quem é (Hiago ou Yasmin). Vão como sal + HMAC em calendario-config.php. Sem nenhuma senha: "Acesso ainda não configurado".
+#   CALENDARIO_PIN_MASTER  (opcional; senha do Hiago no /calendario de posts, quem aprova; só números, mínimo 6). Sem ela, vale a
+#                     senha do /painel (PAINEL_PIN, ou APRESENTACAO_PIN), como o Hiago pediu em 15/12/2026.
+#   CALENDARIO_PIN_EQUIPE  (senha da Yasmin no /calendario, quem cria; só números, mínimo 6; também aceita o nome CALENDARIO_PIN_YASMIN
+#                     ou YASMIN_PIN). É SEPARADA de propósito: sem ela, a Yasmin fica sem acesso (não herda a senha do painel).
+#                     Na tela de acesso a pessoa escolhe quem é. Vão como sal + HMAC em calendario-config.php. Sem nenhuma senha: "Acesso ainda não configurado".
 #   PAINEL_PIN        (opcional; senha só do /painel de acessos e da aba "Ao vivo" do Painel de Marketing; só números,
 #                     no mínimo 6). Vai como sal + HMAC em painel-config.php. Sem ele, o /painel usa a APRESENTACAO_PIN.
 #
@@ -68,9 +70,10 @@ jobs:
           echo "Senha do onboard configurada."
       - name: Senhas do calendário de posts (gera calendario-config.php a partir dos secrets)
         env:
-          # Cada papel usa o próprio secret, se existir; senão, a mesma senha do /painel (PAINEL_PIN, ou APRESENTACAO_PIN como o /painel faz).
+          # Hiago: o próprio secret, se existir; senão, a mesma senha do /painel (PAINEL_PIN, ou APRESENTACAO_PIN como o /painel faz).
           PIN_MASTER: ${{ secrets.CALENDARIO_PIN_MASTER || secrets.PAINEL_PIN || secrets.APRESENTACAO_PIN }}
-          PIN_EQUIPE: ${{ secrets.CALENDARIO_PIN_EQUIPE || secrets.PAINEL_PIN || secrets.APRESENTACAO_PIN }}
+          # Yasmin: só a senha dela (sem herdar a do painel). Enquanto não existir, ela fica sem acesso.
+          PIN_EQUIPE: ${{ secrets.CALENDARIO_PIN_EQUIPE || secrets.CALENDARIO_PIN_YASMIN || secrets.YASMIN_PIN }}
         run: |
           if [ -z "$PIN_MASTER" ] && [ -z "$PIN_EQUIPE" ]; then
             echo "::warning::Sem senha para o calendário (CALENDARIO_PIN_*, PAINEL_PIN ou APRESENTACAO_PIN): o /calendario fica fechado (Acesso ainda não configurado)."; exit 0
