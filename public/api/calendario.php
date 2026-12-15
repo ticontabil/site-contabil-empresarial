@@ -7,6 +7,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/_calendario.php';
+require __DIR__ . '/_calendario_previa.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -24,7 +25,7 @@ if ($papel === null) calResponder(['ok' => false, 'erro' => 'Entre com a senha.'
 
 $acao = (string) ($_GET['acao'] ?? '');
 $metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-$leituras = ['eu', 'listar', 'historico', 'exportar', 'programas'];
+$leituras = ['eu', 'listar', 'historico', 'exportar', 'programas', 'previa'];
 $gravacoes = ['criar', 'editar', 'etapa', 'apagar', 'duplicar', 'comentar', 'programa_salvar', 'programas_copiar', 'sair'];
 if (!in_array($acao, array_merge($leituras, $gravacoes), true)) calResponder(['ok' => false, 'erro' => 'Ação desconhecida.'], 404);
 if (in_array($acao, $leituras, true) && $metodo !== 'GET') calResponder(['ok' => false, 'erro' => 'Método não permitido.'], 405);
@@ -51,6 +52,8 @@ try {
       if ($papel !== 'master') throw new CalErro('Só o master baixa a cópia.', 403);
       header('Content-Disposition: attachment; filename="calendario-copia-' . date('Y-m-d') . '.json"');
       calResponder(['ok' => true] + calExportar($db));
+    case 'previa':
+      calResponder(['ok' => true, 'previa' => calPreviaBuscar((string) ($_GET['url'] ?? ''))]);
     case 'programas':
       $mes = calMes((string) ($_GET['mes'] ?? ''));
       calResponder(['ok' => true, 'mes' => $mes, 'itens' => calListarProgramas($db, $mes)]);

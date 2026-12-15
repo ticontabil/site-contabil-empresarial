@@ -641,7 +641,7 @@ body.sn { background: #000; color: #fff; font-family: var(--fonte); -webkit-font
 .nt-corpo ul, .nt-corpo ol { padding-left: 1.3em; display: grid; gap: 0.45em; }
 .nt-corpo ul { list-style: disc; } .nt-corpo ol { list-style: decimal; }
 .nt-corpo li::marker { color: var(--laranja); }
-.nt-corpo blockquote { border-left: 3px solid var(--laranja); padding: 0.2em 0 0.2em 1.1em; color: #bdbdbd; font-style: italic; }
+.nt-corpo blockquote { padding: 0.2em 0; color: #bdbdbd; font-style: italic; }
 .nt-corpo img { display: block; width: 100%; height: auto; border-radius: 18px; }
 .nt-corpo figure { margin: 1.6em 0; }
 .nt-corpo figcaption { font-size: 13px; line-height: 1.5; color: #8a8a8a; margin-top: 8px; }
