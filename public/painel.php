@@ -191,8 +191,9 @@ $dados = [
   'leitores' => ['t' => (int) $lt['t'], 'a' => (int) $lt['a'], 'c' => (int) $lt['c'], 'ligado' => LEITORES_LIGADO],
 ];
 $v = @filemtime(__DIR__ . '/painel-arquivos/painel.js') ?: 1;
+$emb = isset($_GET['embutido']); // dentro da aba "Métricas" do /calendario: sem fundo próprio, cores e tema do calendário
 ?><!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR"<?= $emb ? ' class="embutido" data-tema="claro"' : '' ?>>
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex, nofollow">
 <title>Painel de Marketing · Contábil Empresarial</title><link rel="icon" href="/favicon.ico">
@@ -200,6 +201,8 @@ $v = @filemtime(__DIR__ . '/painel-arquivos/painel.js') ?: 1;
 <meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Painel">
 <link rel="preload" href="/painel-arquivos/montserrat.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/painel-arquivos/painel.css?v=<?= $v ?>">
+<?php if ($emb): ?><link rel="stylesheet" href="/painel-arquivos/painel-embutido.css?v=<?= @filemtime(__DIR__ . '/painel-arquivos/painel-embutido.css') ?: 1 ?>">
+<script>/* mesmo tema do calendário (claro/escuro), já antes de desenhar */try{var t=parent.document.documentElement.getAttribute('data-tema');if(t)document.documentElement.setAttribute('data-tema',t)}catch(e){}</script><?php endif; ?>
 </head>
 <!--CASCA-->
 <body>

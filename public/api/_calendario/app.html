@@ -733,7 +733,8 @@
   .metricas{display:flex;flex-direction:column;gap:.7rem}
   .met-topo{display:flex;align-items:center;gap:.6rem}
   .met-topo h2{font-size:1.15rem}
-  .met-frame{display:block;width:100%;height:calc(100dvh - 12rem);min-height:34rem;border:0;border-radius:18px;background:#0e0906;box-shadow:var(--sombra-vidro)}
+  /* sem moldura nem fundo: o painel vem com as cores do calendário e a altura dele (quem rola é a página) */
+  .met-frame{display:block;width:100%;height:calc(100dvh - 12rem);border:0;background:transparent;overflow:hidden;color-scheme:normal}
   @media (max-width:760px){
     #abaMet{display:none}
     .av-item{flex-wrap:wrap}
@@ -741,7 +742,7 @@
     .av-acoes{width:100%}
     .av-acoes .btn{flex:1}
     .convite{bottom:calc(5.6rem + env(safe-area-inset-bottom))}
-    .met-frame{height:calc(100dvh - 9rem);min-height:28rem;border-radius:14px}
+
     .painel header .modo button{padding:.32rem .7rem}
   }
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -1894,7 +1895,7 @@ function desenharMetricas(){
   troca($("#principal"), h("div",{class:"vista metricas"},
     h("div",{class:"met-topo"}, h("h2",{text:"Métricas do site"}), h("span",{class:"espaco"}),
       h("a",{class:"btn peq",href:"/painel",target:"_blank",rel:"noopener"},"Abrir em outra aba ↗")),
-    h("iframe",{class:"met-frame",src:"/painel",title:"Painel de Marketing: site ao vivo e acessos"})));
+    h("iframe",{class:"met-frame",src:"/painel?embutido=1",scrolling:"no",allowtransparency:"true",title:"Painel de Marketing: site ao vivo e acessos"})));
 }
 
 /* ---------- abas: pílula que desliza até a aba escolhida e pode ser arrastada ---------- */

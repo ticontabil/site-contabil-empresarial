@@ -32,9 +32,12 @@
     return [(v > 0 ? '+' : '') + v + '%', v > 0 ? 'sobe' : v < 0 ? 'desce' : 'neutro'];
   };
 
+  // dentro da aba "Métricas" do /calendario (painel-embutido.css)
+  const EMB = document.documentElement.classList.contains('embutido');
+
   // ================= PERÍODO (dados do servidor, fixos na página) =================
   const k = D.k, ka = D.kAnt;
-  $('#periodos').innerHTML = D.periodos.map(([n, t]) => `<a href="?dias=${n}" class="${n === D.dias ? 'on' : ''}"${n === D.dias ? ' aria-current="page"' : ''}>${esc(t)}</a>`).join('');
+  $('#periodos').innerHTML = D.periodos.map(([n, t]) => `<a href="?dias=${n}${EMB ? '&embutido=1' : ''}" class="${n === D.dias ? 'on' : ''}"${n === D.dias ? ' aria-current="page"' : ''}>${esc(t)}</a>`).join('');
   $('#periodos-2').innerHTML = $('#periodos').innerHTML;
   $('#p-titulo').textContent = `Visitas · ${D.titulo}`;
   $('#p-intervalo').textContent = `${D.de} a ${D.ate}, comparado com os ${D.titulo} anteriores`;
@@ -482,8 +485,20 @@
     if (!('wakeLock' in navigator) || !matchMedia('(pointer: coarse)').matches || document.hidden) return;
     try { if (!travaTela || travaTela.released) travaTela = await navigator.wakeLock.request('screen'); } catch { /* sem permissão ou bateria fraca: segue normal */ }
   }
-  document.addEventListener('visibilitychange', telaAcesa);
-  telaAcesa();
+  if (!EMB) { document.addEventListener('visibilitychange', telaAcesa); telaAcesa(); }
+
+  // embutido: a moldura (iframe) cresce do tamanho do painel, então quem rola é a página do calendário (sem barra dentro de barra);
+  // e o tema acompanha o botão claro/escuro do calendário
+  if (EMB) {
+    let quadro = null, raiz = null;
+    try { quadro = window.frameElement; raiz = parent.document.documentElement; } catch { /* aberto sozinho */ }
+    if (quadro) {
+      const medir = () => { const alt = Math.ceil(document.querySelector('.moldura').getBoundingClientRect().height); if (alt && quadro.style.height !== alt + 'px') quadro.style.height = alt + 'px'; };
+      new ResizeObserver(medir).observe(document.querySelector('.moldura'));
+      addEventListener('load', medir); medir();
+    }
+    if (raiz) new MutationObserver(() => { const t = raiz.getAttribute('data-tema'); if (t) document.documentElement.setAttribute('data-tema', t); }).observe(raiz, { attributes: true, attributeFilter: ['data-tema'] });
+  }
 
   estado('carregando');
   pintar({ ativos: 0, hoje: {}, ontem: {}, porMinuto: [], paginas: [], origens: [], aparelhos: {} });
