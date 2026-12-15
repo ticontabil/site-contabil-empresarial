@@ -1,0 +1,16 @@
+{
+  "name": "Calendário de posts · Contábil Empresarial",
+  "short_name": "Calendário",
+  "id": "/calendario",
+  "start_url": "/calendario",
+  "scope": "/calendario",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "pt-BR",
+  "background_color": "#0e0906",
+  "theme_color": "#0e0906",
+  "icons": [
+    { "src": "/site-novo-icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/site-novo-icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
