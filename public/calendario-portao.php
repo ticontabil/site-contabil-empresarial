@@ -61,6 +61,7 @@ if (calPapelAtual() === null) {
 <title>Acesso restrito · Contábil Empresarial</title>
 <link rel="icon" href="/favicon.ico">
 <style>
+  html,body,*{scrollbar-width:none;-ms-overflow-style:none} *::-webkit-scrollbar{display:none;width:0;height:0}
   /* segue o tema do aparelho (claro ou escuro), com a mesma paleta do calendário */
   :root{--bg:#f2f2f7;--surf:#fff;--txt:#1c1c1e;--mudo:#636366;--linha:rgba(60,60,67,.22);--acc:#f25a00;--fill:#cc4a00;--sobre:#fff;--erro:#d70015;--foco:#0a84ff;--luz:rgba(242,90,0,.10)}
   @media (prefers-color-scheme:dark){:root{--bg:#000;--surf:#1c1c1e;--txt:#f5f5f7;--mudo:#aeaeb2;--linha:rgba(120,120,128,.5);--acc:#ff6b1a;--fill:#ff6b1a;--sobre:#000;--erro:#ff6961;--foco:#64a8ff;--luz:rgba(255,107,26,.16)}}
