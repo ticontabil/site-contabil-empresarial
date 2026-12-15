@@ -65,6 +65,13 @@ function calBanco(?string $arquivo = null): PDO {
     tema TEXT NOT NULL DEFAULT '', nome TEXT NOT NULL DEFAULT '', responsavel TEXT NOT NULL DEFAULT '',
     versao INTEGER NOT NULL DEFAULT 1, atualizado_em INTEGER NOT NULL, UNIQUE (mes, dia)
   )");
+  // quando cada um abriu os avisos pela última vez (o sino conta o que chegou depois)
+  $db->exec('CREATE TABLE IF NOT EXISTS vistos (papel TEXT PRIMARY KEY, ts INTEGER NOT NULL)');
+  // aparelhos que pediram notificação no celular (Web Push). Só o endereço do serviço de push e as chaves do aparelho.
+  $db->exec("CREATE TABLE IF NOT EXISTS push_inscricoes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, papel TEXT NOT NULL, endpoint TEXT NOT NULL UNIQUE,
+    p256dh TEXT NOT NULL, auth TEXT NOT NULL, criado_em INTEGER NOT NULL
+  )");
   return $db;
 }
 
@@ -131,17 +138,46 @@ function calConferirVersao(array $p, int $versao): void {
   if ($p['versao'] !== $versao) throw new CalErro('Este post foi alterado por outra pessoa. Recarregue para ver a versão nova.', 409);
 }
 
+/** Grava um post já validado (dentro de uma transação aberta). Devolve o id. */
+function calInserir(PDO $db, string $papel, array $c): int {
+  $agora = time();
+  $db->prepare('INSERT INTO posts (titulo, projeto, rede, formato, tipo, data, hora, copy, legenda, arte, obs, estado, versao, apagado, criado_por, criado_em, atualizado_em)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, \'rascunho\', 1, 0, ?, ?, ?)')
+     ->execute([$c['titulo'], $c['projeto'], $c['rede'], $c['formato'], $c['tipo'], $c['data'], $c['hora'], $c['copy'], $c['legenda'], $c['arte'], $c['obs'], $papel, $agora, $agora]);
+  $id = (int) $db->lastInsertId();
+  calEvento($db, $id, $papel, 'criou', ['titulo' => $c['titulo'], 'rede' => $c['rede']]);
+  return $id;
+}
+
 function calCriar(PDO $db, string $papel, array $d): array {
   calPapelValido($papel);
   $c = calValidar($d);
-  return calTransacao($db, function () use ($db, $papel, $c) {
-    $agora = time();
-    $db->prepare('INSERT INTO posts (titulo, projeto, rede, formato, tipo, data, hora, copy, legenda, arte, obs, estado, versao, apagado, criado_por, criado_em, atualizado_em)
-                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, \'rascunho\', 1, 0, ?, ?, ?)')
-       ->execute([$c['titulo'], $c['projeto'], $c['rede'], $c['formato'], $c['tipo'], $c['data'], $c['hora'], $c['copy'], $c['legenda'], $c['arte'], $c['obs'], $papel, $agora, $agora]);
-    $id = (int) $db->lastInsertId();
-    calEvento($db, $id, $papel, 'criou', ['titulo' => $c['titulo'], 'rede' => $c['rede']]);
-    return calPost($db, $id);
+  return calTransacao($db, function () use ($db, $papel, $c) { return calPost($db, calInserir($db, $papel, $c)); });
+}
+
+const CAL_LOTE_MAX = 30;
+
+/**
+ * Cria vários posts de uma vez (ex.: a sequência de stories de um dia). Tudo ou nada.
+ * Com $enviar, já manda todos para aprovação. Erro num item diz qual é ("Story 2: …").
+ */
+function calCriarLote(PDO $db, string $papel, $lista, bool $enviar): array {
+  calPapelValido($papel);
+  if (!is_array($lista) || !$lista) throw new CalErro('Nada para criar.', 422);
+  if (count($lista) > CAL_LOTE_MAX) throw new CalErro('No máximo ' . CAL_LOTE_MAX . ' de uma vez.', 422);
+  $validos = [];
+  foreach (array_values($lista) as $i => $d) {
+    try { $validos[] = calValidar(is_array($d) ? $d : []); }
+    catch (CalErro $e) { $nome = is_array($d) && trim((string) ($d['titulo'] ?? '')) !== '' ? trim((string) $d['titulo']) : 'Item ' . ($i + 1); throw new CalErro($nome . ': ' . $e->getMessage(), $e->http); }
+  }
+  return calTransacao($db, function () use ($db, $papel, $validos, $enviar) {
+    $posts = [];
+    foreach ($validos as $c) {
+      $id = calInserir($db, $papel, $c);
+      if ($enviar) { $p = calPost($db, $id); calEtapaInterna($db, $papel, $p, $p['versao'], 'para_aprovar', ''); }
+      $posts[] = calPost($db, $id);
+    }
+    return $posts;
   });
 }
 
@@ -171,26 +207,64 @@ function calEditar(PDO $db, string $papel, int $id, int $versao, array $d): arra
   });
 }
 
+/** Muda a etapa de um post já lido (dentro de uma transação aberta). Confere permissão, versão e motivo. */
+function calEtapaInterna(PDO $db, string $papel, array $p, int $versao, string $para, string $motivo): void {
+  $id = $p['id'];
+  $de = $p['estado'];
+  if (!in_array($para, CAL_ETAPAS, true)) throw new CalErro('Etapa inexistente.', 422);
+  $alguem = array_unique(array_merge(CAL_TRANSICOES['master'][$de] ?? [], CAL_TRANSICOES['equipe'][$de] ?? []));
+  if (!in_array($para, $alguem, true)) throw new CalErro("Não dá para ir de \"$de\" para \"$para\".", 422);
+  if (!in_array($para, CAL_TRANSICOES[$papel][$de] ?? [], true)) throw new CalErro('Só o master pode fazer essa mudança.', 403);
+  calConferirVersao($p, $versao);
+  $motivo = trim($motivo);
+  if ($para === 'ajustes') {
+    if ($motivo === '') throw new CalErro('Explique o que precisa ajustar.', 422);
+    $motivo = calTexto($motivo, 2000, 'O motivo');
+  }
+  $db->prepare('UPDATE posts SET estado=?, versao=versao+1, atualizado_em=? WHERE id=?')->execute([$para, time(), $id]);
+  calEvento($db, $id, $papel, 'etapa', ['de' => $de, 'para' => $para] + ($para === 'ajustes' ? ['motivo' => $motivo] : []));
+  if ($para === 'ajustes') $db->prepare('INSERT INTO comentarios (post_id, ts, usuario, texto) VALUES (?, ?, ?, ?)')->execute([$id, time(), $papel, $motivo]);
+}
+
 function calMudarEtapa(PDO $db, string $papel, int $id, int $versao, string $para, string $motivo = ''): array {
   calPapelValido($papel);
   return calTransacao($db, function () use ($db, $papel, $id, $versao, $para, $motivo) {
-    $p = calPost($db, $id);
-    $de = $p['estado'];
-    if (!in_array($para, CAL_ETAPAS, true)) throw new CalErro('Etapa inexistente.', 422);
-    $alguem = array_unique(array_merge(CAL_TRANSICOES['master'][$de] ?? [], CAL_TRANSICOES['equipe'][$de] ?? []));
-    if (!in_array($para, $alguem, true)) throw new CalErro("Não dá para ir de \"$de\" para \"$para\".", 422);
-    if (!in_array($para, CAL_TRANSICOES[$papel][$de] ?? [], true)) throw new CalErro('Só o master pode fazer essa mudança.', 403);
-    calConferirVersao($p, $versao);
-    $motivo = trim($motivo);
-    if ($para === 'ajustes') {
-      if ($motivo === '') throw new CalErro('Explique o que precisa ajustar.', 422);
-      $motivo = calTexto($motivo, 2000, 'O motivo');
-    }
-    $db->prepare('UPDATE posts SET estado=?, versao=versao+1, atualizado_em=? WHERE id=?')->execute([$para, time(), $id]);
-    calEvento($db, $id, $papel, 'etapa', ['de' => $de, 'para' => $para] + ($para === 'ajustes' ? ['motivo' => $motivo] : []));
-    if ($para === 'ajustes') $db->prepare('INSERT INTO comentarios (post_id, ts, usuario, texto) VALUES (?, ?, ?, ?)')->execute([$id, time(), $papel, $motivo]);
+    calEtapaInterna($db, $papel, calPost($db, $id), $versao, $para, $motivo);
     return calPost($db, $id);
   });
+}
+
+/** Muda a etapa de vários posts de uma vez ("Aprovar todos", "Enviar os 5 para aprovação"). Tudo ou nada. */
+function calMudarEtapaLote(PDO $db, string $papel, $itens, string $para, string $motivo = ''): array {
+  calPapelValido($papel);
+  if (!is_array($itens) || !$itens) throw new CalErro('Nenhum post escolhido.', 422);
+  if (count($itens) > CAL_LOTE_MAX * 2) throw new CalErro('Posts demais de uma vez.', 422);
+  return calTransacao($db, function () use ($db, $papel, $itens, $para, $motivo) {
+    $vistos = []; $posts = [];
+    foreach ($itens as $it) {
+      $id = (int) (is_array($it) ? ($it['id'] ?? 0) : 0);
+      if ($id <= 0 || isset($vistos[$id])) continue;
+      $vistos[$id] = 1;
+      $p = calPost($db, $id);
+      try { calEtapaInterna($db, $papel, $p, (int) ($it['versao'] ?? 0), $para, $motivo); }
+      catch (CalErro $e) { throw new CalErro($e->http === 409 ? '“' . $p['titulo'] . '” foi alterado por outra pessoa. Recarregue e tente de novo.' : '“' . $p['titulo'] . '”: ' . $e->getMessage(), $e->http); }
+      $posts[] = calPost($db, $id);
+    }
+    if (!$posts) throw new CalErro('Nenhum post escolhido.', 422);
+    return $posts;
+  });
+}
+
+/** Quando o papel abriu os avisos pela última vez (0 = nunca). */
+function calVisto(PDO $db, string $papel): int {
+  $st = $db->prepare('SELECT ts FROM vistos WHERE papel = ?'); $st->execute([$papel]);
+  return (int) ($st->fetchColumn() ?: 0);
+}
+function calMarcarVisto(PDO $db, string $papel): int {
+  calPapelValido($papel);
+  $t = time();
+  $db->prepare('INSERT OR REPLACE INTO vistos (papel, ts) VALUES (?, ?)')->execute([$papel, $t]);
+  return $t;
 }
 
 function calApagar(PDO $db, string $papel, int $id, int $versao): void {
@@ -236,7 +310,10 @@ function calListar(PDO $db): array {
     $c['id'] = (int) $c['id']; $c['post_id'] = (int) $c['post_id']; $c['ts'] = (int) $c['ts'];
     $por[$c['post_id']][] = $c;
   }
-  foreach ($posts as &$p) $p['comentarios'] = $por[$p['id']] ?? [];
+  // quando o post entrou na etapa em que está (o sino da Yasmin conta aprovados e ajustes que chegaram depois da última olhada)
+  $etapaEm = [];
+  foreach ($db->query("SELECT post_id, MAX(ts) AS ts FROM eventos WHERE acao = 'etapa' GROUP BY post_id")->fetchAll() as $e) $etapaEm[(int) $e['post_id']] = (int) $e['ts'];
+  foreach ($posts as &$p) { $p['comentarios'] = $por[$p['id']] ?? []; $p['etapa_em'] = $etapaEm[$p['id']] ?? $p['criado_em']; }
   return $posts;
 }
 

@@ -187,5 +187,70 @@ $ev0 = $db->query("SELECT acao FROM eventos WHERE post_id = 0 ORDER BY id")->fet
 ok($ev0 === ['programa', 'programa', 'programa', 'programas_copiados'], 'historico dos programas: ' . implode(',', $ev0));
 ok(count(calExportar($db)['programas']) === 4, 'exportar traz os programas');
 
+// ---- stories em lote (vários no mesmo dia)
+$db = calBanco(':memory:');
+$st = fn(int $n, array $x = []) => $x + ['titulo' => "Story $n", 'rede' => 'instagram', 'formato' => 'Stories', 'data' => '2026-12-24'];
+$lote = calCriarLote($db, 'equipe', [$st(1), $st(2, ['hora' => '09:00']), $st(3)], false);
+ok(count($lote) === 3 && $lote[1]['hora'] === '09:00' && $lote[2]['estado'] === 'rascunho', 'criar_lote cria os 3 stories em rascunho');
+$lote2 = calCriarLote($db, 'equipe', [$st(4), $st(5)], true);
+ok($lote2[0]['estado'] === 'para_aprovar' && $lote2[1]['estado'] === 'para_aprovar', 'criar_lote com enviar já manda para aprovação');
+ok(eventos($db, $lote2[0]['id']) === ['criou', 'etapa'], 'criar e enviar gera criou + etapa');
+$antes = (int) $db->query('SELECT COUNT(*) FROM posts')->fetchColumn();
+erro(fn() => calCriarLote($db, 'equipe', [$st(6), $st(7, ['hora' => '99:99'])], false), 422, 'um story com hora inválida barra o lote');
+ok((int) $db->query('SELECT COUNT(*) FROM posts')->fetchColumn() === $antes, 'lote com erro não grava nada (tudo ou nada)');
+try { calCriarLote($db, 'equipe', [$st(6), $st(7, ['hora' => '99:99'])], false); } catch (CalErro $e) { ok(strpos($e->getMessage(), 'Story 7:') === 0, 'erro diz qual story: ' . $e->getMessage()); }
+erro(fn() => calCriarLote($db, 'equipe', [], false), 422, 'lote vazio');
+erro(fn() => calCriarLote($db, 'equipe', array_fill(0, 31, $st(1)), false), 422, 'mais de 30 de uma vez');
+erro(fn() => calCriarLote($db, 'estranho', [$st(1)], false), 403, 'lote com papel desconhecido');
+
+// ---- etapa em lote (aprovar todos, enviar todos, publicar todos)
+$it = fn(array $ps) => array_map(fn($p) => ['id' => $p['id'], 'versao' => $p['versao']], $ps);
+erro(fn() => calMudarEtapaLote($db, 'equipe', $it($lote2), 'aprovado'), 403, 'equipe não aprova em lote');
+$env = calMudarEtapaLote($db, 'equipe', $it($lote), 'para_aprovar');
+ok(count($env) === 3 && $env[2]['estado'] === 'para_aprovar', 'equipe envia os 3 para aprovação de uma vez');
+$aprov = calMudarEtapaLote($db, 'master', $it($env), 'aprovado');
+ok(count(array_filter($aprov, fn($p) => $p['estado'] === 'aprovado')) === 3, 'master aprova os 3 de uma vez');
+$velho = $it($lote2); $velho[1]['versao'] = 1; // versão antiga: alguém mudou
+erro(fn() => calMudarEtapaLote($db, 'master', $velho, 'aprovado'), 409, 'um post com versão antiga barra o lote');
+ok(calPost($db, $lote2[0]['id'])['estado'] === 'para_aprovar', 'lote com conflito não aprova nenhum');
+erro(fn() => calMudarEtapaLote($db, 'master', $it($lote2), 'ajustes', ''), 422, 'ajustes em lote exige motivo');
+$aj = calMudarEtapaLote($db, 'master', $it(array_map(fn($p) => calPost($db, $p['id']), $lote2)), 'ajustes', 'Trocar a música');
+ok($aj[0]['estado'] === 'ajustes' && $aj[1]['estado'] === 'ajustes', 'master pede ajustes nos 2 de uma vez');
+$com = calListar($db); $com = array_values(array_filter($com, fn($p) => $p['id'] === $lote2[1]['id']))[0];
+ok(end($com['comentarios'])['texto'] === 'Trocar a música', 'motivo do ajuste em lote vira comentário em cada um');
+ok($com['etapa_em'] >= $com['criado_em'], 'listar traz quando o post entrou na etapa (etapa_em)');
+$pub = calMudarEtapaLote($db, 'equipe', $it($aprov), 'publicado');
+ok($pub[0]['estado'] === 'publicado', 'equipe marca os aprovados como publicados de uma vez');
+erro(fn() => calMudarEtapaLote($db, 'master', [], 'aprovado'), 422, 'etapa em lote vazia');
+erro(fn() => calMudarEtapaLote($db, 'master', [['id' => 99999, 'versao' => 1]], 'aprovado'), 404, 'post inexistente no lote');
+
+// ---- visto (sino)
+ok(calVisto($db, 'equipe') === 0, 'sino: nunca aberto = 0');
+$t = calMarcarVisto($db, 'equipe'); ok(calVisto($db, 'equipe') === $t && calVisto($db, 'master') === 0, 'sino: visto guardado por papel');
+calMarcarVisto($db, 'equipe'); ok((int) $db->query('SELECT COUNT(*) FROM vistos')->fetchColumn() === 1, 'sino: marcar de novo atualiza, não duplica');
+
+// ---- notificação: quem recebe e o texto
+require_once __DIR__ . '/../../public/api/_calendario_push.php';
+$p1 = ['id' => 7, 'titulo' => 'Dica de MEI', 'formato' => 'Reels', 'data' => '2026-12-24', 'hora' => '10:00'];
+$s1 = ['id' => 8, 'titulo' => 'Story 1', 'formato' => 'Stories', 'data' => '2026-12-24', 'hora' => ''];
+$s2 = ['id' => 9, 'titulo' => 'Story 2', 'formato' => 'Stories', 'data' => '2026-12-24', 'hora' => ''];
+$m = pushMensagemEtapa('equipe', 'para_aprovar', [$s1, $s2]);
+ok($m['destino'] === 'master' && $m['msg']['titulo'] === 'Yasmin enviou 2 stories para aprovar (24/12)' && $m['msg']['url'] === '/calendario?avisos=1', 'push: Yasmin envia stories → Hiago');
+$m = pushMensagemEtapa('master', 'aprovado', [$p1]);
+ok($m['destino'] === 'equipe' && $m['msg']['titulo'] === 'Hiago aprovou: Dica de MEI' && $m['msg']['url'] === '/calendario?post=7', 'push: Hiago aprova → Yasmin, abre o post');
+$m = pushMensagemEtapa('master', 'ajustes', [$p1], 'Trocar a capa');
+ok($m['msg']['titulo'] === 'Hiago pediu ajustes: Dica de MEI' && $m['msg']['corpo'] === 'Trocar a capa', 'push: ajustes leva o motivo');
+ok(pushMensagemEtapa('equipe', 'publicado', [$p1]) === null && pushMensagemEtapa('master', 'para_aprovar', [$p1]) === null && pushMensagemEtapa('master', 'rascunho', [$p1]) === null, 'push: outras mudanças não avisam ninguém');
+ok(pushEnderecoValido('https://fcm.googleapis.com/fcm/send/x') && pushEnderecoValido('https://web.push.apple.com/abc') && !pushEnderecoValido('https://exemplo.com/x') && !pushEnderecoValido('http://fcm.googleapis.com/x') && !pushEnderecoValido('https://fcm.googleapis.com.exemplo.com/x'), 'push: só serviços de push conhecidos, com https');
+erro(fn() => pushInscrever($db, 'equipe', ['endpoint' => 'https://exemplo.com/x', 'keys' => ['p256dh' => 'a', 'auth' => 'b']]), 422, 'push: inscrição com endereço estranho');
+$chave = pushB64("\x04" . random_bytes(64)); $seg = pushB64(random_bytes(16));
+pushInscrever($db, 'equipe', ['endpoint' => 'https://fcm.googleapis.com/fcm/send/aaa', 'keys' => ['p256dh' => $chave, 'auth' => $seg]]);
+pushInscrever($db, 'equipe', ['endpoint' => 'https://fcm.googleapis.com/fcm/send/aaa', 'keys' => ['p256dh' => $chave, 'auth' => $seg]]);
+ok((int) $db->query('SELECT COUNT(*) FROM push_inscricoes')->fetchColumn() === 1, 'push: o mesmo aparelho não duplica');
+pushCancelar($db, 'master', 'https://fcm.googleapis.com/fcm/send/aaa');
+ok((int) $db->query('SELECT COUNT(*) FROM push_inscricoes')->fetchColumn() === 1, 'push: um papel não cancela o aparelho do outro');
+pushCancelar($db, 'equipe', 'https://fcm.googleapis.com/fcm/send/aaa');
+ok((int) $db->query('SELECT COUNT(*) FROM push_inscricoes')->fetchColumn() === 0, 'push: cancelar apaga a inscrição');
+
 echo $falhas === 0 ? "OK ($total verificacoes)\n" : "$falhas FALHA(S) de $total\n";
 exit($falhas === 0 ? 0 : 1);

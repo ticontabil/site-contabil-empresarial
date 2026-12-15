@@ -9,7 +9,9 @@ require __DIR__ . '/api/_comum.php';
 require __DIR__ . '/api/_leitores.php';
 
 header('X-Robots-Tag: noindex, nofollow');
-header('X-Frame-Options: DENY');
+// pode abrir dentro do próprio site (aba "Métricas" do /calendario), nunca em site de fora
+header('X-Frame-Options: SAMEORIGIN');
+header("Content-Security-Policy: frame-ancestors 'self'");
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
 header('Cache-Control: no-store');
@@ -41,6 +43,15 @@ $h = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
 
 $cfg = configSenha();
 $msg = $cfg ? '' : 'Senha do painel ainda não configurada.';
+// quem entrou no /calendario como master (Hiago) já está dentro: ganha o cookie do painel sem digitar outra senha
+if ($cfg && !logado($cfg) && !isset($_GET['sair'])) {
+  require_once __DIR__ . '/api/_calendario.php';
+  if (calPapelAtual() === 'master') {
+    $exp = time() + 30 * 86400; $v = $exp . '.' . assinar($exp, $cfg);
+    setcookie(COOKIE_PAINEL, $v, ['expires' => $exp, 'path' => '/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Strict']);
+    $_COOKIE[COOKIE_PAINEL] = $v;
+  }
+}
 if (isset($_GET['sair'])) { setcookie(COOKIE_PAINEL, '', ['expires' => time() - 3600, 'path' => '/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Strict']); header('Location: /painel', true, 303); exit; }
 if ($cfg && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['pin'])) {
   if (count(tentativas()) >= 5) $msg = 'Muitas tentativas. Tente de novo em 15 minutos.';

@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/_calendario.php';
 require __DIR__ . '/_calendario_previa.php';
+require __DIR__ . '/_calendario_push.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -25,8 +26,8 @@ if ($papel === null) calResponder(['ok' => false, 'erro' => 'Entre com a senha.'
 
 $acao = (string) ($_GET['acao'] ?? '');
 $metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-$leituras = ['eu', 'listar', 'historico', 'exportar', 'programas', 'previa'];
-$gravacoes = ['criar', 'editar', 'etapa', 'apagar', 'duplicar', 'comentar', 'programa_salvar', 'programas_copiar', 'sair'];
+$leituras = ['eu', 'listar', 'historico', 'exportar', 'programas', 'previa', 'push_chave'];
+$gravacoes = ['criar', 'criar_lote', 'editar', 'etapa', 'etapa_lote', 'apagar', 'duplicar', 'comentar', 'programa_salvar', 'programas_copiar', 'visto', 'push_inscrever', 'push_cancelar', 'sair'];
 if (!in_array($acao, array_merge($leituras, $gravacoes), true)) calResponder(['ok' => false, 'erro' => 'Ação desconhecida.'], 404);
 if (in_array($acao, $leituras, true) && $metodo !== 'GET') calResponder(['ok' => false, 'erro' => 'Método não permitido.'], 405);
 if (in_array($acao, $gravacoes, true)) {
@@ -45,7 +46,20 @@ try {
   if ($acao === 'sair') { calSair(); calResponder(['ok' => true]); }
   $db = calBancoPadrao();
   switch ($acao) {
-    case 'eu': calResponder(['ok' => true, 'papel' => $papel, 'nome' => CAL_NOMES[$papel]]);
+    case 'eu': calResponder(['ok' => true, 'papel' => $papel, 'nome' => CAL_NOMES[$papel], 'visto' => calVisto($db, $papel)]);
+    case 'visto': calResponder(['ok' => true, 'visto' => calMarcarVisto($db, $papel)]);
+    case 'push_chave': calResponder(['ok' => true, 'chave' => pushChaves()['publica']]);
+    case 'push_inscrever': pushInscrever($db, $papel, $in); calResponder(['ok' => true]);
+    case 'push_cancelar': pushCancelar($db, $papel, (string) ($in['endpoint'] ?? '')); calResponder(['ok' => true]);
+    case 'criar_lote':
+      $posts = calCriarLote($db, $papel, $in['posts'] ?? null, !empty($in['enviar']));
+      if (!empty($in['enviar'])) pushDepoisDeResponder($db, pushMensagemEtapa($papel, 'para_aprovar', $posts));
+      calResponder(['ok' => true, 'posts' => $posts]);
+    case 'etapa_lote':
+      $para = (string) ($in['para'] ?? ''); $motivo = (string) ($in['motivo'] ?? '');
+      $posts = calMudarEtapaLote($db, $papel, $in['itens'] ?? null, $para, $motivo);
+      pushDepoisDeResponder($db, pushMensagemEtapa($papel, $para, $posts, $motivo));
+      calResponder(['ok' => true, 'posts' => $posts]);
     case 'listar': calResponder(['ok' => true, 'posts' => calListar($db)]);
     case 'historico': calPost($db, $id); calResponder(['ok' => true, 'eventos' => calHistorico($db, $id)]);
     case 'exportar':
@@ -63,7 +77,11 @@ try {
       calResponder(['ok' => true, 'itens' => calCopiarProgramas($db, $papel, (string) ($in['de'] ?? ''), (string) ($in['para'] ?? ''))]);
     case 'criar': calResponder(['ok' => true, 'post' => calCriar($db, $papel, $in)]);
     case 'editar': calResponder(['ok' => true, 'post' => calEditar($db, $papel, $id, $versao, $in)]);
-    case 'etapa': calResponder(['ok' => true, 'post' => calMudarEtapa($db, $papel, $id, $versao, (string) ($in['para'] ?? ''), (string) ($in['motivo'] ?? ''))]);
+    case 'etapa':
+      $para = (string) ($in['para'] ?? ''); $motivo = (string) ($in['motivo'] ?? '');
+      $post = calMudarEtapa($db, $papel, $id, $versao, $para, $motivo);
+      pushDepoisDeResponder($db, pushMensagemEtapa($papel, $para, [$post], $motivo));
+      calResponder(['ok' => true, 'post' => $post]);
     case 'apagar': calApagar($db, $papel, $id, $versao); calResponder(['ok' => true]);
     case 'duplicar': calResponder(['ok' => true, 'post' => calDuplicar($db, $papel, $id, (string) ($in['rede'] ?? ''))]);
     case 'comentar': calResponder(['ok' => true, 'comentario' => calComentar($db, $papel, $id, (string) ($in['texto'] ?? ''))]);

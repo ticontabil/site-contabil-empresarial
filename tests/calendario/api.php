@@ -131,6 +131,42 @@ ok($c === 200 && count($j['itens']) === 1, 'programas: copiar para o mês seguin
 [$c, $j] = api('GET', 'acao=programas&mes=2026-11', null, $ck);
 ok($c === 200 && $j['itens'][0]['nome'] === 'Café com Tributos', 'programas: leitura do mês copiado');
 
+// ---- stories em lote, aprovação em lote, sino e notificação
+$st = fn(int $n) => ['titulo' => "Story $n", 'rede' => 'instagram', 'formato' => 'Stories', 'data' => '2026-12-24'];
+[$c, $j] = api('POST', 'acao=criar_lote', ['posts' => [$st(1), $st(2), $st(3)], 'enviar' => true], $ck);
+ok($c === 200 && count($j['posts']) === 3 && $j['posts'][0]['estado'] === 'para_aprovar', 'lote: equipe cria 3 stories e envia');
+[$c] = api('POST', 'acao=criar_lote', ['posts' => [$st(1)]], $ck, false);
+ok($c === 403, 'lote: sem o cabeçalho fetch é recusado');
+$itens = array_map(fn($p) => ['id' => $p['id'], 'versao' => $p['versao']], $j['posts']);
+[$c, $j2] = api('POST', 'acao=etapa_lote', ['itens' => $itens, 'para' => 'aprovado'], $ck);
+ok($c === 403, 'lote: equipe não aprova');
+[$c, $j2] = api('POST', 'acao=etapa_lote', ['itens' => $itens, 'para' => 'aprovado'], $cm);
+ok($c === 200 && count($j2['posts']) === 3 && $j2['posts'][2]['estado'] === 'aprovado', 'lote: master aprova os 3');
+[$c, $j2] = api('POST', 'acao=etapa_lote', ['itens' => $itens, 'para' => 'publicado'], $ck);
+ok($c === 409, 'lote: versão antiga dá 409');
+[, $j] = api('GET', 'acao=eu', null, $ck); ok(($j['visto'] ?? -1) === 0, 'sino: eu traz visto = 0 no começo');
+[$c, $j] = api('POST', 'acao=visto', [], $ck); ok($c === 200 && $j['visto'] > 0, 'sino: marcar como visto');
+[, $j3] = api('GET', 'acao=eu', null, $ck); ok($j3['visto'] === $j['visto'], 'sino: eu traz o visto guardado');
+[$c, $j] = api('GET', 'acao=push_chave', null, $ck);
+ok($c === 200 && strlen(base64_decode(strtr($j['chave'], '-_', '+/') . '=')) === 65, 'push: servidor entrega a chave pública (65 bytes)');
+[, $j4] = api('GET', 'acao=push_chave', null, $cm); ok($j4['chave'] === $j['chave'], 'push: a chave é a mesma (fica guardada)');
+ok(is_file($tmp . '/calendario-vapid.json'), 'push: chaves guardadas na pasta de dados (aqui, a de teste)');
+[$c] = pedir('GET', '/api/_calendario_push.php'); ok($c === 403, 'push: o arquivo interno não abre pelo navegador');
+[$c, $j] = api('POST', 'acao=push_inscrever', ['endpoint' => 'https://exemplo.com/x', 'keys' => ['p256dh' => 'x', 'auth' => 'y']], $ck);
+ok($c === 422, 'push: inscrição com endereço estranho recusada');
+
+// ---- /painel dentro do calendário: o master do calendário entra sem a segunda senha; a equipe não
+file_put_contents($raiz . '/public/painel-config.php', '<?php return ' . var_export(cfg('999999'), true) . ';');
+register_shutdown_function(function () use ($raiz) { @unlink($raiz . '/public/painel-config.php'); });
+[$c, $b, $cabs] = pedir('GET', '/painel.php', null, $cm);
+$fr = implode("\n", $cabs);
+ok($c === 200 && strpos($b, 'Senha incorreta') === false && preg_match('/Set-Cookie: ce_painel=/i', $fr), 'painel: master do calendário entra e ganha o cookie do painel');
+ok(stripos($fr, 'X-Frame-Options: SAMEORIGIN') !== false && stripos($fr, "frame-ancestors 'self'") !== false, 'painel: pode abrir dentro do próprio site, não em site de fora');
+[$c, $b, $cabs] = pedir('GET', '/painel.php', null, $ck);
+ok($c === 401 && !preg_match('/Set-Cookie: ce_painel=/i', implode("\n", $cabs)), 'painel: equipe continua precisando da senha do painel');
+[$c] = pedir('GET', '/painel.php'); ok($c === 401, 'painel: sem login pede a senha');
+@unlink($raiz . '/public/painel-config.php');
+
 // ---- escolha de quem entra (tela de acesso): a senha só vale para o papel escolhido
 ok(entrar('222222', 'master') === null, 'senha da equipe não entra como master');
 ok(entrar('111111', 'equipe') === null, 'senha do master não entra como equipe');
