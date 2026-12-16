@@ -475,8 +475,26 @@
   .lat-vazio{border:1px dashed var(--linha2);border-radius:18px;padding:1.6rem 1rem;text-align:center;color:var(--mudo);font-size:.86rem}
   .lat-vazio b{display:block;color:var(--txt);font-size:.98rem;margin-bottom:.2rem}
   .lateral>.btn{align-self:stretch;justify-content:center}
-  .lateral>.acoes{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
-  .lateral>.acoes .btn{justify-content:center}
+  /* "Para fazer": as OS que estão com o Hiago, na ordem da fila */
+  .fazer{display:flex;flex-direction:column;gap:.55rem;margin-top:.4rem;padding-top:.9rem;border-top:1px solid var(--linha)}
+  .fazer h3{font-size:1.02rem;font-weight:700;display:flex;align-items:center;gap:.45rem}
+  .fazer h3 .n{font-size:.72rem;font-weight:700;background:var(--surf3);border-radius:999px;padding:.08rem .5rem}
+  .fazer.cel{display:none}
+  .fz-card{position:relative;background:var(--chip-base);border:1px solid var(--borda-tile);border-radius:16px;padding:.85rem .85rem .7rem;display:flex;flex-direction:column;gap:.3rem;cursor:pointer;overflow:hidden;animation:entra .28s cubic-bezier(.2,.8,.2,1) both}
+  .fz-card::before{content:"";position:absolute;left:.85rem;right:.85rem;top:0;height:.28rem;border-radius:0 0 99px 99px;background:var(--cor)}
+  .fz-card:hover{border-color:var(--borda-vidro)}
+  /* vence amanhã, hoje ou já passou: barra do topo e borda vermelhas (sem faixa lateral) */
+  .fz-card.vence{border-color:color-mix(in srgb,var(--perigo) 38%,var(--borda-tile));background:color-mix(in srgb,var(--perigo) 5%,var(--chip-base))}
+  .fz-card.vence::before{background:var(--perigo)}
+  .os-selo.vence{background:color-mix(in srgb,var(--perigo) 14%,transparent);color:var(--perigo-t)}
+  .fz-tt{font-size:.9rem;font-weight:700;overflow-wrap:anywhere}
+  .fz-sub{font-size:.76rem;color:var(--mudo);overflow-wrap:anywhere}
+  .fz-meta{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;margin-top:.15rem}
+  .fz-meta .btn{margin-left:auto}
+  .fz-entrega{display:flex;flex-direction:column;gap:.45rem;margin-top:.3rem;cursor:default}
+  .fz-entrega input{width:100%}
+  .fz-entrega .acoes{display:flex;gap:.4rem;justify-content:flex-end}
+  .fz-vazio{font-size:.84rem;color:var(--mudo);padding:.2rem 0}
 
   /* semana, quadro, programas e demais cartões */
   .cel{background:var(--glass-tile);border:1px solid var(--borda-tile);border-radius:20px;box-shadow:none}
@@ -586,6 +604,7 @@
     .barra{padding:.6rem .9rem .3rem;flex-direction:column;align-items:stretch}
     .mes-layout{display:block}
     .lateral{display:none}
+    .fazer.cel{display:flex;margin:1rem .2rem 0}
     .painel-mes{background:none;border:0;box-shadow:none;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none}
     .agenda .d{background:var(--glass-painel)}
     .eu .papel{display:none}
@@ -638,7 +657,7 @@
     .grade .chip>*{display:none}
     .grade .mais,.novo-dia{display:none}
     .lateral{display:flex;position:static;margin-top:1.4rem;padding:0 .15rem;max-height:none;overflow:visible;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;gap:.7rem}
-    .lateral>.btn,.lateral>.acoes{display:none}
+    .lateral>.btn{display:none}
     .lat-tit h3{font-size:1.2rem}
     .lat-data{font-size:.82rem}
     .lat-lista{gap:.65rem}
@@ -758,6 +777,9 @@
   .os-item:hover{background:var(--glass-tile-h)}
   .os-res{font-weight:400;color:var(--mudo)}
   .os-anexos b{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mudo);margin-bottom:.4rem}
+  .os-anexos-pe{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-top:.55rem;font-size:.8rem;color:var(--mudo)}
+  .os-anexos-pe .btn{margin-left:auto}
+  .os-anexos-fim{font-size:.84rem;color:var(--mudo)}
   .os-anexos-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.5rem,1fr));gap:.5rem}
   .os-anexo{display:flex;flex-direction:column;gap:.3rem;text-decoration:none;color:var(--txt);border-radius:12px;padding:.4rem;background:var(--surf2);box-shadow:inset 0 0 0 1px var(--linha)}
   .os-anexo:hover{box-shadow:inset 0 0 0 1px var(--acc)}
@@ -767,6 +789,13 @@
   .os-num{color:var(--mudo);font-weight:600;font-variant-numeric:tabular-nums;margin-right:.4rem}
   .os-selo{font-size:.72rem;font-weight:700;padding:.18rem .55rem;border-radius:999px;background:var(--surf3);white-space:nowrap}
   .os-selo.alta{background:color-mix(in srgb,var(--e-ajustes) 16%,transparent);color:var(--et-ajustes)}
+  .os-selo.urg{background:color-mix(in srgb,var(--e-para_aprovar) 18%,transparent);color:var(--et-para_aprovar)}
+  .os-pos{flex:none;min-width:2.1rem;text-align:center;font-weight:700;font-size:.9rem;font-variant-numeric:tabular-nums;color:var(--acc-t,var(--acc))}
+  /* pedido de urgência esperando o Hiago: selo no topo do quadro (sem faixa lateral) */
+  .os-urg{display:flex;flex-direction:column;gap:.55rem;border-radius:14px;padding:.85rem .95rem;background:color-mix(in srgb,var(--e-para_aprovar) 10%,var(--surf2));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--e-para_aprovar) 35%,transparent)}
+  .os-urg b{font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;color:var(--et-para_aprovar)}
+  .os-urg p{white-space:pre-wrap;font-size:.92rem;overflow-wrap:anywhere}
+  .os-urg .acoes{display:flex;gap:.5rem;flex-wrap:wrap}
   .os-cab{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}
   .os-dados{display:grid;grid-template-columns:auto 1fr;gap:.3rem .9rem;font-size:.88rem}
   .os-dados dt{color:var(--mudo)}
@@ -942,7 +971,7 @@ var S = {
   eu:null, posts:[], vista:(VISTAS.indexOf(guardado("cal-vista","cal")) >= 0 ? guardado("cal-vista","cal") : "cal"),
   mes:new Date(hoje0.getFullYear(), hoje0.getMonth(), 1), semana:segundaDe(hoje0), fds:false,
   rede:{instagram:true,tiktok:true,linkedin:true}, etapa:"", projetos:lerProjetosGuardados(), menuProj:false, menuEtapa:false, menuBaixar:false, menuRede:false, menuMais:false, aberto:"", arrastando:0, arrastoData:"", chegou:0, desfazer:null, busca:"", diaSel:"",
-  visto:0, vistoAntes:0, lista:null, pushOn:false, os:{ itens:[], servicos:[], projetos:[], pronto:false, hist:{} },
+  visto:0, vistoAntes:0, lista:null, pushOn:false, os:{ itens:[], servicos:[], projetos:[], pronto:false, hist:{}, pendentes:{} },
   prog:{ mes:hoje0.getFullYear() + "-" + String(hoje0.getMonth()+1).padStart(2,"0"), itens:[], pronto:false }
 };
 var P = null; // painel aberto: { id|0, dados, historico, dataNova, pre }
@@ -1692,10 +1721,71 @@ function lateralDia(k, mapa){
   osDoDia(k).forEach(function(o){ rot.push(h("div",{class:"hora-rot",text:o.grav_hora ? o.grav_hora + " · gravação" : "Gravação"}), cartaoOS(o)); });
   var corpo = rot.length ? h("div",{class:"lat-lista"}, rot)
     : h("div",{class:"lat-vazio"}, h("b",{text:"Nada agendado"}), "Este dia está livre.");
-  return h("aside",{class:"lateral","aria-label":"Posts do dia"}, topo, corpo,
-    h("div",{class:"acoes"},
-      h("button",{class:"btn peq dest",type:"button",onclick:function(){ abrir(0, k); }},"+ Post"),
-      h("button",{class:"btn peq",type:"button",onclick:function(){ abrir(0, k, {modo:"story"}); }},"+ Stories")));
+  return h("aside",{class:"lateral","aria-label":"Posts do dia"}, topo, corpo, blocoFazer(false));
+}
+
+/* ---------- Para fazer: OS com o Hiago, urgentes e prazo mais perto primeiro ---------- */
+var OS_DESFAZER_MS = 6000;
+function paraFazer(){
+  return S.os.itens.filter(function(o){ return (o.estado === "producao" || o.estado === "revisao") && o.responsavel === "master" && !S.os.pendentes[o.id]; })
+    .sort(function(a, b){ return (a.posicao || 999) - (b.posicao || 999); });
+}
+function blocoFazer(cel){
+  if (papel() !== "master") return null;
+  var l = paraFazer();
+  return h("section",{class:"fazer" + (cel ? " cel" : ""),"aria-label":"Para fazer"},
+    h("h3",{}, "Para fazer", l.length ? h("span",{class:"n",text:String(l.length)}) : null),
+    l.length ? l.map(cartaoFazer) : h("p",{class:"fz-vazio",text:"Nada com você agora."}));
+}
+function redesenharFazer(){
+  document.querySelectorAll(".fazer").forEach(function(el){ var n = blocoFazer(el.classList.contains("cel")); if (n) el.replaceWith(n); });
+}
+/* prazo que pede atenção já: amanhã, hoje ou atrasado (card vermelho) */
+function venceJa(p){ var am = new Date(); am.setDate(am.getDate() + 1); return !!p && p <= iso(am); }
+function seloPrazo(p){
+  if (!p) return null;
+  var hoje = iso(new Date()), am = new Date(); am.setDate(am.getDate() + 1);
+  if (p < hoje) return h("span",{class:"os-selo vence",text:"Atrasado"});
+  if (p === hoje) return h("span",{class:"os-selo vence",text:"Vence hoje"});
+  if (p === iso(am)) return h("span",{class:"os-selo vence",text:"Vence amanhã"});
+  return h("span",{class:"os-selo",text:"para " + fmtData(p)});
+}
+function cartaoFazer(o){
+  var card = h("div",{class:"fz-card" + (venceJa(o.prazo_interno || o.prazo) ? " vence" : ""),style:tomOS(o.estado),role:"button",tabindex:"0",title:"Abrir a OS " + o.numero,onclick:function(){ abrirOS(o.id); },onkeydown:teclaBotao},
+    h("div",{class:"fz-tt"}, h("span",{class:"os-num",text:o.numero}), o.servico_nome),
+    h("div",{class:"fz-sub",text:resumoOS(o)}),
+    h("div",{class:"fz-sub",text:o.nome + (o.setor ? " · " + o.setor : "")}));
+  var produzido = botao("✓ Produzido", "ok", function(ev){ ev.stopPropagation(); abrirEntrega(); }, "Marcar como produzido e entregar para quem pediu");
+  produzido.classList.add("peq");
+  var meta = h("div",{class:"fz-meta"}, o.prioridade === "alta" ? h("span",{class:"os-selo alta",text:"Urgente"}) : null, seloPrazo(o.prazo_interno || o.prazo), o.estado === "revisao" ? h("span",{class:"os-selo",text:"Em revisão"}) : null, produzido);
+  card.append(meta);
+  function abrirEntrega(){
+    if (card.querySelector(".fz-entrega")) return;
+    var link = h("input",{type:"url",placeholder:"Link do que foi feito (opcional)","aria-label":"Link do que foi feito (opcional)"});
+    var caixa = h("div",{class:"fz-entrega",onclick:function(ev){ ev.stopPropagation(); },onkeydown:function(ev){ ev.stopPropagation(); if (ev.key === "Enter") entregar(); }},
+      link, h("div",{class:"acoes"}, botao("Cancelar", "plano", function(){ caixa.remove(); }), botao("Entregar", "ok", entregar)));
+    function entregar(){
+      var url = link.value.trim();
+      if (url && !seguro(url)) { aviso("Link inválido. Use um endereço que comece com https://", true); return; }
+      entregaAdiada(o, url);
+    }
+    card.append(caixa); link.focus();
+  }
+  return card;
+}
+/** some na hora e só envia depois de alguns segundos, para dar tempo do "Desfazer" */
+function entregaAdiada(o, url){
+  var desfaz = function(){ clearTimeout(t); delete S.os.pendentes[o.id]; redesenharFazer(); };
+  var t = setTimeout(function(){
+    if (!S.os.pendentes[o.id]) return;
+    delete S.os.pendentes[o.id];
+    if (S.desfazer === desfaz) { S.desfazer = null; $("#toast").className = ""; } // já foi: não dá mais para desfazer
+    var atual = osAchar(o.id) || o;
+    acaoOS(atual, "entregar", { entrega:url, recado:"" }, "OS " + o.numero + " entregue. Quem pediu vê no link do pedido.");
+  }, OS_DESFAZER_MS);
+  S.os.pendentes[o.id] = t;
+  redesenharFazer();
+  aviso("OS " + o.numero + " será entregue em 6 s · não feche a aba", false, { rotulo:"Desfazer", fn:desfaz });
 }
 function irDia(delta){
   var d = dePartes(S.diaSel || iso(new Date())); d.setDate(d.getDate() + delta);
@@ -1767,7 +1857,7 @@ function desenharCalendario(){
   if (!tem) agenda.append(h("div",{class:"vazio"}, h("b",{text:"Nenhum post neste mês"}), "Toque em “+ Novo post” para começar."));
   var vazio = S.posts.length === 0 ? h("p",{class:"dica",text:"Dica: clique em um dia para ver os posts dele; dê dois cliques para criar um post."}) : null;
   deslizarMes(grade, y, m);
-  troca($("#principal"), h("div",{class:"vista"}, h("div",{class:"mes-layout"}, h("section",{class:"painel-mes"}, nav, grade), lateralDia(sel, mapa)), agenda, legendaEtapas("cal"), vazio));
+  troca($("#principal"), h("div",{class:"vista"}, h("div",{class:"mes-layout"}, h("section",{class:"painel-mes"}, nav, grade), lateralDia(sel, mapa)), blocoFazer(true), agenda, legendaEtapas("cal"), vazio));
   atualizarFab();
 }
 
@@ -2690,11 +2780,13 @@ function diaTs(ts){ var d = new Date(ts * 1000); return String(d.getDate()).padS
 /** número na aba: o Hiago vê os novos e os que esperam revisão; a Yasmin, o que está com ela para fazer */
 function osContagem(){
   if (!S.os.pronto) return 0;
-  return S.os.itens.filter(function(o){ return papel() === "master" ? (o.estado === "nova" || o.estado === "revisao") : o.estado === "producao"; }).length;
+  return S.os.itens.filter(function(o){ return papel() === "master" ? (o.estado === "nova" || o.estado === "revisao" || (o.urgencia === "pedida" && OS_ATIVOS.indexOf(o.estado) >= 0)) : o.estado === "producao"; }).length;
 }
 function carregarPedidos(){
+  // resposta que saiu antes da última ação gravada chega com dados velhos: é descartada
+  var n = S.os.req = (S.os.req || 0) + 1;
   return api("os_listar").then(function(j){
-    if (!j.ok) return;
+    if (!j.ok || n < (S.os.desde || 0)) return;
     // só redesenha se algo mudou, e só nas telas que mostram pedidos (mês tem as gravações): redesenhar à toa atrapalha um clique em andamento
     var assinatura = JSON.stringify(j.pedidos), mudou = assinatura !== S.os.assinatura, primeira = !S.os.pronto;
     S.os.itens = j.pedidos; S.os.servicos = j.servicos; S.os.projetos = j.projetos; S.os.pronto = true; S.os.assinatura = assinatura;
@@ -2730,10 +2822,12 @@ function linhaOS(o){
   var prazo = o.prazo_interno || o.prazo, sub = [o.nome + (o.setor ? " · " + o.setor : ""), "pedido em " + diaTs(o.criado_em)];
   if (prazo) sub.push("para " + fmtData(prazo));
   if (o.grav_data) sub.push("gravação " + fmtData(o.grav_data) + (o.grav_hora ? " " + o.grav_hora : ""));
+  var naFila = papel() === "master" && o.posicao;
   return h("div",{class:"av-item os-item",role:"button",tabindex:"0",style:tomOS(o.estado),title:"Abrir a OS " + o.numero,onclick:function(){ abrirOS(o.id); },onkeydown:teclaBotao},
-    h("span",{class:"av-bola","aria-hidden":"true"}),
+    naFila ? h("span",{class:"os-pos",title:"Posição na fila",text:o.posicao + "º"}) : h("span",{class:"av-bola","aria-hidden":"true"}),
     h("div",{class:"av-txt"}, h("b",{}, h("span",{class:"os-num",text:o.numero}), o.servico_nome, h("span",{class:"os-res",text:" · " + resumoOS(o)})), h("small",{text:sub.join(" · ")})),
     o.prioridade === "alta" ? h("span",{class:"os-selo alta",text:"Urgente"}) : null,
+    papel() === "master" && o.urgencia === "pedida" && OS_ATIVOS.indexOf(o.estado) >= 0 ? h("span",{class:"os-selo urg",text:"Pediu urgência"}) : null,
     papel() === "master" && o.responsavel && OS_ATIVOS.indexOf(o.estado) >= 0 ? h("span",{class:"os-selo",text:NOMES[o.responsavel]}) : null,
     h("span",{class:"estado"}, h("i"), OS_ETAPAS[o.estado]));
 }
@@ -2748,14 +2842,17 @@ function desenharPedidos(){
   if (!S.os.pronto) corpo = h("p",{class:"ped-sub",text:"Carregando os pedidos…"});
   else {
     var secoes = m === "master"
-      ? [["Novos","nova"],["Em revisão","revisao"],["Em produção","producao"],["Aguardando resposta de quem pediu","aguardando"],["Entregues","entregue"],["Recusados","recusada"]]
+      ? [["Aguardando resposta de quem pediu","aguardando"],["Entregues","entregue"],["Recusados","recusada"]]
       : [["Para fazer","producao"],["Em revisão com o Hiago","revisao"],["Entregues","entregue"]];
-    corpo = secoes.map(function(s){
+    // master: Novo, Em produção e Em revisão viram uma fila só, na ordem e com o número que quem pediu vê
+    var fila = m === "master" ? S.os.itens.filter(function(o){ return o.posicao; }).sort(function(a, b){ return a.posicao - b.posicao; }) : [];
+    var secFila = fila.length ? h("section",{class:"ped-sec"}, h("h3",{}, "Fila", h("span",{class:"n",text:String(fila.length)})), h("div",{class:"av-lista"}, fila.map(linhaOS))) : null;
+    corpo = [secFila].concat(secoes.map(function(s){
       var l = S.os.itens.filter(function(o){ return o.estado === s[1]; });
       if (!l.length) return null;
       l.sort(s[1] === "entregue" || s[1] === "recusada" ? function(a, b){ return b.atualizado_em - a.atualizado_em; } : ordemOS);
       return h("section",{class:"ped-sec"}, h("h3",{}, s[0], h("span",{class:"n",text:String(l.length)})), h("div",{class:"av-lista"}, l.map(linhaOS)));
-    }).filter(Boolean);
+    })).filter(Boolean);
     if (!corpo.length) corpo = vazio(m === "master" ? "Nenhum pedido ainda" : "Nada com você agora",
       m === "master" ? "Mande o link da página para a equipe (botão “Copiar link”). Os pedidos aparecem aqui." : "Quando o Hiago passar uma demanda, ela aparece aqui e chega um aviso no celular.");
   }
@@ -2784,6 +2881,10 @@ function textoEvento(e){
     case "entregar": return quem + " entregou";
     case "reabrir": return quem + " reabriu";
     case "complemento": return "Quem pediu respondeu: " + (d.texto || "");
+    case "urgencia_pedida": return "Pediu urgência: " + (d.motivo || "");
+    case "urgencia": return quem + (d.urgencia === "aceita" ? " aceitou a urgência" : " manteve na fila normal");
+    case "apagar_anexos": return quem + " apagou os anexos";
+    case "anexos_apagados": return "Anexos apagados automaticamente (" + (d.dias || 30) + " dias depois de encerrada)";
   }
   return quem + ": " + e.acao;
 }
@@ -2814,9 +2915,12 @@ function camposEntrega(o, rotTexto, dicaTexto){
 function acaoOS(o, passo, extra, msg){
   return api("os_acao", Object.assign({ id:o.id, versao:o.versao, passo:passo }, extra || {})).then(function(j){
     if (!j.ok) { aviso(j.erro, true); if (j.http === 409) carregarPedidos().then(function(){ redesenharLista(); }); return; }
+    S.os.desde = (S.os.req || 0) + 1; // buscas da lista que saíram antes desta ação não valem mais
     osGuardar(j.pedido); delete S.os.hist[o.id]; aviso(msg); desenharTopo();
     if (S.vista === "ped" || S.vista === "cal") desenhar();
-    if (S.lista && S.lista.tipo === "os") abrirOS(o.id);
+    if (S.lista && S.lista.tipo === "os" && S.lista.data === o.id) abrirOS(o.id);
+    // a posição das outras OS pode ter mudado (urgência, início, entrega): busca a fila de novo
+    carregarPedidos().then(function(){ if (S.vista === "ped" || S.vista === "cal") desenhar(); });
   }).catch(function(e){ if (e.message !== "sessao") aviso("Sem conexão com o servidor.", true); });
 }
 /** texto obrigatório numa janelinha (reaproveita a do "pedir ajustes", com outro título) */
@@ -2848,8 +2952,14 @@ function conteudoOS(id){
   if (o.uso) dados.push(["Onde vai usar", o.uso]);
   if (o.prazo) dados.push(["Quer para", fmtData(o.prazo)]);
   if (o.grav_data) dados.push(["Gravação", fmtData(o.grav_data) + (o.grav_hora ? " às " + o.grav_hora : "") + (o.grav_local ? " · " + o.grav_local : "")]);
+  if (o.posicao) dados.push(["Na fila", o.posicao + "º"]);
+  if (o.urgencia === "aceita" || o.urgencia === "negada") dados.push([o.urgencia === "aceita" ? "Urgência aceita" : "Urgência não aceita", o.urgencia_motivo]);
   dados.push(["Recebido", fmtQuando(o.criado_em)]);
-  var links = (o.links || "").split(/\s+/).filter(seguro);
+  var urg = m === "master" && o.urgencia === "pedida" && OS_ATIVOS.indexOf(o.estado) >= 0 ? h("div",{class:"os-urg"}, h("b",{text:"Pediu urgência"}), h("p",{text:o.urgencia_motivo}),
+    h("div",{class:"acoes"},
+      botao("Aceitar urgência", "prim", function(){ acaoOS(o, "urgencia", { decisao:"aceitar" }, "Urgência aceita: a OS subiu na fila e quem pediu foi avisado."); }, "Vira Urgente e vai para o começo da fila"),
+      botao("Manter na fila normal", "", function(){ acaoOS(o, "urgencia", { decisao:"negar" }, "Mantida na fila normal. Quem pediu foi avisado."); }))) : null;
+  var links = (o.links || "").split(/\s+/).filter(seguro), encerrada = (o.estado === "entregue" || o.estado === "recusada") && o.encerrado_em > 0;
   var tituloRecado = { aguardando:"Você perguntou para quem pediu", recusada:"Motivo enviado para quem pediu", entregue:"Recado para quem pediu" }[o.estado];
   var rodape = h("div",{class:"rodape"});
   if (m === "master") rodape.append(botao("Copiar link de quem pediu", "plano", function(){
@@ -2890,11 +3000,17 @@ function conteudoOS(id){
       o.origem === "interno" ? h("span",{class:"os-selo",text:"Demanda interna"}) : null),
     h("dl",{class:"os-dados"}, dados.map(function(d){ return [h("dt",{text:d[0]}), h("dd",{text:d[1]})]; })),
     h("div",{class:"os-desc",text:o.descricao}),
+    urg,
     o.arquivos && o.arquivos.length ? h("div",{class:"os-anexos"}, h("b",{text:"Anexos de quem pediu"}), h("div",{class:"os-anexos-lista"}, o.arquivos.map(function(a){
       var url = "/api/calendario.php?acao=os_arquivo&id=" + a.id;
       return h("a",{class:"os-anexo" + (a.imagem ? " img" : ""),href:url,target:"_blank",rel:"noopener",title:a.nome + " · " + (a.tamanho / 1048576).toFixed(1).replace(".", ",") + " MB"},
         a.imagem ? h("img",{src:url,alt:"",loading:"lazy"}) : h("span",{class:"ext",text:a.ext.toUpperCase()}), h("small",{text:a.nome}));
-    }))) : null,
+    })), encerrada && m === "master" ? h("div",{class:"os-anexos-pe"},
+      h("span",{text:"Saem do servidor em " + diaTs(o.encerrado_em + 30 * 86400) + " (30 dias depois de encerrada)."}),
+      botao("Apagar anexos agora", "perigo", function(){
+        confirmar("Apagar os anexos desta OS? Não dá para desfazer.", "Apagar os anexos?", "Apagar").then(function(sim){ if (sim) acaoOS(o, "apagar_anexos", {}, "Anexos apagados do servidor."); });
+      })) : null) : null,
+    o.anexos_apagados_em ? h("p",{class:"os-anexos-fim",text:"Anexos apagados em " + diaTs(o.anexos_apagados_em) + "."}) : null,
     links.length ? h("div",{class:"os-links"}, h("b",{text:"Arquivos e referências"}), links.map(function(l){ return h("a",{href:l,target:"_blank",rel:"noopener noreferrer",text:l}); })) : null,
     o.recado && tituloRecado ? h("div",{class:"os-recado"}, h("b",{text:tituloRecado}), o.recado) : null,
     seguro(o.entrega) ? h("p",{}, h("a",{class:"btn peq dest",href:o.entrega,target:"_blank",rel:"noopener noreferrer"},"Abrir o que foi feito ↗")) : null,
@@ -2984,7 +3100,7 @@ $("#abaQuadro").onclick = function(){ irVista("quadro"); };
 $("#abaProg").onclick = function(){ irVista("prog"); };
 $("#abaMet").onclick = function(){ irVista("met"); };
 $("#abaPed").onclick = function(){ irVista("ped"); };
-$("#dlg").addEventListener("close", function(){ P = null; });
+$("#dlg").addEventListener("close", function(){ if (!$("#dlg").open) P = null; });
 
 /* ---------- janelas: mesma saída animada em todas ---------- */
 // close() passa a esperar a animação de saída (150 ms); com "reduzir movimento" fecha na hora
@@ -2999,7 +3115,8 @@ HTMLDialogElement.prototype.close = function(valor){
 // Esc e clique no fundo escurecido: a folha do post pergunta se há texto não salvo; as outras só fecham
 $("#dlg").addEventListener("cancel", function(ev){ ev.preventDefault(); pedirFechar(); });
 ["#dlgMotivo","#dlgConfirma","#dlgProg","#dlgLista"].forEach(function(s){ var d = $(s); d.addEventListener("cancel", function(ev){ ev.preventDefault(); d.close(); }); });
-$("#dlgLista").addEventListener("close", function(){ S.lista = null; desenharTopo(); });
+// o evento "close" chega um instante depois de fechar: se outra lista já foi aberta nesse meio-tempo, não a apaga
+$("#dlgLista").addEventListener("close", function(){ if (!$("#dlgLista").open) S.lista = null; desenharTopo(); });
 ["#dlg","#dlgMotivo","#dlgConfirma","#dlgProg","#dlgLista"].forEach(function(s){
   var d = $(s); d.addEventListener("mousedown", function(ev){ if (ev.target === d) { if (s === "#dlg") pedirFechar(); else d.close(); } });
 });

@@ -73,11 +73,21 @@ function osValidar(array $d, bool $interno): array {
   if ($o['grav_hora'] !== '' && !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $o['grav_hora'])) throw new CalErro('Hora inválida (use HH:MM).', 422);
   $o['grav_local'] = calTexto($d['grav_local'] ?? '', 160, 'O local');
   // dia e local da gravação são opcionais: a captação também cobre edição de vídeo já gravado
+  if (!$interno && !empty($d['urgente']) && $d['urgente'] !== 'false') {
+    $o['urgencia_motivo'] = osMotivoUrgencia($d['urgencia_motivo'] ?? '');
+    $o['urgencia'] = 'pedida';
+  }
   return $o;
 }
 
+function osMotivoUrgencia($v): string {
+  $t = calTexto($v, 500, 'A justificativa');
+  if ($t === '') throw new CalErro('Escreva por que é urgente.', 422);
+  return $t;
+}
+
 function osTipos(array $p): array {
-  foreach (['id', 'versao', 'apagado', 'criado_em', 'atualizado_em'] as $k) $p[$k] = (int) $p[$k];
+  foreach (['id', 'versao', 'apagado', 'criado_em', 'atualizado_em', 'encerrado_em', 'anexos_apagados_em'] as $k) $p[$k] = (int) ($p[$k] ?? 0);
   $s = osServico($p['servico']);
   $p['servico_nome'] = $s['nome'] ?? $p['servico'];
   unset($p['ip']);
@@ -179,6 +189,89 @@ function osGuardarArquivos(PDO $db, int $pedidoId, array $lista): void {
   }
 }
 
+/* ---------- limpeza: anexos saem do servidor 30 dias depois que a OS foi entregue ou recusada ---------- */
+const OS_ANEXOS_DIAS = 30;
+
+/** Tira do disco e do banco os anexos de um pedido (arquivo que já sumiu não dá erro). Devolve quantos eram. */
+function osTirarAnexos(PDO $db, int $pedidoId): int {
+  $st = $db->prepare('SELECT arquivo FROM pedidos_arquivos WHERE pedido_id = ?'); $st->execute([$pedidoId]);
+  $lista = $st->fetchAll(PDO::FETCH_COLUMN);
+  if (!$lista) return 0;
+  $pasta = osArqPasta() . '/' . $pedidoId;
+  foreach ($lista as $arq) { $c = $pasta . '/' . basename((string) $arq); if (is_file($c)) @unlink($c); }
+  if (is_dir($pasta) && count(scandir($pasta)) <= 2) @rmdir($pasta);
+  $db->prepare('DELETE FROM pedidos_arquivos WHERE pedido_id = ?')->execute([$pedidoId]);
+  return count($lista);
+}
+
+/** Limpeza automática de uma OS: apaga os anexos, marca a data e registra no histórico. */
+function osApagarAnexos(PDO $db, int $pedidoId): int {
+  $n = osTirarAnexos($db, $pedidoId);
+  if ($n === 0) return 0;
+  $db->prepare('UPDATE pedidos SET anexos_apagados_em = ?, versao = versao + 1 WHERE id = ?')->execute([time(), $pedidoId]);
+  osEvento($db, $pedidoId, 'sistema', 'anexos_apagados', ['quantos' => $n, 'dias' => OS_ANEXOS_DIAS]);
+  return $n;
+}
+
+/** Apaga os anexos de todas as OS encerradas há pelo menos OS_ANEXOS_DIAS dias. Devolve quantas OS foram limpas. */
+function osLimparAnexos(PDO $db, int $agora): int {
+  $st = $db->prepare("SELECT DISTINCT p.id FROM pedidos p JOIN pedidos_arquivos a ON a.pedido_id = p.id
+                      WHERE p.estado IN ('entregue', 'recusada') AND p.encerrado_em > 0 AND p.encerrado_em <= ?");
+  $st->execute([$agora - OS_ANEXOS_DIAS * 86400]);
+  $limpas = 0;
+  foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $id) {
+    calTransacao($db, function () use ($db, $id, &$limpas) { if (osApagarAnexos($db, (int) $id) > 0) $limpas++; });
+  }
+  return $limpas;
+}
+
+/** No máximo uma vez por dia (marcador na pasta dos anexos), roda a limpeza. Nunca derruba quem chamou. */
+function osLimpezaDiaria(PDO $db): void {
+  try {
+    $pasta = osArqPasta(); if (!is_dir($pasta)) return;
+    $marca = $pasta . '/.limpeza';
+    if (is_file($marca) && filemtime($marca) > time() - 86400) return;
+    @touch($marca);
+    osLimparAnexos($db, time());
+  } catch (Throwable $e) { error_log('pedidos: limpeza dos anexos falhou: ' . $e->getMessage()); }
+}
+
+/**
+ * Lembretes de prazo para o Hiago, a partir das 8h de Brasília: "vence amanhã" e "vence hoje", uma vez para cada prazo,
+ * só de OS ainda não entregues nem recusadas que não estão com a Yasmin. Vale o prazo interno; sem ele, o prazo de quem pediu.
+ * Marca a OS antes de devolver o aviso, então dois acessos ao mesmo tempo não avisam duas vezes.
+ */
+function osLembretesPendentes(PDO $db, int $agora): array {
+  $d = (new DateTime('@' . $agora))->setTimezone(new DateTimeZone('America/Sao_Paulo'));
+  if ((int) $d->format('G') < 8) return [];
+  $hoje = $d->format('Y-m-d'); $amanha = (clone $d)->modify('+1 day')->format('Y-m-d');
+  $st = $db->prepare("SELECT * FROM pedidos WHERE apagado = 0 AND estado IN ('nova', 'aguardando', 'producao', 'revisao') AND responsavel <> 'equipe'
+    AND ((prazo_interno <> '' AND prazo_interno IN (?, ?)) OR (prazo_interno = '' AND prazo IN (?, ?))) ORDER BY id");
+  $st->execute([$hoje, $amanha, $hoje, $amanha]);
+  $msgs = [];
+  foreach ($st->fetchAll() as $r) {
+    $prazo = $r['prazo_interno'] !== '' ? $r['prazo_interno'] : $r['prazo'];
+    $col = $prazo === $hoje ? 'lembrete_hoje' : 'lembrete_amanha';
+    $up = $db->prepare("UPDATE pedidos SET $col = ? WHERE id = ? AND $col <> ?");
+    $up->execute([$prazo, $r['id'], $prazo]);
+    if ($up->rowCount() !== 1) continue;
+    $p = osTipos($r);
+    $msgs[] = ['titulo' => ($prazo === $hoje ? 'Vence hoje' : 'Vence amanhã') . ' · OS ' . $p['numero'], 'corpo' => $p['nome'] . ' · ' . osTitulo($p), 'url' => '/calendario?os=' . $p['id'], 'tag' => 'os-prazo-' . $p['id']];
+  }
+  return $msgs;
+}
+
+/** Manda os lembretes pendentes para os aparelhos do Hiago. $depois: entrega só depois de responder à tela (acesso normal). */
+function osEnviarLembretes(PDO $db, bool $depois = false): int {
+  try { $msgs = osLembretesPendentes($db, time()); }
+  catch (Throwable $e) { error_log('pedidos: lembretes falharam: ' . $e->getMessage()); return 0; }
+  foreach ($msgs as $m) {
+    if ($depois) { pushDepoisDeResponder($db, ['destino' => 'master', 'msg' => $m]); continue; }
+    try { pushEnviarPara($db, 'master', $m); } catch (Throwable $e) { error_log('pedidos: lembrete não saiu: ' . $e->getMessage()); }
+  }
+  return count($msgs);
+}
+
 /** Junta a lista de anexos (sem o nome no disco) em cada pedido. */
 function osComArquivos(PDO $db, array $pedidos): array {
   if (!$pedidos) return $pedidos;
@@ -250,8 +343,23 @@ function osCriar(PDO $db, ?string $papel, array $d, string $ip = ''): array {
     $db->prepare('INSERT INTO pedidos (' . implode(', ', $cols) . ') VALUES (' . implode(', ', array_fill(0, count($cols), '?')) . ')')->execute(array_values($o));
     $id = (int) $db->lastInsertId();
     osEvento($db, $id, $papel ?? 'site', 'criou', $papel ? ['responsavel' => $o['responsavel']] : []);
+    if (($o['urgencia'] ?? '') === 'pedida') osEvento($db, $id, 'site', 'urgencia_pedida', ['motivo' => $o['urgencia_motivo']]);
     return osPedido($db, $id);
   });
+}
+
+/**
+ * Fila do marketing: OS abertas (nova, producao, revisao; "aguardando" está parada esperando quem pediu e fica fora).
+ * Ordem: urgente > já começou > prazo mais próximo (o do Hiago, senão o pedido; sem prazo no fim) > chegada.
+ * Devolve [id => quantas vêm antes]. É a mesma conta para o calendário (posição) e para quem pediu ("na sua frente").
+ */
+function osFila(PDO $db): array {
+  $l = $db->query("SELECT id, estado, prioridade, prazo, prazo_interno, criado_em FROM pedidos WHERE apagado = 0 AND estado IN ('nova', 'producao', 'revisao')")->fetchAll();
+  $chave = fn(array $p): array => [$p['prioridade'] === 'alta' ? 0 : 1, $p['estado'] === 'nova' ? 1 : 0, ($p['prazo_interno'] ?: $p['prazo']) ?: '9999-99-99', (int) $p['criado_em'], (int) $p['id']];
+  usort($l, fn($a, $b) => $chave($a) <=> $chave($b));
+  $fila = [];
+  foreach ($l as $i => $p) $fila[(int) $p['id']] = $i;
+  return $fila;
 }
 
 /** Lista de "Pedidos" no calendário: o master vê tudo; a equipe, só o que foi passado para ela. Encerrados há mais de 60 dias saem. */
@@ -263,7 +371,13 @@ function osListar(PDO $db, string $papel): array {
   if ($papel === 'equipe') { $sql .= " AND p.responsavel = 'equipe' AND p.estado IN ('producao', 'revisao', 'entregue')"; }
   $st = $db->prepare($sql . ' ORDER BY p.criado_em DESC');
   $st->execute($args);
-  return osComArquivos($db, array_map(function ($p) { $p = osTipos($p); $p['mexido_em'] = (int) $p['mexido_em']; return $p; }, $st->fetchAll()));
+  $fila = osFila($db);
+  return osComArquivos($db, array_map(function ($p) use ($fila) {
+    $p = osTipos($p);
+    $p['mexido_em'] = (int) $p['mexido_em'];
+    $p['posicao'] = isset($fila[$p['id']]) ? $fila[$p['id']] + 1 : null;
+    return $p;
+  }, $st->fetchAll()));
 }
 
 function osHistorico(PDO $db, string $papel, int $id): array {
@@ -318,16 +432,29 @@ function osAcao(PDO $db, string $papel, int $id, int $versao, string $acao, arra
       switch ($acao) {
         case 'aceitar': $exige(['nova', 'aguardando']); $andamento(); $mud['estado'] = 'producao'; break;
         case 'pedir_info': $exige(['nova', 'aguardando', 'producao']); $mud = ['estado' => 'aguardando', 'recado' => $texto('recado', 1000, 'o que falta saber', true)]; break;
-        case 'recusar': $exige(['nova', 'aguardando', 'producao', 'revisao']); $mud = ['estado' => 'recusada', 'recado' => $texto('recado', 1000, 'o motivo', true)]; break;
+        case 'recusar': $exige(['nova', 'aguardando', 'producao', 'revisao']); $mud = ['estado' => 'recusada', 'recado' => $texto('recado', 1000, 'o motivo', true), 'encerrado_em' => time()]; break;
         case 'passar': $exige(['producao', 'revisao']); $andamento(); break;
         case 'revisao': $exige(['producao']); $mud = ['estado' => 'revisao', 'entrega' => $link()]; break;
         case 'ajustes': $exige(['revisao']); $mud = ['estado' => 'producao']; $det['motivo'] = $texto('motivo', 1000, 'o que ajustar', true); break;
-        case 'entregar': $exige(['producao', 'revisao']); $mud = ['estado' => 'entregue', 'entrega' => $link(), 'recado' => $texto('recado', 1000, 'o recado', false)]; break;
-        case 'reabrir': $exige(['entregue', 'recusada']); $mud = ['estado' => $p['responsavel'] !== '' ? 'producao' : 'nova', 'recado' => '']; break;
+        case 'entregar': $exige(['producao', 'revisao']); $mud = ['estado' => 'entregue', 'entrega' => $link(), 'recado' => $texto('recado', 1000, 'o recado', false), 'encerrado_em' => time()]; break;
+        case 'apagar_anexos':
+          $exige(['entregue', 'recusada']);
+          if (!$p['arquivos']) throw new CalErro('Esta OS não tem anexos para apagar.', 409);
+          $det['quantos'] = osTirarAnexos($db, $id);
+          $mud = ['anexos_apagados_em' => time()];
+          break;
+        case 'urgencia':
+          $exige(['nova', 'aguardando', 'producao', 'revisao']); // depois de entregue/recusada não há mais o que decidir
+          if ($p['urgencia'] !== 'pedida') throw new CalErro('Não há pedido de urgência para decidir.', 409);
+          $dec = (string) ($in['decisao'] ?? '');
+          if (!in_array($dec, ['aceitar', 'negar'], true)) throw new CalErro('Decisão inválida.', 422);
+          $mud = $dec === 'aceitar' ? ['urgencia' => 'aceita', 'prioridade' => 'alta'] : ['urgencia' => 'negada'];
+          break;
+        case 'reabrir': $exige(['entregue', 'recusada']); $mud = ['estado' => $p['responsavel'] !== '' ? 'producao' : 'nova', 'recado' => '', 'encerrado_em' => 0]; break;
         default: throw new CalErro('Ação desconhecida.', 404);
       }
     }
-    foreach ($mud as $k => $v) if ($k !== 'estado' && $v !== $p[$k]) $det[$k] = $v;
+    foreach ($mud as $k => $v) if (!in_array($k, ['estado', 'encerrado_em', 'anexos_apagados_em'], true) && $v !== $p[$k]) $det[$k] = $v;
     if (isset($mud['estado'])) $det['para'] = $mud['estado'];
     $mud['versao'] = $p['versao'] + 1;
     $mud['atualizado_em'] = time();
@@ -358,6 +485,8 @@ function osPublico(PDO $db, array $p): array {
     $d = json_decode($e['detalhe'], true) ?: [];
     $para = $d['para'] ?? null;
     if ($e['acao'] === 'complemento') $linha[] = ['ts' => (int) $e['ts'], 'texto' => 'Você mandou mais informação'];
+    elseif ($e['acao'] === 'urgencia_pedida') $linha[] = ['ts' => (int) $e['ts'], 'texto' => 'Você pediu urgência'];
+    elseif ($e['acao'] === 'urgencia' && isset($d['urgencia'])) $linha[] = ['ts' => (int) $e['ts'], 'texto' => $d['urgencia'] === 'aceita' ? 'Entrou como urgente' : 'Segue na fila normal'];
     elseif ($para && in_array($para, ['aguardando', 'producao', 'entregue', 'recusada'], true) && end($linha)['texto'] !== OS_ROTULO_PUBLICO[$para]) $linha[] = ['ts' => (int) $e['ts'], 'texto' => OS_ROTULO_PUBLICO[$para]];
   }
   $estado = $p['estado'] === 'revisao' ? 'producao' : $p['estado']; // revisão é etapa interna: para quem pediu, segue "em produção"
@@ -369,6 +498,9 @@ function osPublico(PDO $db, array $p): array {
     'entrega' => $p['estado'] === 'entregue' ? $p['entrega'] : '',
     'previsao' => in_array($p['estado'], ['producao', 'revisao'], true) ? $p['prazo_interno'] : '',
     'arquivos' => array_column(osComArquivos($db, [['id' => (int) $p['id']]])[0]['arquivos'], 'nome'),
+    'frente' => osFila($db)[(int) $p['id']] ?? null, // só o número: nada dos outros pedidos sai para quem pediu
+    'urgencia' => $p['urgencia'],
+    'urgencia_motivo' => $p['urgencia_motivo'], // a justificativa do próprio pedido
     'linha' => $linha,
   ];
 }
@@ -384,6 +516,19 @@ function osComplementar(PDO $db, string $token, string $texto): array {
     $desc = calTexto($p['descricao'] . "\n\nResposta de " . $p['nome'] . " ($quando): " . $texto, 8000, 'O pedido');
     $db->prepare("UPDATE pedidos SET descricao = ?, estado = 'nova', versao = versao + 1, atualizado_em = ? WHERE id = ?")->execute([$desc, time(), $p['id']]);
     osEvento($db, $p['id'], 'site', 'complemento', ['de' => 'aguardando', 'para' => 'nova', 'texto' => $texto]);
+    return osPorToken($db, $token);
+  });
+}
+
+/** Quem pediu pede urgência pelo link (uma vez por OS, com justificativa). Não muda a fila: o Hiago decide. */
+function osPedirUrgencia(PDO $db, string $token, string $motivo): array {
+  return calTransacao($db, function () use ($db, $token, $motivo) {
+    $p = osPorToken($db, $token);
+    $motivo = osMotivoUrgencia($motivo);
+    if (!in_array($p['estado'], ['nova', 'aguardando', 'producao', 'revisao'], true)) throw new CalErro('Este pedido já foi encerrado.', 409);
+    if ($p['urgencia'] !== '') throw new CalErro('A urgência deste pedido já foi pedida.', 409);
+    $db->prepare("UPDATE pedidos SET urgencia = 'pedida', urgencia_motivo = ?, versao = versao + 1, atualizado_em = ? WHERE id = ?")->execute([$motivo, time(), $p['id']]);
+    osEvento($db, $p['id'], 'site', 'urgencia_pedida', ['motivo' => $motivo]);
     return osPorToken($db, $token);
   });
 }
@@ -421,6 +566,8 @@ function osMensagemQuemPediu(string $acao, array $p, ?array $antes = null): ?arr
   elseif ($acao === 'pedir_info') $m = ['O marketing precisa de mais informação · ' . $os, $corta($p['recado'], 130)];
   elseif ($acao === 'entregar') $m = ['Seu pedido está pronto · ' . $os, $p['recado'] !== '' ? $corta($p['recado'], 130) : 'Toque para abrir o que foi entregue.'];
   elseif ($acao === 'recusar') $m = ['Seu pedido não vai ser feito · ' . $os, $corta($p['recado'], 130)];
+  elseif ($acao === 'urgencia' && $p['urgencia'] === 'aceita') $m = ['Seu pedido entrou como urgente · ' . $os, 'O marketing vai priorizar o seu pedido. Toque para acompanhar.'];
+  elseif ($acao === 'urgencia' && $p['urgencia'] === 'negada') $m = ['Seu pedido segue na fila normal · ' . $os, 'Ele continua na fila na ordem de prazo e chegada. Toque para acompanhar.'];
   if (!$m) return null;
   return ['pedido_id' => (int) $p['id'], 'msg' => ['titulo' => $m[0], 'corpo' => $m[1], 'url' => '/pedidos?os=' . $p['token'], 'tag' => 'pedido-' . $p['id']]];
 }
@@ -449,6 +596,9 @@ function osMensagem(?string $papel, string $acao, array $p, array $in = []): ?ar
   $corta = function (string $t, int $n): string { $t = trim(preg_replace('/\s+/', ' ', $t)); return mb_strlen($t, 'UTF-8') > $n ? rtrim(mb_substr($t, 0, $n - 1, 'UTF-8')) . '…' : $t; };
   $url = '/calendario?os=' . $p['id'];
   $tag = 'os-' . $p['id'];
+  if ($papel === null && ($acao === 'urgencia' || ($acao === 'criou' && $p['urgencia'] === 'pedida'))) {
+    return ['destino' => 'master', 'msg' => ['titulo' => 'Pediu urgência · OS ' . $p['numero'] . ($acao === 'criou' ? ' (pedido novo)' : ''), 'corpo' => $p['nome'] . ' · ' . $corta($p['urgencia_motivo'], 120), 'url' => $url, 'tag' => $tag]];
+  }
   if ($papel === null && $acao === 'criou') return ['destino' => 'master', 'msg' => ['titulo' => 'Novo pedido: ' . $corta(osTitulo($p), 60), 'corpo' => $p['nome'] . ' · ' . $corta($p['descricao'], 110), 'url' => $url, 'tag' => $tag]];
   if ($papel === null && $acao === 'complemento') return ['destino' => 'master', 'msg' => ['titulo' => $p['nome'] . ' respondeu a OS ' . $p['numero'], 'corpo' => $corta((string) ($in['texto'] ?? ''), 130), 'url' => $url, 'tag' => $tag]];
   if ($papel === 'master' && $p['responsavel'] === 'equipe' && in_array($acao, ['criou', 'aceitar', 'passar'], true)) {

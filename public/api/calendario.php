@@ -62,7 +62,7 @@ try {
       pushDepoisDeResponder($db, pushMensagemEtapa($papel, $para, $posts, $motivo));
       calResponder(['ok' => true, 'posts' => $posts]);
     case 'listar': calResponder(['ok' => true, 'posts' => calListar($db)]);
-    case 'os_listar': calResponder(['ok' => true, 'pedidos' => osListar($db, $papel), 'servicos' => OS_SERVICOS, 'projetos' => OS_PROJETOS]);
+    case 'os_listar': osLimpezaDiaria($db); osEnviarLembretes($db, true); calResponder(['ok' => true, 'pedidos' => osListar($db, $papel), 'servicos' => OS_SERVICOS, 'projetos' => OS_PROJETOS]);
     case 'os_arquivo':
       $a = osArquivo($db, $papel, $id);
       header('Content-Type: ' . ($a['imagem'] ? $a['tipo'] : 'application/octet-stream'));

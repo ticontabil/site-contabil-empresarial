@@ -82,6 +82,19 @@ function calBanco(?string $arquivo = null): PDO {
     recado TEXT NOT NULL DEFAULT '', entrega TEXT NOT NULL DEFAULT '', origem TEXT NOT NULL DEFAULT 'site', ip TEXT NOT NULL DEFAULT '',
     versao INTEGER NOT NULL DEFAULT 1, apagado INTEGER NOT NULL DEFAULT 0, criado_em INTEGER NOT NULL, atualizado_em INTEGER NOT NULL
   )");
+  $colsPed = array_column($db->query('PRAGMA table_info(pedidos)')->fetchAll(), 'name');
+  // urgência pedida por quem pediu ('' | pedida | aceita | negada) e a justificativa; quem decide é o Hiago
+  if (!in_array('urgencia', $colsPed, true)) $db->exec("ALTER TABLE pedidos ADD COLUMN urgencia TEXT NOT NULL DEFAULT ''");
+  if (!in_array('urgencia_motivo', $colsPed, true)) $db->exec("ALTER TABLE pedidos ADD COLUMN urgencia_motivo TEXT NOT NULL DEFAULT ''");
+  // quando a OS foi entregue/recusada (os anexos de quem pediu são apagados 30 dias depois) e quando os anexos foram apagados
+  if (!in_array('encerrado_em', $colsPed, true)) {
+    $db->exec('ALTER TABLE pedidos ADD COLUMN encerrado_em INTEGER NOT NULL DEFAULT 0');
+    $db->exec("UPDATE pedidos SET encerrado_em = atualizado_em WHERE estado IN ('entregue', 'recusada')");
+  }
+  if (!in_array('anexos_apagados_em', $colsPed, true)) $db->exec('ALTER TABLE pedidos ADD COLUMN anexos_apagados_em INTEGER NOT NULL DEFAULT 0');
+  // lembretes de prazo para o Hiago: a data do prazo que já foi avisada (se o prazo muda, avisa de novo)
+  if (!in_array('lembrete_amanha', $colsPed, true)) $db->exec("ALTER TABLE pedidos ADD COLUMN lembrete_amanha TEXT NOT NULL DEFAULT ''");
+  if (!in_array('lembrete_hoje', $colsPed, true)) $db->exec("ALTER TABLE pedidos ADD COLUMN lembrete_hoje TEXT NOT NULL DEFAULT ''");
   // aparelhos de quem pediu (sem login): recebem aviso quando a OS começa, quando o marketing pergunta, entrega ou recusa
   $db->exec('CREATE TABLE IF NOT EXISTS pedidos_avisos (
     id INTEGER PRIMARY KEY AUTOINCREMENT, pedido_id INTEGER NOT NULL, endpoint TEXT NOT NULL,

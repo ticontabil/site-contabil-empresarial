@@ -133,5 +133,133 @@ for ($i = 0; $i < 7; $i++) osInscreverAviso($db, $a['token'], ['endpoint' => 'ht
 osInscreverAviso($db, $a['token'], ['endpoint' => 'https://fcm.googleapis.com/fcm/send/a6', 'keys' => ['p256dh' => $chave, 'auth' => $seg]]);
 ok((int) $db->query('SELECT COUNT(*) FROM pedidos_avisos WHERE pedido_id = ' . $a['id'])->fetchColumn() === 5, 'no máximo 5 aparelhos por pedido, sem repetir');
 
+// ---- fila: quantos pedidos tem na frente (mesma ordem que o Hiago vê)
+$f = calBanco(':memory:');
+$a = osCriar($f, null, pedido(['prazo' => '']), 'f1');               // nova, sem prazo
+$b = osCriar($f, null, pedido(['prazo' => '2026-12-20']), 'f2');     // nova, com prazo
+$c = osCriar($f, 'master', pedido(['responsavel' => 'equipe', 'prazo_interno' => '2026-12-30']), ''); // interna, já começou
+$d = osCriar($f, null, pedido(['prazo' => '']), 'f3');               // nova, sem prazo, chegou depois de $a
+$fila = osFila($f);
+ok(array_keys($fila) === [$c['id'], $b['id'], $a['id'], $d['id']], 'fila: começou > prazo > chegada');
+ok($fila[$a['id']] === 2 && $fila[$c['id']] === 0, 'frente conta quem vem antes');
+osAcao($f, 'master', $d['id'], 1, 'aceitar', ['responsavel' => 'equipe', 'prioridade' => 'alta']);
+ok(array_key_first(osFila($f)) === $d['id'], 'urgente vai para o começo');
+osAcao($f, 'master', $b['id'], 1, 'pedir_info', ['recado' => 'Qual tamanho?']);
+ok(!isset(osFila($f)[$b['id']]) && osPublico($f, osPorToken($f, $b['token']))['frente'] === null, 'aguardando fica fora da fila');
+ok(osPublico($f, osPorToken($f, $a['token']))['frente'] === 2, 'página recebe só o número');
+ok(!preg_match('/"posicao"|"fila"/', json_encode(osPublico($f, osPorToken($f, $a['token'])))), 'página não recebe a fila, só o número');
+ok(array_column(osListar($f, 'master'), 'posicao', 'id')[$a['id']] === 3, 'calendário recebe a posição 1-based');
+ok(array_column(osListar($f, 'master'), 'posicao', 'id')[$b['id']] === null, 'fora da fila não tem posição');
+ok(in_array('urgencia', array_column($f->query('PRAGMA table_info(pedidos)')->fetchAll(), 'name'), true), 'coluna urgencia existe');
+
+// ---- urgência: quem pediu justifica, o Hiago decide
+$u = osCriar($f, null, pedido(['urgente' => true, 'urgencia_motivo' => 'Evento amanhã']), 'u1');
+ok($u['urgencia'] === 'pedida' && $u['urgencia_motivo'] === 'Evento amanhã' && $u['prioridade'] === 'normal', 'urgência no formulário não sobe sozinha');
+erro(fn() => osCriar($f, null, pedido(['urgente' => true, 'urgencia_motivo' => ' ']), 'u1'), 422, 'urgência sem justificativa');
+ok(osCriar($f, null, pedido(['urgencia_motivo' => 'sem marcar']), 'u4')['urgencia'] === '', 'sem marcar urgente não pede urgência');
+$v = osCriar($f, null, pedido(), 'u2');
+ok(osPedirUrgencia($f, $v['token'], 'Cliente pediu para hoje')['urgencia'] === 'pedida', 'pede urgência pelo link');
+erro(fn() => osPedirUrgencia($f, $v['token'], 'De novo'), 409, 'só uma vez');
+$v2 = osCriar($f, null, pedido(), 'u5');
+erro(fn() => osPedirUrgencia($f, $v2['token'], str_repeat('a', 501)), 422, 'justificativa longa');
+erro(fn() => osPedirUrgencia($f, $v2['token'], ''), 422, 'justificativa vazia');
+erro(fn() => osPedirUrgencia($f, str_repeat('0', 24), 'x'), 404, 'link que não existe');
+erro(fn() => osAcao($f, 'equipe', $v['id'], 2, 'urgencia', ['decisao' => 'aceitar']), 403, 'Yasmin não decide');
+erro(fn() => osAcao($f, 'master', $v2['id'], 1, 'urgencia', ['decisao' => 'aceitar']), 409, 'não decide urgência que não foi pedida');
+erro(fn() => osAcao($f, 'master', $v['id'], 2, 'urgencia', ['decisao' => 'talvez']), 422, 'decisão inválida');
+$va = osAcao($f, 'master', $v['id'], 2, 'urgencia', ['decisao' => 'aceitar']);
+ok($va['urgencia'] === 'aceita' && $va['prioridade'] === 'alta' && osFila($f)[$v['id']] === 1, 'aceita sobe na fila (só fica atrás da urgente que já começou)');
+erro(fn() => osAcao($f, 'master', $v['id'], 3, 'urgencia', ['decisao' => 'negar']), 409, 'não decide duas vezes');
+$un = osAcao($f, 'master', $u['id'], 1, 'urgencia', ['decisao' => 'negar']);
+ok($un['urgencia'] === 'negada' && $un['prioridade'] === 'normal', 'negada segue normal');
+ok(osMensagem(null, 'urgencia', $v)['destino'] === 'master' && str_starts_with(osMensagem(null, 'urgencia', $v)['msg']['titulo'], 'Pediu urgência · OS'), 'Hiago é avisado do pedido de urgência');
+ok(str_starts_with(osMensagem(null, 'criou', $u)['msg']['titulo'], 'Pediu urgência') && str_contains(osMensagem(null, 'criou', $u)['msg']['corpo'], 'Evento amanhã'), 'pedido novo urgente avisa com a justificativa');
+ok(str_starts_with(osMensagemQuemPediu('urgencia', $va)['msg']['titulo'], 'Seu pedido entrou como urgente') && str_starts_with(osMensagemQuemPediu('urgencia', $un)['msg']['titulo'], 'Seu pedido segue na fila normal'), 'quem pediu é avisado da decisão');
+$pu = osPublico($f, osPorToken($f, $u['token']));
+ok($pu['urgencia'] === 'negada' && in_array('Você pediu urgência', array_column($pu['linha'], 'texto'), true) && in_array('Segue na fila normal', array_column($pu['linha'], 'texto'), true), 'linha do tempo mostra pedido e decisão');
+ok(!array_key_exists('urgencia_motivo', $pu) || $pu['urgencia_motivo'] === 'Evento amanhã', 'justificativa só a própria');
+$e = osCriar($f, null, pedido(), 'u3'); osAcao($f, 'master', $e['id'], 1, 'recusar', ['recado' => 'Fora do escopo']);
+erro(fn() => osPedirUrgencia($f, $e['token'], 'Por favor'), 409, 'recusada não pede urgência');
+// urgência pedida e a OS entregue antes da decisão: não dá mais para decidir
+$w = osCriar($f, null, pedido(['urgente' => '1', 'urgencia_motivo' => 'Evento amanhã']), 'u4');
+osAcao($f, 'master', $w['id'], 1, 'aceitar', ['responsavel' => 'master']);
+osAcao($f, 'master', $w['id'], 2, 'entregar', []);
+erro(fn() => osAcao($f, 'master', $w['id'], 3, 'urgencia', ['decisao' => 'aceitar']), 409, 'OS entregue não decide urgência');
+
+// ---------- limpeza dos anexos: 30 dias depois de encerrada ----------
+$tmpArq = sys_get_temp_dir() . '/os-anexos-' . bin2hex(random_bytes(4));
+mkdir($tmpArq); putenv('CALENDARIO_TESTE=' . $tmpArq);
+$g = calBanco(':memory:');
+function anexoFalso(PDO $db, int $id, string $nome, bool $noDisco = true): string {
+  $pasta = osArqPasta() . '/' . $id; if (!is_dir($pasta)) mkdir($pasta, 0777, true);
+  $arq = bin2hex(random_bytes(6)) . '.png';
+  if ($noDisco) file_put_contents("$pasta/$arq", 'png');
+  $db->prepare('INSERT INTO pedidos_arquivos (pedido_id, nome, arquivo, ext, tamanho, criado_em) VALUES (?, ?, ?, ?, ?, ?)')->execute([$id, $nome, $arq, 'png', 3, time()]);
+  return "$pasta/$arq";
+}
+$x = osCriar($g, null, pedido(), 'l1'); $arqX = anexoFalso($g, $x['id'], 'ref.png');
+osAcao($g, 'master', $x['id'], 1, 'aceitar', ['responsavel' => 'master']);
+$xe = osAcao($g, 'master', $x['id'], 2, 'entregar', ['entrega' => 'https://drive.google.com/x']);
+ok($xe['encerrado_em'] > 0, 'entregar grava encerrado_em');
+$aberta = osCriar($g, null, pedido(), 'l2'); $arqAb = anexoFalso($g, $aberta['id'], 'aberta.png');
+ok(osLimparAnexos($g, time()) === 0 && is_file($arqX), 'antes de 30 dias não apaga');
+ok(osLimparAnexos($g, time() + 29 * 86400) === 0, 'com 29 dias ainda não apaga');
+ok(osLimparAnexos($g, time() + 30 * 86400 + 5) === 1 && !is_file($arqX), 'depois de 30 dias apaga o arquivo');
+$xv = osPedido($g, $x['id']);
+ok($xv['arquivos'] === [] && $xv['anexos_apagados_em'] > 0, 'OS mostra que os anexos foram apagados');
+ok(in_array('anexos_apagados', acoes($g, 'master', $x['id']), true), 'histórico registra a limpeza');
+ok(is_file($arqAb) && count(osPedido($g, $aberta['id'])['arquivos']) === 1, 'OS aberta fica com os anexos');
+ok(osLimparAnexos($g, time() + 90 * 86400) === 0, 'limpeza não repete na mesma OS');
+erro(fn() => osAcao($g, 'master', $aberta['id'], 1, 'apagar_anexos', []), 409, 'OS aberta não apaga anexos');
+// recusada + reabrir zera encerrado_em
+$r = osCriar($g, null, pedido(), 'l3'); $arqR = anexoFalso($g, $r['id'], 'r.png');
+$r = osAcao($g, 'master', $r['id'], 1, 'recusar', ['recado' => 'Fora do escopo']);
+ok($r['encerrado_em'] > 0, 'recusar grava encerrado_em');
+$r = osAcao($g, 'master', $r['id'], 2, 'reabrir', []);
+ok($r['encerrado_em'] === 0, 'reabrir zera encerrado_em');
+ok(osLimparAnexos($g, time() + 40 * 86400) === 0 && is_file($arqR), 'OS reaberta não é limpa');
+// botão "Apagar anexos agora" e arquivo que sumiu do disco
+$y = osCriar($g, null, pedido(), 'l4'); anexoFalso($g, $y['id'], 'sumiu.png', false); $arqY = anexoFalso($g, $y['id'], 'fica.png');
+osAcao($g, 'master', $y['id'], 1, 'recusar', ['recado' => 'Duplicado']);
+$g->exec("UPDATE pedidos SET responsavel = 'equipe' WHERE id = " . $y['id']);
+erro(fn() => osAcao($g, 'equipe', $y['id'], 2, 'apagar_anexos', []), 403, 'só o Hiago apaga');
+$y = osAcao($g, 'master', $y['id'], 2, 'apagar_anexos', []);
+ok($y['arquivos'] === [] && $y['anexos_apagados_em'] > 0 && !is_file($arqY), 'Apagar anexos agora apaga, mesmo com um arquivo já sumido');
+erro(fn() => osAcao($g, 'master', $y['id'], 3, 'apagar_anexos', []), 409, 'sem anexos não apaga de novo');
+ok(osApagarAnexos($g, $x['id']) === 0, 'osApagarAnexos sem anexos devolve 0');
+putenv('CALENDARIO_TESTE');
+$it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($tmpArq, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
+foreach ($it as $i) $i->isDir() ? rmdir($i->getPathname()) : unlink($i->getPathname());
+rmdir($tmpArq);
+
+// ---------- lembretes de prazo para o Hiago: vence amanhã e vence hoje, uma vez cada, só OS não entregues ----------
+$L = calBanco(':memory:');
+$hora = fn(string $q) => (new DateTime($q, new DateTimeZone('America/Sao_Paulo')))->getTimestamp();
+$titulos = fn(array $l) => array_column($l, 'titulo');
+$la = osCriar($L, null, pedido(['prazo' => '2026-12-22', 'descricao' => 'Arte do Natal']), 'r1');                       // nova, vence dia 22
+$lb = osCriar($L, null, pedido(['prazo' => '2026-12-28', 'descricao' => 'Vídeo da equipe']), 'r2');                     // prazo interno dia 21, com o Hiago
+$L->exec("UPDATE pedidos SET estado = 'producao', responsavel = 'master', prazo_interno = '2026-12-21' WHERE id = " . $lb['id']);
+$lc = osCriar($L, null, pedido(['prazo' => '2026-12-22']), 'r3'); $L->exec("UPDATE pedidos SET estado = 'producao', responsavel = 'equipe' WHERE id = " . $lc['id']);
+$ld = osCriar($L, null, pedido(['prazo' => '2026-12-22']), 'r4'); $L->exec("UPDATE pedidos SET estado = 'entregue' WHERE id = " . $ld['id']);
+$le = osCriar($L, null, pedido(['prazo' => '2026-12-25']), 'r5');
+$lf = osCriar($L, null, pedido(['prazo' => '2026-12-18']), 'r6');
+$lg = osCriar($L, null, pedido(['prazo' => '2026-12-22']), 'r7'); $L->exec("UPDATE pedidos SET apagado = 1 WHERE id = " . $lg['id']);
+ok(osLembretesPendentes($L, $hora('2026-12-21 07:30')) === [], 'antes das 8h não avisa');
+$l1 = osLembretesPendentes($L, $hora('2026-12-21 08:05'));
+ok(count($l1) === 2, 'às 8h avisa só as duas OS certas (' . count($l1) . ')');
+ok(in_array('Vence amanhã · OS ' . $la['numero'], $titulos($l1), true), 'vence amanhã (prazo de quem pediu)');
+ok(in_array('Vence hoje · OS ' . $lb['numero'], $titulos($l1), true), 'vence hoje (prazo interno vale mais que o pedido)');
+$m = array_values(array_filter($l1, fn($x) => str_contains($x['titulo'], $la['numero'])))[0];
+ok($m['url'] === '/calendario?os=' . $la['id'] && str_contains($m['corpo'], 'Ana') && str_contains($m['corpo'], 'Arte do Natal'), 'aviso abre a OS e diz quem pediu e o quê');
+ok(osLembretesPendentes($L, $hora('2026-12-21 15:00')) === [], 'o mesmo aviso não repete');
+$L->exec("UPDATE pedidos SET prazo_interno = '2026-12-23' WHERE id = " . $lb['id']);
+$l2 = osLembretesPendentes($L, $hora('2026-12-22 08:10'));
+ok($titulos($l2) === ['Vence hoje · OS ' . $la['numero'], 'Vence amanhã · OS ' . $lb['numero']] || $titulos($l2) === ['Vence amanhã · OS ' . $lb['numero'], 'Vence hoje · OS ' . $la['numero']], 'no dia seguinte: vence hoje, e o prazo novo avisa de novo (' . implode(' | ', $titulos($l2)) . ')');
+$lh = osCriar($L, null, pedido(['prazo' => '2026-12-22']), 'r8');
+ok($titulos(osLembretesPendentes($L, $hora('2026-12-22 09:00'))) === ['Vence hoje · OS ' . $lh['numero']], 'OS que já chega vencendo hoje só recebe o aviso de hoje');
+osAcao($L, 'master', $la['id'], 1, 'recusar', ['recado' => 'Fora do escopo']);
+$L->exec("UPDATE pedidos SET lembrete_hoje = '' WHERE id = " . $la['id']);
+ok(osLembretesPendentes($L, $hora('2026-12-22 10:00')) === [], 'OS recusada não avisa');
+
 echo $falhas === 0 ? "OK ($total verificacoes)\n" : "$falhas FALHA(S) de $total\n";
 exit($falhas === 0 ? 0 : 1);
