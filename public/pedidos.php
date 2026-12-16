@@ -136,6 +136,20 @@ $dados = ['servicos' => OS_SERVICOS, 'projetos' => OS_PROJETOS, 'chave' => $chav
   .previsao{display:flex;flex-direction:column;gap:.1rem;margin:1rem 0;padding:.85rem 1rem;border-radius:14px;background:var(--acc-fundo)}
   .previsao small{font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--acc-t)}
   .previsao b{font-size:1.35rem}
+  /* fila: só o número de pedidos na frente (nada dos outros pedidos aparece aqui) */
+  .fila{display:flex;flex-direction:column;gap:.1rem;margin:1rem 0;padding:.85rem 1rem;border-radius:14px;background:var(--tile);border:1px solid var(--borda-tile)}
+  .fila small{font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mudo)}
+  .fila b{font-size:1.2rem}
+  /* urgência: pedida com justificativa, o Hiago decide */
+  .urg{display:flex;flex-direction:column;gap:.8rem;padding:.9rem 1rem;border-radius:16px;background:var(--tile);border:1px solid var(--borda-tile)}
+  .urg .check{display:flex;gap:.65rem;align-items:flex-start;cursor:pointer}
+  .urg .check input{width:1.15rem;height:1.15rem;margin-top:.15rem;accent-color:var(--acc);flex:none}
+  .urg .check span{display:flex;flex-direction:column}
+  .urg .check small{color:var(--mudo);font-size:.84rem}
+  .urgencia{display:flex;align-items:center;gap:.5rem;margin:1rem 0;font-size:.95rem;font-weight:600}
+  .urgencia::before{content:"";width:.55rem;height:.55rem;border-radius:50%;background:var(--aviso);flex:none}
+  .urgencia.aceita::before{background:var(--perigo)} .urgencia.negada::before{background:var(--mudo)}
+  .urg-form{display:flex;flex-direction:column;gap:.7rem;margin:1rem 0}
   .aviso-caixa{display:flex;flex-direction:column;gap:.6rem;margin:1.1rem 0;padding:.9rem 1rem;border-radius:14px;background:var(--tile);border:1px solid var(--borda-tile);text-align:left}
   .aviso-caixa p{color:var(--mudo);font-size:.88rem;margin-top:.15rem}
   .aviso-caixa .btn{align-self:flex-start}
@@ -233,8 +247,9 @@ function servico(id){ return D.servicos.filter(function(s){ return s.id === id; 
 function mb(n){ return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + " KB" : (n / 1048576).toFixed(1).replace(".", ",") + " MB"; }
 function previsaoBR(s){ if (!s) return ""; var p = s.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2]); return ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"][d.getDay()] + ", " + p[2] + "/" + p[1]; }
 /* o que a pessoa já viu de cada pedido: muda a etapa ou o prazo → aparece "Novidade" */
-function marcaVisto(token, p){ var v = ler("ped-visto", {}); v[token] = p.estado + "|" + (p.previsao || ""); guardar("ped-visto", v); }
-function temNovidade(token, p){ var v = ler("ped-visto", {})[token]; return v !== undefined && v !== p.estado + "|" + (p.previsao || ""); }
+function chaveVisto(p){ return p.estado + "|" + (p.previsao || "") + (p.urgencia && p.urgencia !== "pedida" ? "|" + p.urgencia : ""); }
+function marcaVisto(token, p){ var v = ler("ped-visto", {}); v[token] = chaveVisto(p); guardar("ped-visto", v); }
+function temNovidade(token, p){ var v = ler("ped-visto", {})[token]; return v !== undefined && v !== chaveVisto(p); }
 
 /* ---------- aviso no aparelho de quem pediu (Web Push) ---------- */
 function podeAvisar(){ return !!D.chave && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window; }
@@ -308,6 +323,12 @@ function telaForm(s){
   var gHora = h("input", { name: "grav_hora", type: "time" });
   var gLocal = h("input", { name: "grav_local", maxlength: 160, placeholder: "Ex.: sala de reunião, endereço do cliente" });
   var robo = h("input", { name: "site", tabindex: "-1", autocomplete: "off" });
+  var urgente = h("input", { type: "checkbox", name: "urgente" });
+  var urgMotivo = h("textarea", { name: "urgencia_motivo", maxlength: 500, placeholder: "Ex.: o evento é na segunda-feira; o cliente pediu para hoje", style: "min-height:4.5rem" });
+  var urgCampo = h("label", { hidden: true }, "Por que é urgente? *", urgMotivo);
+  urgente.addEventListener("change", function(){ urgCampo.hidden = !urgente.checked; if (urgente.checked) urgMotivo.focus(); });
+  var blocoUrg = h("div", { class: "urg" },
+    h("label", { class: "check" }, urgente, h("span", null, h("b", { text: "É urgente?" }), h("small", { text: "Conte o porquê. O Hiago avalia e decide se entra como urgente." }))), urgCampo);
   var arqs = [];
   var arqLista = h("ul", { class: "arq-lista" });
   var arqInput = h("input", { type: "file", name: "arquivos", multiple: true, accept: D.arq.tipos, class: "arq-input", id: "arqInput" });
@@ -339,9 +360,10 @@ function telaForm(s){
       erro.hidden = true;
       var falta = [nome, setor, desc].filter(function(i){ return !i.value.trim(); })[0];
       if (falta) { erro.textContent = "Preencha os campos obrigatórios."; erro.hidden = false; falta.focus(); return; }
+      if (urgente.checked && !urgMotivo.value.trim()) { erro.textContent = "Escreva por que é urgente."; erro.hidden = false; urgMotivo.focus(); return; }
       enviar.disabled = true; enviar.textContent = "Enviando…";
       var corpo = { servico: s.id, projeto: projeto, nome: nome.value, setor: setor.value, contato: contato.value, descricao: desc.value, uso: uso.value,
-        prazo: prazo.value, links: links.value, grav_data: gData.value, grav_hora: gHora.value, grav_local: gLocal.value, site: robo.value, tempo: Date.now() - inicio };
+        prazo: prazo.value, links: links.value, grav_data: gData.value, grav_hora: gHora.value, grav_local: gLocal.value, urgente: urgente.checked, urgencia_motivo: urgente.checked ? urgMotivo.value : "", site: robo.value, tempo: Date.now() - inicio };
       var envio;
       if (arqs.length) {
         var fd = new FormData(); fd.append("dados", JSON.stringify(corpo));
@@ -365,6 +387,7 @@ function telaForm(s){
     s.grav ? h("div", { class: "grav" }, h("p", { text: "Vai precisar gravar ou fotografar? Diga quando e onde." }, h("small", { text: "Se for só edição de um vídeo já gravado, deixe em branco." })),
       h("div", { class: "dupla" }, campo("Dia", gData), campo("Horário", gHora)), campo("Local", gLocal)) : null,
     h("div", { class: "dupla" }, campo("Onde vai ser usado", uso, "(opcional)"), campo("Para quando você precisa", prazo, "(opcional)")),
+    blocoUrg,
     blocoArq,
     campo(s.arquivos ? "Links de referência" : "Arquivos e referências", links, "(opcional)"),
     campo("Como falar com você", contato, "(opcional)"),
@@ -407,6 +430,34 @@ function telaOS(token){
     desenharOS(token, r.pedido);
   });
 }
+function textoFila(p){
+  if (p.frente === 0) return p.estado === "nova" ? "Seu pedido é o próximo da fila" : "Seu pedido está sendo feito agora";
+  return "Na sua frente: " + p.frente + (p.frente === 1 ? " pedido" : " pedidos");
+}
+var URG_TEXTO = { pedida: "Urgência pedida · o Hiago vai avaliar", aceita: "Entrou como urgente", negada: "Segue na fila normal" };
+function blocoUrgencia(token, p){
+  if (p.estado === "entregue" || p.estado === "recusada") return null;
+  if (p.urgencia) return h("p", { class: "urgencia " + p.urgencia, text: URG_TEXTO[p.urgencia] || "" });
+  var caixa = h("div");
+  var abrir = h("button", { class: "btn peq", type: "button", text: "Pedir urgência", onclick: function(){
+    var txt = h("textarea", { maxlength: 500, placeholder: "Por que é urgente? Ex.: o evento é na segunda-feira" });
+    var erro = h("p", { class: "erro", role: "alert", hidden: true });
+    var bt = h("button", { class: "btn cheio", type: "submit", text: "Enviar pedido de urgência" });
+    caixa.replaceChildren(h("form", { class: "urg-form", onsubmit: function(ev){
+      ev.preventDefault();
+      if (!txt.value.trim()) { erro.textContent = "Escreva por que é urgente."; erro.hidden = false; txt.focus(); return; }
+      bt.disabled = true; bt.textContent = "Enviando…";
+      api("urgencia", { os: token, motivo: txt.value }).then(function(r){
+        if (!r.ok) { erro.textContent = r.erro; erro.hidden = false; bt.disabled = false; bt.textContent = "Enviar pedido de urgência"; return; }
+        desenharOS(token, r.pedido);
+      });
+    } }, h("label", null, "Por que é urgente? *", txt), h("small", { class: "sub", text: "Só dá para pedir uma vez. O Hiago avalia e você vê a resposta aqui." }), erro,
+      h("div", { class: "acoes" }, h("button", { class: "btn", type: "button", text: "Cancelar", onclick: function(){ caixa.replaceChildren(abrir); } }), bt)));
+    txt.focus();
+  } });
+  caixa.append(abrir);
+  return caixa;
+}
 function desenharOS(token, p){
   marcaVisto(token, p);
   var dados = [["Serviço", p.servico], ["Empresa", p.projeto], ["Pedido por", p.nome + (p.setor ? " · " + p.setor : "")]];
@@ -436,6 +487,8 @@ function desenharOS(token, p){
       (p.recado || p.entrega) && titRecado ? h("div", { class: "recado " + p.estado }, h("b", { text: titRecado }), p.recado ? h("p", { text: p.recado }) : null,
         p.entrega ? h("p", { style: "margin-top:.6rem" }, h("a", { class: "btn peq cheio", href: p.entrega, target: "_blank", rel: "noopener noreferrer", text: "Abrir o que foi entregue ↗" })) : null) : null,
       p.previsao ? h("div", { class: "previsao" }, h("small", { text: "Previsão de entrega" }), h("b", { text: previsaoBR(p.previsao) })) : null,
+      p.frente !== null && p.frente !== undefined ? h("div", { class: "fila" }, h("small", { text: "Fila do marketing" }), h("b", { text: textoFila(p) })) : null,
+      blocoUrgencia(token, p),
       resposta,
       p.estado !== "entregue" && p.estado !== "recusada" ? blocoAviso(token) : null,
       h("dl", { class: "dados" }, dados.map(function(d){ return [h("dt", { text: d[0] }), h("dd", { text: d[1] })]; })),
