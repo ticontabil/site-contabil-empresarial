@@ -73,7 +73,17 @@ function osValidar(array $d, bool $interno): array {
   if ($o['grav_hora'] !== '' && !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $o['grav_hora'])) throw new CalErro('Hora inválida (use HH:MM).', 422);
   $o['grav_local'] = calTexto($d['grav_local'] ?? '', 160, 'O local');
   // dia e local da gravação são opcionais: a captação também cobre edição de vídeo já gravado
+  if (!$interno && !empty($d['urgente']) && $d['urgente'] !== 'false') {
+    $o['urgencia_motivo'] = osMotivoUrgencia($d['urgencia_motivo'] ?? '');
+    $o['urgencia'] = 'pedida';
+  }
   return $o;
+}
+
+function osMotivoUrgencia($v): string {
+  $t = calTexto($v, 500, 'A justificativa');
+  if ($t === '') throw new CalErro('Escreva por que é urgente.', 422);
+  return $t;
 }
 
 function osTipos(array $p): array {
@@ -250,6 +260,7 @@ function osCriar(PDO $db, ?string $papel, array $d, string $ip = ''): array {
     $db->prepare('INSERT INTO pedidos (' . implode(', ', $cols) . ') VALUES (' . implode(', ', array_fill(0, count($cols), '?')) . ')')->execute(array_values($o));
     $id = (int) $db->lastInsertId();
     osEvento($db, $id, $papel ?? 'site', 'criou', $papel ? ['responsavel' => $o['responsavel']] : []);
+    if (($o['urgencia'] ?? '') === 'pedida') osEvento($db, $id, 'site', 'urgencia_pedida', ['motivo' => $o['urgencia_motivo']]);
     return osPedido($db, $id);
   });
 }
@@ -343,6 +354,12 @@ function osAcao(PDO $db, string $papel, int $id, int $versao, string $acao, arra
         case 'revisao': $exige(['producao']); $mud = ['estado' => 'revisao', 'entrega' => $link()]; break;
         case 'ajustes': $exige(['revisao']); $mud = ['estado' => 'producao']; $det['motivo'] = $texto('motivo', 1000, 'o que ajustar', true); break;
         case 'entregar': $exige(['producao', 'revisao']); $mud = ['estado' => 'entregue', 'entrega' => $link(), 'recado' => $texto('recado', 1000, 'o recado', false)]; break;
+        case 'urgencia':
+          if ($p['urgencia'] !== 'pedida') throw new CalErro('Não há pedido de urgência para decidir.', 409);
+          $dec = (string) ($in['decisao'] ?? '');
+          if (!in_array($dec, ['aceitar', 'negar'], true)) throw new CalErro('Decisão inválida.', 422);
+          $mud = $dec === 'aceitar' ? ['urgencia' => 'aceita', 'prioridade' => 'alta'] : ['urgencia' => 'negada'];
+          break;
         case 'reabrir': $exige(['entregue', 'recusada']); $mud = ['estado' => $p['responsavel'] !== '' ? 'producao' : 'nova', 'recado' => '']; break;
         default: throw new CalErro('Ação desconhecida.', 404);
       }
@@ -378,6 +395,8 @@ function osPublico(PDO $db, array $p): array {
     $d = json_decode($e['detalhe'], true) ?: [];
     $para = $d['para'] ?? null;
     if ($e['acao'] === 'complemento') $linha[] = ['ts' => (int) $e['ts'], 'texto' => 'Você mandou mais informação'];
+    elseif ($e['acao'] === 'urgencia_pedida') $linha[] = ['ts' => (int) $e['ts'], 'texto' => 'Você pediu urgência'];
+    elseif ($e['acao'] === 'urgencia' && isset($d['urgencia'])) $linha[] = ['ts' => (int) $e['ts'], 'texto' => $d['urgencia'] === 'aceita' ? 'Entrou como urgente' : 'Segue na fila normal'];
     elseif ($para && in_array($para, ['aguardando', 'producao', 'entregue', 'recusada'], true) && end($linha)['texto'] !== OS_ROTULO_PUBLICO[$para]) $linha[] = ['ts' => (int) $e['ts'], 'texto' => OS_ROTULO_PUBLICO[$para]];
   }
   $estado = $p['estado'] === 'revisao' ? 'producao' : $p['estado']; // revisão é etapa interna: para quem pediu, segue "em produção"
@@ -391,6 +410,7 @@ function osPublico(PDO $db, array $p): array {
     'arquivos' => array_column(osComArquivos($db, [['id' => (int) $p['id']]])[0]['arquivos'], 'nome'),
     'frente' => osFila($db)[(int) $p['id']] ?? null, // só o número: nada dos outros pedidos sai para quem pediu
     'urgencia' => $p['urgencia'],
+    'urgencia_motivo' => $p['urgencia_motivo'], // a justificativa do próprio pedido
     'linha' => $linha,
   ];
 }
@@ -406,6 +426,19 @@ function osComplementar(PDO $db, string $token, string $texto): array {
     $desc = calTexto($p['descricao'] . "\n\nResposta de " . $p['nome'] . " ($quando): " . $texto, 8000, 'O pedido');
     $db->prepare("UPDATE pedidos SET descricao = ?, estado = 'nova', versao = versao + 1, atualizado_em = ? WHERE id = ?")->execute([$desc, time(), $p['id']]);
     osEvento($db, $p['id'], 'site', 'complemento', ['de' => 'aguardando', 'para' => 'nova', 'texto' => $texto]);
+    return osPorToken($db, $token);
+  });
+}
+
+/** Quem pediu pede urgência pelo link (uma vez por OS, com justificativa). Não muda a fila: o Hiago decide. */
+function osPedirUrgencia(PDO $db, string $token, string $motivo): array {
+  return calTransacao($db, function () use ($db, $token, $motivo) {
+    $p = osPorToken($db, $token);
+    $motivo = osMotivoUrgencia($motivo);
+    if (!in_array($p['estado'], ['nova', 'aguardando', 'producao', 'revisao'], true)) throw new CalErro('Este pedido já foi encerrado.', 409);
+    if ($p['urgencia'] !== '') throw new CalErro('A urgência deste pedido já foi pedida.', 409);
+    $db->prepare("UPDATE pedidos SET urgencia = 'pedida', urgencia_motivo = ?, versao = versao + 1, atualizado_em = ? WHERE id = ?")->execute([$motivo, time(), $p['id']]);
+    osEvento($db, $p['id'], 'site', 'urgencia_pedida', ['motivo' => $motivo]);
     return osPorToken($db, $token);
   });
 }
@@ -443,6 +476,8 @@ function osMensagemQuemPediu(string $acao, array $p, ?array $antes = null): ?arr
   elseif ($acao === 'pedir_info') $m = ['O marketing precisa de mais informação · ' . $os, $corta($p['recado'], 130)];
   elseif ($acao === 'entregar') $m = ['Seu pedido está pronto · ' . $os, $p['recado'] !== '' ? $corta($p['recado'], 130) : 'Toque para abrir o que foi entregue.'];
   elseif ($acao === 'recusar') $m = ['Seu pedido não vai ser feito · ' . $os, $corta($p['recado'], 130)];
+  elseif ($acao === 'urgencia' && $p['urgencia'] === 'aceita') $m = ['Seu pedido entrou como urgente · ' . $os, 'O marketing vai priorizar o seu pedido. Toque para acompanhar.'];
+  elseif ($acao === 'urgencia' && $p['urgencia'] === 'negada') $m = ['Seu pedido segue na fila normal · ' . $os, 'Ele continua na fila na ordem de prazo e chegada. Toque para acompanhar.'];
   if (!$m) return null;
   return ['pedido_id' => (int) $p['id'], 'msg' => ['titulo' => $m[0], 'corpo' => $m[1], 'url' => '/pedidos?os=' . $p['token'], 'tag' => 'pedido-' . $p['id']]];
 }
@@ -471,6 +506,9 @@ function osMensagem(?string $papel, string $acao, array $p, array $in = []): ?ar
   $corta = function (string $t, int $n): string { $t = trim(preg_replace('/\s+/', ' ', $t)); return mb_strlen($t, 'UTF-8') > $n ? rtrim(mb_substr($t, 0, $n - 1, 'UTF-8')) . '…' : $t; };
   $url = '/calendario?os=' . $p['id'];
   $tag = 'os-' . $p['id'];
+  if ($papel === null && ($acao === 'urgencia' || ($acao === 'criou' && $p['urgencia'] === 'pedida'))) {
+    return ['destino' => 'master', 'msg' => ['titulo' => 'Pediu urgência · OS ' . $p['numero'] . ($acao === 'criou' ? ' (pedido novo)' : ''), 'corpo' => $p['nome'] . ' · ' . $corta($p['urgencia_motivo'], 120), 'url' => $url, 'tag' => $tag]];
+  }
   if ($papel === null && $acao === 'criou') return ['destino' => 'master', 'msg' => ['titulo' => 'Novo pedido: ' . $corta(osTitulo($p), 60), 'corpo' => $p['nome'] . ' · ' . $corta($p['descricao'], 110), 'url' => $url, 'tag' => $tag]];
   if ($papel === null && $acao === 'complemento') return ['destino' => 'master', 'msg' => ['titulo' => $p['nome'] . ' respondeu a OS ' . $p['numero'], 'corpo' => $corta((string) ($in['texto'] ?? ''), 130), 'url' => $url, 'tag' => $tag]];
   if ($papel === 'master' && $p['responsavel'] === 'equipe' && in_array($acao, ['criou', 'aceitar', 'passar'], true)) {

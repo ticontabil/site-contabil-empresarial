@@ -152,5 +152,34 @@ ok(array_column(osListar($f, 'master'), 'posicao', 'id')[$a['id']] === 3, 'calen
 ok(array_column(osListar($f, 'master'), 'posicao', 'id')[$b['id']] === null, 'fora da fila não tem posição');
 ok(in_array('urgencia', array_column($f->query('PRAGMA table_info(pedidos)')->fetchAll(), 'name'), true), 'coluna urgencia existe');
 
+// ---- urgência: quem pediu justifica, o Hiago decide
+$u = osCriar($f, null, pedido(['urgente' => true, 'urgencia_motivo' => 'Evento amanhã']), 'u1');
+ok($u['urgencia'] === 'pedida' && $u['urgencia_motivo'] === 'Evento amanhã' && $u['prioridade'] === 'normal', 'urgência no formulário não sobe sozinha');
+erro(fn() => osCriar($f, null, pedido(['urgente' => true, 'urgencia_motivo' => ' ']), 'u1'), 422, 'urgência sem justificativa');
+ok(osCriar($f, null, pedido(['urgencia_motivo' => 'sem marcar']), 'u4')['urgencia'] === '', 'sem marcar urgente não pede urgência');
+$v = osCriar($f, null, pedido(), 'u2');
+ok(osPedirUrgencia($f, $v['token'], 'Cliente pediu para hoje')['urgencia'] === 'pedida', 'pede urgência pelo link');
+erro(fn() => osPedirUrgencia($f, $v['token'], 'De novo'), 409, 'só uma vez');
+$v2 = osCriar($f, null, pedido(), 'u5');
+erro(fn() => osPedirUrgencia($f, $v2['token'], str_repeat('a', 501)), 422, 'justificativa longa');
+erro(fn() => osPedirUrgencia($f, $v2['token'], ''), 422, 'justificativa vazia');
+erro(fn() => osPedirUrgencia($f, str_repeat('0', 24), 'x'), 404, 'link que não existe');
+erro(fn() => osAcao($f, 'equipe', $v['id'], 2, 'urgencia', ['decisao' => 'aceitar']), 403, 'Yasmin não decide');
+erro(fn() => osAcao($f, 'master', $v2['id'], 1, 'urgencia', ['decisao' => 'aceitar']), 409, 'não decide urgência que não foi pedida');
+erro(fn() => osAcao($f, 'master', $v['id'], 2, 'urgencia', ['decisao' => 'talvez']), 422, 'decisão inválida');
+$va = osAcao($f, 'master', $v['id'], 2, 'urgencia', ['decisao' => 'aceitar']);
+ok($va['urgencia'] === 'aceita' && $va['prioridade'] === 'alta' && osFila($f)[$v['id']] === 1, 'aceita sobe na fila (só fica atrás da urgente que já começou)');
+erro(fn() => osAcao($f, 'master', $v['id'], 3, 'urgencia', ['decisao' => 'negar']), 409, 'não decide duas vezes');
+$un = osAcao($f, 'master', $u['id'], 1, 'urgencia', ['decisao' => 'negar']);
+ok($un['urgencia'] === 'negada' && $un['prioridade'] === 'normal', 'negada segue normal');
+ok(osMensagem(null, 'urgencia', $v)['destino'] === 'master' && str_starts_with(osMensagem(null, 'urgencia', $v)['msg']['titulo'], 'Pediu urgência · OS'), 'Hiago é avisado do pedido de urgência');
+ok(str_starts_with(osMensagem(null, 'criou', $u)['msg']['titulo'], 'Pediu urgência') && str_contains(osMensagem(null, 'criou', $u)['msg']['corpo'], 'Evento amanhã'), 'pedido novo urgente avisa com a justificativa');
+ok(str_starts_with(osMensagemQuemPediu('urgencia', $va)['msg']['titulo'], 'Seu pedido entrou como urgente') && str_starts_with(osMensagemQuemPediu('urgencia', $un)['msg']['titulo'], 'Seu pedido segue na fila normal'), 'quem pediu é avisado da decisão');
+$pu = osPublico($f, osPorToken($f, $u['token']));
+ok($pu['urgencia'] === 'negada' && in_array('Você pediu urgência', array_column($pu['linha'], 'texto'), true) && in_array('Segue na fila normal', array_column($pu['linha'], 'texto'), true), 'linha do tempo mostra pedido e decisão');
+ok(!array_key_exists('urgencia_motivo', $pu) || $pu['urgencia_motivo'] === 'Evento amanhã', 'justificativa só a própria');
+$e = osCriar($f, null, pedido(), 'u3'); osAcao($f, 'master', $e['id'], 1, 'recusar', ['recado' => 'Fora do escopo']);
+erro(fn() => osPedirUrgencia($f, $e['token'], 'Por favor'), 409, 'recusada não pede urgência');
+
 echo $falhas === 0 ? "OK ($total verificacoes)\n" : "$falhas FALHA(S) de $total\n";
 exit($falhas === 0 ? 0 : 1);
