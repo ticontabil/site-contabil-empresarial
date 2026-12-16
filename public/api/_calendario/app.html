@@ -475,8 +475,6 @@
   .lat-vazio{border:1px dashed var(--linha2);border-radius:18px;padding:1.6rem 1rem;text-align:center;color:var(--mudo);font-size:.86rem}
   .lat-vazio b{display:block;color:var(--txt);font-size:.98rem;margin-bottom:.2rem}
   .lateral>.btn{align-self:stretch;justify-content:center}
-  .lateral>.acoes{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
-  .lateral>.acoes .btn{justify-content:center}
   /* "Para fazer": as OS que estão com o Hiago, na ordem da fila */
   .fazer{display:flex;flex-direction:column;gap:.55rem;margin-top:.4rem;padding-top:.9rem;border-top:1px solid var(--linha)}
   .fazer h3{font-size:1.02rem;font-weight:700;display:flex;align-items:center;gap:.45rem}
@@ -655,7 +653,7 @@
     .grade .chip>*{display:none}
     .grade .mais,.novo-dia{display:none}
     .lateral{display:flex;position:static;margin-top:1.4rem;padding:0 .15rem;max-height:none;overflow:visible;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;gap:.7rem}
-    .lateral>.btn,.lateral>.acoes{display:none}
+    .lateral>.btn{display:none}
     .lat-tit h3{font-size:1.2rem}
     .lat-data{font-size:.82rem}
     .lat-lista{gap:.65rem}
@@ -1719,11 +1717,7 @@ function lateralDia(k, mapa){
   osDoDia(k).forEach(function(o){ rot.push(h("div",{class:"hora-rot",text:o.grav_hora ? o.grav_hora + " · gravação" : "Gravação"}), cartaoOS(o)); });
   var corpo = rot.length ? h("div",{class:"lat-lista"}, rot)
     : h("div",{class:"lat-vazio"}, h("b",{text:"Nada agendado"}), "Este dia está livre.");
-  return h("aside",{class:"lateral","aria-label":"Posts do dia"}, topo, corpo,
-    h("div",{class:"acoes"},
-      h("button",{class:"btn peq dest",type:"button",onclick:function(){ abrir(0, k); }},"+ Post"),
-      h("button",{class:"btn peq",type:"button",onclick:function(){ abrir(0, k, {modo:"story"}); }},"+ Stories")),
-    blocoFazer(false));
+  return h("aside",{class:"lateral","aria-label":"Posts do dia"}, topo, corpo, blocoFazer(false));
 }
 
 /* ---------- Para fazer: OS com o Hiago, urgentes e prazo mais perto primeiro ---------- */
