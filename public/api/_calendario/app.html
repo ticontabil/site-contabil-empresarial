@@ -329,6 +329,7 @@
   /* identificação do projeto (logo) */
   .mp{display:inline-grid;place-items:center;flex:none;width:1.3rem;height:1.3rem;border-radius:6px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px var(--linha2)}
   .mp img{width:100%;height:100%;display:block}
+  .movel img,.movel .dono{pointer-events:none;-webkit-user-drag:none;user-select:none} /* agarrar o post pela logo ou pela inicial arrasta o post, não a imagem */
   .mp.g{width:1.9rem;height:1.9rem;border-radius:9px}
   .mp.ini{background:color-mix(in srgb,var(--tc) 22%,var(--surf));color:color-mix(in srgb,var(--tc) var(--mix-tipo),var(--txt));font-size:.7rem;font-weight:700}
   .mp.g.ini{font-size:.95rem}
@@ -480,6 +481,21 @@
   .fazer h3{font-size:1.02rem;font-weight:700;display:flex;align-items:center;gap:.45rem}
   .fazer h3 .n{font-size:.72rem;font-weight:700;background:var(--surf3);border-radius:999px;padding:.08rem .5rem}
   .fazer.cel{display:none}
+  .lateral.so-os>.fazer{margin-top:0;padding-top:0;border-top:0}
+  .lateral.so-os>.fazer h3{font-size:1.15rem}
+  /* inicial de quem criou o post (modo "Juntos") */
+  .dono{display:inline-grid;place-items:center;flex:none;width:.95rem;height:.95rem;border-radius:50%;font-size:.56rem;font-weight:700;line-height:1;color:#fff;background:#8e8e93;margin-right:.1rem}
+  .dono.d-master{background:#e0570c}
+  .dono.d-equipe{background:#7b5cd6}
+  .sc-f .dono{margin-left:.35rem;vertical-align:1px}
+  /* setas da janela do post */
+  #dlg .nav-post{position:absolute;top:50%;translate:0 -50%;z-index:3;width:2.9rem;height:2.9rem;border-radius:50%;border:1px solid var(--borda-vidro);background:var(--surf);color:var(--txt);font-size:1.7rem;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:var(--sombra-g);padding:0 0 .2rem}
+  #dlg .nav-post.ant{left:-3.7rem}
+  #dlg .nav-post.prox{right:-3.7rem}
+  #dlg .nav-post:hover:not(:disabled){background:var(--acc);color:#fff;border-color:transparent}
+  #dlg .nav-post:disabled{opacity:.35;cursor:default}
+  #dlg.cheia .nav-post.ant{left:.6rem}
+  #dlg.cheia .nav-post.prox{right:.6rem}
   .fz-card{position:relative;background:var(--chip-base);border:1px solid var(--borda-tile);border-radius:16px;padding:.85rem .85rem .7rem;display:flex;flex-direction:column;gap:.3rem;cursor:pointer;overflow:hidden;animation:entra .28s cubic-bezier(.2,.8,.2,1) both}
   .fz-card::before{content:"";position:absolute;left:.85rem;right:.85rem;top:0;height:.28rem;border-radius:0 0 99px 99px;background:var(--cor)}
   .fz-card:hover{border-color:var(--borda-vidro)}
@@ -522,7 +538,7 @@
 
 
   /* janela do post: centralizada por cima do calendário, com o fundo desfocado; pode ir para tela cheia */
-  #dlg{margin:auto;width:min(76rem,94vw);height:min(56rem,92dvh)}
+  #dlg{margin:auto;width:min(76rem,calc(100vw - 9.5rem));height:min(56rem,92dvh)}
   #dlg[open]{animation:entra-pop .26s cubic-bezier(.2,.8,.2,1) both}
   #dlg.saindo{animation:sai-pop .15s cubic-bezier(.4,0,1,1) both}
   #dlg::backdrop{background:rgba(10,6,3,.48);-webkit-backdrop-filter:blur(16px) saturate(130%);backdrop-filter:blur(16px) saturate(130%)}
@@ -687,6 +703,9 @@
     .pg:first-child{border-top:0}
     /* folha de baixo */
     dialog,#dlg{width:100vw;height:94dvh;margin:auto 0 0 0}
+    #dlg .nav-post{width:2.4rem;height:2.4rem;font-size:1.4rem;top:auto;bottom:5.2rem;translate:none;opacity:.92}
+    #dlg .nav-post.ant{left:.5rem}
+    #dlg .nav-post.prox{right:.5rem}
     #dlg[open]{animation:sobe .32s cubic-bezier(.32,.72,0,1) both}
     #dlg.saindo{animation:sai-baixo .17s cubic-bezier(.4,0,1,1) both}
     #dlg .painel{border-radius:20px 20px 0 0}
@@ -964,13 +983,19 @@ function lerProjetosGuardados(){
   var antigo = guardado("cal-projeto", ""); return antigo ? [antigo] : [];
 }
 function gravarProjetos(){ guardar_("cal-projetos", JSON.stringify(S.projetos)); }
+/** de quem são os posts que aparecem: "" = juntos, "eu" = só os que eu criei, "outro" = só os da outra pessoa (fica guardado no aparelho) */
+function lerDono(){ var v = guardado("cal-dono", ""); return v === "eu" || v === "outro" ? v : ""; }
+function outroNome(){ return NOMES[papel() === "master" ? "equipe" : "master"]; }
+function casaDono(p){ return !S.dono || (S.dono === "eu") === (p.criado_por === papel()); }
+/** no modo "Juntos", a inicial de quem criou o post (H ou Y) */
+function inicialDono(p){ return S.dono || !NOMES[p.criado_por] ? null : h("span",{class:"dono d-" + p.criado_por,title:"Criado por " + NOMES[p.criado_por],"aria-label":"criado por " + NOMES[p.criado_por],text:NOMES[p.criado_por].charAt(0)}); }
 
 var VISTAS = ["cal","semana","quadro","prog","met","ped"];
 var hoje0 = new Date();
 var S = {
   eu:null, posts:[], vista:(VISTAS.indexOf(guardado("cal-vista","cal")) >= 0 ? guardado("cal-vista","cal") : "cal"),
   mes:new Date(hoje0.getFullYear(), hoje0.getMonth(), 1), semana:segundaDe(hoje0), fds:false,
-  rede:{instagram:true,tiktok:true,linkedin:true}, etapa:"", projetos:lerProjetosGuardados(), menuProj:false, menuEtapa:false, menuBaixar:false, menuRede:false, menuMais:false, aberto:"", arrastando:0, arrastoData:"", chegou:0, desfazer:null, busca:"", diaSel:"",
+  rede:{instagram:true,tiktok:true,linkedin:true}, etapa:"", projetos:lerProjetosGuardados(), menuProj:false, menuEtapa:false, menuBaixar:false, menuRede:false, menuMais:false, aberto:"", arrastando:0, arrastoData:"", chegou:0, desfazer:null, busca:"", diaSel:"", dono:lerDono(), menuDono:false,
   visto:0, vistoAntes:0, lista:null, pushOn:false, os:{ itens:[], servicos:[], projetos:[], pronto:false, hist:{}, pendentes:{} },
   prog:{ mes:hoje0.getFullYear() + "-" + String(hoje0.getMonth()+1).padStart(2,"0"), itens:[], pronto:false }
 };
@@ -1059,7 +1084,7 @@ function casaBusca(p){
   var q = normTipo(S.busca);
   return normTipo([p.titulo, p.projeto, p.copy, p.legenda, p.tipo, p.obs, REDES[p.rede] && REDES[p.rede].nome].join(" ")).indexOf(q) >= 0;
 }
-function visiveis(){ return S.posts.filter(function(p){ return S.rede[p.rede] && (!S.etapa || p.estado === S.etapa) && projetoMarcado(p.projeto) && casaBusca(p); }); }
+function visiveis(){ return S.posts.filter(function(p){ return S.rede[p.rede] && (!S.etapa || p.estado === S.etapa) && projetoMarcado(p.projeto) && casaDono(p) && casaBusca(p); }); }
 /** projetos que existem: os sugeridos + os que já têm post (sem repetir por maiúscula/acento) */
 function listaProjetos(){
   var v = PROJETOS_SUGERIDOS.slice();
@@ -1136,9 +1161,10 @@ function desenharTopo(){
       f.append(h("button",{class:"ch rede",type:"button","aria-pressed":S.rede[r] ? "true" : "false",style:"--cor:"+REDES[r].cor,onclick:function(){ S.rede[r] = !S.rede[r]; desenhar(); }}, h("i"), REDES[r].nome));
     });
     f.append(botaoRedes());
+    f.append(botaoDono());
     f.append(botaoProjetos());
     f.append(botaoEtapas());
-    if (S.etapa || S.projetos.length || S.busca) f.append(h("button",{class:"btn peq plano",type:"button",onclick:function(){ S.etapa = ""; S.projetos = []; S.busca = ""; $("#busca").value = ""; gravarProjetos(); desenhar(); if (S.menuProj) montarMenuProjetos(); }},"Limpar filtros"));
+    if (S.etapa || S.projetos.length || S.busca || S.dono) f.append(h("button",{class:"btn peq plano",type:"button",onclick:function(){ S.etapa = ""; S.projetos = []; S.busca = ""; S.dono = ""; guardar_("cal-dono", ""); $("#busca").value = ""; gravarProjetos(); desenhar(); if (S.menuProj) montarMenuProjetos(); }},"Limpar filtros"));
   } else fecharMenus("mais");
   f.hidden = semFiltro;
   [["#abaCal","cal"],["#abaSemana","semana"],["#abaQuadro","quadro"],["#abaProg","prog"],["#abaPed","ped"],["#abaMet","met"]].forEach(function(x){ $(x[0]).setAttribute("aria-selected", S.vista === x[1] ? "true" : "false"); });
@@ -1155,6 +1181,23 @@ function botaoProjetos(){
     onclick:function(){ if (S.menuProj) fecharMenuProjetos(true); else abrirMenuProjetos(); }}, marca, rot, h("span",{class:"seta","aria-hidden":"true"}));
 }
 function contarProjeto(nome){ return S.posts.filter(function(p){ return normTipo(p.projeto) === normTipo(nome); }).length; }
+/** filtro "Calendário": meu, da outra pessoa ou juntos */
+function rotuloDono(v){ return v === "eu" ? "Meu calendário" : v === "outro" ? (papel() === "master" ? "Da " : "Do ") + outroNome() : "Juntos"; }
+function botaoDono(){
+  return h("button",{class:"ch pjmenu"+(S.dono ? " ativo" : ""),id:"btnDono",type:"button","aria-haspopup":"true","aria-expanded":S.menuDono ? "true" : "false","aria-controls":"menuDono","aria-label":"Calendário: " + rotuloDono(S.dono),
+    onclick:function(){ if (S.menuDono) fecharMenuSimples("dono", true); else abrirMenuDono(); }}, rotuloDono(S.dono), h("span",{class:"seta","aria-hidden":"true"}));
+}
+function abrirMenuDono(){
+  var m = h("div",{class:"menu-proj",role:"radiogroup","aria-label":"De quem são os posts que aparecem"});
+  ["eu", "outro", ""].forEach(function(v){
+    var n = S.posts.filter(function(p){ return !v || (v === "eu") === (p.criado_por === papel()); }).length;
+    m.append(h("button",{class:"op",type:"button",role:"radio","aria-checked":S.dono === v ? "true" : "false","data-dono":v,
+      onclick:function(){ S.dono = v; guardar_("cal-dono", v); desenhar(); fecharMenuSimples("dono", true); }},
+      h("span",{class:"bola-op","aria-hidden":"true"}), h("span",{class:"n",text:rotuloDono(v)}), h("span",{class:"q",title:"posts",text:String(n)}), h("span",{class:"ok","aria-hidden":"true"})));
+  });
+  abrirMenuSimples("dono", m);
+  var marcado = m.querySelector("[aria-checked=true]"); if (marcado && !porToque) marcado.focus({ preventScroll:true });
+}
 /** filtro por etapa: mesmo botão e mesma lista, escolhendo uma só */
 function botaoEtapas(){
   var e = S.etapa;
@@ -1170,13 +1213,14 @@ document.addEventListener("pointerdown", function(ev){ porToque = ev.pointerType
 document.addEventListener("keydown", function(){ porToque = false; }, true);
 function estreito(){ return telaEstreita.matches; }
 telaEstreita.addEventListener("change", function(){ fecharMenus(""); desenhar(); });
-var MENUS_S = { rede:{ menu:"menuRedes", btn:"btnRedes", flag:"menuRede" }, mais:{ menu:"menuMais", btn:"btnMais", flag:"menuMais" } };
+var MENUS_S = { rede:{ menu:"menuRedes", btn:"btnRedes", flag:"menuRede" }, mais:{ menu:"menuMais", btn:"btnMais", flag:"menuMais" }, dono:{ menu:"menuDono", btn:"btnDono", flag:"menuDono" } };
 function fecharMenus(exceto){
   if (exceto !== "proj" && S.menuProj) fecharMenuProjetos(false);
   if (exceto !== "etapa" && S.menuEtapa) fecharMenuEtapas(false);
   if (exceto !== "baixar" && S.menuBaixar) fecharMenuBaixar(false);
   if (exceto !== "rede" && S.menuRede) fecharMenuSimples("rede", false);
   if (exceto !== "mais" && S.menuMais) fecharMenuSimples("mais", false);
+  if (exceto !== "dono" && S.menuDono) fecharMenuSimples("dono", false);
 }
 function fecharMenuSimples(qual, devolverFoco){
   var c = MENUS_S[qual]; S[c.flag] = false;
@@ -1313,7 +1357,7 @@ function alternarProjeto(nome, ligado){
   gravarProjetos(); desenhar(); montarMenuProjetos(); posicionarMenu();
 }
 function posicionarMenu(){
-  [["#menuProjetos","#btnProjetos"],["#menuEtapas","#btnEtapas"],["#menuBaixar","#btnBaixar"],["#menuRedes","#btnRedes"],["#menuMais","#btnMais"]].forEach(function(par){
+  [["#menuProjetos","#btnProjetos"],["#menuEtapas","#btnEtapas"],["#menuBaixar","#btnBaixar"],["#menuRedes","#btnRedes"],["#menuMais","#btnMais"],["#menuDono","#btnDono"]].forEach(function(par){
     var m = $(par[0]), b = $(par[1]); if (!m || !b) return;
     var r = b.getBoundingClientRect();
     m.style.top = Math.round(r.bottom + 6) + "px";
@@ -1328,7 +1372,7 @@ function fecharMenuProjetos(devolverFoco){
   if (devolverFoco && b) b.focus();
 }
 document.addEventListener("pointerdown", function(ev){
-  if (ev.target.closest("#menuProjetos, #btnProjetos, #menuEtapas, #btnEtapas, #menuBaixar, #btnBaixar, #menuRedes, #btnRedes, #menuMais, #btnMais")) return;
+  if (ev.target.closest("#menuProjetos, #btnProjetos, #menuEtapas, #btnEtapas, #menuBaixar, #btnBaixar, #menuRedes, #btnRedes, #menuMais, #btnMais, #menuDono, #btnDono")) return;
   fecharMenus("");
 });
 document.addEventListener("keydown", function(ev){
@@ -1338,6 +1382,7 @@ document.addEventListener("keydown", function(ev){
   else if (S.menuBaixar) { ev.preventDefault(); ev.stopPropagation(); fecharMenuBaixar(true); }
   else if (S.menuRede) { ev.preventDefault(); ev.stopPropagation(); fecharMenuSimples("rede", true); }
   else if (S.menuMais) { ev.preventDefault(); ev.stopPropagation(); fecharMenuSimples("mais", true); }
+  else if (S.menuDono) { ev.preventDefault(); ev.stopPropagation(); fecharMenuSimples("dono", true); }
 }, true);
 window.addEventListener("resize", posicionarMenu);
 window.addEventListener("scroll", posicionarMenu, true);
@@ -1632,7 +1677,7 @@ function baixarImagem(tipo){
 function chip(p){
   var tip = p.titulo + " · " + p.projeto + " · " + REDES[p.rede].nome + " · " + fmtFormato(p.formato) + " · " + ETAPAS[p.estado];
   return arrastavel(h("div",{class:"chip e-"+p.estado+(S.chegou === p.id ? " chegou" : ""),role:"button",tabindex:"0",style:"--cor:"+REDES[p.rede].cor,title:tip,"aria-label":tip,onclick:function(ev){ ev.stopPropagation(); abrir(p.id); },onkeydown:teclaBotao},
-    p.hora ? h("span",{class:"hr",text:p.hora}) : null, etiquetaProjeto(p), h("span",{class:"tt",text:p.titulo}), h("span",{class:"ponto"})), p);
+    p.hora ? h("span",{class:"hr",text:p.hora}) : null, inicialDono(p), etiquetaProjeto(p), h("span",{class:"tt",text:p.titulo}), h("span",{class:"ponto"})), p);
 }
 /* ---------- stories: vários no mesmo dia viram um item só ("5 stories") ---------- */
 var SVG_PILHA = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3.5 6v12M20.5 6v12"/></svg>';
@@ -1706,9 +1751,10 @@ function cartaoLateral(p){
   return arrastavel(h("div",{class:"ag-card e-"+p.estado+(S.chegou === p.id ? " chegou" : ""),role:"button",tabindex:"0",style:"--cor:"+REDES[p.rede].cor,title:tip,"aria-label":tip,onclick:function(){ abrir(p.id); },onkeydown:teclaBotao},
     h("b",{class:"ag-tt",text:p.titulo}),
     h("span",{class:"ag-sub",text:fmtFormato(p.formato) + " · " + REDES[p.rede].nome + (p.projeto ? " · " + p.projeto : "")}),
-    h("div",{class:"ag-meta"}, h("span",{class:"estado"}, h("i"), ETAPAS[p.estado]), p.projeto ? marcaProjeto(p.projeto) : null)), p);
+    h("div",{class:"ag-meta"}, h("span",{class:"estado"}, h("i"), ETAPAS[p.estado]), inicialDono(p), p.projeto ? marcaProjeto(p.projeto) : null)), p);
 }
 function lateralDia(k, mapa){
+  if (papel() === "master" && !estreito()) return h("aside",{class:"lateral so-os","aria-label":"Minhas O.S."}, blocoFazer(false)); // no celular fica a lista do dia (a grade só tem pontinhos)
   var lista = agrupar(mapa[k] || []), rot = [], ult = null;
   lista.forEach(function(p){
     var hr = p.hora || "";
@@ -1733,8 +1779,8 @@ function paraFazer(){
 function blocoFazer(cel){
   if (papel() !== "master") return null;
   var l = paraFazer();
-  return h("section",{class:"fazer" + (cel ? " cel" : ""),"aria-label":"Para fazer"},
-    h("h3",{}, "Para fazer", l.length ? h("span",{class:"n",text:String(l.length)}) : null),
+  return h("section",{class:"fazer" + (cel ? " cel" : ""),"aria-label":"Minhas O.S."},
+    h("h3",{}, "Minhas O.S.", l.length ? h("span",{class:"n",text:String(l.length)}) : null),
     l.length ? l.map(cartaoFazer) : h("p",{class:"fz-vazio",text:"Nada com você agora."}));
 }
 function redesenharFazer(){
@@ -1864,7 +1910,7 @@ function desenharCalendario(){
 /* ---------- semana ---------- */
 function cartaoSemana(p){
   return arrastavel(h("div",{class:"sc e-"+p.estado+(S.chegou === p.id ? " chegou" : ""),role:"button",tabindex:"0",style:"--tc:"+corTipo(p.tipo)+";--cor:"+REDES[p.rede].cor,title:p.titulo,onclick:function(ev){ ev.stopPropagation(); abrir(p.id); },onkeydown:teclaBotao},
-    h("span",{class:"sc-f",text:fmtFormato(p.formato)}),
+    h("span",{class:"sc-f"}, fmtFormato(p.formato), inicialDono(p)),
     etiquetaProjeto(p, true),
     h("span",{class:"sc-t",text:p.titulo}),
     h("span",{class:"sc-r"}, h("i"), REDES[p.rede].nome + (p.hora ? " · " + p.hora : "")),
@@ -2142,6 +2188,34 @@ function abrir(id, dataNova, pre){
   if (id) api("historico&id="+id).then(function(j){ if (P && P.id === id && j.ok) { P.historico = j.eventos; desenharHistorico(); } });
 }
 function fechar(){ var d = $("#dlg"); if (d.open) d.close(); P = null; }
+/* setas nas laterais da janela do post: anterior e próximo na ordem de data e hora, só entre os que os filtros mostram */
+function vizinhosPost(id){
+  var l = visiveis().slice().sort(porDataHora), i = l.findIndex(function(p){ return p.id === id; });
+  return i < 0 ? [null, null] : [l[i - 1] || null, l[i + 1] || null];
+}
+function navPainel(){
+  var d = $("#dlg"); d.querySelectorAll(".nav-post").forEach(function(x){ x.remove(); });
+  if (!P || !P.id) return;
+  var v = vizinhosPost(P.id);
+  [[-1, v[0], "ant", "‹", "Post anterior"], [1, v[1], "prox", "›", "Próximo post"]].forEach(function(x){
+    var alvo = x[1], dica = x[4] + (alvo ? ": " + alvo.titulo + " (" + nomeDiaLongo(alvo.data) + (alvo.hora ? ", " + alvo.hora : "") + ")" : "") + " · tecla " + (x[0] < 0 ? "←" : "→");
+    d.append(h("button",{class:"nav-post " + x[2],type:"button",disabled:!alvo,title:dica,"aria-label":dica,onclick:function(){ irPost(x[0]); }}, x[3]));
+  });
+}
+function irPost(dir){
+  if (!P || !P.id) return;
+  var alvo = vizinhosPost(P.id)[dir < 0 ? 0 : 1]; if (!alvo) return;
+  var ir = function(){ abrir(alvo.id); };
+  if (sujo()) confirmar("O que você escreveu neste post ainda não foi salvo.", "Descartar alterações?", "Descartar").then(function(sim){ if (sim) ir(); });
+  else ir();
+}
+document.addEventListener("keydown", function(ev){
+  if ((ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") || ev.metaKey || ev.ctrlKey || ev.altKey || ev.shiftKey) return;
+  if (!$("#dlg").open || !P || !P.id || $("#dlgConfirma").open || $("#dlgMotivo").open) return;
+  var t = ev.target;
+  if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+  ev.preventDefault(); irPost(ev.key === "ArrowLeft" ? -1 : 1);
+});
 /** há algo digitado que ainda não foi salvo? */
 function sujo(){
   if (P && !P.id && P.modo === "story") return Array.prototype.some.call(document.querySelectorAll("#listaStories input, #listaStories textarea"), function(c){ return c.value.trim() !== ""; });
@@ -2403,6 +2477,7 @@ function desenharPainel(){
     h("button",{class:"cheia-btn",id:"btnCheia",type:"button",onclick:alternarCheia}),
     h("button",{class:"x",type:"button","aria-label":"Fechar",title:"Fechar (Esc)",onclick:pedirFechar},"✕"));
   troca(painel, cab, fluxo, corpo, rodape);
+  navPainel();
   atualizaContador();
   aplicarCheia();
   atualizarReferencia();
