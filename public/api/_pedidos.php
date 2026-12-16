@@ -465,6 +465,23 @@ function osAcao(PDO $db, string $papel, int $id, int $versao, string $acao, arra
   });
 }
 
+/**
+ * Apaga uma OS (ex.: as de teste). Só o master. Fica marcada como apagada no banco (some da lista, do arquivo das O.S.
+ * e do link de quem pediu), os anexos saem do disco e os avisos no celular de quem pediu param. O número não volta a ser usado.
+ */
+function osApagar(PDO $db, string $papel, int $id, int $versao): void {
+  calPapelValido($papel);
+  if ($papel !== 'master') throw new CalErro('Só o Hiago apaga OS.', 403);
+  calTransacao($db, function () use ($db, $papel, $id, $versao) {
+    $p = osPedido($db, $id);
+    if ($p['versao'] !== $versao) throw new CalErro('Este pedido foi alterado por outra pessoa. Recarregue para ver a versão nova.', 409);
+    $n = osTirarAnexos($db, $id);
+    $db->prepare('DELETE FROM pedidos_avisos WHERE pedido_id = ?')->execute([$id]);
+    $db->prepare('UPDATE pedidos SET apagado = 1, versao = versao + 1, atualizado_em = ? WHERE id = ?')->execute([time(), $id]);
+    osEvento($db, $id, $papel, 'apagar', ['de' => $p['estado'], 'anexos' => $n]);
+  });
+}
+
 // ---------------- lado de quem pediu (pelo link da OS) ----------------
 
 function osPorToken(PDO $db, string $token): array {

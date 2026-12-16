@@ -2913,6 +2913,21 @@ function camposEntrega(o, rotTexto, dicaTexto){
   var txt = h("textarea",{rows:"2",maxlength:"1000",placeholder:dicaTexto});
   return { el:h("div",{class:"os-linha"}, campoOS("Link do que foi feito", link, "largo"), campoOS(rotTexto, txt, "largo")), link:link, txt:txt };
 }
+/** apaga a OS (as de teste): some da lista, do arquivo das O.S. e do link de quem pediu; os anexos saem do servidor */
+function apagarOS(o){
+  confirmar("Ela some da lista, do arquivo das O.S. e do link de quem pediu, e os anexos dela são apagados. Use para O.S. de teste.", "Apagar a O.S. " + o.numero + "?", "Apagar").then(function(sim){
+    if (!sim) return;
+    api("os_apagar", { id:o.id, versao:o.versao }).then(function(j){
+      if (!j.ok) { aviso(j.erro, true); if (j.http === 409 || j.http === 404) carregarPedidos().then(function(){ if (S.vista === "ped" || S.vista === "cal") desenhar(); }); return; }
+      S.os.desde = (S.os.req || 0) + 1;
+      S.os.itens = S.os.itens.filter(function(x){ return x.id !== o.id; });
+      if ($("#dlgLista").open) $("#dlgLista").close();
+      aviso("O.S. " + o.numero + " apagada."); desenharTopo();
+      if (S.vista === "ped" || S.vista === "cal") desenhar();
+      carregarPedidos().then(function(){ if (S.vista === "ped" || S.vista === "cal") desenhar(); });
+    }).catch(function(e){ if (e.message !== "sessao") aviso("Sem conexão com o servidor.", true); });
+  });
+}
 function acaoOS(o, passo, extra, msg){
   return api("os_acao", Object.assign({ id:o.id, versao:o.versao, passo:passo }, extra || {})).then(function(j){
     if (!j.ok) { aviso(j.erro, true); if (j.http === 409) carregarPedidos().then(function(){ redesenharLista(); }); return; }
@@ -2967,6 +2982,7 @@ function conteudoOS(id){
     var u = location.origin + "/pedidos?os=" + o.token;
     (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function(){ aviso("Link de acompanhamento copiado."); }, function(){ aviso(u); });
   }, "O mesmo link que a pessoa recebeu para acompanhar"));
+  if (m === "master") rodape.append(botao("Apagar O.S.", "plano", function(){ apagarOS(o); }, "Para O.S. de teste: some da lista, do arquivo das O.S. e do link de quem pediu"));
   rodape.append(h("span",{class:"espaco"}));
   var form = null;
   if (m === "master") {
