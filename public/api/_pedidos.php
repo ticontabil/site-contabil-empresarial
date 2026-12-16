@@ -541,6 +541,33 @@ function osTitulo(array $p): string {
   return $p['servico_nome'] . ($d !== '' ? ': ' . $d : '');
 }
 
+/**
+ * Arquivo com todas as OS (menos as apagadas), para o Painel de Marketing do Hiago (botão "Baixar O.S." → "Importar O.S." no programa).
+ * Leva só o que o resumo do mês precisa: nada de contato, link secreto, endereço, descrição completa nem link da entrega.
+ * Datas no dia de Brasília. "prazo" é o combinado com o Hiago (ou o pedido, se não houver); "entregue" só para as entregues.
+ */
+function osExportar(PDO $db): array {
+  $nomes = ['nova' => 'Novo', 'aguardando' => 'Aguardando quem pediu', 'producao' => 'Em produção', 'revisao' => 'Em revisão', 'entregue' => 'Entregue', 'recusada' => 'Recusada'];
+  $tz = new DateTimeZone('America/Sao_Paulo');
+  $dia = fn(int $ts) => $ts > 0 ? (new DateTimeImmutable('@' . $ts))->setTimezone($tz)->format('Y-m-d') : '';
+  $saida = [];
+  foreach ($db->query('SELECT * FROM pedidos WHERE apagado = 0 ORDER BY criado_em')->fetchAll() as $linha) {
+    $p = osTipos($linha);
+    $saida[] = [
+      'numero' => $p['numero'], 'servico' => $p['servico'], 'area' => $p['servico_nome'], 'projeto' => $p['projeto'],
+      'nome' => $p['nome'], 'setor' => $p['setor'], 'titulo' => osTitulo($p),
+      'estado' => $p['estado'], 'estado_nome' => $nomes[$p['estado']] ?? $p['estado'],
+      'responsavel' => $p['responsavel'] === 'equipe' ? 'Yasmin' : 'Hiago',
+      'prioridade' => $p['prioridade'], 'urgencia' => (string) ($p['urgencia'] ?? ''),
+      'criado' => $dia($p['criado_em']),
+      'prazo' => $p['prazo_interno'] !== '' ? $p['prazo_interno'] : $p['prazo'], 'prazo_pedido' => $p['prazo'],
+      'encerrado' => in_array($p['estado'], ['entregue', 'recusada'], true) ? $dia($p['encerrado_em']) : '',
+      'entregue' => $p['estado'] === 'entregue' ? $dia($p['encerrado_em']) : '',
+    ];
+  }
+  return ['tipo' => 'os-marketing', 'versao' => 1, 'gerado_em' => agoraBrasilia()->format('c'), 'pedidos' => $saida];
+}
+
 /** Liga o aviso no aparelho de quem pediu (até 5 aparelhos por OS). Precisa de _calendario_push.php carregado. */
 function osInscreverAviso(PDO $db, string $token, array $d): void {
   $p = osPorToken($db, $token);

@@ -2837,6 +2837,7 @@ function desenharPedidos(){
     h("div",{}, h("h2",{text:"Pedidos"}), h("p",{class:"ped-sub",text: m === "master" ? "O que a equipe pede pela página de pedidos e as demandas que você passa." : "Demandas que o Hiago passou para você."})),
     h("span",{class:"espaco"}),
     botao("Copiar link", "", copiarLinkPedidos, "Copia o link da página de pedidos, para mandar à equipe: " + location.origin + "/pedidos"),
+    m === "master" ? botao("Baixar O.S.", "", function(){ location.href = "/api/calendario.php?acao=os_exportar"; }, "Baixa um arquivo com todas as O.S., para importar no Painel de Marketing (aba Demandas → Importar O.S.)") : null,
     m === "master" ? botao("+ Nova demanda", "prim", function(){ abrirLista("os_nova"); }) : null);
   var corpo;
   if (!S.os.pronto) corpo = h("p",{class:"ped-sub",text:"Carregando os pedidos…"});
