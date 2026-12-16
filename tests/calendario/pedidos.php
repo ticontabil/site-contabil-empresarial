@@ -232,5 +232,34 @@ $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($tmpArq, File
 foreach ($it as $i) $i->isDir() ? rmdir($i->getPathname()) : unlink($i->getPathname());
 rmdir($tmpArq);
 
+// ---------- lembretes de prazo para o Hiago: vence amanhã e vence hoje, uma vez cada, só OS não entregues ----------
+$L = calBanco(':memory:');
+$hora = fn(string $q) => (new DateTime($q, new DateTimeZone('America/Sao_Paulo')))->getTimestamp();
+$titulos = fn(array $l) => array_column($l, 'titulo');
+$la = osCriar($L, null, pedido(['prazo' => '2026-12-22', 'descricao' => 'Arte do Natal']), 'r1');                       // nova, vence dia 22
+$lb = osCriar($L, null, pedido(['prazo' => '2026-12-28', 'descricao' => 'Vídeo da equipe']), 'r2');                     // prazo interno dia 21, com o Hiago
+$L->exec("UPDATE pedidos SET estado = 'producao', responsavel = 'master', prazo_interno = '2026-12-21' WHERE id = " . $lb['id']);
+$lc = osCriar($L, null, pedido(['prazo' => '2026-12-22']), 'r3'); $L->exec("UPDATE pedidos SET estado = 'producao', responsavel = 'equipe' WHERE id = " . $lc['id']);
+$ld = osCriar($L, null, pedido(['prazo' => '2026-12-22']), 'r4'); $L->exec("UPDATE pedidos SET estado = 'entregue' WHERE id = " . $ld['id']);
+$le = osCriar($L, null, pedido(['prazo' => '2026-12-25']), 'r5');
+$lf = osCriar($L, null, pedido(['prazo' => '2026-12-18']), 'r6');
+$lg = osCriar($L, null, pedido(['prazo' => '2026-12-22']), 'r7'); $L->exec("UPDATE pedidos SET apagado = 1 WHERE id = " . $lg['id']);
+ok(osLembretesPendentes($L, $hora('2026-12-21 07:30')) === [], 'antes das 8h não avisa');
+$l1 = osLembretesPendentes($L, $hora('2026-12-21 08:05'));
+ok(count($l1) === 2, 'às 8h avisa só as duas OS certas (' . count($l1) . ')');
+ok(in_array('Vence amanhã · OS ' . $la['numero'], $titulos($l1), true), 'vence amanhã (prazo de quem pediu)');
+ok(in_array('Vence hoje · OS ' . $lb['numero'], $titulos($l1), true), 'vence hoje (prazo interno vale mais que o pedido)');
+$m = array_values(array_filter($l1, fn($x) => str_contains($x['titulo'], $la['numero'])))[0];
+ok($m['url'] === '/calendario?os=' . $la['id'] && str_contains($m['corpo'], 'Ana') && str_contains($m['corpo'], 'Arte do Natal'), 'aviso abre a OS e diz quem pediu e o quê');
+ok(osLembretesPendentes($L, $hora('2026-12-21 15:00')) === [], 'o mesmo aviso não repete');
+$L->exec("UPDATE pedidos SET prazo_interno = '2026-12-23' WHERE id = " . $lb['id']);
+$l2 = osLembretesPendentes($L, $hora('2026-12-22 08:10'));
+ok($titulos($l2) === ['Vence hoje · OS ' . $la['numero'], 'Vence amanhã · OS ' . $lb['numero']] || $titulos($l2) === ['Vence amanhã · OS ' . $lb['numero'], 'Vence hoje · OS ' . $la['numero']], 'no dia seguinte: vence hoje, e o prazo novo avisa de novo (' . implode(' | ', $titulos($l2)) . ')');
+$lh = osCriar($L, null, pedido(['prazo' => '2026-12-22']), 'r8');
+ok($titulos(osLembretesPendentes($L, $hora('2026-12-22 09:00'))) === ['Vence hoje · OS ' . $lh['numero']], 'OS que já chega vencendo hoje só recebe o aviso de hoje');
+osAcao($L, 'master', $la['id'], 1, 'recusar', ['recado' => 'Fora do escopo']);
+$L->exec("UPDATE pedidos SET lembrete_hoje = '' WHERE id = " . $la['id']);
+ok(osLembretesPendentes($L, $hora('2026-12-22 10:00')) === [], 'OS recusada não avisa');
+
 echo $falhas === 0 ? "OK ($total verificacoes)\n" : "$falhas FALHA(S) de $total\n";
 exit($falhas === 0 ? 0 : 1);

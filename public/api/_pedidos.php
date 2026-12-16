@@ -236,6 +236,42 @@ function osLimpezaDiaria(PDO $db): void {
   } catch (Throwable $e) { error_log('pedidos: limpeza dos anexos falhou: ' . $e->getMessage()); }
 }
 
+/**
+ * Lembretes de prazo para o Hiago, a partir das 8h de Brasília: "vence amanhã" e "vence hoje", uma vez para cada prazo,
+ * só de OS ainda não entregues nem recusadas que não estão com a Yasmin. Vale o prazo interno; sem ele, o prazo de quem pediu.
+ * Marca a OS antes de devolver o aviso, então dois acessos ao mesmo tempo não avisam duas vezes.
+ */
+function osLembretesPendentes(PDO $db, int $agora): array {
+  $d = (new DateTime('@' . $agora))->setTimezone(new DateTimeZone('America/Sao_Paulo'));
+  if ((int) $d->format('G') < 8) return [];
+  $hoje = $d->format('Y-m-d'); $amanha = (clone $d)->modify('+1 day')->format('Y-m-d');
+  $st = $db->prepare("SELECT * FROM pedidos WHERE apagado = 0 AND estado IN ('nova', 'aguardando', 'producao', 'revisao') AND responsavel <> 'equipe'
+    AND ((prazo_interno <> '' AND prazo_interno IN (?, ?)) OR (prazo_interno = '' AND prazo IN (?, ?))) ORDER BY id");
+  $st->execute([$hoje, $amanha, $hoje, $amanha]);
+  $msgs = [];
+  foreach ($st->fetchAll() as $r) {
+    $prazo = $r['prazo_interno'] !== '' ? $r['prazo_interno'] : $r['prazo'];
+    $col = $prazo === $hoje ? 'lembrete_hoje' : 'lembrete_amanha';
+    $up = $db->prepare("UPDATE pedidos SET $col = ? WHERE id = ? AND $col <> ?");
+    $up->execute([$prazo, $r['id'], $prazo]);
+    if ($up->rowCount() !== 1) continue;
+    $p = osTipos($r);
+    $msgs[] = ['titulo' => ($prazo === $hoje ? 'Vence hoje' : 'Vence amanhã') . ' · OS ' . $p['numero'], 'corpo' => $p['nome'] . ' · ' . osTitulo($p), 'url' => '/calendario?os=' . $p['id'], 'tag' => 'os-prazo-' . $p['id']];
+  }
+  return $msgs;
+}
+
+/** Manda os lembretes pendentes para os aparelhos do Hiago. $depois: entrega só depois de responder à tela (acesso normal). */
+function osEnviarLembretes(PDO $db, bool $depois = false): int {
+  try { $msgs = osLembretesPendentes($db, time()); }
+  catch (Throwable $e) { error_log('pedidos: lembretes falharam: ' . $e->getMessage()); return 0; }
+  foreach ($msgs as $m) {
+    if ($depois) { pushDepoisDeResponder($db, ['destino' => 'master', 'msg' => $m]); continue; }
+    try { pushEnviarPara($db, 'master', $m); } catch (Throwable $e) { error_log('pedidos: lembrete não saiu: ' . $e->getMessage()); }
+  }
+  return count($msgs);
+}
+
 /** Junta a lista de anexos (sem o nome no disco) em cada pedido. */
 function osComArquivos(PDO $db, array $pedidos): array {
   if (!$pedidos) return $pedidos;

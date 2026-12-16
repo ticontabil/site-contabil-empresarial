@@ -483,6 +483,10 @@
   .fz-card{position:relative;background:var(--chip-base);border:1px solid var(--borda-tile);border-radius:16px;padding:.85rem .85rem .7rem;display:flex;flex-direction:column;gap:.3rem;cursor:pointer;overflow:hidden;animation:entra .28s cubic-bezier(.2,.8,.2,1) both}
   .fz-card::before{content:"";position:absolute;left:.85rem;right:.85rem;top:0;height:.28rem;border-radius:0 0 99px 99px;background:var(--cor)}
   .fz-card:hover{border-color:var(--borda-vidro)}
+  /* vence amanhã, hoje ou já passou: barra do topo e borda vermelhas (sem faixa lateral) */
+  .fz-card.vence{border-color:color-mix(in srgb,var(--perigo) 38%,var(--borda-tile));background:color-mix(in srgb,var(--perigo) 5%,var(--chip-base))}
+  .fz-card.vence::before{background:var(--perigo)}
+  .os-selo.vence{background:color-mix(in srgb,var(--perigo) 14%,transparent);color:var(--perigo-t)}
   .fz-tt{font-size:.9rem;font-weight:700;overflow-wrap:anywhere}
   .fz-sub{font-size:.76rem;color:var(--mudo);overflow-wrap:anywhere}
   .fz-meta{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;margin-top:.15rem}
@@ -1736,16 +1740,18 @@ function blocoFazer(cel){
 function redesenharFazer(){
   document.querySelectorAll(".fazer").forEach(function(el){ var n = blocoFazer(el.classList.contains("cel")); if (n) el.replaceWith(n); });
 }
+/* prazo que pede atenção já: amanhã, hoje ou atrasado (card vermelho) */
+function venceJa(p){ var am = new Date(); am.setDate(am.getDate() + 1); return !!p && p <= iso(am); }
 function seloPrazo(p){
   if (!p) return null;
   var hoje = iso(new Date()), am = new Date(); am.setDate(am.getDate() + 1);
-  if (p < hoje) return h("span",{class:"os-selo alta",text:"Atrasado"});
-  if (p === hoje) return h("span",{class:"os-selo urg",text:"Hoje"});
-  if (p === iso(am)) return h("span",{class:"os-selo urg",text:"Amanhã"});
+  if (p < hoje) return h("span",{class:"os-selo vence",text:"Atrasado"});
+  if (p === hoje) return h("span",{class:"os-selo vence",text:"Vence hoje"});
+  if (p === iso(am)) return h("span",{class:"os-selo vence",text:"Vence amanhã"});
   return h("span",{class:"os-selo",text:"para " + fmtData(p)});
 }
 function cartaoFazer(o){
-  var card = h("div",{class:"fz-card",style:tomOS(o.estado),role:"button",tabindex:"0",title:"Abrir a OS " + o.numero,onclick:function(){ abrirOS(o.id); },onkeydown:teclaBotao},
+  var card = h("div",{class:"fz-card" + (venceJa(o.prazo_interno || o.prazo) ? " vence" : ""),style:tomOS(o.estado),role:"button",tabindex:"0",title:"Abrir a OS " + o.numero,onclick:function(){ abrirOS(o.id); },onkeydown:teclaBotao},
     h("div",{class:"fz-tt"}, h("span",{class:"os-num",text:o.numero}), o.servico_nome),
     h("div",{class:"fz-sub",text:resumoOS(o)}),
     h("div",{class:"fz-sub",text:o.nome + (o.setor ? " · " + o.setor : "")}));

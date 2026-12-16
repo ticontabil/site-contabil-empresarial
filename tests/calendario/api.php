@@ -305,6 +305,11 @@ ok($c === 409 && ($j['ok'] ?? true) === false, 'urgência só uma vez');
 ok($c === 404, 'urgência de link que não existe');
 [$c] = pub('POST', 'acao=urgencia', ['os' => $tokA, 'motivo' => 'x'], false);
 ok($c === 403, 'urgência sem o cabeçalho do site: 403');
+// lembretes de prazo: o cron do cPanel chama por GET, sem cabeçalho; não mostra nada
+[$c, $j] = pub('GET', 'acao=lembretes', null, false);
+ok($c === 200 && $j === ['ok' => true], 'cron dos lembretes responde só ok (' . $c . ')');
+[$c, $j] = pub('GET', 'acao=lembretes', null, false);
+ok($c === 200, 'chamar os lembretes de novo não dá erro');
 [, $j] = api('GET', 'acao=os_listar', null, $cmp);
 $osU = array_values(array_filter($j['pedidos'] ?? [], fn($o) => $o['id'] === $osA['id']))[0] ?? [];
 ok(($osU['urgencia'] ?? '') === 'pedida' && ($osU['urgencia_motivo'] ?? '') === 'Evento do RH amanhã' && is_int($osU['posicao'] ?? null), 'o Hiago vê o pedido de urgência e a posição');

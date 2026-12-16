@@ -92,6 +92,9 @@ function calBanco(?string $arquivo = null): PDO {
     $db->exec("UPDATE pedidos SET encerrado_em = atualizado_em WHERE estado IN ('entregue', 'recusada')");
   }
   if (!in_array('anexos_apagados_em', $colsPed, true)) $db->exec('ALTER TABLE pedidos ADD COLUMN anexos_apagados_em INTEGER NOT NULL DEFAULT 0');
+  // lembretes de prazo para o Hiago: a data do prazo que já foi avisada (se o prazo muda, avisa de novo)
+  if (!in_array('lembrete_amanha', $colsPed, true)) $db->exec("ALTER TABLE pedidos ADD COLUMN lembrete_amanha TEXT NOT NULL DEFAULT ''");
+  if (!in_array('lembrete_hoje', $colsPed, true)) $db->exec("ALTER TABLE pedidos ADD COLUMN lembrete_hoje TEXT NOT NULL DEFAULT ''");
   // aparelhos de quem pediu (sem login): recebem aviso quando a OS começa, quando o marketing pergunta, entrega ou recusa
   $db->exec('CREATE TABLE IF NOT EXISTS pedidos_avisos (
     id INTEGER PRIMARY KEY AUTOINCREMENT, pedido_id INTEGER NOT NULL, endpoint TEXT NOT NULL,

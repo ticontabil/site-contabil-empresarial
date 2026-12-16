@@ -4,6 +4,8 @@
  * responder quando o marketing pede mais informação. Gravação por POST com JSON e o cabeçalho X-Requested-With: fetch
  * (formulário de outro site não consegue mandar esse cabeçalho). Robôs: campo escondido, tempo mínimo de preenchimento e
  * limite de pedidos por endereço (ver _pedidos.php). A lista e o andamento ficam no /calendario, com senha.
+ * "lembretes" é chamado de hora em hora pelo cron do cPanel: manda ao Hiago os avisos de prazo que faltam (a partir das 8h, uma vez cada).
+ * Não mostra nada e repetir não faz mal, por isso não pede o cabeçalho.
  */
 declare(strict_types=1);
 
@@ -23,9 +25,9 @@ function osResponder(array $d, int $http = 200): void {
 
 $acao = (string) ($_GET['acao'] ?? '');
 $metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-if (!in_array($acao, ['ver', 'enviar', 'complementar', 'avisar', 'urgencia'], true)) osResponder(['ok' => false, 'erro' => 'Ação desconhecida.'], 404);
+if (!in_array($acao, ['ver', 'enviar', 'complementar', 'avisar', 'urgencia', 'lembretes'], true)) osResponder(['ok' => false, 'erro' => 'Ação desconhecida.'], 404);
 if ($acao === 'ver' && $metodo !== 'GET') osResponder(['ok' => false, 'erro' => 'Método não permitido.'], 405);
-if ($acao !== 'ver') {
+if ($acao !== 'ver' && $acao !== 'lembretes') {
   if ($metodo !== 'POST') osResponder(['ok' => false, 'erro' => 'Método não permitido.'], 405);
   if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') !== 'fetch') osResponder(['ok' => false, 'erro' => 'Pedido não permitido.'], 403);
 }
@@ -45,7 +47,11 @@ if ($metodo === 'POST' && $multipart) {
 try {
   $db = calBancoPadrao();
   switch ($acao) {
+    case 'lembretes':
+      osEnviarLembretes($db);
+      osResponder(['ok' => true]);
     case 'ver':
+      osEnviarLembretes($db, true);
       osResponder(['ok' => true, 'pedido' => osPublico($db, osPorToken($db, (string) ($_GET['os'] ?? '')))]);
     case 'enviar':
       // robô: preencheu o campo escondido ou mandou rápido demais. Responde "ok" sem gravar, para não ensinar o robô.
