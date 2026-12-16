@@ -295,6 +295,23 @@ ok($c === 200 && ($j['ok'] ?? false), 'quem pediu liga o aviso no aparelho');
 [$c, $j] = api('POST', 'acao=os_acao', ['id' => $osA['id'], 'versao' => $osA['versao'], 'passo' => 'aceitar', 'responsavel' => 'master', 'prazo_interno' => '2026-12-18'], $cmp);
 [, $j] = pub('GET', 'acao=ver&os=' . $tokA);
 ok(($j['pedido']['previsao'] ?? '') === '2026-12-18', 'depois de iniciar, quem pediu vê a previsão');
+ok(is_int($j['pedido']['frente'] ?? 'x'), 'quem pediu vê quantos pedidos tem na frente');
+// urgência: quem pediu justifica pelo link, o Hiago decide pelo calendário
+[$c, $j] = pub('POST', 'acao=urgencia', ['os' => $tokA, 'motivo' => 'Evento do RH amanhã']);
+ok($c === 200 && ($j['pedido']['urgencia'] ?? '') === 'pedida', 'pede urgência pelo link');
+[$c, $j] = pub('POST', 'acao=urgencia', ['os' => $tokA, 'motivo' => 'De novo']);
+ok($c === 409 && ($j['ok'] ?? true) === false, 'urgência só uma vez');
+[$c] = pub('POST', 'acao=urgencia', ['os' => str_repeat('0', 24), 'motivo' => 'x']);
+ok($c === 404, 'urgência de link que não existe');
+[$c] = pub('POST', 'acao=urgencia', ['os' => $tokA, 'motivo' => 'x'], false);
+ok($c === 403, 'urgência sem o cabeçalho do site: 403');
+[, $j] = api('GET', 'acao=os_listar', null, $cmp);
+$osU = array_values(array_filter($j['pedidos'] ?? [], fn($o) => $o['id'] === $osA['id']))[0] ?? [];
+ok(($osU['urgencia'] ?? '') === 'pedida' && ($osU['urgencia_motivo'] ?? '') === 'Evento do RH amanhã' && is_int($osU['posicao'] ?? null), 'o Hiago vê o pedido de urgência e a posição');
+[$c, $j] = api('POST', 'acao=os_acao', ['id' => $osU['id'], 'versao' => $osU['versao'], 'passo' => 'urgencia', 'decisao' => 'aceitar'], $cmp);
+ok($c === 200 && ($j['pedido']['prioridade'] ?? '') === 'alta', 'o Hiago aceita a urgência');
+[, $j] = pub('GET', 'acao=ver&os=' . $tokA);
+ok(($j['pedido']['urgencia'] ?? '') === 'aceita', 'quem pediu vê que entrou como urgente');
 
 // limite por endereço: 6 por hora (já foram 3)
 for ($i = 0; $i < 3; $i++) pub('POST', 'acao=enviar', $form);
