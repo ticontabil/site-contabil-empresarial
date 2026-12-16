@@ -284,5 +284,22 @@ ok($ec['estado'] === 'recusada' && $ec['entregue'] === '' && $ec['encerrado'] ==
 $eb = array_values(array_filter($ex['pedidos'], fn($x) => $x['numero'] === $xb['numero']))[0];
 ok($eb['estado_nome'] === 'Novo' && $eb['area'] === 'Web design' && $eb['responsavel'] === 'Hiago' && $eb['encerrado'] === '', 'OS nova ainda sem responsável fica com o Hiago');
 
+// ---- apagar OS (as de teste): só o master; some de tudo e os anexos saem do disco
+$A = calBanco(':memory:');
+$aa = osCriar($A, null, pedido(), 'a1');
+$ab = osCriar($A, null, pedido(['servico' => 'web']), 'a2');
+erro(fn() => osApagar($A, 'equipe', $aa['id'], 1), 403, 'a Yasmin não apaga OS');
+erro(fn() => osApagar($A, 'master', $aa['id'], 9), 409, 'apagar com versão velha');
+$pastaA = osArqPasta() . '/' . $aa['id']; @mkdir($pastaA, 0777, true); file_put_contents($pastaA . '/x.png', 'x');
+$A->prepare('INSERT INTO pedidos_arquivos (pedido_id, nome, arquivo, ext, tamanho, criado_em) VALUES (?, ?, ?, ?, ?, ?)')->execute([$aa['id'], 'x.png', 'x.png', 'png', 1, time()]);
+osApagar($A, 'master', $aa['id'], 1);
+ok(!in_array($aa['id'], array_column(osListar($A, 'master'), 'id'), true), 'OS apagada some da lista');
+ok(count(osExportar($A)['pedidos']) === 1, 'OS apagada não vai no arquivo das O.S.');
+erro(fn() => osPorToken($A, $aa['token']), 404, 'o link de quem pediu deixa de abrir');
+ok(!is_file($pastaA . '/x.png') && (int) $A->query('SELECT COUNT(*) FROM pedidos_arquivos WHERE pedido_id = ' . $aa['id'])->fetchColumn() === 0, 'anexos apagados do disco e do banco');
+erro(fn() => osApagar($A, 'master', $aa['id'], 2), 404, 'apagar de novo: não encontrada');
+ok(array_column(osListar($A, 'master'), 'id') === [$ab['id']], 'a outra OS continua');
+ok(osCriar($A, null, pedido(), 'a3')['numero'] !== $aa['numero'], 'número da apagada não é reaproveitado');
+
 echo $falhas === 0 ? "OK ($total verificacoes)\n" : "$falhas FALHA(S) de $total\n";
 exit($falhas === 0 ? 0 : 1);

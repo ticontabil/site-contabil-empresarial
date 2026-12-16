@@ -88,6 +88,10 @@ ok($c === 200 && isset($j['posts']), 'master exporta');
 ok($c === 403, 'equipe não baixa as O.S.');
 [$c, $bx, $hx] = pedir('GET', '/api/calendario.php?acao=os_exportar', null, $cm, ['X-Requested-With: fetch']); $j = json_decode($bx, true) ?? [];
 ok($c === 200 && ($j['tipo'] ?? '') === 'os-marketing' && isset($j['pedidos']) && preg_match('/Content-Disposition: attachment; filename="os-marketing-\d{4}-\d{2}-\d{2}\.json"/i', implode("\n", (array) $hx)), 'master baixa o arquivo das O.S.');
+[$c] = api('POST', 'acao=os_apagar', ['id' => 999, 'versao' => 1], $ck);
+ok($c === 403, 'equipe não apaga OS');
+[$c] = api('POST', 'acao=os_apagar', ['id' => 999, 'versao' => 1], $cm);
+ok($c === 404, 'apagar OS que não existe: 404');
 [$c] = api('POST', 'acao=inexistente', [], $ck);
 ok($c === 404, 'ação desconhecida: 404');
 
