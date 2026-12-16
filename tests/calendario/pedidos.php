@@ -181,5 +181,51 @@ ok(!array_key_exists('urgencia_motivo', $pu) || $pu['urgencia_motivo'] === 'Even
 $e = osCriar($f, null, pedido(), 'u3'); osAcao($f, 'master', $e['id'], 1, 'recusar', ['recado' => 'Fora do escopo']);
 erro(fn() => osPedirUrgencia($f, $e['token'], 'Por favor'), 409, 'recusada não pede urgência');
 
+// ---------- limpeza dos anexos: 30 dias depois de encerrada ----------
+$tmpArq = sys_get_temp_dir() . '/os-anexos-' . bin2hex(random_bytes(4));
+mkdir($tmpArq); putenv('CALENDARIO_TESTE=' . $tmpArq);
+$g = calBanco(':memory:');
+function anexoFalso(PDO $db, int $id, string $nome, bool $noDisco = true): string {
+  $pasta = osArqPasta() . '/' . $id; if (!is_dir($pasta)) mkdir($pasta, 0777, true);
+  $arq = bin2hex(random_bytes(6)) . '.png';
+  if ($noDisco) file_put_contents("$pasta/$arq", 'png');
+  $db->prepare('INSERT INTO pedidos_arquivos (pedido_id, nome, arquivo, ext, tamanho, criado_em) VALUES (?, ?, ?, ?, ?, ?)')->execute([$id, $nome, $arq, 'png', 3, time()]);
+  return "$pasta/$arq";
+}
+$x = osCriar($g, null, pedido(), 'l1'); $arqX = anexoFalso($g, $x['id'], 'ref.png');
+osAcao($g, 'master', $x['id'], 1, 'aceitar', ['responsavel' => 'master']);
+$xe = osAcao($g, 'master', $x['id'], 2, 'entregar', ['entrega' => 'https://drive.google.com/x']);
+ok($xe['encerrado_em'] > 0, 'entregar grava encerrado_em');
+$aberta = osCriar($g, null, pedido(), 'l2'); $arqAb = anexoFalso($g, $aberta['id'], 'aberta.png');
+ok(osLimparAnexos($g, time()) === 0 && is_file($arqX), 'antes de 30 dias não apaga');
+ok(osLimparAnexos($g, time() + 29 * 86400) === 0, 'com 29 dias ainda não apaga');
+ok(osLimparAnexos($g, time() + 30 * 86400 + 5) === 1 && !is_file($arqX), 'depois de 30 dias apaga o arquivo');
+$xv = osPedido($g, $x['id']);
+ok($xv['arquivos'] === [] && $xv['anexos_apagados_em'] > 0, 'OS mostra que os anexos foram apagados');
+ok(in_array('anexos_apagados', acoes($g, 'master', $x['id']), true), 'histórico registra a limpeza');
+ok(is_file($arqAb) && count(osPedido($g, $aberta['id'])['arquivos']) === 1, 'OS aberta fica com os anexos');
+ok(osLimparAnexos($g, time() + 90 * 86400) === 0, 'limpeza não repete na mesma OS');
+erro(fn() => osAcao($g, 'master', $aberta['id'], 1, 'apagar_anexos', []), 409, 'OS aberta não apaga anexos');
+// recusada + reabrir zera encerrado_em
+$r = osCriar($g, null, pedido(), 'l3'); $arqR = anexoFalso($g, $r['id'], 'r.png');
+$r = osAcao($g, 'master', $r['id'], 1, 'recusar', ['recado' => 'Fora do escopo']);
+ok($r['encerrado_em'] > 0, 'recusar grava encerrado_em');
+$r = osAcao($g, 'master', $r['id'], 2, 'reabrir', []);
+ok($r['encerrado_em'] === 0, 'reabrir zera encerrado_em');
+ok(osLimparAnexos($g, time() + 40 * 86400) === 0 && is_file($arqR), 'OS reaberta não é limpa');
+// botão "Apagar anexos agora" e arquivo que sumiu do disco
+$y = osCriar($g, null, pedido(), 'l4'); anexoFalso($g, $y['id'], 'sumiu.png', false); $arqY = anexoFalso($g, $y['id'], 'fica.png');
+osAcao($g, 'master', $y['id'], 1, 'recusar', ['recado' => 'Duplicado']);
+$g->exec("UPDATE pedidos SET responsavel = 'equipe' WHERE id = " . $y['id']);
+erro(fn() => osAcao($g, 'equipe', $y['id'], 2, 'apagar_anexos', []), 403, 'só o Hiago apaga');
+$y = osAcao($g, 'master', $y['id'], 2, 'apagar_anexos', []);
+ok($y['arquivos'] === [] && $y['anexos_apagados_em'] > 0 && !is_file($arqY), 'Apagar anexos agora apaga, mesmo com um arquivo já sumido');
+erro(fn() => osAcao($g, 'master', $y['id'], 3, 'apagar_anexos', []), 409, 'sem anexos não apaga de novo');
+ok(osApagarAnexos($g, $x['id']) === 0, 'osApagarAnexos sem anexos devolve 0');
+putenv('CALENDARIO_TESTE');
+$it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($tmpArq, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
+foreach ($it as $i) $i->isDir() ? rmdir($i->getPathname()) : unlink($i->getPathname());
+rmdir($tmpArq);
+
 echo $falhas === 0 ? "OK ($total verificacoes)\n" : "$falhas FALHA(S) de $total\n";
 exit($falhas === 0 ? 0 : 1);

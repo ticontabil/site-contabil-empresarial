@@ -87,7 +87,7 @@ function osMotivoUrgencia($v): string {
 }
 
 function osTipos(array $p): array {
-  foreach (['id', 'versao', 'apagado', 'criado_em', 'atualizado_em'] as $k) $p[$k] = (int) $p[$k];
+  foreach (['id', 'versao', 'apagado', 'criado_em', 'atualizado_em', 'encerrado_em', 'anexos_apagados_em'] as $k) $p[$k] = (int) ($p[$k] ?? 0);
   $s = osServico($p['servico']);
   $p['servico_nome'] = $s['nome'] ?? $p['servico'];
   unset($p['ip']);
@@ -187,6 +187,53 @@ function osGuardarArquivos(PDO $db, int $pedidoId, array $lista): void {
     $db->prepare('INSERT INTO pedidos_arquivos (pedido_id, nome, arquivo, ext, tamanho, criado_em) VALUES (?, ?, ?, ?, ?, ?)')
        ->execute([$pedidoId, $a['nome'], $arq, $a['ext'], $a['tamanho'], time()]);
   }
+}
+
+/* ---------- limpeza: anexos saem do servidor 30 dias depois que a OS foi entregue ou recusada ---------- */
+const OS_ANEXOS_DIAS = 30;
+
+/** Tira do disco e do banco os anexos de um pedido (arquivo que já sumiu não dá erro). Devolve quantos eram. */
+function osTirarAnexos(PDO $db, int $pedidoId): int {
+  $st = $db->prepare('SELECT arquivo FROM pedidos_arquivos WHERE pedido_id = ?'); $st->execute([$pedidoId]);
+  $lista = $st->fetchAll(PDO::FETCH_COLUMN);
+  if (!$lista) return 0;
+  $pasta = osArqPasta() . '/' . $pedidoId;
+  foreach ($lista as $arq) { $c = $pasta . '/' . basename((string) $arq); if (is_file($c)) @unlink($c); }
+  if (is_dir($pasta) && count(scandir($pasta)) <= 2) @rmdir($pasta);
+  $db->prepare('DELETE FROM pedidos_arquivos WHERE pedido_id = ?')->execute([$pedidoId]);
+  return count($lista);
+}
+
+/** Limpeza automática de uma OS: apaga os anexos, marca a data e registra no histórico. */
+function osApagarAnexos(PDO $db, int $pedidoId): int {
+  $n = osTirarAnexos($db, $pedidoId);
+  if ($n === 0) return 0;
+  $db->prepare('UPDATE pedidos SET anexos_apagados_em = ?, versao = versao + 1 WHERE id = ?')->execute([time(), $pedidoId]);
+  osEvento($db, $pedidoId, 'sistema', 'anexos_apagados', ['quantos' => $n, 'dias' => OS_ANEXOS_DIAS]);
+  return $n;
+}
+
+/** Apaga os anexos de todas as OS encerradas há pelo menos OS_ANEXOS_DIAS dias. Devolve quantas OS foram limpas. */
+function osLimparAnexos(PDO $db, int $agora): int {
+  $st = $db->prepare("SELECT DISTINCT p.id FROM pedidos p JOIN pedidos_arquivos a ON a.pedido_id = p.id
+                      WHERE p.estado IN ('entregue', 'recusada') AND p.encerrado_em > 0 AND p.encerrado_em <= ?");
+  $st->execute([$agora - OS_ANEXOS_DIAS * 86400]);
+  $limpas = 0;
+  foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $id) {
+    calTransacao($db, function () use ($db, $id, &$limpas) { if (osApagarAnexos($db, (int) $id) > 0) $limpas++; });
+  }
+  return $limpas;
+}
+
+/** No máximo uma vez por dia (marcador na pasta dos anexos), roda a limpeza. Nunca derruba quem chamou. */
+function osLimpezaDiaria(PDO $db): void {
+  try {
+    $pasta = osArqPasta(); if (!is_dir($pasta)) return;
+    $marca = $pasta . '/.limpeza';
+    if (is_file($marca) && filemtime($marca) > time() - 86400) return;
+    @touch($marca);
+    osLimparAnexos($db, time());
+  } catch (Throwable $e) { error_log('pedidos: limpeza dos anexos falhou: ' . $e->getMessage()); }
 }
 
 /** Junta a lista de anexos (sem o nome no disco) em cada pedido. */
@@ -349,22 +396,28 @@ function osAcao(PDO $db, string $papel, int $id, int $versao, string $acao, arra
       switch ($acao) {
         case 'aceitar': $exige(['nova', 'aguardando']); $andamento(); $mud['estado'] = 'producao'; break;
         case 'pedir_info': $exige(['nova', 'aguardando', 'producao']); $mud = ['estado' => 'aguardando', 'recado' => $texto('recado', 1000, 'o que falta saber', true)]; break;
-        case 'recusar': $exige(['nova', 'aguardando', 'producao', 'revisao']); $mud = ['estado' => 'recusada', 'recado' => $texto('recado', 1000, 'o motivo', true)]; break;
+        case 'recusar': $exige(['nova', 'aguardando', 'producao', 'revisao']); $mud = ['estado' => 'recusada', 'recado' => $texto('recado', 1000, 'o motivo', true), 'encerrado_em' => time()]; break;
         case 'passar': $exige(['producao', 'revisao']); $andamento(); break;
         case 'revisao': $exige(['producao']); $mud = ['estado' => 'revisao', 'entrega' => $link()]; break;
         case 'ajustes': $exige(['revisao']); $mud = ['estado' => 'producao']; $det['motivo'] = $texto('motivo', 1000, 'o que ajustar', true); break;
-        case 'entregar': $exige(['producao', 'revisao']); $mud = ['estado' => 'entregue', 'entrega' => $link(), 'recado' => $texto('recado', 1000, 'o recado', false)]; break;
+        case 'entregar': $exige(['producao', 'revisao']); $mud = ['estado' => 'entregue', 'entrega' => $link(), 'recado' => $texto('recado', 1000, 'o recado', false), 'encerrado_em' => time()]; break;
+        case 'apagar_anexos':
+          $exige(['entregue', 'recusada']);
+          if (!$p['arquivos']) throw new CalErro('Esta OS não tem anexos para apagar.', 409);
+          $det['quantos'] = osTirarAnexos($db, $id);
+          $mud = ['anexos_apagados_em' => time()];
+          break;
         case 'urgencia':
           if ($p['urgencia'] !== 'pedida') throw new CalErro('Não há pedido de urgência para decidir.', 409);
           $dec = (string) ($in['decisao'] ?? '');
           if (!in_array($dec, ['aceitar', 'negar'], true)) throw new CalErro('Decisão inválida.', 422);
           $mud = $dec === 'aceitar' ? ['urgencia' => 'aceita', 'prioridade' => 'alta'] : ['urgencia' => 'negada'];
           break;
-        case 'reabrir': $exige(['entregue', 'recusada']); $mud = ['estado' => $p['responsavel'] !== '' ? 'producao' : 'nova', 'recado' => '']; break;
+        case 'reabrir': $exige(['entregue', 'recusada']); $mud = ['estado' => $p['responsavel'] !== '' ? 'producao' : 'nova', 'recado' => '', 'encerrado_em' => 0]; break;
         default: throw new CalErro('Ação desconhecida.', 404);
       }
     }
-    foreach ($mud as $k => $v) if ($k !== 'estado' && $v !== $p[$k]) $det[$k] = $v;
+    foreach ($mud as $k => $v) if (!in_array($k, ['estado', 'encerrado_em', 'anexos_apagados_em'], true) && $v !== $p[$k]) $det[$k] = $v;
     if (isset($mud['estado'])) $det['para'] = $mud['estado'];
     $mud['versao'] = $p['versao'] + 1;
     $mud['atualizado_em'] = time();

@@ -86,6 +86,12 @@ function calBanco(?string $arquivo = null): PDO {
   // urgência pedida por quem pediu ('' | pedida | aceita | negada) e a justificativa; quem decide é o Hiago
   if (!in_array('urgencia', $colsPed, true)) $db->exec("ALTER TABLE pedidos ADD COLUMN urgencia TEXT NOT NULL DEFAULT ''");
   if (!in_array('urgencia_motivo', $colsPed, true)) $db->exec("ALTER TABLE pedidos ADD COLUMN urgencia_motivo TEXT NOT NULL DEFAULT ''");
+  // quando a OS foi entregue/recusada (os anexos de quem pediu são apagados 30 dias depois) e quando os anexos foram apagados
+  if (!in_array('encerrado_em', $colsPed, true)) {
+    $db->exec('ALTER TABLE pedidos ADD COLUMN encerrado_em INTEGER NOT NULL DEFAULT 0');
+    $db->exec("UPDATE pedidos SET encerrado_em = atualizado_em WHERE estado IN ('entregue', 'recusada')");
+  }
+  if (!in_array('anexos_apagados_em', $colsPed, true)) $db->exec('ALTER TABLE pedidos ADD COLUMN anexos_apagados_em INTEGER NOT NULL DEFAULT 0');
   // aparelhos de quem pediu (sem login): recebem aviso quando a OS começa, quando o marketing pergunta, entrega ou recusa
   $db->exec('CREATE TABLE IF NOT EXISTS pedidos_avisos (
     id INTEGER PRIMARY KEY AUTOINCREMENT, pedido_id INTEGER NOT NULL, endpoint TEXT NOT NULL,

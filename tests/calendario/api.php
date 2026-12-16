@@ -312,6 +312,19 @@ ok(($osU['urgencia'] ?? '') === 'pedida' && ($osU['urgencia_motivo'] ?? '') === 
 ok($c === 200 && ($j['pedido']['prioridade'] ?? '') === 'alta', 'o Hiago aceita a urgência');
 [, $j] = pub('GET', 'acao=ver&os=' . $tokA);
 ok(($j['pedido']['urgencia'] ?? '') === 'aceita', 'quem pediu vê que entrou como urgente');
+// apagar os anexos: só depois de encerrada; o download para de funcionar
+[, $j] = api('GET', 'acao=os_listar', null, $cmp);
+$osA = array_values(array_filter($j['pedidos'] ?? [], fn($o) => $o['id'] === $osA['id']))[0];
+[$c] = api('POST', 'acao=os_acao', ['id' => $osA['id'], 'versao' => $osA['versao'], 'passo' => 'apagar_anexos'], $cmp);
+ok($c === 409, 'OS aberta não apaga anexos (409)');
+[$c, $j] = api('POST', 'acao=os_acao', ['id' => $osA['id'], 'versao' => $osA['versao'], 'passo' => 'recusar', 'recado' => 'Duplicado'], $cmp);
+ok($c === 200 && $j['pedido']['encerrado_em'] > 0, 'recusar pela API grava encerrado_em');
+[$c, $j] = api('POST', 'acao=os_acao', ['id' => $osA['id'], 'versao' => $j['pedido']['versao'], 'passo' => 'apagar_anexos'], $cmp);
+ok($c === 200 && $j['pedido']['arquivos'] === [] && $j['pedido']['anexos_apagados_em'] > 0 && !is_dir($pastaAnexos), 'Apagar anexos agora: 200 e some do disco');
+[$c] = pedir('GET', '/api/calendario.php?acao=os_arquivo&id=' . $osA['arquivos'][0]['id'], null, $cmp);
+ok($c === 404, 'depois de apagado o anexo dá 404');
+[$c, $j] = api('GET', 'acao=os_listar', null, $cmp);
+ok($c === 200 && is_file($tmp . '/pedidos-arquivos/.limpeza'), 'os_listar marca a limpeza diária');
 
 // limite por endereço: 6 por hora (já foram 3)
 for ($i = 0; $i < 3; $i++) pub('POST', 'acao=enviar', $form);

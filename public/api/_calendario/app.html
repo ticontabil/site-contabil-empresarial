@@ -775,6 +775,9 @@
   .os-item:hover{background:var(--glass-tile-h)}
   .os-res{font-weight:400;color:var(--mudo)}
   .os-anexos b{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mudo);margin-bottom:.4rem}
+  .os-anexos-pe{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-top:.55rem;font-size:.8rem;color:var(--mudo)}
+  .os-anexos-pe .btn{margin-left:auto}
+  .os-anexos-fim{font-size:.84rem;color:var(--mudo)}
   .os-anexos-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.5rem,1fr));gap:.5rem}
   .os-anexo{display:flex;flex-direction:column;gap:.3rem;text-decoration:none;color:var(--txt);border-radius:12px;padding:.4rem;background:var(--surf2);box-shadow:inset 0 0 0 1px var(--linha)}
   .os-anexo:hover{box-shadow:inset 0 0 0 1px var(--acc)}
@@ -2878,6 +2881,8 @@ function textoEvento(e){
     case "complemento": return "Quem pediu respondeu: " + (d.texto || "");
     case "urgencia_pedida": return "Pediu urgência: " + (d.motivo || "");
     case "urgencia": return quem + (d.urgencia === "aceita" ? " aceitou a urgência" : " manteve na fila normal");
+    case "apagar_anexos": return quem + " apagou os anexos";
+    case "anexos_apagados": return "Anexos apagados automaticamente (" + (d.dias || 30) + " dias depois de encerrada)";
   }
   return quem + ": " + e.acao;
 }
@@ -2952,7 +2957,7 @@ function conteudoOS(id){
     h("div",{class:"acoes"},
       botao("Aceitar urgência", "prim", function(){ acaoOS(o, "urgencia", { decisao:"aceitar" }, "Urgência aceita: a OS subiu na fila e quem pediu foi avisado."); }, "Vira Urgente e vai para o começo da fila"),
       botao("Manter na fila normal", "", function(){ acaoOS(o, "urgencia", { decisao:"negar" }, "Mantida na fila normal. Quem pediu foi avisado."); }))) : null;
-  var links = (o.links || "").split(/\s+/).filter(seguro);
+  var links = (o.links || "").split(/\s+/).filter(seguro), encerrada = (o.estado === "entregue" || o.estado === "recusada") && o.encerrado_em > 0;
   var tituloRecado = { aguardando:"Você perguntou para quem pediu", recusada:"Motivo enviado para quem pediu", entregue:"Recado para quem pediu" }[o.estado];
   var rodape = h("div",{class:"rodape"});
   if (m === "master") rodape.append(botao("Copiar link de quem pediu", "plano", function(){
@@ -2998,7 +3003,12 @@ function conteudoOS(id){
       var url = "/api/calendario.php?acao=os_arquivo&id=" + a.id;
       return h("a",{class:"os-anexo" + (a.imagem ? " img" : ""),href:url,target:"_blank",rel:"noopener",title:a.nome + " · " + (a.tamanho / 1048576).toFixed(1).replace(".", ",") + " MB"},
         a.imagem ? h("img",{src:url,alt:"",loading:"lazy"}) : h("span",{class:"ext",text:a.ext.toUpperCase()}), h("small",{text:a.nome}));
-    }))) : null,
+    })), encerrada && m === "master" ? h("div",{class:"os-anexos-pe"},
+      h("span",{text:"Saem do servidor em " + diaTs(o.encerrado_em + 30 * 86400) + " (30 dias depois de encerrada)."}),
+      botao("Apagar anexos agora", "perigo", function(){
+        confirmar("Apagar os anexos desta OS? Não dá para desfazer.", "Apagar os anexos?", "Apagar").then(function(sim){ if (sim) acaoOS(o, "apagar_anexos", {}, "Anexos apagados do servidor."); });
+      })) : null) : null,
+    o.anexos_apagados_em ? h("p",{class:"os-anexos-fim",text:"Anexos apagados em " + diaTs(o.anexos_apagados_em) + "."}) : null,
     links.length ? h("div",{class:"os-links"}, h("b",{text:"Arquivos e referências"}), links.map(function(l){ return h("a",{href:l,target:"_blank",rel:"noopener noreferrer",text:l}); })) : null,
     o.recado && tituloRecado ? h("div",{class:"os-recado"}, h("b",{text:tituloRecado}), o.recado) : null,
     seguro(o.entrega) ? h("p",{}, h("a",{class:"btn peq dest",href:o.entrega,target:"_blank",rel:"noopener noreferrer"},"Abrir o que foi feito ↗")) : null,
