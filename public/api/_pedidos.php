@@ -254,6 +254,20 @@ function osCriar(PDO $db, ?string $papel, array $d, string $ip = ''): array {
   });
 }
 
+/**
+ * Fila do marketing: OS abertas (nova, producao, revisao; "aguardando" está parada esperando quem pediu e fica fora).
+ * Ordem: urgente > já começou > prazo mais próximo (o do Hiago, senão o pedido; sem prazo no fim) > chegada.
+ * Devolve [id => quantas vêm antes]. É a mesma conta para o calendário (posição) e para quem pediu ("na sua frente").
+ */
+function osFila(PDO $db): array {
+  $l = $db->query("SELECT id, estado, prioridade, prazo, prazo_interno, criado_em FROM pedidos WHERE apagado = 0 AND estado IN ('nova', 'producao', 'revisao')")->fetchAll();
+  $chave = fn(array $p): array => [$p['prioridade'] === 'alta' ? 0 : 1, $p['estado'] === 'nova' ? 1 : 0, ($p['prazo_interno'] ?: $p['prazo']) ?: '9999-99-99', (int) $p['criado_em'], (int) $p['id']];
+  usort($l, fn($a, $b) => $chave($a) <=> $chave($b));
+  $fila = [];
+  foreach ($l as $i => $p) $fila[(int) $p['id']] = $i;
+  return $fila;
+}
+
 /** Lista de "Pedidos" no calendário: o master vê tudo; a equipe, só o que foi passado para ela. Encerrados há mais de 60 dias saem. */
 function osListar(PDO $db, string $papel): array {
   calPapelValido($papel);
@@ -263,7 +277,13 @@ function osListar(PDO $db, string $papel): array {
   if ($papel === 'equipe') { $sql .= " AND p.responsavel = 'equipe' AND p.estado IN ('producao', 'revisao', 'entregue')"; }
   $st = $db->prepare($sql . ' ORDER BY p.criado_em DESC');
   $st->execute($args);
-  return osComArquivos($db, array_map(function ($p) { $p = osTipos($p); $p['mexido_em'] = (int) $p['mexido_em']; return $p; }, $st->fetchAll()));
+  $fila = osFila($db);
+  return osComArquivos($db, array_map(function ($p) use ($fila) {
+    $p = osTipos($p);
+    $p['mexido_em'] = (int) $p['mexido_em'];
+    $p['posicao'] = isset($fila[$p['id']]) ? $fila[$p['id']] + 1 : null;
+    return $p;
+  }, $st->fetchAll()));
 }
 
 function osHistorico(PDO $db, string $papel, int $id): array {
@@ -369,6 +389,8 @@ function osPublico(PDO $db, array $p): array {
     'entrega' => $p['estado'] === 'entregue' ? $p['entrega'] : '',
     'previsao' => in_array($p['estado'], ['producao', 'revisao'], true) ? $p['prazo_interno'] : '',
     'arquivos' => array_column(osComArquivos($db, [['id' => (int) $p['id']]])[0]['arquivos'], 'nome'),
+    'frente' => osFila($db)[(int) $p['id']] ?? null, // só o número: nada dos outros pedidos sai para quem pediu
+    'urgencia' => $p['urgencia'],
     'linha' => $linha,
   ];
 }

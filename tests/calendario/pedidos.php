@@ -133,5 +133,24 @@ for ($i = 0; $i < 7; $i++) osInscreverAviso($db, $a['token'], ['endpoint' => 'ht
 osInscreverAviso($db, $a['token'], ['endpoint' => 'https://fcm.googleapis.com/fcm/send/a6', 'keys' => ['p256dh' => $chave, 'auth' => $seg]]);
 ok((int) $db->query('SELECT COUNT(*) FROM pedidos_avisos WHERE pedido_id = ' . $a['id'])->fetchColumn() === 5, 'no máximo 5 aparelhos por pedido, sem repetir');
 
+// ---- fila: quantos pedidos tem na frente (mesma ordem que o Hiago vê)
+$f = calBanco(':memory:');
+$a = osCriar($f, null, pedido(['prazo' => '']), 'f1');               // nova, sem prazo
+$b = osCriar($f, null, pedido(['prazo' => '2026-12-20']), 'f2');     // nova, com prazo
+$c = osCriar($f, 'master', pedido(['responsavel' => 'equipe', 'prazo_interno' => '2026-12-30']), ''); // interna, já começou
+$d = osCriar($f, null, pedido(['prazo' => '']), 'f3');               // nova, sem prazo, chegou depois de $a
+$fila = osFila($f);
+ok(array_keys($fila) === [$c['id'], $b['id'], $a['id'], $d['id']], 'fila: começou > prazo > chegada');
+ok($fila[$a['id']] === 2 && $fila[$c['id']] === 0, 'frente conta quem vem antes');
+osAcao($f, 'master', $d['id'], 1, 'aceitar', ['responsavel' => 'equipe', 'prioridade' => 'alta']);
+ok(array_key_first(osFila($f)) === $d['id'], 'urgente vai para o começo');
+osAcao($f, 'master', $b['id'], 1, 'pedir_info', ['recado' => 'Qual tamanho?']);
+ok(!isset(osFila($f)[$b['id']]) && osPublico($f, osPorToken($f, $b['token']))['frente'] === null, 'aguardando fica fora da fila');
+ok(osPublico($f, osPorToken($f, $a['token']))['frente'] === 2, 'página recebe só o número');
+ok(!preg_match('/"posicao"|"fila"/', json_encode(osPublico($f, osPorToken($f, $a['token'])))), 'página não recebe a fila, só o número');
+ok(array_column(osListar($f, 'master'), 'posicao', 'id')[$a['id']] === 3, 'calendário recebe a posição 1-based');
+ok(array_column(osListar($f, 'master'), 'posicao', 'id')[$b['id']] === null, 'fora da fila não tem posição');
+ok(in_array('urgencia', array_column($f->query('PRAGMA table_info(pedidos)')->fetchAll(), 'name'), true), 'coluna urgencia existe');
+
 echo $falhas === 0 ? "OK ($total verificacoes)\n" : "$falhas FALHA(S) de $total\n";
 exit($falhas === 0 ? 0 : 1);
