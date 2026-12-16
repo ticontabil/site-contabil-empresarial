@@ -261,5 +261,28 @@ osAcao($L, 'master', $la['id'], 1, 'recusar', ['recado' => 'Fora do escopo']);
 $L->exec("UPDATE pedidos SET lembrete_hoje = '' WHERE id = " . $la['id']);
 ok(osLembretesPendentes($L, $hora('2026-12-22 10:00')) === [], 'OS recusada não avisa');
 
+// ---- arquivo das O.S. para o Painel de Marketing (botão Baixar O.S.)
+$X = calBanco(':memory:');
+$xa = osCriar($X, null, pedido(['descricao' => "Arte do Natal\ncom a equipe", 'contato' => '64 99999-0000', 'prazo' => '2026-12-20']), 'x1');
+$xb = osCriar($X, null, pedido(['servico' => 'web', 'setor' => 'Fiscal', 'nome' => 'Bia']), 'x2');
+$xc = osCriar($X, null, pedido(['servico' => 'endomarketing']), 'x3');
+$xa = osAcao($X, 'master', $xa['id'], 1, 'aceitar', ['responsavel' => 'equipe', 'prazo_interno' => '2026-12-19']);
+$xa = osAcao($X, 'master', $xa['id'], $xa['versao'], 'entregar', ['entrega' => 'https://drive.google.com/x']);
+osAcao($X, 'master', $xc['id'], 1, 'recusar', ['recado' => 'Fora do escopo']);
+$X->exec("UPDATE pedidos SET apagado = 1 WHERE id = " . osCriar($X, null, pedido(), 'x4')['id']);
+$ex = osExportar($X);
+ok($ex['tipo'] === 'os-marketing' && $ex['versao'] === 1 && preg_match('/^\d{4}-\d{2}-\d{2}T/', $ex['gerado_em']) === 1, 'arquivo diz o que é, a versão e quando foi gerado');
+ok(count($ex['pedidos']) === 3, 'leva todas as OS, menos as apagadas');
+$ea = array_values(array_filter($ex['pedidos'], fn($x) => $x['numero'] === $xa['numero']))[0];
+$hojeBr = agoraBrasilia()->format('Y-m-d');
+ok($ea['area'] === 'Design' && $ea['setor'] === 'RH' && $ea['nome'] === 'Ana' && $ea['titulo'] === 'Design: Arte do Natal', 'área, setor, quem pediu e o título');
+ok($ea['estado'] === 'entregue' && $ea['estado_nome'] === 'Entregue' && $ea['entregue'] === $hojeBr && $ea['criado'] === $hojeBr, 'situação e datas (entregue hoje)');
+ok($ea['prazo'] === '2026-12-19' && $ea['prazo_pedido'] === '2026-12-20' && $ea['responsavel'] === 'Yasmin', 'prazo combinado vale mais que o pedido; quem fez');
+ok(!isset($ea['contato']) && !isset($ea['token']) && !isset($ea['ip']) && !isset($ea['descricao']) && !isset($ea['entrega']), 'não leva contato, link secreto, endereço, descrição nem link da entrega');
+$ec = array_values(array_filter($ex['pedidos'], fn($x) => $x['numero'] === $xc['numero']))[0];
+ok($ec['estado'] === 'recusada' && $ec['entregue'] === '' && $ec['encerrado'] === $hojeBr, 'recusada não conta como entregue');
+$eb = array_values(array_filter($ex['pedidos'], fn($x) => $x['numero'] === $xb['numero']))[0];
+ok($eb['estado_nome'] === 'Novo' && $eb['area'] === 'Web design' && $eb['responsavel'] === 'Hiago' && $eb['encerrado'] === '', 'OS nova ainda sem responsável fica com o Hiago');
+
 echo $falhas === 0 ? "OK ($total verificacoes)\n" : "$falhas FALHA(S) de $total\n";
 exit($falhas === 0 ? 0 : 1);
