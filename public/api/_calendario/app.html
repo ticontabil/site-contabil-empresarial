@@ -767,6 +767,13 @@
   .os-num{color:var(--mudo);font-weight:600;font-variant-numeric:tabular-nums;margin-right:.4rem}
   .os-selo{font-size:.72rem;font-weight:700;padding:.18rem .55rem;border-radius:999px;background:var(--surf3);white-space:nowrap}
   .os-selo.alta{background:color-mix(in srgb,var(--e-ajustes) 16%,transparent);color:var(--et-ajustes)}
+  .os-selo.urg{background:color-mix(in srgb,var(--e-para_aprovar) 18%,transparent);color:var(--et-para_aprovar)}
+  .os-pos{flex:none;min-width:2.1rem;text-align:center;font-weight:700;font-size:.9rem;font-variant-numeric:tabular-nums;color:var(--acc-t,var(--acc))}
+  /* pedido de urgência esperando o Hiago: selo no topo do quadro (sem faixa lateral) */
+  .os-urg{display:flex;flex-direction:column;gap:.55rem;border-radius:14px;padding:.85rem .95rem;background:color-mix(in srgb,var(--e-para_aprovar) 10%,var(--surf2));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--e-para_aprovar) 35%,transparent)}
+  .os-urg b{font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;color:var(--et-para_aprovar)}
+  .os-urg p{white-space:pre-wrap;font-size:.92rem;overflow-wrap:anywhere}
+  .os-urg .acoes{display:flex;gap:.5rem;flex-wrap:wrap}
   .os-cab{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}
   .os-dados{display:grid;grid-template-columns:auto 1fr;gap:.3rem .9rem;font-size:.88rem}
   .os-dados dt{color:var(--mudo)}
@@ -2690,7 +2697,7 @@ function diaTs(ts){ var d = new Date(ts * 1000); return String(d.getDate()).padS
 /** número na aba: o Hiago vê os novos e os que esperam revisão; a Yasmin, o que está com ela para fazer */
 function osContagem(){
   if (!S.os.pronto) return 0;
-  return S.os.itens.filter(function(o){ return papel() === "master" ? (o.estado === "nova" || o.estado === "revisao") : o.estado === "producao"; }).length;
+  return S.os.itens.filter(function(o){ return papel() === "master" ? (o.estado === "nova" || o.estado === "revisao" || o.urgencia === "pedida") : o.estado === "producao"; }).length;
 }
 function carregarPedidos(){
   return api("os_listar").then(function(j){
@@ -2730,10 +2737,12 @@ function linhaOS(o){
   var prazo = o.prazo_interno || o.prazo, sub = [o.nome + (o.setor ? " · " + o.setor : ""), "pedido em " + diaTs(o.criado_em)];
   if (prazo) sub.push("para " + fmtData(prazo));
   if (o.grav_data) sub.push("gravação " + fmtData(o.grav_data) + (o.grav_hora ? " " + o.grav_hora : ""));
+  var naFila = papel() === "master" && o.posicao;
   return h("div",{class:"av-item os-item",role:"button",tabindex:"0",style:tomOS(o.estado),title:"Abrir a OS " + o.numero,onclick:function(){ abrirOS(o.id); },onkeydown:teclaBotao},
-    h("span",{class:"av-bola","aria-hidden":"true"}),
+    naFila ? h("span",{class:"os-pos",title:"Posição na fila",text:o.posicao + "º"}) : h("span",{class:"av-bola","aria-hidden":"true"}),
     h("div",{class:"av-txt"}, h("b",{}, h("span",{class:"os-num",text:o.numero}), o.servico_nome, h("span",{class:"os-res",text:" · " + resumoOS(o)})), h("small",{text:sub.join(" · ")})),
     o.prioridade === "alta" ? h("span",{class:"os-selo alta",text:"Urgente"}) : null,
+    papel() === "master" && o.urgencia === "pedida" ? h("span",{class:"os-selo urg",text:"Pediu urgência"}) : null,
     papel() === "master" && o.responsavel && OS_ATIVOS.indexOf(o.estado) >= 0 ? h("span",{class:"os-selo",text:NOMES[o.responsavel]}) : null,
     h("span",{class:"estado"}, h("i"), OS_ETAPAS[o.estado]));
 }
@@ -2748,14 +2757,17 @@ function desenharPedidos(){
   if (!S.os.pronto) corpo = h("p",{class:"ped-sub",text:"Carregando os pedidos…"});
   else {
     var secoes = m === "master"
-      ? [["Novos","nova"],["Em revisão","revisao"],["Em produção","producao"],["Aguardando resposta de quem pediu","aguardando"],["Entregues","entregue"],["Recusados","recusada"]]
+      ? [["Aguardando resposta de quem pediu","aguardando"],["Entregues","entregue"],["Recusados","recusada"]]
       : [["Para fazer","producao"],["Em revisão com o Hiago","revisao"],["Entregues","entregue"]];
-    corpo = secoes.map(function(s){
+    // master: Novo, Em produção e Em revisão viram uma fila só, na ordem e com o número que quem pediu vê
+    var fila = m === "master" ? S.os.itens.filter(function(o){ return o.posicao; }).sort(function(a, b){ return a.posicao - b.posicao; }) : [];
+    var secFila = fila.length ? h("section",{class:"ped-sec"}, h("h3",{}, "Fila", h("span",{class:"n",text:String(fila.length)})), h("div",{class:"av-lista"}, fila.map(linhaOS))) : null;
+    corpo = [secFila].concat(secoes.map(function(s){
       var l = S.os.itens.filter(function(o){ return o.estado === s[1]; });
       if (!l.length) return null;
       l.sort(s[1] === "entregue" || s[1] === "recusada" ? function(a, b){ return b.atualizado_em - a.atualizado_em; } : ordemOS);
       return h("section",{class:"ped-sec"}, h("h3",{}, s[0], h("span",{class:"n",text:String(l.length)})), h("div",{class:"av-lista"}, l.map(linhaOS)));
-    }).filter(Boolean);
+    })).filter(Boolean);
     if (!corpo.length) corpo = vazio(m === "master" ? "Nenhum pedido ainda" : "Nada com você agora",
       m === "master" ? "Mande o link da página para a equipe (botão “Copiar link”). Os pedidos aparecem aqui." : "Quando o Hiago passar uma demanda, ela aparece aqui e chega um aviso no celular.");
   }
@@ -2784,6 +2796,8 @@ function textoEvento(e){
     case "entregar": return quem + " entregou";
     case "reabrir": return quem + " reabriu";
     case "complemento": return "Quem pediu respondeu: " + (d.texto || "");
+    case "urgencia_pedida": return "Pediu urgência: " + (d.motivo || "");
+    case "urgencia": return quem + (d.urgencia === "aceita" ? " aceitou a urgência" : " manteve na fila normal");
   }
   return quem + ": " + e.acao;
 }
@@ -2817,6 +2831,8 @@ function acaoOS(o, passo, extra, msg){
     osGuardar(j.pedido); delete S.os.hist[o.id]; aviso(msg); desenharTopo();
     if (S.vista === "ped" || S.vista === "cal") desenhar();
     if (S.lista && S.lista.tipo === "os") abrirOS(o.id);
+    // a posição das outras OS pode ter mudado (urgência, início, entrega): busca a fila de novo
+    carregarPedidos().then(function(){ if (S.vista === "ped" || S.vista === "cal") desenhar(); });
   }).catch(function(e){ if (e.message !== "sessao") aviso("Sem conexão com o servidor.", true); });
 }
 /** texto obrigatório numa janelinha (reaproveita a do "pedir ajustes", com outro título) */
@@ -2848,7 +2864,13 @@ function conteudoOS(id){
   if (o.uso) dados.push(["Onde vai usar", o.uso]);
   if (o.prazo) dados.push(["Quer para", fmtData(o.prazo)]);
   if (o.grav_data) dados.push(["Gravação", fmtData(o.grav_data) + (o.grav_hora ? " às " + o.grav_hora : "") + (o.grav_local ? " · " + o.grav_local : "")]);
+  if (o.posicao) dados.push(["Na fila", o.posicao + "º"]);
+  if (o.urgencia === "aceita" || o.urgencia === "negada") dados.push([o.urgencia === "aceita" ? "Urgência aceita" : "Urgência não aceita", o.urgencia_motivo]);
   dados.push(["Recebido", fmtQuando(o.criado_em)]);
+  var urg = m === "master" && o.urgencia === "pedida" ? h("div",{class:"os-urg"}, h("b",{text:"Pediu urgência"}), h("p",{text:o.urgencia_motivo}),
+    h("div",{class:"acoes"},
+      botao("Aceitar urgência", "prim", function(){ acaoOS(o, "urgencia", { decisao:"aceitar" }, "Urgência aceita: a OS subiu na fila e quem pediu foi avisado."); }, "Vira Urgente e vai para o começo da fila"),
+      botao("Manter na fila normal", "", function(){ acaoOS(o, "urgencia", { decisao:"negar" }, "Mantida na fila normal. Quem pediu foi avisado."); }))) : null;
   var links = (o.links || "").split(/\s+/).filter(seguro);
   var tituloRecado = { aguardando:"Você perguntou para quem pediu", recusada:"Motivo enviado para quem pediu", entregue:"Recado para quem pediu" }[o.estado];
   var rodape = h("div",{class:"rodape"});
@@ -2890,6 +2912,7 @@ function conteudoOS(id){
       o.origem === "interno" ? h("span",{class:"os-selo",text:"Demanda interna"}) : null),
     h("dl",{class:"os-dados"}, dados.map(function(d){ return [h("dt",{text:d[0]}), h("dd",{text:d[1]})]; })),
     h("div",{class:"os-desc",text:o.descricao}),
+    urg,
     o.arquivos && o.arquivos.length ? h("div",{class:"os-anexos"}, h("b",{text:"Anexos de quem pediu"}), h("div",{class:"os-anexos-lista"}, o.arquivos.map(function(a){
       var url = "/api/calendario.php?acao=os_arquivo&id=" + a.id;
       return h("a",{class:"os-anexo" + (a.imagem ? " img" : ""),href:url,target:"_blank",rel:"noopener",title:a.nome + " · " + (a.tamanho / 1048576).toFixed(1).replace(".", ",") + " MB"},
