@@ -408,6 +408,7 @@ function osAcao(PDO $db, string $papel, int $id, int $versao, string $acao, arra
           $mud = ['anexos_apagados_em' => time()];
           break;
         case 'urgencia':
+          $exige(['nova', 'aguardando', 'producao', 'revisao']); // depois de entregue/recusada não há mais o que decidir
           if ($p['urgencia'] !== 'pedida') throw new CalErro('Não há pedido de urgência para decidir.', 409);
           $dec = (string) ($in['decisao'] ?? '');
           if (!in_array($dec, ['aceitar', 'negar'], true)) throw new CalErro('Decisão inválida.', 422);

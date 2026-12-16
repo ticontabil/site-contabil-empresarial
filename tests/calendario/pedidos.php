@@ -180,6 +180,11 @@ ok($pu['urgencia'] === 'negada' && in_array('Você pediu urgência', array_colum
 ok(!array_key_exists('urgencia_motivo', $pu) || $pu['urgencia_motivo'] === 'Evento amanhã', 'justificativa só a própria');
 $e = osCriar($f, null, pedido(), 'u3'); osAcao($f, 'master', $e['id'], 1, 'recusar', ['recado' => 'Fora do escopo']);
 erro(fn() => osPedirUrgencia($f, $e['token'], 'Por favor'), 409, 'recusada não pede urgência');
+// urgência pedida e a OS entregue antes da decisão: não dá mais para decidir
+$w = osCriar($f, null, pedido(['urgente' => '1', 'urgencia_motivo' => 'Evento amanhã']), 'u4');
+osAcao($f, 'master', $w['id'], 1, 'aceitar', ['responsavel' => 'master']);
+osAcao($f, 'master', $w['id'], 2, 'entregar', []);
+erro(fn() => osAcao($f, 'master', $w['id'], 3, 'urgencia', ['decisao' => 'aceitar']), 409, 'OS entregue não decide urgência');
 
 // ---------- limpeza dos anexos: 30 dias depois de encerrada ----------
 $tmpArq = sys_get_temp_dir() . '/os-anexos-' . bin2hex(random_bytes(4));

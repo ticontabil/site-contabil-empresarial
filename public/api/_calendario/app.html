@@ -1775,15 +1775,17 @@ function cartaoFazer(o){
 }
 /** some na hora e só envia depois de alguns segundos, para dar tempo do "Desfazer" */
 function entregaAdiada(o, url){
+  var desfaz = function(){ clearTimeout(t); delete S.os.pendentes[o.id]; redesenharFazer(); };
   var t = setTimeout(function(){
     if (!S.os.pendentes[o.id]) return;
     delete S.os.pendentes[o.id];
+    if (S.desfazer === desfaz) { S.desfazer = null; $("#toast").className = ""; } // já foi: não dá mais para desfazer
     var atual = osAchar(o.id) || o;
     acaoOS(atual, "entregar", { entrega:url, recado:"" }, "OS " + o.numero + " entregue. Quem pediu vê no link do pedido.");
   }, OS_DESFAZER_MS);
   S.os.pendentes[o.id] = t;
   redesenharFazer();
-  aviso("OS " + o.numero + " entregue", false, { rotulo:"Desfazer", fn:function(){ clearTimeout(t); delete S.os.pendentes[o.id]; redesenharFazer(); } });
+  aviso("OS " + o.numero + " será entregue em 6 s · não feche a aba", false, { rotulo:"Desfazer", fn:desfaz });
 }
 function irDia(delta){
   var d = dePartes(S.diaSel || iso(new Date())); d.setDate(d.getDate() + delta);
@@ -2778,7 +2780,7 @@ function diaTs(ts){ var d = new Date(ts * 1000); return String(d.getDate()).padS
 /** número na aba: o Hiago vê os novos e os que esperam revisão; a Yasmin, o que está com ela para fazer */
 function osContagem(){
   if (!S.os.pronto) return 0;
-  return S.os.itens.filter(function(o){ return papel() === "master" ? (o.estado === "nova" || o.estado === "revisao" || o.urgencia === "pedida") : o.estado === "producao"; }).length;
+  return S.os.itens.filter(function(o){ return papel() === "master" ? (o.estado === "nova" || o.estado === "revisao" || (o.urgencia === "pedida" && OS_ATIVOS.indexOf(o.estado) >= 0)) : o.estado === "producao"; }).length;
 }
 function carregarPedidos(){
   // resposta que saiu antes da última ação gravada chega com dados velhos: é descartada
@@ -2825,7 +2827,7 @@ function linhaOS(o){
     naFila ? h("span",{class:"os-pos",title:"Posição na fila",text:o.posicao + "º"}) : h("span",{class:"av-bola","aria-hidden":"true"}),
     h("div",{class:"av-txt"}, h("b",{}, h("span",{class:"os-num",text:o.numero}), o.servico_nome, h("span",{class:"os-res",text:" · " + resumoOS(o)})), h("small",{text:sub.join(" · ")})),
     o.prioridade === "alta" ? h("span",{class:"os-selo alta",text:"Urgente"}) : null,
-    papel() === "master" && o.urgencia === "pedida" ? h("span",{class:"os-selo urg",text:"Pediu urgência"}) : null,
+    papel() === "master" && o.urgencia === "pedida" && OS_ATIVOS.indexOf(o.estado) >= 0 ? h("span",{class:"os-selo urg",text:"Pediu urgência"}) : null,
     papel() === "master" && o.responsavel && OS_ATIVOS.indexOf(o.estado) >= 0 ? h("span",{class:"os-selo",text:NOMES[o.responsavel]}) : null,
     h("span",{class:"estado"}, h("i"), OS_ETAPAS[o.estado]));
 }
@@ -2916,7 +2918,7 @@ function acaoOS(o, passo, extra, msg){
     S.os.desde = (S.os.req || 0) + 1; // buscas da lista que saíram antes desta ação não valem mais
     osGuardar(j.pedido); delete S.os.hist[o.id]; aviso(msg); desenharTopo();
     if (S.vista === "ped" || S.vista === "cal") desenhar();
-    if (S.lista && S.lista.tipo === "os") abrirOS(o.id);
+    if (S.lista && S.lista.tipo === "os" && S.lista.data === o.id) abrirOS(o.id);
     // a posição das outras OS pode ter mudado (urgência, início, entrega): busca a fila de novo
     carregarPedidos().then(function(){ if (S.vista === "ped" || S.vista === "cal") desenhar(); });
   }).catch(function(e){ if (e.message !== "sessao") aviso("Sem conexão com o servidor.", true); });
@@ -2953,7 +2955,7 @@ function conteudoOS(id){
   if (o.posicao) dados.push(["Na fila", o.posicao + "º"]);
   if (o.urgencia === "aceita" || o.urgencia === "negada") dados.push([o.urgencia === "aceita" ? "Urgência aceita" : "Urgência não aceita", o.urgencia_motivo]);
   dados.push(["Recebido", fmtQuando(o.criado_em)]);
-  var urg = m === "master" && o.urgencia === "pedida" ? h("div",{class:"os-urg"}, h("b",{text:"Pediu urgência"}), h("p",{text:o.urgencia_motivo}),
+  var urg = m === "master" && o.urgencia === "pedida" && OS_ATIVOS.indexOf(o.estado) >= 0 ? h("div",{class:"os-urg"}, h("b",{text:"Pediu urgência"}), h("p",{text:o.urgencia_motivo}),
     h("div",{class:"acoes"},
       botao("Aceitar urgência", "prim", function(){ acaoOS(o, "urgencia", { decisao:"aceitar" }, "Urgência aceita: a OS subiu na fila e quem pediu foi avisado."); }, "Vira Urgente e vai para o começo da fila"),
       botao("Manter na fila normal", "", function(){ acaoOS(o, "urgencia", { decisao:"negar" }, "Mantida na fila normal. Quem pediu foi avisado."); }))) : null;
