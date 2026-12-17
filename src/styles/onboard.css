@@ -272,22 +272,22 @@ html:not(.tem-logo) .fim h2 { margin-top: 90px; font-size: 110px; }
 .fim-slogan { margin-top: 18px; font-size: 24px; font-style: italic; opacity: .9; }
 
 /* ---------- telas novas de educação do cliente (fundo escuro, mesmo vocabulário das telas de departamento) ----------
-   Ficam fora do ar (display: none) até o script da apresentação montar o roteiro e marcar `.no-roteiro`. */
+   Ficam fora do ar (display: none) até o script da apresentação montar o roteiro e marcar `.no-roteiro`.
+   O conteúdo corre em coluna (título, chamada, lista…), então título de duas linhas empurra o resto em vez de sobrepor. */
 .slide[data-bloco] { display: none; }
-.slide[data-bloco].no-roteiro { display: block; }
+.slide[data-bloco].no-roteiro { display: flex; flex-direction: column; gap: 26px; padding: 150px 120px 110px; }
 .novo { background: radial-gradient(1200px 900px at 100% 100%, rgba(251, 93, 2, .16), transparent 65%), var(--fundo); }
-.nv-titulo { position: absolute; left: 120px; right: 120px; top: 150px; font-size: 80px; font-weight: 700; letter-spacing: -.03em; line-height: 1.04; }
-.nv-chamada { position: absolute; left: 120px; right: 120px; top: 275px; font-size: 48px; font-weight: 700; line-height: 1.2; color: var(--laranja); }
-.nv-lista { position: absolute; left: 120px; right: 120px; top: 400px; list-style: none; display: flex; flex-direction: column; gap: 18px; }
+.nv-titulo { font-size: 76px; font-weight: 700; letter-spacing: -.03em; line-height: 1.04; }
+.nv-chamada { font-size: 46px; font-weight: 700; line-height: 1.2; color: var(--laranja); }
+.nv-aviso { font-size: 32px; color: var(--cinza); font-weight: 600; letter-spacing: .04em; }
+.nv-lista { list-style: none; display: flex; flex-direction: column; gap: 16px; margin-top: 14px; }
 .nv-lista li { position: relative; padding: 4px 0 4px 56px; font-size: 46px; line-height: 1.25; color: #f1f1f1; }
 .nv-lista li::before { content: ""; position: absolute; left: 6px; top: 22px; width: 22px; height: 22px; border-radius: 50%; background: var(--laranja); } /* ponto, não faixa */
-.slide.novo:not(:has(.nv-chamada)) .nv-lista { top: 310px; }
 .nv-lista.menor li { font-size: 40px; }
-.nv-aviso { position: absolute; left: 120px; top: 262px; font-size: 32px; color: var(--cinza); font-weight: 600; letter-spacing: .04em; }
-.nv-rodape { position: absolute; left: 120px; right: 120px; bottom: 96px; font-size: 40px; line-height: 1.3; color: #d7d7d7; font-weight: 600; }
+.nv-rodape { margin-top: auto; max-width: 1450px; font-size: 40px; line-height: 1.3; color: #d7d7d7; font-weight: 600; } /* não passa por baixo da logo do canto */
 
 /* quem faz o quê: dois cartões lado a lado */
-.nv-colunas { position: absolute; left: 120px; right: 120px; top: 270px; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+.nv-colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 8px; }
 .nv-cartao { border-radius: 28px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .14); overflow: hidden; }
 .nv-cartao h3 { padding: 20px 40px; font-size: 46px; font-weight: 700; background: var(--laranja); }
 .nv-cartao ul { list-style: none; }
@@ -295,34 +295,37 @@ html:not(.tem-logo) .fim h2 { margin-top: 90px; font-size: 110px; }
 .nv-cartao li:first-child { border-top: 0; }
 
 /* lucro: tabela de exemplo */
-.nv-tabela { position: absolute; left: 120px; width: 1100px; top: 340px; border-collapse: collapse; font-size: 46px; }
-.nv-tabela th { text-align: left; font-weight: 600; padding: 14px 0; color: #e8e8e8; }
-.nv-tabela td { text-align: right; padding: 14px 0; font-weight: 700; }
+.nv-tabela { width: 1100px; border-collapse: collapse; font-size: 46px; margin-top: 6px; }
+.nv-tabela th { text-align: left; font-weight: 600; padding: 12px 0; color: #e8e8e8; }
+.nv-tabela td { text-align: right; padding: 12px 0; font-weight: 700; }
 .nv-tabela tr { border-bottom: 1px solid rgba(255, 255, 255, .12); }
-.nv-tabela tr.total th, .nv-tabela tr.total td { color: var(--laranja); font-size: 56px; padding-top: 24px; }
+.nv-tabela tr.total th, .nv-tabela tr.total td { color: var(--laranja); font-size: 56px; padding-top: 22px; }
 .nv-tabela tr.total { border-bottom: 0; }
 
-/* com quem eu falo: uma linha por assunto → departamento → pessoa */
-.cq-linhas { position: absolute; left: 120px; right: 120px; top: 258px; list-style: none; display: flex; flex-direction: column; gap: 10px; } /* termina antes da logo do canto */
-.cq-linhas li { display: grid; grid-template-columns: 1fr 520px 230px; align-items: center; gap: 24px; padding: 8px 30px; border-radius: 22px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); min-height: 96px; }
-.cq-assunto { font-size: 44px; font-weight: 600; line-height: 1.15; }
-.cq-dep { font-size: 44px; font-weight: 700; color: var(--laranja); }
-.cq-pessoa { display: flex; align-items: center; justify-content: flex-end; gap: 16px; font-size: 40px; font-weight: 700; }
-.cq-pessoa .cq-foto { width: 80px; height: 80px; border-radius: 50%; overflow: hidden; background: #151515; flex: none; }
+/* com quem eu falo: uma linha por assunto → departamento → pessoa (termina antes da logo do canto) */
+.cq-linhas { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.cq-linhas li { display: grid; grid-template-columns: 1fr 520px 250px; align-items: center; gap: 24px; padding: 6px 30px; border-radius: 22px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); min-height: 88px; }
+.cq-assunto { font-size: 42px; font-weight: 600; line-height: 1.15; }
+.cq-dep { font-size: 42px; font-weight: 700; color: var(--laranja); line-height: 1.1; }
+.cq-pessoa { display: flex; align-items: center; justify-content: flex-end; gap: 16px; font-size: 38px; font-weight: 700; text-align: right; line-height: 1.1; }
+.cq-pessoa .cq-foto { width: 72px; height: 72px; border-radius: 50%; overflow: hidden; background: #151515; flex: none; }
 .cq-pessoa .cq-foto img, .cq-pessoa .cq-foto picture { width: 100%; height: 100%; object-fit: cover; object-position: var(--enquadrar, 50% 25%); }
+.cq-pessoa .cq-foto picture { display: block; }
 
 /* isso não é com a contabilidade */
-.nc-linhas { position: absolute; left: 120px; right: 120px; top: 310px; list-style: none; display: flex; flex-direction: column; gap: 16px; }
-.nc-linhas li { display: grid; grid-template-columns: 1fr 520px; gap: 40px; align-items: center; padding: 20px 36px; border-radius: 22px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); }
-.nc-pergunta { font-size: 42px; line-height: 1.25; font-weight: 600; }
-.nc-quem { font-size: 44px; font-weight: 700; color: var(--laranja); }
+.nc-linhas { list-style: none; display: flex; flex-direction: column; gap: 14px; margin-top: 6px; }
+.nc-linhas li { display: grid; grid-template-columns: 1fr 560px; gap: 40px; align-items: center; padding: 18px 36px; border-radius: 22px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); }
+.nc-pergunta { font-size: 40px; line-height: 1.25; font-weight: 600; }
+.nc-quem { font-size: 42px; font-weight: 700; color: var(--laranja); line-height: 1.15; }
 
 /* teste rápido: a pergunta fica grande, a resposta aparece com a seta/toque */
-.teste-pergunta { top: 300px; font-size: 84px; }
-.teste-resposta { position: absolute; left: 120px; right: 120px; top: 640px; font-size: 52px; line-height: 1.3; color: #fff; padding: 36px 48px; border-radius: 28px; background: var(--laranja); opacity: 0; transform: translateY(24px); transition: opacity .6s var(--entrada), transform .8s var(--entrada); }
+.teste-pergunta { font-size: 84px; margin-top: 110px; }
+.teste-resposta { font-size: 52px; line-height: 1.3; color: #fff; padding: 36px 48px; margin-top: 40px; border-radius: 28px; background: var(--laranja); opacity: 0; transform: translateY(24px); transition: opacity .6s var(--entrada), transform .8s var(--entrada); }
 .slide.mostrar .teste-resposta { opacity: 1; transform: none; }
-.teste-dica { position: absolute; left: 120px; bottom: 96px; font-size: 32px; color: var(--cinza); transition: opacity .4s; }
+.teste-dica { margin-top: auto; font-size: 32px; color: var(--cinza); transition: opacity .4s; }
 .slide.mostrar .teste-dica { opacity: 0; }
 
-/* combinados */
+/* combinados: lista, pendências e próximo acompanhamento numa coluna */
+.cb-corpo { display: flex; flex-direction: column; gap: 18px; }
+.cb-corpo .nv-chamada { font-size: 40px; margin-top: 10px; }
 .slide.novo [data-combinados]:empty::before { content: attr(data-vazio); color: var(--cinza); font-size: 44px; }

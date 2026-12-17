@@ -1,6 +1,9 @@
 // /onboard — abertura (logo do cliente) e navegação das telas. Feito para um PC fraco:
 // sem bibliotecas, sem laço de animação; só troca de classes e transições de CSS.
 
+import { visivel } from "../lib/onboard-regras.ts";
+import type { Ficha, Regra, Regime, Departamento } from "../lib/onboard-regras.ts";
+
 const CHAVE = "contabil-onboard-logo"; // { src: dataURL, fundo } ou, para cliente sem logo, { nome, fundo }
 const MAX_BYTES = 2.5 * 1024 * 1024; // cabe com folga no localStorage (que guarda ~5 MB)
 const MAX_NOME = 60;
@@ -12,7 +15,8 @@ const html = document.documentElement;
 // Modo básico: o link antigo /onboard?cliente=… ou o botão "Apresentação básica" (sem servidor): abertura só com a logo, 8 telas.
 if (!new URLSearchParams(location.search).get("cliente")) html.classList.add("modo-central");
 const palco = document.getElementById("palco") as HTMLElement;
-const slides = Array.from(palco.querySelectorAll<HTMLElement>(".slide:not([data-bloco])"));
+const base = Array.from(palco.querySelectorAll<HTMLElement>(".slide:not([data-bloco])")); // as telas de sempre (modo básico)
+let slides = base; // na apresentação montada pela ficha, vira a lista filtrada (ver montar)
 const barra = palco.querySelector<HTMLElement>(".progresso-barra")!;
 const anuncio = document.getElementById("anuncio")!;
 const form = document.querySelector<HTMLFormElement>("[data-ab-form]")!;
@@ -278,6 +282,131 @@ encaixar();
 encaixarAbertura();
 addEventListener("resize", () => { encaixar(); encaixarAbertura(); });
 
+// ---------- apresentação montada pela ficha ----------
+// Todas as telas existem no HTML; cada uma diz quando aparece (data-regimes, data-func, data-campo, data-bloco).
+// A cada "Apresentar" as telas novas voltam do modelo guardado, as que não valem para o cliente saem e as linhas que
+// não se aplicam são removidas do DOM (nada fica escondido por CSS). Texto do cliente entra sempre com textContent.
+const CHAVE_ATUAL = "contabil-onboard-atual"; // ficha em apresentação nesta aba (sessionStorage), para o F5 voltar à mesma tela
+const API = "/api/onboard-clientes.php";
+const centralEl = document.getElementById("central");
+const aprovados: Record<string, boolean> = Object.fromEntries((JSON.parse(centralEl?.dataset.blocos || "[]") as { id: string; aprovado: boolean }[]).map((b) => [b.id, b.aprovado]));
+const equipe: { nome: string; departamento: string }[] = JSON.parse(centralEl?.dataset.equipe || "[]");
+const modelos = new Map<string, HTMLElement>();
+palco.querySelectorAll<HTMLElement>(".slide[data-bloco]").forEach((s) => modelos.set(s.dataset.tela!, s.cloneNode(true) as HTMLElement));
+type FichaAtual = Ficha & { id: number };
+let fichaAtual: FichaAtual | null = null;
+let quemAtual = "";
+let enviouApresentada = false;
+
+function regraDe(e: HTMLElement): Regra {
+  const r: Regra = {};
+  if (e.dataset.regimes) r.regimes = e.dataset.regimes.split(" ") as Regime[];
+  if (e.dataset.func) r.func = e.dataset.func === "sim";
+  if (e.dataset.campo) r.campo = e.dataset.campo as Regra["campo"];
+  if (e.dataset.bloco) r.bloco = e.dataset.bloco;
+  return r;
+}
+
+const dataBR = (iso?: string) => (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : "");
+function itens(ul: Element | null, textos: string[]) {
+  ul?.replaceChildren(...textos.map((t) => { const li = document.createElement("li"); li.textContent = t; return li; }));
+}
+
+function preencherPessoa(slot: HTMLElement, f: Ficha) {
+  const dep = slot.dataset.pessoaDe as Departamento;
+  const nome = f.atendimento?.[dep] || equipe.find((p) => p.departamento === dep)?.nome;
+  slot.replaceChildren();
+  if (!nome) return;
+  const fig = Array.from(document.querySelectorAll<HTMLElement>("#pessoas [data-pessoa]")).find((x) => x.dataset.pessoa === nome);
+  const foto = fig?.querySelector("picture, img");
+  if (fig && foto) {
+    const caixa = document.createElement("span");
+    caixa.className = "cq-foto";
+    caixa.style.setProperty("--enquadrar", fig.style.getPropertyValue("--enquadrar"));
+    const copia = foto.cloneNode(true) as HTMLElement;
+    (copia.matches("img") ? [copia as HTMLImageElement] : Array.from(copia.querySelectorAll("img"))).forEach((i) => (i.loading = "eager"));
+    caixa.append(copia);
+    slot.append(caixa);
+  }
+  slot.append(document.createTextNode(nome));
+}
+
+function preencherCombinados(s: HTMLElement, f: Ficha) {
+  itens(s.querySelector("[data-combinados]"), f.combinados ?? []);
+  itens(s.querySelector("[data-pendencias]"), f.pendencias ?? []);
+  s.querySelector<HTMLElement>("[data-pendencias-titulo]")!.hidden = !f.pendencias?.length;
+  const prox = s.querySelector<HTMLElement>("[data-proximo]")!;
+  prox.textContent = f.proximoAcompanhamento ? `Próximo acompanhamento: ${dataBR(f.proximoAcompanhamento)}` : "";
+  prox.hidden = !f.proximoAcompanhamento;
+}
+
+/** Devolve as telas que valem para esta ficha, na ordem do HTML. */
+function montar(f: Ficha, rascunho: boolean): HTMLElement[] {
+  palco.querySelectorAll<HTMLElement>(".slide[data-bloco]").forEach((s) => {
+    const m = modelos.get(s.dataset.tela!);
+    if (m) s.replaceWith(m.cloneNode(true));
+  });
+  const opcoes = { rascunho, aprovados };
+  const lista: HTMLElement[] = [];
+  palco.querySelectorAll<HTMLElement>(".slide").forEach((s) => {
+    if (!s.dataset.bloco) { lista.push(s); return; } // telas-base: valem para todos os clientes
+    if (!visivel(regraDe(s), f, opcoes)) return;
+    s.querySelectorAll<HTMLElement>("[data-func], [data-regimes], [data-campo]").forEach((i) => { if (!visivel(regraDe(i), f)) i.remove(); });
+    s.querySelectorAll<HTMLElement>("[data-pessoa-de]").forEach((slot) => preencherPessoa(slot, f));
+    if (s.dataset.tela === "combinados") preencherCombinados(s, f);
+    s.classList.add("no-roteiro");
+    lista.push(s);
+  });
+  return lista;
+}
+
+function aplicarLogoDaFicha(f: Ficha) {
+  const l = f.logo;
+  if (l && "arquivo" in l) aplicar({ src: `/onboard-logo/${l.arquivo}`, fundo: l.fundo });
+  else if (l) aplicar({ nome: limparNome(f.nome), fundo: l.fundo });
+  else aplicar(null);
+}
+
+function apresentarFicha(f: FichaAtual, rascunho: boolean, quem: string, n = 0) {
+  fichaAtual = f; quemAtual = quem; enviouApresentada = false;
+  slides = montar(f, rascunho);
+  aplicarLogoDaFicha(f);
+  try { sessionStorage.setItem(CHAVE_ATUAL, JSON.stringify({ id: f.id, rascunho, quem })); } catch {}
+  iniciar(Math.min(n, slides.length - 1));
+}
+document.addEventListener("onboard:apresentar", (ev) => {
+  const d = (ev as CustomEvent).detail;
+  apresentarFicha(d.ficha, !!d.rascunho, d.quem);
+});
+
+// ao chegar numa tela: o combinado relê a ficha do servidor; na última tela, registra "apresentada" (uma vez)
+function chegouNa(s: HTMLElement, n: number) {
+  const f = fichaAtual!;
+  if (s.dataset.tela === "combinados") {
+    fetch(`${API}?acao=ver&id=${f.id}`, { headers: { "X-Requested-With": "fetch" }, cache: "no-store" })
+      .then((r) => r.json())
+      .then((j) => { if (j.ok && fichaAtual === f && slides[atual] === s) preencherCombinados(s, j.ficha); })
+      .catch(() => {}); // sem internet: fica o que a ficha tinha ao começar
+  }
+  if (n === slides.length - 1 && !enviouApresentada) {
+    enviouApresentada = true;
+    fetch(`${API}?acao=apresentada`, { method: "POST", headers: { "X-Requested-With": "fetch", "Content-Type": "application/json" }, body: JSON.stringify({ id: f.id, quem: quemAtual, telas: slides.length }) }).catch(() => {});
+  }
+}
+
+// F5 no meio da apresentação: volta para a mesma tela se a ficha ainda existir e estiver ativa; senão, fica na abertura
+async function retomar(n: number) {
+  const voltar = () => history.replaceState(null, "", location.pathname + location.search);
+  try {
+    const g = JSON.parse(sessionStorage.getItem(CHAVE_ATUAL) || "null");
+    if (!g?.id) return voltar();
+    const r = await fetch(`${API}?acao=ver&id=${g.id}`, { headers: { "X-Requested-With": "fetch" }, cache: "no-store" });
+    const j = await r.json();
+    if (!r.ok || !j.ok || j.ficha.status !== "ativo") return voltar();
+    apresentarFicha(j.ficha, !!g.rascunho, String(g.quem || ""), n);
+  } catch { voltar(); }
+}
+
 // ---------- navegação ----------
 let atual = -1;
 function ir(n: number) {
@@ -290,9 +419,18 @@ function ir(n: number) {
   html.classList.toggle("na-capa", n === 0);
   html.classList.toggle("no-fim", n === slides.length - 1);
   html.classList.toggle("fundo-laranja", slides[n].matches(".boas, .dep"));
+  s.classList.remove("mostrar"); // teste rápido: a resposta volta a ficar escondida
+  if (fichaAtual) chegouNa(s, n);
   barra.style.transform = `scaleX(${slides.length > 1 ? n / (slides.length - 1) : 1})`;
   anuncio.textContent = `Tela ${n + 1} de ${slides.length}: ${s.getAttribute("aria-label") ?? ""}`;
   history.replaceState(null, "", `#${n + 1}`);
+}
+
+// a seta/toque num teste rápido mostra a resposta antes de passar para a próxima tela
+function avancar() {
+  const s = slides[atual];
+  if (s?.querySelector("[data-resposta]") && !s.classList.contains("mostrar")) { s.classList.add("mostrar"); return; }
+  ir(atual + 1);
 }
 
 function telaCheia() {
@@ -305,10 +443,11 @@ function iniciar(n = 0) {
   // tela cheia e, no celular/tablet, trava deitado (Android; no iPhone/iPad fica o aviso para girar)
   html.requestFullscreen?.().then(() => (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.("landscape")).catch(() => {});
   atual = -1;
+  palco.querySelectorAll(".slide.ativa").forEach((x) => x.classList.remove("ativa"));
   ir(n);
 }
 
-form.addEventListener("submit", (ev) => { ev.preventDefault(); iniciar(0); });
+form.addEventListener("submit", (ev) => { ev.preventDefault(); slides = base; fichaAtual = null; iniciar(0); }); // apresentação básica: as telas de sempre
 
 // ---------- mini tutorial (primeira vez em cada aparelho; guarda só um aviso no próprio aparelho, sem cookie) ----------
 const CHAVE_TUT = "contabil-onboard-tutorial";
@@ -357,7 +496,7 @@ addEventListener("keydown", (ev) => {
   }
   if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
   const k = ev.key;
-  if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(k)) { ev.preventDefault(); ir(atual + 1); }
+  if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(k)) { ev.preventDefault(); avancar(); }
   else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(k)) { ev.preventDefault(); ir(atual - 1); }
   else if (k === "Home") { ev.preventDefault(); ir(0); }
   else if (k === "End") { ev.preventDefault(); ir(slides.length - 1); }
@@ -369,6 +508,9 @@ addEventListener("keydown", (ev) => {
 function configurar() {
   html.classList.remove("apresentando");
   document.exitFullscreen?.().catch(() => {});
+  history.replaceState(null, "", location.pathname + location.search); // F5 agora cai na abertura, não numa tela
+  try { sessionStorage.removeItem(CHAVE_ATUAL); } catch {}
+  document.dispatchEvent(new CustomEvent("onboard:voltar"));
 }
 document.querySelector("[data-configurar]")?.addEventListener("click", configurar);
 
@@ -377,7 +519,7 @@ document.querySelector("[data-configurar]")?.addEventListener("click", configura
 addEventListener("click", (ev) => {
   if (!html.classList.contains("apresentando") || (ev.target as HTMLElement).closest("#girar, #abertura, [data-configurar]")) return;
   if (Date.now() - deslizou < 400) return; // o toque de um deslizar não conta como clique
-  ir(ev.clientX > innerWidth / 2 ? atual + 1 : atual - 1);
+  if (ev.clientX > innerWidth / 2) avancar(); else ir(atual - 1);
 });
 // deslizar o dedo: para a esquerda avança, para a direita volta
 let x0 = 0, y0 = 0, deslizou = 0;
@@ -385,13 +527,16 @@ addEventListener("touchstart", (ev) => { x0 = ev.touches[0].clientX; y0 = ev.tou
 addEventListener("touchend", (ev) => {
   if (!html.classList.contains("apresentando")) return;
   const dx = ev.changedTouches[0].clientX - x0, dy = ev.changedTouches[0].clientY - y0;
-  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { deslizou = Date.now(); ir(dx < 0 ? atual + 1 : atual - 1); }
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { deslizou = Date.now(); if (dx < 0) avancar(); else ir(atual - 1); }
 }, { passive: true });
 
 
 // recarregou no meio (F5)? volta para a mesma tela
 const daUrl = parseInt(location.hash.slice(1), 10);
-if (!html.classList.contains("modo-central") && daUrl >= 1 && daUrl <= slides.length) iniciar(daUrl - 1);
+if (daUrl >= 1) {
+  if (!html.classList.contains("modo-central")) { if (daUrl <= slides.length) iniciar(daUrl - 1); }
+  else retomar(daUrl - 1);
+}
 
 // carrega as fotos das telas seguintes enquanto a capa está na tela
 addEventListener("load", () => {

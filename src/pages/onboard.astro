@@ -384,9 +384,11 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
       <section class="slide novo" aria-label={combinadosTela.titulo} data-tela="combinados" data-bloco="combinados">
         <p class="rotulo topo e" style="--d:.1s">{combinadosTela.rotulo}</p>
         <h2 class="nv-titulo e" style="--d:.2s">{combinadosTela.titulo}</h2>
-        <ul class="nv-lista e" style="--d:.35s" data-combinados data-vazio={combinadosTela.vazio}></ul>
-        <p class="nv-chamada e" style="--d:.45s" data-pendencias-titulo hidden>{combinadosTela.pendencias}</p>
-        <ul class="nv-lista menor e" style="--d:.5s" data-pendencias></ul>
+        <div class="cb-corpo">
+          <ul class="nv-lista e" style="--d:.35s" data-combinados data-vazio={combinadosTela.vazio}></ul>
+          <p class="nv-chamada e" style="--d:.45s" data-pendencias-titulo hidden>{combinadosTela.pendencias}</p>
+          <ul class="nv-lista menor e" style="--d:.5s" data-pendencias></ul>
+        </div>
         <p class="nv-rodape e" style="--d:.6s" data-proximo hidden></p>
       </section>
 

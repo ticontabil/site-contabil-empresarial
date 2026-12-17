@@ -79,9 +79,11 @@ try {
 
   // ---- texto do servidor nunca vira HTML
   await p.click("[data-novo]");
-  await p.fill("input[name=nome]", "<img src=x onerror=window.__x=1> & \"aspas\"");
+  const NOME_RUIM = "<img src=x onerror=window.__x=1;alert(1)> & \"aspas\"";
+  await p.fill("input[name=nome]", NOME_RUIM);
   await p.check("input[name=regime][value=mei]");
   await p.check("input[name=funcionarios][value=nao]");
+  await p.check("input[name=logoTipo][value=nome]");
   await p.click("[data-salvar]");
   await p.waitForSelector("[data-aviso]:has-text('Ficha salva')");
   await p.click("[data-voltar]");
@@ -89,6 +91,81 @@ try {
   ok(await p.locator(".cl-card img").count() === 0, "nome com <img> não vira imagem na lista");
   ok((await p.locator(".cl-card").first().innerText()).includes("<img src=x"), "o nome aparece como texto");
   ok(await p.evaluate(() => window.__x === undefined), "nada foi executado");
+
+  // ---- parte 2: a apresentação se molda pela ficha
+  let alerta = false;
+  p.on("dialog", (d) => { alerta = true; d.dismiss(); });
+  const numeroDeTelas = async () => Number(/de (\d+):/.exec((await p.locator("#anuncio").textContent()) ?? "")?.[1] ?? 0);
+  const voltarDaApresentacao = async () => { await p.keyboard.press("l"); await p.waitForSelector("#central", { state: "visible" }); };
+  const baseDeTelas = await p.evaluate(() => document.querySelectorAll("#palco .slide:not([data-bloco])").length);
+
+  // sem ?rascunho=1 e com todos os blocos ainda não aprovados: só as telas de sempre
+  await p.locator(".cl-card", { hasText: "<img src=x" }).click();
+  await p.waitForSelector("[data-historico] li");
+  await p.click("[data-apresentar]");
+  await p.waitForSelector("html.apresentando");
+  ok(await numeroDeTelas() === baseDeTelas, `sem rascunho só aparecem as ${baseDeTelas} telas de sempre`);
+  ok(await p.locator("#palco .slide.no-roteiro").count() === 0, "nenhuma tela nova entra sem aprovação");
+  ok((await p.locator(".capa .cliente-nome").textContent()) === NOME_RUIM, "a capa mostra o nome do cliente como texto");
+  ok(await p.locator(".capa .cliente-nome img").count() === 0 && !alerta, "nome malicioso não vira HTML nem dispara alerta");
+  await voltarDaApresentacao();
+
+  // com ?rascunho=1: MEI sem funcionários
+  await p.goto(base + "/onboard?rascunho=1");
+  await p.waitForSelector(".cl-card");
+  await p.selectOption("[data-quem]", "Marina");
+  ok(await p.locator("[data-rascunho]").isChecked(), "?rascunho=1 liga os textos em revisão");
+  await p.locator(".cl-card", { hasText: "<img src=x" }).click();
+  await p.waitForSelector("[data-historico] li");
+  await p.click("[data-apresentar]");
+  await p.waitForSelector("html.apresentando");
+  const nMei = await numeroDeTelas();
+  ok(nMei > baseDeTelas, "com rascunho entram as telas novas");
+  ok(await p.locator('#palco .slide.no-roteiro[data-func="sim"], #palco .slide.no-roteiro [data-func="sim"]').count() === 0, "MEI sem funcionários: nada de folha/DP nas telas novas");
+  const comQuem = await p.locator('#palco [data-tela="com-quem-falo"]').textContent();
+  ok(!/Departamento Pessoal|Funcion/i.test(comQuem) && /Fiscal/.test(comQuem), "Com quem eu falo do MEI não lista o Departamento Pessoal");
+  ok(await p.locator('#palco .slide.no-roteiro[data-tela^="regime-em-1-minuto"]').count() === 1, "só a tela do regime do cliente");
+  ok(/Ludmila/.test(comQuem), "a gestora do Fiscal aparece em Com quem eu falo");
+  await p.keyboard.press("End");
+  await voltarDaApresentacao();
+  await p.waitForSelector("[data-historico] li:has-text('apresentada por Marina')");
+  ok(true, "chegar na última tela grava 'apresentada' no histórico");
+
+  // Presumido com funcionários: mais telas que o MEI
+  await p.click("[data-voltar]");
+  await p.click("[data-novo]");
+  await p.fill("input[name=nome]", "Loja Teste");
+  await p.check("input[name=regime][value=presumido]");
+  await p.check("input[name=funcionarios][value=sim]");
+  await p.check("input[name=estoque]");
+  await p.fill("textarea[name=combinados]", "Enviar extratos até o dia 5\nAvisar contratações antes do primeiro dia");
+  await p.click("[data-salvar]");
+  await p.waitForSelector("[data-aviso]:has-text('Ficha salva')");
+  await p.click("[data-apresentar]");
+  await p.waitForSelector("html.apresentando");
+  const nPres = await numeroDeTelas();
+  ok(nPres > nMei, `Presumido com funcionários tem mais telas (${nPres}) que o MEI sem (${nMei})`);
+  ok(await p.locator('#palco .slide.no-roteiro[data-func="sim"]').count() > 0, "funcionários: a tela de contratação entra");
+  const comQuemPres = await p.locator('#palco [data-tela="com-quem-falo"]').textContent();
+  ok(/Departamento Pessoal/.test(comQuemPres) && /Naiara/.test(comQuemPres), "Com quem eu falo traz o DP e a Naiara");
+  ok(await p.locator('#palco [data-tela="notas-e-vendas"]').textContent().then((t) => /estoque/i.test(t) && !/internet/i.test(t)), "linhas de estoque entram; as de internet saem");
+  if (fotos) { // capturas de todas as telas (só com ONBOARD_SHOTS)
+    for (let i = 1; i <= nPres; i++) {
+      await p.waitForTimeout(1300);
+      await foto(p, `apres-${String(i).padStart(2, "0")}`);
+      if (await p.locator(".slide.ativa [data-resposta]").count()) { await p.keyboard.press("ArrowRight"); await p.waitForTimeout(900); await foto(p, `apres-${String(i).padStart(2, "0")}-resposta`); }
+      await p.keyboard.press("ArrowRight");
+    }
+    await p.keyboard.press("Home");
+  }
+  // F5 no meio volta para a mesma tela
+  await p.keyboard.press("ArrowRight"); await p.keyboard.press("ArrowRight");
+  const antes = await p.locator("#anuncio").textContent();
+  await p.reload();
+  await p.waitForSelector("html.apresentando");
+  ok((await p.locator("#anuncio").textContent()) === antes, "F5 volta para a mesma tela da mesma ficha");
+  await voltarDaApresentacao();
+  ok(!/#\d+$/.test(p.url()), "ao voltar para a abertura o endereço perde o #tela");
 
   // ---- sem o servidor: aviso e apresentação básica
   const p2 = await ctx.newPage();

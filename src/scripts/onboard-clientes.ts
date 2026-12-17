@@ -369,6 +369,9 @@ function iniciarCentral(raiz: HTMLElement) {
   selQuem.addEventListener("change", () => { try { localStorage.setItem(CHAVE_QUEM, selQuem.value); } catch {} if (selQuem.value) { mostrar(avisoCentral, ""); mostrar(erro, ""); } });
   chkRascunho.checked = new URLSearchParams(location.search).get("rascunho") === "1";
 
+  // voltou da apresentação (tecla L ou logo do canto): a ficha ganhou a linha "apresentada" no histórico
+  document.addEventListener("onboard:voltar", () => { if (viewFicha.hidden) carregarLista(); else recarregarFicha(); });
+
   // ---------- partida ----------
   montarBlocos();
   montarAtendimento();
