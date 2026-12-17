@@ -187,6 +187,10 @@
   @keyframes menu-sai{to{opacity:0;transform:translateY(-.2rem) scale(.98)}}
   .pjmenu i.bolaetapa{background:var(--ec);opacity:1}
   #menuEtapas{width:min(16rem,calc(100vw - 1rem))}
+  a.op{color:inherit;text-decoration:none}
+  .op .seta-fora{color:var(--mudo);font-size:.85rem}
+  #btnSistemas{display:inline-flex;align-items:center;gap:.4rem}
+  @media (max-width:1280px){ #btnSistemas span{display:none} #btnSistemas{padding-inline:.55rem} }
   button.op{border:0;background:transparent;width:100%;text-align:left;color:inherit;font:inherit;font-size:.9rem;font-weight:600}
   .op .bola-op{flex:none;width:.7rem;height:.7rem;margin:0 .22rem;border-radius:50%;background:var(--ec,var(--mudo))}
   .op .ok{flex:none;width:1rem;text-align:center;color:var(--acc-t);font-weight:700}
@@ -639,6 +643,7 @@
     .acoes-topo{flex-wrap:nowrap;gap:.5rem}
     .acoes-topo>.busca{flex:1 1 auto;min-width:0;width:auto}
     .so-cel{display:inline-grid!important}
+    #btnSistemas{display:none!important}
     .filtros .ch.redes{display:inline-flex}
     .barra{padding:.85rem 1rem .2rem;gap:.7rem}
     .abas .pilula{background:color-mix(in srgb,var(--txt) 15%,transparent);box-shadow:none}
@@ -859,6 +864,7 @@
     <label class="busca" id="buscaCx"><input id="busca" type="search" placeholder="Buscar posts  ( / )" aria-label="Buscar posts" autocomplete="off" spellcheck="false"></label>
     <button class="aviso sino" id="aviso" type="button" aria-label="Sem avisos"></button>
     <button class="btn prim" id="btnNovo" type="button" title="Novo post (tecla N)">+ Novo post</button>
+    <button class="btn plano sistemas" id="btnSistemas" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menuSistemas" title="Ponto Aqui, Portal Interno, Chamados e Chat"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Sistemas</span></button>
     <button class="btn icone plano" id="btnTema" type="button" aria-label="Tema">◐</button>
     <button class="btn icone so-cel" id="btnMais" type="button" aria-label="Mais opções" title="Mais opções" aria-haspopup="true" aria-expanded="false" aria-controls="menuMais"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
     <div class="eu"><span id="euNome"></span><button class="btn peq plano" id="btnInstalar" type="button" hidden title="Instalar o calendário no celular, como um aplicativo">Instalar app</button><button class="btn peq plano" id="btnBaixar" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menuBaixar" title="Baixar o calendário em imagem">Baixar</button><button class="btn peq plano" id="btnSair" type="button">Sair</button></div>
@@ -1209,7 +1215,7 @@ document.addEventListener("pointerdown", function(ev){ porToque = ev.pointerType
 document.addEventListener("keydown", function(){ porToque = false; }, true);
 function estreito(){ return telaEstreita.matches; }
 telaEstreita.addEventListener("change", function(){ fecharMenus(""); desenhar(); });
-var MENUS_S = { rede:{ menu:"menuRedes", btn:"btnRedes", flag:"menuRede" }, mais:{ menu:"menuMais", btn:"btnMais", flag:"menuMais" }, dono:{ menu:"menuDono", btn:"btnDono", flag:"menuDono" } };
+var MENUS_S = { rede:{ menu:"menuRedes", btn:"btnRedes", flag:"menuRede" }, mais:{ menu:"menuMais", btn:"btnMais", flag:"menuMais" }, dono:{ menu:"menuDono", btn:"btnDono", flag:"menuDono" }, sis:{ menu:"menuSistemas", btn:"btnSistemas", flag:"menuSis" } };
 function fecharMenus(exceto){
   if (exceto !== "proj" && S.menuProj) fecharMenuProjetos(false);
   if (exceto !== "etapa" && S.menuEtapa) fecharMenuEtapas(false);
@@ -1217,6 +1223,7 @@ function fecharMenus(exceto){
   if (exceto !== "rede" && S.menuRede) fecharMenuSimples("rede", false);
   if (exceto !== "mais" && S.menuMais) fecharMenuSimples("mais", false);
   if (exceto !== "dono" && S.menuDono) fecharMenuSimples("dono", false);
+  if (exceto !== "sis" && S.menuSis) fecharMenuSimples("sis", false);
 }
 function fecharMenuSimples(qual, devolverFoco){
   var c = MENUS_S[qual]; S[c.flag] = false;
@@ -1233,14 +1240,14 @@ function abrirMenuSimples(qual, m){
   m.addEventListener("keydown", function(ev){
     if (ev.key !== "ArrowDown" && ev.key !== "ArrowUp") return;
     ev.preventDefault();
-    var bs = Array.prototype.slice.call(m.querySelectorAll("button:not([disabled]),input")), i = bs.indexOf(document.activeElement);
+    var bs = Array.prototype.slice.call(m.querySelectorAll("button:not([disabled]),input,a[href]")), i = bs.indexOf(document.activeElement);
     bs[(i + (ev.key === "ArrowDown" ? 1 : -1) + bs.length) % bs.length].focus();
   });
   m.addEventListener("focusout", function(ev){ var r = ev.relatedTarget; if (r && !m.contains(r) && r.id !== c.btn) fecharMenuSimples(qual, false); });
   document.body.append(m);
   var b = document.getElementById(c.btn); if (b) b.setAttribute("aria-expanded", "true");
   posicionarMenu();
-  var f = m.querySelector("input,button"); if (f && !porToque) f.focus({ preventScroll:true });
+  var f = m.querySelector("input,button,a[href]"); if (f && !porToque) f.focus({ preventScroll:true });
 }
 function redesLigadas(){ return Object.keys(REDES).filter(function(r){ return S.rede[r]; }); }
 function botaoRedes(){
@@ -1269,6 +1276,22 @@ function abrirMenuRedes(){
   var m = h("div",{class:"menu-proj",role:"group","aria-label":"Escolher as redes que aparecem"});
   montarMenuRedes(m); abrirMenuSimples("rede", m);
 }
+// atalhos para os outros sistemas da empresa (abrem em outra aba); no celular ficam no menu Mais
+var SISTEMAS = [
+  { nome:"Ponto Aqui", dica:"Bater o ponto", url:"https://pontoaqui.app.br/" },
+  { nome:"Portal Interno", dica:"Portal da equipe", url:"https://portal.contabilempresarial.com.br/" },
+  { nome:"Chamados", dica:"Central de Solicitações", url:"https://chamados.contabilempresarial.com.br/" },
+  { nome:"Chat", dica:"Chat da equipe", url:"https://chat.contabilempresarial.com.br/chat" }
+];
+function itemSistema(s, fechar){
+  return h("a",{class:"op",href:s.url,target:"_blank",rel:"noopener",role:"menuitem",onclick:function(){ fechar(); }},
+    h("span",{class:"txt"}, h("b",{text:s.nome}), h("small",{text:s.dica})), h("span",{class:"seta-fora","aria-hidden":"true",text:"↗"}));
+}
+function abrirMenuSistemas(){
+  var m = h("div",{class:"menu-proj mais",role:"menu","aria-label":"Outros sistemas"});
+  SISTEMAS.forEach(function(s){ m.append(itemSistema(s, function(){ fecharMenuSimples("sis", false); })); });
+  abrirMenuSimples("sis", m);
+}
 function abrirMenuMais(){
   var m = h("div",{class:"menu-proj mais",role:"menu","aria-label":"Mais opções"});
   function item(titulo, dica, fn){
@@ -1285,6 +1308,8 @@ function abrirMenuMais(){
   m.append(item("Tema: " + ROT_TEMA[pref], "Toque para trocar entre automático, claro e escuro.", function(){ $("#btnTema").click(); }));
   m.append(item(tipo === "semana" ? "Baixar imagem da semana" : "Baixar imagem do mês", "JPG do jeito que está na tela, com os filtros.", function(){ baixarImagem(tipo); }));
   if (papel() === "master") m.append(item("Cópia dos dados (JSON)", "Backup de todos os posts. Não é uma imagem.", function(){ location.href = "/api/calendario.php?acao=exportar"; }));
+  m.append(h("div",{class:"op-quem"}, h("span",{text:"Sistemas"})));
+  SISTEMAS.forEach(function(x){ m.append(itemSistema(x, function(){ fecharMenuSimples("mais", false); })); });
   m.append(item("Sair", null, function(){ $("#btnSair").click(); }));
   abrirMenuSimples("mais", m);
 }
@@ -1353,7 +1378,7 @@ function alternarProjeto(nome, ligado){
   gravarProjetos(); desenhar(); montarMenuProjetos(); posicionarMenu();
 }
 function posicionarMenu(){
-  [["#menuProjetos","#btnProjetos"],["#menuEtapas","#btnEtapas"],["#menuBaixar","#btnBaixar"],["#menuRedes","#btnRedes"],["#menuMais","#btnMais"],["#menuDono","#btnDono"]].forEach(function(par){
+  [["#menuProjetos","#btnProjetos"],["#menuEtapas","#btnEtapas"],["#menuBaixar","#btnBaixar"],["#menuRedes","#btnRedes"],["#menuMais","#btnMais"],["#menuDono","#btnDono"],["#menuSistemas","#btnSistemas"]].forEach(function(par){
     var m = $(par[0]), b = $(par[1]); if (!m || !b) return;
     var r = b.getBoundingClientRect();
     m.style.top = Math.round(r.bottom + 6) + "px";
@@ -1368,7 +1393,7 @@ function fecharMenuProjetos(devolverFoco){
   if (devolverFoco && b) b.focus();
 }
 document.addEventListener("pointerdown", function(ev){
-  if (ev.target.closest("#menuProjetos, #btnProjetos, #menuEtapas, #btnEtapas, #menuBaixar, #btnBaixar, #menuRedes, #btnRedes, #menuMais, #btnMais, #menuDono, #btnDono")) return;
+  if (ev.target.closest("#menuProjetos, #btnProjetos, #menuEtapas, #btnEtapas, #menuBaixar, #btnBaixar, #menuRedes, #btnRedes, #menuMais, #btnMais, #menuDono, #btnDono, #menuSistemas, #btnSistemas")) return;
   fecharMenus("");
 });
 document.addEventListener("keydown", function(ev){
@@ -1379,6 +1404,7 @@ document.addEventListener("keydown", function(ev){
   else if (S.menuRede) { ev.preventDefault(); ev.stopPropagation(); fecharMenuSimples("rede", true); }
   else if (S.menuMais) { ev.preventDefault(); ev.stopPropagation(); fecharMenuSimples("mais", true); }
   else if (S.menuDono) { ev.preventDefault(); ev.stopPropagation(); fecharMenuSimples("dono", true); }
+  else if (S.menuSis) { ev.preventDefault(); ev.stopPropagation(); fecharMenuSimples("sis", true); }
 }, true);
 window.addEventListener("resize", posicionarMenu);
 window.addEventListener("scroll", posicionarMenu, true);
@@ -3181,6 +3207,7 @@ document.addEventListener("keydown", function(ev){
 $("#btnNovo").onclick = function(){ abrir(0, iso(new Date())); };
 $("#fabNovo").onclick = function(){ abrir(0, S.vista === "cal" && S.diaSel ? S.diaSel : iso(new Date())); };
 $("#btnMais").onclick = function(){ if (S.menuMais) fecharMenuSimples("mais", true); else abrirMenuMais(); };
+$("#btnSistemas").onclick = function(){ if (S.menuSis) fecharMenuSimples("sis", true); else abrirMenuSistemas(); };
 $("#btnSair").onclick = function(){ api("sair", {}).then(function(){ location.reload(); }); };
 $("#btnBaixar").onclick = alternarMenuBaixar;
 iniciarAbas();
