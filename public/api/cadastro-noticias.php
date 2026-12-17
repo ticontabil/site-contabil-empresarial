@@ -20,7 +20,7 @@ function paginaSimples(string $titulo, string $texto): void {
   echo "<!doctype html><html lang=\"pt-BR\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>{$t} · Contábil Empresarial</title></head>"
     . "<body style=\"margin:0;min-height:100vh;display:grid;place-items:center;background:#000;color:#fff;font:17px/1.6 Arial,Helvetica,sans-serif;padding:24px;box-sizing:border-box\">"
     . "<div style=\"max-width:520px\"><img src=\"/logo-negative.png\" width=\"150\" alt=\"Contábil Empresarial\"><h1 style=\"font-size:30px;margin:28px 0 10px\">{$t}</h1><p style=\"color:#c7c7c7;margin:0 0 26px\">{$x}</p>"
-    . "<a href=\"/noticias\" style=\"display:inline-block;background:#fb5d02;color:#fff;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:999px\">Ver as notícias</a></div></body></html>";
+    . "<a href=\"https://noticias.contabilempresarial.com.br/\" style=\"display:inline-block;background:#fb5d02;color:#fff;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:999px\">Ver as notícias</a></div></body></html>";
   exit;
 }
 

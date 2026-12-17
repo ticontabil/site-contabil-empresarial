@@ -4,13 +4,14 @@
 // Notícia sem foto fica só com texto (sem capa "vazia"); com foto (fontes oficiais), mostra a foto com crédito.
 import SiteNovo from "../layouts/SiteNovo.astro";
 import RodapeNovo from "../components/site-novo/RodapeNovo.astro";
+import { link, publicado } from "../lib/enderecos";
 import { whatsapp } from "../data/site";
 ---
-<SiteNovo titulo="Notícias · Contábil Empresarial" descricao="Notícias de contabilidade e impostos, de fontes oficiais e confiáveis.">
-  <a id="sn-marca" class="sn-marca-link" href="/" aria-label="Voltar ao site">
+<SiteNovo titulo="Notícias · Contábil Empresarial" descricao="Notícias de contabilidade e impostos, de fontes oficiais e confiáveis." canonica={publicado.noticias}>
+  <a id="sn-marca" class="sn-marca-link" href={link.inicio} aria-label="Voltar ao site">
     <span id="sn-marca-botao"><img src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229" /><span class="sn-brilho" aria-hidden="true"></span></span>
   </a>
-  <a class="nt-voltar" href="/">← Voltar ao site</a>
+  <a class="nt-voltar" href={link.inicio}>← Voltar ao site</a>
   <div class="sn-borda topo" aria-hidden="true"><i class="b1"></i><i class="b2"></i></div>
   <div class="sn-borda base" aria-hidden="true"><i class="b1"></i><i class="b2"></i></div>
 
@@ -58,6 +59,7 @@ import { whatsapp } from "../data/site";
   import "../scripts/site";
   import "../scripts/tela-cheia-toque";
   import { fotoNoticia, quando, esc } from "../scripts/noticias-novo";
+  import { link } from "../lib/enderecos";
   type Noticia = { id: string; titulo: string; resumo: string; link: string; data: string; fonte: string; fonteId: string; oficial: boolean; tema: string; imagem?: string; credito?: string };
   type Dados = { atualizado: string | null; itens: Noticia[]; fontes: { id: string; nome: string; oficial: boolean }[]; temas: string[] };
   const raiz = document.querySelector<HTMLElement>("[data-noticias]")!;
@@ -89,7 +91,7 @@ import { whatsapp } from "../data/site";
       ${foto}
       <div class="nt-corpo">
         <p class="nt-meta"><span class="n">(${String(i + 1).padStart(2, "0")})</span><span class="tema">${esc(n.tema)}</span><span class="quando">${esc(quando(n.data))}</span></p>
-        <h2><a href="/noticia?id=${encodeURIComponent(n.id)}">${esc(n.titulo)}</a></h2>
+        <h2><a href="${link.noticia(n.id)}">${esc(n.titulo)}</a></h2>
         ${n.resumo ? `<p class="resumo">${esc(n.resumo)}</p>` : ""}
         <p class="fonte">${n.oficial ? '<span class="oficial" title="Fonte oficial">●</span> ' : ""}${esc(n.fonte)} <span aria-hidden="true">→</span></p>
       </div>

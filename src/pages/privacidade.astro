@@ -2,14 +2,15 @@
 // /novo/privacidade — Política de Privacidade no design do site novo (28/11/2026). Mesmo texto de /privacidade.
 import SiteNovo from "../layouts/SiteNovo.astro";
 import RodapeNovo from "../components/site-novo/RodapeNovo.astro";
+import { link, publicado } from "../lib/enderecos";
 import { contato } from "../data/site";
 const atualizada = "9 de dezembro de 2026";
 ---
-<SiteNovo titulo="Política de Privacidade · Contábil Empresarial" descricao="Como a Contábil Empresarial trata os dados de quem visita o site, e como exercer seus direitos pela LGPD.">
-  <a id="sn-marca" class="sn-marca-link" href="/" aria-label="Voltar ao site">
+<SiteNovo titulo="Política de Privacidade · Contábil Empresarial" descricao="Como a Contábil Empresarial trata os dados de quem visita o site, e como exercer seus direitos pela LGPD." canonica={publicado.privacidade}>
+  <a id="sn-marca" class="sn-marca-link" href={link.inicio} aria-label="Voltar ao site">
     <span id="sn-marca-botao"><img src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229" /><span class="sn-brilho" aria-hidden="true"></span></span>
   </a>
-  <a class="nt-voltar" href="/">← Voltar ao site</a>
+  <a class="nt-voltar" href={link.inicio}>← Voltar ao site</a>
   <div class="sn-borda topo" aria-hidden="true"><i class="b1"></i><i class="b2"></i></div>
   <div class="sn-borda base" aria-hidden="true"><i class="b1"></i><i class="b2"></i></div>
 

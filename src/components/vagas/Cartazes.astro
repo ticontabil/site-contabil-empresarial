@@ -4,12 +4,13 @@
 import Foto from "../apresentacao/Foto.astro";
 import Icone from "../apresentacao/Icone.astro";
 import { vagasAbertas, EMAIL_VAGAS } from "../../data/vagas-abertas";
+import { link } from "../../lib/enderecos";
 const abertas = vagasAbertas.filter((v) => v.ativa);
 ---
 {abertas.length > 0 ? (
   <div class="vl-grade">
     {abertas.map((v) => (
-      <a class="vl-vaga" href={`/vaga-${v.slug}`}>
+      <a class="vl-vaga" href={link.vaga(v.slug)}>
         <figure class="vl-cartaz" style={`view-transition-name: cartaz-${v.slug}`}>
           <Foto arquivo={v.cartaz} descricao={`Cartaz da vaga para ${v.titulo}`} larguras={[400, 800]} tamanho="(max-width: 700px) 90vw, 380px" carregar="eager" />
         </figure>

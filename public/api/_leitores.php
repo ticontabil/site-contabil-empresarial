@@ -18,6 +18,8 @@ if (!defined('LEITORES')) {
 
   define('LEITORES_LIGADO', true);      // ligado em 01/12/2026: só coletar os números (avisos virão depois, pela API do WhatsApp)
   define('LEITORES_SITE', 'https://contabilempresarial.com.br');
+  define('LEITORES_NOTICIAS', 'https://noticias.contabilempresarial.com.br/'); // subdomínios desde 17/12/2026
+  define('LEITORES_PRIVACIDADE', 'https://privacidade.contabilempresarial.com.br/');
   define('LEITORES_WHATSAPP', 'https://wa.me/556434316397');
   // caixa que manda os e-mails (confirmação e avisos): CRIAR no cPanel antes de ligar
   define('LEITORES_REMETENTE', 'noticias@contabilempresarial.com.br');
@@ -100,7 +102,7 @@ if (!defined('LEITORES')) {
     $dia = $dia ?: agoraBrasilia();
     $h = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
     $utm = 'utm_source=aviso&utm_medium=email&utm_campaign=aviso-' . $dia->format('Y-m-d');
-    $link = fn($n) => LEITORES_SITE . '/noticia?id=' . rawurlencode($n['id']) . '&' . $utm;
+    $link = fn($n) => LEITORES_NOTICIAS . '?id=' . rawurlencode($n['id']) . '&' . $utm;
     $qtd = count($noticias);
     $resumoTopo = $h(mb_substr(preg_replace('/\s+/u', ' ', $texto), 0, 140));
     $paragrafos = '';
@@ -134,7 +136,8 @@ if (!defined('LEITORES')) {
     $data = $h(dataPorExtenso($dia));
     $site = LEITORES_SITE;
     $zap = LEITORES_WHATSAPP;
-    $todas = $h($site . '/noticias?' . $utm);
+    $todas = $h(LEITORES_NOTICIAS . '?' . $utm);
+    $privacidade = LEITORES_PRIVACIDADE;
     return <<<HTML
 <!doctype html>
 <html lang="pt-BR">
@@ -178,7 +181,7 @@ if (!defined('LEITORES')) {
       <div style="font:700 14px/1.5 Arial,Helvetica,sans-serif;color:#ffffff;">Contábil Empresarial · Contabilidade desde 1984</div>
       <div style="font:13px/1.6 Arial,Helvetica,sans-serif;color:#9a9a9a;padding-top:4px;">Itumbiara · Goiânia · Uberlândia · Cachoeira Dourada</div>
       <div style="font:12px/1.6 Arial,Helvetica,sans-serif;color:#9a9a9a;padding-top:16px;">Você recebe este e-mail porque se cadastrou para ler as notícias em <a href="{$site}" style="color:#c7c7c7;">contabilempresarial.com.br</a>. Só mandamos e-mail quando o assunto é importante.</div>
-      <div style="font:12px/1.6 Arial,Helvetica,sans-serif;color:#9a9a9a;padding-top:10px;"><a href="{{SAIR}}" style="color:#c7c7c7;">Não quero mais receber</a> &nbsp;·&nbsp; <a href="{$site}/privacidade" style="color:#c7c7c7;">Política de Privacidade</a></div>
+      <div style="font:12px/1.6 Arial,Helvetica,sans-serif;color:#9a9a9a;padding-top:10px;"><a href="{{SAIR}}" style="color:#c7c7c7;">Não quero mais receber</a> &nbsp;·&nbsp; <a href="{$privacidade}" style="color:#c7c7c7;">Política de Privacidade</a></div>
     </td></tr>
   </table>
 </td></tr>

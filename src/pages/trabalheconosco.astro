@@ -4,14 +4,15 @@
 // A versão pública é /vagas-abertas (mesmo conteúdo, sem senha).
 import SiteNovo from "../layouts/SiteNovo.astro";
 import RodapeNovo from "../components/site-novo/RodapeNovo.astro";
+import { link, publicado } from "../lib/enderecos";
 import Cartazes from "../components/vagas/Cartazes.astro";
 ---
-<SiteNovo titulo="Trabalhe Conosco · Contábil Empresarial" descricao="Vagas abertas na Contábil Empresarial.">
+<SiteNovo titulo="Trabalhe Conosco · Contábil Empresarial" descricao="Vagas abertas na Contábil Empresarial." canonica={publicado.vagas}>
   <style slot="head" is:inline>@view-transition { navigation: auto; }</style>
-  <a id="sn-marca" class="sn-marca-link" href="/" aria-label="Voltar ao site">
+  <a id="sn-marca" class="sn-marca-link" href={link.inicio} aria-label="Voltar ao site">
     <span id="sn-marca-botao"><img src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229" /><span class="sn-brilho" aria-hidden="true"></span></span>
   </a>
-  <a class="nt-voltar" href="/">← Voltar ao site</a>
+  <a class="nt-voltar" href={link.inicio}>← Voltar ao site</a>
   <div class="sn-borda topo" aria-hidden="true"><i class="b1"></i><i class="b2"></i></div>
   <div class="sn-borda base" aria-hidden="true"><i class="b1"></i><i class="b2"></i></div>
   <main class="nt vl">

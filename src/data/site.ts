@@ -1,5 +1,6 @@
 // Dados gerais do site: meta tags, menu, links de WhatsApp e contatos.
 // Textos copiados do site publicado em 23/11/2026 (inclusive os erros: ver PENDENCIAS.md).
+import { link } from "../lib/enderecos";
 
 export const meta = {
   // SEO (revisado em 24/11/2026): títulos e descrições escritos para busca, em português.
@@ -39,10 +40,10 @@ export const whatsapp = {
 };
 
 export const menu = [
-  { label: "Serviços", href: "/#servicos" },
-  { label: "Sobre Nós", href: "/#sobre" },
-  { label: "Notícias", href: "/noticias" },
-  { label: "Trabalhe Conosco", href: "/trabalheconosco" },
+  { label: "Serviços", href: link.secao("servicos") },
+  { label: "Sobre Nós", href: link.secao("sobre") },
+  { label: "Notícias", href: link.noticias },
+  { label: "Trabalhe Conosco", href: link.vagas },
 ];
 
 export const hero = {

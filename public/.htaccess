@@ -12,7 +12,7 @@ RewriteCond %{REQUEST_URI} !^/(aquisicao|auditoriafiscal|chamados|chat|evolution
 RewriteCond %{HTTPS} !=on [OR]
 RewriteCond %{HTTP_HOST} ^www\. [NC]
 # os subdomínios das páginas internas continuam neles (só tira o www); o resto vai para o domínio principal, como antes
-RewriteCond %{HTTP_HOST} ^(?:www\.)?((?:(?:calendario|pedidos|painel|apresentacao|onboard|confra|papainoel)\.)?contabilempresarial\.com\.br)\.?(?::\d+)?$ [NC]
+RewriteCond %{HTTP_HOST} ^(?:www\.)?((?:(?:calendario|pedidos|painel|apresentacao|onboard|confra|papainoel|noticias|privacidade|vagas)\.)?contabilempresarial\.com\.br)\.?(?::\d+)?$ [NC]
 RewriteRule ^(.*)$ https://%1/$1 [R=301,L,NE]
 RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
 RewriteCond %{REQUEST_URI} !^/(aquisicao|auditoriafiscal|chamados|chat|evolution|legalizacaocontabil|link|links|malotes|marketingcontabil|ouvidoria|portal|reinf|requisicao|status|vagas|\.well-known)(/|$)
@@ -21,7 +21,7 @@ RewriteCond %{HTTP_HOST} ^www\. [NC]
 RewriteRule ^(.*)$ https://contabilempresarial.com.br/$1 [R=301,L,NE]
 # endereço com ponto no fim (calendario.contabilempresarial.com.br.): tira o ponto
 RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
-RewriteCond %{HTTP_HOST} ^((?:(?:calendario|pedidos|painel|apresentacao|onboard|confra|papainoel)\.)?contabilempresarial\.com\.br)\.(?::\d+)?$ [NC]
+RewriteCond %{HTTP_HOST} ^((?:(?:calendario|pedidos|painel|apresentacao|onboard|confra|papainoel|noticias|privacidade|vagas)\.)?contabilempresarial\.com\.br)\.(?::\d+)?$ [NC]
 RewriteRule ^(.*)$ https://%1/$1 [R=301,L,NE]
 
 # ---- Pastas vazias que listavam o conteúdo (17/12/2026): desativadas ----
@@ -29,9 +29,9 @@ RewriteRule ^(aquisicao|link|links|malotes|ouvidoria|reinf|requisicao|evolution)
 
 # ---- Vaga renomeada (30/11/2026): Auxiliar de Arquivo passou a se chamar Auxiliar Administrativo ----
 # vaga de Auxiliar Administrativo retirada em 04/12/2026: o link dela (e o antigo, de Auxiliar de Arquivo) vai para a lista de vagas
-RewriteRule ^vaga-auxiliar-(?:de-arquivo|administrativo)(?:\.html)?/?$ https://contabilempresarial.com.br/vagas-abertas [R=302,L]
+RewriteRule ^(?:vaga-)?auxiliar-(?:de-arquivo|administrativo)(?:\.html)?/?$ https://vagas.contabilempresarial.com.br/ [R=302,L]
 # vaga de Social Mídia Júnior retirada em 02/12/2026 (temporário): quem tiver o link vai para a lista de vagas
-RewriteRule ^vaga-social-midia-junior(?:\.html)?/?$ https://contabilempresarial.com.br/vagas-abertas [R=302,L]
+RewriteRule ^(?:vaga-)?social-midia-junior(?:\.html)?/?$ https://vagas.contabilempresarial.com.br/ [R=302,L]
 
 # ---- /branco: a versão branca virou o botão ao lado da logo no início (30/11/2026) ----
 RewriteRule ^branco(?:\.html)?/?$ https://contabilempresarial.com.br/ [R=301,L]
@@ -54,10 +54,23 @@ RewriteCond %{HTTP_HOST} ^confra\.contabilempresarial\.com\.br$ [NC]
 RewriteRule ^$ confra-portao.php?arquivo=confra [L,QSA]
 RewriteCond %{HTTP_HOST} ^papainoel\.contabilempresarial\.com\.br$ [NC]
 RewriteRule ^$ papai-noel.html [L]
+# páginas públicas (etapa 2): a notícia fica dentro de notícias (?id=...) e cada vaga dentro de vagas (/nome-da-vaga)
+RewriteCond %{HTTP_HOST} ^noticias\.contabilempresarial\.com\.br$ [NC]
+RewriteCond %{QUERY_STRING} (^|&)id=
+RewriteRule ^$ noticia.html [L]
+RewriteCond %{HTTP_HOST} ^noticias\.contabilempresarial\.com\.br$ [NC]
+RewriteRule ^$ noticias.html [L]
+RewriteCond %{HTTP_HOST} ^privacidade\.contabilempresarial\.com\.br$ [NC]
+RewriteRule ^$ privacidade.html [L]
+RewriteCond %{HTTP_HOST} ^vagas\.contabilempresarial\.com\.br$ [NC]
+RewriteRule ^$ vagas-abertas.html [L]
+RewriteCond %{HTTP_HOST} ^vagas\.contabilempresarial\.com\.br$ [NC]
+RewriteCond %{DOCUMENT_ROOT}/vaga-$1.html -f
+RewriteRule ^([a-z0-9-]+)/?$ vaga-$1.html [L]
 # endereços antigos (só no domínio principal, só visitas GET/HEAD; o resto do endereço, como ?os=, vai junto)
 RewriteCond %{REQUEST_METHOD} !^(GET|HEAD)$ [OR]
 RewriteCond %{HTTP_HOST} !^contabilempresarial\.com\.br$ [NC]
-RewriteRule ^ - [S=8]
+RewriteRule ^ - [S=13]
 RewriteRule ^calendario/?$ https://calendario.contabilempresarial.com.br/ [R=301,L]
 RewriteRule ^pedidos/?$ https://pedidos.contabilempresarial.com.br/ [R=301,L]
 RewriteRule ^painel/?$ https://painel.contabilempresarial.com.br/ [R=301,L]
@@ -66,6 +79,11 @@ RewriteRule ^comercial/(configurar|apresentador)(?:\.html)?/?$ https://apresenta
 RewriteRule ^onboard(?:\.html)?/?$ https://onboard.contabilempresarial.com.br/ [R=301,L]
 RewriteRule ^confra(?:\.html)?/?$ https://confra.contabilempresarial.com.br/ [R=301,L]
 RewriteRule ^papai-noel(?:\.html)?/?$ https://papainoel.contabilempresarial.com.br/ [R=301,L]
+RewriteRule ^noticias(?:\.html)?/?$ https://noticias.contabilempresarial.com.br/ [R=301,L]
+RewriteRule ^noticia(?:\.html)?/?$ https://noticias.contabilempresarial.com.br/ [R=301,L]
+RewriteRule ^privacidade(?:\.html)?/?$ https://privacidade.contabilempresarial.com.br/ [R=301,L]
+RewriteRule ^(?:trabalheconosco|vagas-abertas)(?:\.html)?/?$ https://vagas.contabilempresarial.com.br/ [R=301,L]
+RewriteRule ^vaga-([a-z0-9-]+?)(?:\.html)?/?$ https://vagas.contabilempresarial.com.br/$1 [R=301,L]
 
 # ---- Painel de acessos e arquivos internos ----
 RewriteRule ^painel/?$ painel.php [L,QSA]
@@ -122,8 +140,8 @@ RewriteRule ^(fotos-confra/.*)$ confra-portao.php?arquivo=$1 [L,QSA,B]
 RewriteRule ^novo(?:\.html)?/?$ https://contabilempresarial.com.br/ [R=301,L]
 RewriteRule ^novo/(.+?)(?:\.html)?/?$ https://contabilempresarial.com.br/$1 [R=301,L,QSA]
 
-# nos subdomínios das páginas internas, as páginas do site (notícias, vagas…) ficam no domínio principal
-RewriteCond %{HTTP_HOST} ^(calendario|pedidos|painel|apresentacao|onboard|confra|papainoel)\.contabilempresarial\.com\.br$ [NC]
+# nos outros subdomínios, as demais páginas do site ficam no domínio principal (que manda para o subdomínio de cada uma, se tiver)
+RewriteCond %{HTTP_HOST} ^(calendario|pedidos|painel|apresentacao|onboard|confra|papainoel|noticias|privacidade|vagas)\.contabilempresarial\.com\.br$ [NC]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME}.html -f
 RewriteRule ^(.+?)/?$ https://contabilempresarial.com.br/$1 [R=301,L]

@@ -3,6 +3,7 @@
 // O navegador lembra quem já se cadastrou (localStorage). Em outro navegador ou aparelho, basta digitar o mesmo número:
 // o servidor reconhece e libera na hora. Desligada enquanto ativo for false (src/data/cadastro-noticias.ts).
 import { cadastroNoticias as cfg } from "../../data/cadastro-noticias";
+import { link } from "../../lib/enderecos";
 ---
 <div class="as-fundo" data-assinatura hidden data-ativo={cfg.ativo ? "1" : "0"} data-livres={cfg.livres}>
   <div class="as-caixa" role="dialog" aria-modal="true" aria-labelledby="as-titulo">
@@ -13,11 +14,11 @@ import { cadastroNoticias as cfg } from "../../data/cadastro-noticias";
       <label class="as-campo"><span>Seu WhatsApp, com DDD</span><input type="tel" name="whatsapp" required autocomplete="tel-national" inputmode="tel" maxlength="20" placeholder="(64) 99999-9999" /></label>
       <label class="as-campo"><span>Seu nome <em>(opcional)</em></span><input type="text" name="nome" autocomplete="name" maxlength="80" /></label>
       <label class="as-aceite"><input type="checkbox" name="avisos" value="sim" required /><span>{cfg.aceiteAvisos}</span></label>
-      <p class="as-nota">Usamos o seu número para liberar a leitura e, só quando o assunto for importante, mandar um aviso pelo WhatsApp da Contábil Empresarial. <a href="/privacidade" target="_blank">Política de Privacidade</a>.</p>
+      <p class="as-nota">Usamos o seu número para liberar a leitura e, só quando o assunto for importante, mandar um aviso pelo WhatsApp da Contábil Empresarial. <a href={link.privacidade} target="_blank">Política de Privacidade</a>.</p>
       <input type="text" name="site" tabindex="-1" autocomplete="off" class="as-robo" aria-hidden="true" />
       <p class="as-erro" data-as-erro role="alert" hidden></p>
       <button type="submit" class="sn-btn sn-btn-cheio">Quero continuar lendo <span aria-hidden="true">→</span></button>
-      <a class="as-voltar" href="/noticias">Voltar para a lista de notícias</a>
+      <a class="as-voltar" href={link.noticias}>Voltar para a lista de notícias</a>
     </form>
     <div class="as-feito" data-as-feito hidden>
       <p class="sn-rotulo">(PRONTO)</p>

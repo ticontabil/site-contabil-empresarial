@@ -4,6 +4,7 @@
 // 2) Google Analytics / Google Ads / Pixel da Meta: só carregam depois que o visitante aceita os cookies.
 // Eventos medidos: visita, clique no WhatsApp, candidatura enviada.
 import { medicao } from "../data/site";
+import { link } from "../lib/enderecos";
 const temTerceiros = !!(medicao.ga4 || medicao.googleAds || medicao.pixelMeta);
 ---
 <script type="application/json" id="medicao-config" set:html={JSON.stringify(medicao)}></script>
@@ -11,7 +12,7 @@ const temTerceiros = !!(medicao.ga4 || medicao.googleAds || medicao.pixelMeta);
   <div id="aviso-cookies" class="fixed inset-x-3 bottom-3 z-[90] mx-auto max-w-xl rounded-2xl border border-border bg-background/95 p-5 text-foreground shadow-2xl backdrop-blur-md sm:inset-x-auto sm:left-4 sm:bottom-4" role="dialog" aria-live="polite" aria-label="Aviso de cookies" hidden>
     <p class="text-sm leading-relaxed text-muted-foreground">
       Usamos cookies do Google e da Meta para entender como o site é usado e medir nossos anúncios.
-      Você pode aceitar ou recusar. Veja a <a href="/privacidade" class="font-medium text-primary underline underline-offset-2">Política de Privacidade</a>.
+      Você pode aceitar ou recusar. Veja a <a href={link.privacidade} class="font-medium text-primary underline underline-offset-2">Política de Privacidade</a>.
     </p>
     <div class="mt-4 flex flex-wrap justify-end gap-2">
       <button type="button" data-cookies="nao" class="rounded-lg border border-border px-4 py-2 text-sm font-medium transition-colors hover:bg-secondary">Recusar</button>
@@ -21,6 +22,7 @@ const temTerceiros = !!(medicao.ga4 || medicao.googleAds || medicao.pixelMeta);
 )}
 
 <script>
+  import { caminhoLogico } from "../lib/enderecos";
   type Config = { ga4: string; googleAds: string; googleAdsRotuloWhatsapp: string; pixelMeta: string };
   const cfg: Config = JSON.parse(document.getElementById("medicao-config")?.textContent || "{}");
   const CHAVE = "consentimento-cookies";
@@ -32,8 +34,9 @@ const temTerceiros = !!(medicao.ga4 || medicao.googleAds || medicao.pixelMeta);
       const u = new URL(location.href);
       const dados = JSON.stringify({
         t: tipo,
-        p: u.pathname + (u.pathname === "/noticia" ? u.search.slice(0, 40) : ""),
-        r: document.referrer && new URL(document.referrer).host !== location.host ? document.referrer : "",
+        p: caminhoLogico(u) + (caminhoLogico(u) === "/noticia" ? u.search.slice(0, 40) : ""), // nos subdomínios, o nome de antes (/noticias, /vaga-x)
+        // vir de outra página do próprio site (outro subdomínio) não conta como origem externa
+        r: document.referrer && new URL(document.referrer).host !== location.host && !/(^|\.)contabilempresarial\.com\.br$/.test(new URL(document.referrer).hostname) ? document.referrer : "",
         l: rotulo.slice(0, 80),
         w: innerWidth,
         us: u.searchParams.get("utm_source") || "",

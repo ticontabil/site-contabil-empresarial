@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import sitemap from "@astrojs/sitemap";
 import { coletarPendencias, resumoPendencias } from "./src/lib/apresentacao-pendencias.ts";
 import { publicar } from "./src/data/apresentacao.ts";
+import { vagasAbertas } from "./src/data/vagas-abertas.ts";
 
 /** Trava da apresentação: com `publicar = true`, o build falha enquanto houver pendências. */
 const travaApresentacao = {
@@ -45,7 +46,14 @@ export default defineConfig({
     travaApresentacao,
     sitemap({
       // /apresentacao, /comercial, /integracao e /onboard ficam fora do sitemap (noindex, com senha)
-      filter: (page) => !page.includes("/apresentacao") && !/\/(integracao|onboard|comercial)(\/|$)/.test(page) && !page.includes("/404") && !/\/noticia\/?$/.test(page),
+      // notícias, privacidade e vagas moram nos subdomínios desde 17/12/2026: saem os caminhos antigos (são 301) e entram os endereços novos
+      filter: (page) => !page.includes("/apresentacao") && !/\/(integracao|onboard|comercial)(\/|$)/.test(page) && !page.includes("/404") && !/\/(noticias?|privacidade|trabalheconosco|vagas-abertas|vaga-[^/]+)\/?$/.test(page),
+      customPages: [
+        "https://noticias.contabilempresarial.com.br/",
+        "https://privacidade.contabilempresarial.com.br/",
+        "https://vagas.contabilempresarial.com.br/",
+        ...vagasAbertas.filter((v) => v.ativa).map((v) => `https://vagas.contabilempresarial.com.br/${v.slug}`),
+      ],
     }),
   ],
 });

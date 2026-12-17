@@ -15,13 +15,14 @@ import Medicao from "../components/Medicao.astro";
 import BotaoTema from "../components/site-novo/BotaoTema.astro";
 
 // indexar = false só para páginas que não devem ir ao Google. schema: dados estruturados extras. home: inclui o FAQ.
-interface Props { titulo?: string; descricao?: string; indexar?: boolean; schema?: Record<string, unknown>[]; home?: boolean }
-const { titulo = meta.title, descricao = meta.description, indexar = true, schema = [], home = false } = Astro.props;
+// canonica: endereço publicado da página quando ela mora num subdomínio (src/lib/enderecos.ts)
+interface Props { titulo?: string; descricao?: string; indexar?: boolean; schema?: Record<string, unknown>[]; home?: boolean; canonica?: string }
+const { titulo = meta.title, descricao = meta.description, indexar = true, schema = [], home = false, canonica: canonicaFixa } = Astro.props;
 const site = Astro.site!;
 const ogImage = new URL(meta.ogImage, site).toString();
 // endereço canônico sem ".html" e sem barra no fim (o servidor serve /trabalheconosco a partir do .html)
 const caminho = Astro.url.pathname.replace(/\.html$/, "").replace(/\/index$/, "/").replace(/(.)\/$/, "$1");
-const canonica = new URL(caminho, site).toString();
+const canonica = canonicaFixa ?? new URL(caminho, site).toString();
 
 // Dados estruturados (schema.org): o escritório e as três unidades. Ajuda o Google a mostrar
 // nome, endereço, telefone e mapa nas buscas locais ("contabilidade em Itumbiara" etc.).

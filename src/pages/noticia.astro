@@ -3,14 +3,15 @@
 // Agência Senado, Agência Câmara e CFC): texto completo, com crédito e licença (api/noticia-texto.php). As outras: resumo e link.
 import SiteNovo from "../layouts/SiteNovo.astro";
 import RodapeNovo from "../components/site-novo/RodapeNovo.astro";
+import { link, publicado } from "../lib/enderecos";
 import CadastroNoticias from "../components/site-novo/CadastroNoticias.astro";
 import { whatsapp } from "../data/site";
 ---
-<SiteNovo titulo="Notícia · Contábil Empresarial" descricao="Resumo da notícia e link para a matéria original.">
-  <a id="sn-marca" class="sn-marca-link" href="/" aria-label="Voltar ao site">
+<SiteNovo titulo="Notícia · Contábil Empresarial" descricao="Resumo da notícia e link para a matéria original." canonica={publicado.noticias}>
+  <a id="sn-marca" class="sn-marca-link" href={link.inicio} aria-label="Voltar ao site">
     <span id="sn-marca-botao"><img src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229" /><span class="sn-brilho" aria-hidden="true"></span></span>
   </a>
-  <a class="nt-voltar" href="/noticias" data-voltar>← Todas as notícias</a>
+  <a class="nt-voltar" href={link.noticias} data-voltar>← Todas as notícias</a>
   <div class="sn-borda topo" aria-hidden="true"><i class="b1"></i><i class="b2"></i></div>
   <div class="sn-borda base" aria-hidden="true"><i class="b1"></i><i class="b2"></i></div>
 
@@ -42,7 +43,7 @@ import { whatsapp } from "../data/site";
         <ol data-relacionadas></ol>
       </section>
     </article>
-    <p class="nt-vazio" data-erro hidden>Não encontramos essa notícia. Ela pode ter saído da lista. <a href="/noticias">Ver as notícias mais recentes</a>.</p>
+    <p class="nt-vazio" data-erro hidden>Não encontramos essa notícia. Ela pode ter saído da lista. <a href={link.noticias}>Ver as notícias mais recentes</a>.</p>
   </main>
   <RodapeNovo />
   <CadastroNoticias />
@@ -53,6 +54,7 @@ import { whatsapp } from "../data/site";
   import "../scripts/site";
   import "../scripts/tela-cheia-toque";
   import { fotoNoticia, quando, esc } from "../scripts/noticias-novo";
+  import { link, HOST_NOTICIAS } from "../lib/enderecos";
   type Noticia = { id: string; titulo: string; resumo: string; link: string; data: string; fonte: string; fonteId?: string; oficial: boolean; tema: string; imagem?: string; credito?: string };
   // fontes que autorizam reproduzir o texto completo (mesma lista de public/api/noticia-texto.php)
   const COMPLETAS = ["receita", "fazenda", "agenciabrasil", "senado", "camara", "cfc"];
@@ -96,7 +98,7 @@ import { whatsapp } from "../data/site";
     $("[data-endereco]").textContent = n.link;
     const rel = itens.filter((x) => x.tema === n.tema && x.id !== n.id).slice(0, 5);
     if (rel.length) {
-      $("[data-relacionadas]").innerHTML = rel.map((r, i) => `<li><span class="n">(${String(i + 1).padStart(2, "0")})</span><a href="/noticia?id=${encodeURIComponent(r.id)}">${esc(r.titulo)}</a><small>${esc(r.fonte)}</small></li>`).join("");
+      $("[data-relacionadas]").innerHTML = rel.map((r, i) => `<li><span class="n">(${String(i + 1).padStart(2, "0")})</span><a href="${link.noticia(r.id)}">${esc(r.titulo)}</a><small>${esc(r.fonte)}</small></li>`).join("");
       $("[data-relacionadas-bloco]").hidden = false;
     }
     textoCompleto(n);
@@ -109,6 +111,7 @@ import { whatsapp } from "../data/site";
   else fetch("/api/noticias.php").then((r) => r.json()).then((d) => mostrar(d.itens || [])).catch(() => mostrar([]));
   try {
     const r = new URL(document.referrer);
-    if (r.origin === location.origin && r.pathname === "/noticias") document.querySelector<HTMLAnchorElement>("[data-voltar]")!.href = r.pathname + r.search;
+    // veio da lista (no ar: noticias.contabilempresarial.com.br/ sem ?id; no computador: /noticias): o voltar mantém a busca e o filtro
+    if ((r.host === HOST_NOTICIAS && r.pathname === "/" && !r.searchParams.has("id")) || (r.origin === location.origin && r.pathname === "/noticias")) document.querySelector<HTMLAnchorElement>("[data-voltar]")!.href = r.href;
   } catch {}
 </script>
