@@ -126,4 +126,33 @@ export const vagasAbertas: VagaAberta[] = [
     oferecemos: ["Salário: 1 salário mínimo", "Benefícios"], // cartaz corrigido em 04/12/2026: saiu o "Salário fixo"
     papel: "Mostrar quem somos por trás das câmeras e fortalecer nossa marca. Envie seu currículo com o link do seu portfólio. Quer fazer parte?",
   },
+  {
+    ativa: true,
+    slug: "supervisor-de-atendimento",
+    titulo: "Supervisor de Atendimento",
+    area: "Liderança da Equipe de Atendimento e Relacionamento com Clientes",
+    local: "Itumbiara - GO", // o cartaz não diz a cidade: ficou a matriz, como nas outras
+    cidade: "Itumbiara",
+    estado: "GO",
+    publicada: "2026-12-17",
+    cartaz: "vagas/supervisor-de-atendimento.jpg", // enviado pelo Hiago em 17/12/2026
+    responsabilidades: [
+      "Liderar e desenvolver a equipe de Atendimento",
+      "Gerenciar demandas, canais de atendimento e prazos",
+      "Garantir o alinhamento entre os departamentos",
+      "Supervisionar o relacionamento e a satisfação dos clientes",
+      "Gerenciar reclamações e resolver conflitos",
+      "Monitorar indicadores e promover melhorias nos processos",
+    ],
+    perfil: [
+      "Superior completo ou cursando Administração, Processos Gerenciais ou áreas afins",
+      "Experiência em liderança e atendimento ao cliente",
+      "Comunicação assertiva e gestão de conflitos",
+      "Organização, proatividade e gestão de prioridades",
+      "Perfil analítico e foco em resultados",
+      "Diferencial: experiência em escritório contábil, gestão de processos ou Customer Success",
+    ],
+    oferecemos: ["Unimed", "Odontoprev", "Uniodonto", "Wellhub", "Salário a combinar"],
+    papel: "Transformar o atendimento em uma experiência de excelência, liderando pessoas, otimizando processos e fortalecendo a satisfação dos nossos clientes. Quer fazer parte?",
+  },
 ];
