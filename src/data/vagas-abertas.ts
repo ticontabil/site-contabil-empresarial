@@ -16,7 +16,7 @@ export type VagaAberta = {
   responsabilidades: string[];
   perfil?: string[];
   oferecemos: string[];
-  papel: string;
+  papel?: string; // "Seu papel" (some da página quando o cartaz não tem)
   pj?: boolean; // contrato como Pessoa Jurídica (no Google: CONTRACTOR em vez de FULL_TIME)
   portfolio?: boolean; // o formulário ganha um campo (opcional) para o link do portfólio
 };
@@ -135,7 +135,7 @@ export const vagasAbertas: VagaAberta[] = [
     cidade: "Itumbiara",
     estado: "GO",
     publicada: "2026-12-17",
-    cartaz: "vagas/supervisor-de-atendimento.jpg", // enviado pelo Hiago em 17/12/2026
+    cartaz: "vagas/supervisor-de-atendimento.jpg", // enviado pelo Hiago em 17/12/2026; trocado no mesmo dia pelo cartaz corrigido (sem "Seu papel")
     responsabilidades: [
       "Liderar e desenvolver a equipe de Atendimento",
       "Gerenciar demandas, canais de atendimento e prazos",
@@ -153,6 +153,5 @@ export const vagasAbertas: VagaAberta[] = [
       "Diferencial: experiência em escritório contábil, gestão de processos ou Customer Success",
     ],
     oferecemos: ["Unimed", "Odontoprev", "Uniodonto", "Wellhub", "Salário a combinar"],
-    papel: "Transformar o atendimento em uma experiência de excelência, liderando pessoas, otimizando processos e fortalecendo a satisfação dos nossos clientes. Quer fazer parte?",
   },
 ];

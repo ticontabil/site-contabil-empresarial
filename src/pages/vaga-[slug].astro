@@ -21,7 +21,7 @@ const vagaGoogle = {
   title: vaga.titulo,
   description: `<p>${vaga.area}.</p><p><strong>Principais responsabilidades:</strong></p><ul>${vaga.responsabilidades.map((r) => `<li>${r}</li>`).join("")}</ul>${
     vaga.perfil ? `<p><strong>Perfil desejado:</strong></p><ul>${vaga.perfil.map((r) => `<li>${r}</li>`).join("")}</ul>` : ""
-  }<p><strong>Oferecemos:</strong> ${vaga.oferecemos.join(", ")}.</p><p>${vaga.papel}</p>`,
+  }<p><strong>Oferecemos:</strong> ${vaga.oferecemos.join(", ")}.</p>${vaga.papel ? `<p>${vaga.papel}</p>` : ""}`,
   datePosted: vaga.publicada,
   validThrough: validade,
   employmentType: vaga.pj ? "CONTRACTOR" : "FULL_TIME",
@@ -59,7 +59,7 @@ const vagaGoogle = {
           {vaga.perfil && <div><h3>Perfil desejado</h3><ul>{vaga.perfil.map((r) => <li>{r}</li>)}</ul></div>}
           <div class="vg-duas">
             <div><h3>Oferecemos</h3><ul>{vaga.oferecemos.map((r) => <li>{r}</li>)}</ul></div>
-            <div><h3>Seu papel</h3><p class="vg-papel">{vaga.papel}</p></div>
+            {vaga.papel && <div><h3>Seu papel</h3><p class="vg-papel">{vaga.papel}</p></div>}
           </div>
         </article>
       </div>
