@@ -8,6 +8,9 @@ type Fundo = "claro" | "escuro" | "nenhum";
 type Logo = { src?: string; nome?: string; fundo: Fundo }; // ou a imagem (src) ou o nome escrito no lugar dela
 
 const html = document.documentElement;
+// Modo central (padrão): a abertura é a lista de clientes novos (onboard-clientes.ts) e a apresentação se monta pela ficha.
+// Modo básico: o link antigo /onboard?cliente=… ou o botão "Apresentação básica" (sem servidor): abertura só com a logo, 8 telas.
+if (!new URLSearchParams(location.search).get("cliente")) html.classList.add("modo-central");
 const palco = document.getElementById("palco") as HTMLElement;
 const slides = Array.from(palco.querySelectorAll<HTMLElement>(".slide:not([data-bloco])"));
 const barra = palco.querySelector<HTMLElement>(".progresso-barra")!;
@@ -336,7 +339,7 @@ tutProx.addEventListener("click", () => (tutN === passos.length - 1 ? tutFechar(
 tutVoltar.addEventListener("click", () => tutMostrar(tutN - 1));
 tutPular.addEventListener("click", tutFechar);
 document.querySelector("[data-tut-abrir]")?.addEventListener("click", tutAbrir);
-try { if (passos.length && !localStorage.getItem(CHAVE_TUT)) tutAbrir(); } catch { if (passos.length) tutAbrir(); }
+if (!html.classList.contains("modo-central")) { try { if (passos.length && !localStorage.getItem(CHAVE_TUT)) tutAbrir(); } catch { if (passos.length) tutAbrir(); } }
 
 addEventListener("keydown", (ev) => {
   if (!tut.hidden) { // com o tutorial aberto, as teclas não começam a apresentação
@@ -348,6 +351,7 @@ addEventListener("keydown", (ev) => {
   if (!html.classList.contains("apresentando")) {
     // na abertura, Enter (ou o passador de slides) começa, se o foco não estiver num botão ou campo
     const alvo = ev.target as HTMLElement;
+    if (html.classList.contains("modo-central")) return; // na central, quem começa a apresentação é o botão Apresentar da ficha
     if (["Enter", "PageDown", "ArrowRight"].includes(ev.key) && !alvo.closest("button, input, label, a")) { ev.preventDefault(); iniciar(0); }
     return;
   }
@@ -387,7 +391,7 @@ addEventListener("touchend", (ev) => {
 
 // recarregou no meio (F5)? volta para a mesma tela
 const daUrl = parseInt(location.hash.slice(1), 10);
-if (daUrl >= 1 && daUrl <= slides.length) iniciar(daUrl - 1);
+if (!html.classList.contains("modo-central") && daUrl >= 1 && daUrl <= slides.length) iniciar(daUrl - 1);
 
 // carrega as fotos das telas seguintes enquanto a capa está na tela
 addEventListener("load", () => {

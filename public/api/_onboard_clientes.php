@@ -212,7 +212,7 @@ function ocListar(bool $comInativos): array {
     $linhas[] = [
       'id' => $f['id'], 'nome' => $f['nome'], 'regime' => $f['regime'], 'status' => $f['status'],
       'dataReuniao' => $f['dataReuniao'] ?? null, 'apresentadaEm' => $f['apresentadaEm'],
-      'pronta' => !empty($f['logo']) && !empty($f['dataReuniao']), '_atualizado' => $l['atualizado_em'],
+      'temLogo' => !empty($f['logo']), 'pronta' => !empty($f['logo']) && !empty($f['dataReuniao']), '_atualizado' => $l['atualizado_em'],
     ];
   }
   $hoje = substr(ocAgora(), 0, 10);

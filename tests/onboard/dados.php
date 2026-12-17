@@ -65,7 +65,7 @@ $lista = ocListar(false);
 $linha = array_values(array_filter($lista, fn($x) => $x['id'] === $id))[0];
 ok($linha['nome'] === 'Padaria Teste' && $linha['regime'] === 'simples' && $linha['pronta'] === false && $linha['apresentadaEm'] !== null, 'lista traz resumo da ficha');
 $linha2 = array_values(array_filter($lista, fn($x) => $x['id'] === $long['id']))[0];
-ok($linha2['pronta'] === false, 'sem logo não está pronta');
+ok($linha2['pronta'] === false && $linha2['temLogo'] === false, 'sem logo não está pronta e a lista avisa que falta a logo');
 
 echo $falhas === 0 ? "OK ($total verificacoes)\n" : "$falhas FALHA(S) de $total\n";
 exit($falhas === 0 ? 0 : 1);

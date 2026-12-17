@@ -6,8 +6,9 @@
 import "@fontsource-variable/montserrat";
 import Foto from "../components/apresentacao/Foto.astro";
 import { abertura, tutorial, clientes, capa, boasVindas, escritorio, departamentos, encerramento } from "../data/onboard.ts";
-import { quemFazOQue, regimeEmUmMinuto, listas, lucro, comQuemFalo, naoEContabilidade, testeRapido, combinadosTela, equipe, atributos } from "../data/onboard-blocos.ts";
+import { blocos, quemFazOQue, regimeEmUmMinuto, listas, lucro, comQuemFalo, naoEContabilidade, testeRapido, combinadosTela, equipe, atributos } from "../data/onboard-blocos.ts";
 import "../styles/onboard.css";
+import "../styles/onboard-clientes.css";
 import "../styles/natal.css"; // logo temática (gorro de Natal), a mesma do site e das outras apresentações
 
 const negrito = (s: string) => s.replace(/\{(.+?)\}/g, "<strong>$1</strong>");
@@ -25,6 +26,158 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
     <link rel="icon" href="/favicon.ico?v=2" />
   </head>
   <body>
+    <!-- central dos clientes novos: lista, ficha e histórico (só se a API responder; senão, a apresentação básica abaixo) -->
+    <div id="central" hidden data-blocos={JSON.stringify(Object.entries(blocos).map(([id, b]) => ({ id, titulo: b.titulo, aprovado: b.aprovado })))} data-equipe={JSON.stringify(Object.values(equipe).map((p) => ({ nome: p.nome, departamento: p.departamento })))}>
+      <header class="ct-topo">
+        <span class="ct-marca natal"><img src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229" /></span>
+        <h1>Clientes novos</h1>
+        <label class="ct-quem">Quem é você?
+          <select data-quem><option value="">Escolha seu nome</option></select>
+        </label>
+      </header>
+      <p class="ct-aviso" data-central-aviso role="status" hidden></p>
+
+      <section data-view="lista">
+        <div class="ct-barra">
+          <input type="search" class="ct-busca" data-busca placeholder="Buscar cliente" aria-label="Buscar cliente" autocomplete="off" />
+          <label class="ct-check"><input type="checkbox" data-inativos /> Mostrar inativos</label>
+          <label class="ct-check" data-rascunho-label hidden><input type="checkbox" data-rascunho /> Mostrar textos em revisão</label>
+          <button type="button" class="ct-botao" data-novo>Novo cliente</button>
+        </div>
+        <p class="ct-vazio" data-sem-clientes hidden>Nenhum cliente por aqui. Clique em “Novo cliente” para começar.</p>
+        <ul class="cl-lista" data-lista></ul>
+      </section>
+
+      <section data-view="ficha" hidden>
+        <div class="ct-barra">
+          <button type="button" class="ct-link" data-voltar>← Voltar para a lista</button>
+          <h2 class="ct-ficha-titulo" data-ficha-titulo>Novo cliente</h2>
+        </div>
+        <form class="ft" data-ficha autocomplete="off" novalidate>
+          <div class="ft-coluna">
+            <fieldset class="ft-bloco">
+              <legend>Empresa</legend>
+              <label class="ft-campo">Nome da empresa
+                <input type="text" name="nome" maxlength="60" required />
+              </label>
+              <label class="ft-campo">CNPJ (opcional)
+                <input type="text" name="cnpj" maxlength="18" inputmode="numeric" placeholder="00.000.000/0000-00" />
+              </label>
+              <div class="ft-campo">Regime tributário
+                <div class="ft-pilulas" role="radiogroup" aria-label="Regime tributário">
+                  <label><input type="radio" name="regime" value="mei" /><span>MEI</span></label>
+                  <label><input type="radio" name="regime" value="simples" /><span>Simples Nacional</span></label>
+                  <label><input type="radio" name="regime" value="presumido" /><span>Lucro Presumido</span></label>
+                  <label><input type="radio" name="regime" value="real" /><span>Lucro Real</span></label>
+                </div>
+              </div>
+              <div class="ft-campo">Tem funcionários?
+                <div class="ft-pilulas" role="radiogroup" aria-label="Tem funcionários">
+                  <label><input type="radio" name="funcionarios" value="sim" /><span>Sim</span></label>
+                  <label><input type="radio" name="funcionarios" value="nao" /><span>Não</span></label>
+                </div>
+              </div>
+              <label class="ft-campo">Ramo
+                <select name="ramo">
+                  <option value="">Não informado</option>
+                  <option value="comercio">Comércio</option>
+                  <option value="servico">Serviço</option>
+                  <option value="industria">Indústria</option>
+                  <option value="misto">Misto</option>
+                </select>
+              </label>
+              <label class="ft-marcar"><input type="checkbox" name="internet" /> Vende pela internet</label>
+              <label class="ft-marcar"><input type="checkbox" name="estoque" /> Tem estoque</label>
+            </fieldset>
+
+            <fieldset class="ft-bloco">
+              <legend>Logo na apresentação</legend>
+              <div class="ft-pilulas" role="radiogroup" aria-label="O que aparece do cliente">
+                <label><input type="radio" name="logoTipo" value="arquivo" /><span>Logo</span></label>
+                <label><input type="radio" name="logoTipo" value="nome" /><span>Nome no lugar</span></label>
+                <label><input type="radio" name="logoTipo" value="nenhuma" checked /><span>Nenhum</span></label>
+              </div>
+              <div class="ft-logo" data-logo-arquivo hidden>
+                <label class="ct-botao claro ft-arquivo">
+                  Escolher arquivo
+                  <input type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" data-logo-arquivo-input />
+                </label>
+                <p class="ft-dica" data-logo-dica>Salve a ficha antes de enviar a logo (PNG, JPG ou WEBP, até 2,5 MB).</p>
+              </div>
+              <div class="ft-pilulas pequeno" role="radiogroup" aria-label="Fundo atrás da logo">
+                <label><input type="radio" name="logoFundo" value="claro" checked /><span>Fundo claro</span></label>
+                <label><input type="radio" name="logoFundo" value="escuro" /><span>Fundo escuro</span></label>
+                <label><input type="radio" name="logoFundo" value="nenhum" /><span>Sem fundo</span></label>
+              </div>
+              <div class="ft-previa"><div class="cliente" data-cliente-previa data-fundo="claro"><img alt="" hidden data-previa-img /><span class="cliente-nome" hidden data-previa-nome></span><span class="cliente-vazio" data-previa-vazio>sem logo</span></div></div>
+            </fieldset>
+
+            <fieldset class="ft-bloco">
+              <legend>Reunião</legend>
+              <label class="ft-campo">Data da reunião
+                <input type="date" name="dataReuniao" />
+              </label>
+              <label class="ft-campo">Contato (quem vem à reunião)
+                <input type="text" name="contatoNome" maxlength="60" placeholder="Nome" />
+              </label>
+              <label class="ft-campo">Papel do contato
+                <input type="text" name="contatoPapel" maxlength="60" placeholder="Sócio, financeiro…" />
+              </label>
+              <label class="ft-campo">Dia do mês em que envia os documentos
+                <input type="number" name="diaEnvio" min="1" max="31" inputmode="numeric" />
+              </label>
+            </fieldset>
+          </div>
+
+          <div class="ft-coluna">
+            <fieldset class="ft-bloco">
+              <legend>Quem atende esta empresa</legend>
+              <p class="ft-dica">Se ficar em branco, aparece a gestora do departamento.</p>
+              <div data-atendimento></div>
+            </fieldset>
+
+            <fieldset class="ft-bloco">
+              <legend>Combinados e pendências</legend>
+              <label class="ft-campo">Combinados (um por linha)
+                <textarea name="combinados" rows="4" maxlength="4000"></textarea>
+              </label>
+              <label class="ft-campo">Pendências iniciais (uma por linha)
+                <textarea name="pendencias" rows="3" maxlength="4000"></textarea>
+              </label>
+              <label class="ft-campo">Próximo acompanhamento
+                <input type="date" name="proximoAcompanhamento" />
+              </label>
+            </fieldset>
+
+            <fieldset class="ft-bloco">
+              <legend>Mostrar nesta reunião</legend>
+              <p class="ft-dica">Desmarque o que não faz sentido para este cliente. Textos “em revisão” só aparecem na TV quando você ligar a opção na lista.</p>
+              <div class="ft-blocos" data-blocos></div>
+            </fieldset>
+
+            <p class="ft-aviso" data-aviso role="status" hidden></p>
+            <p class="ft-erro" data-erro role="alert" hidden></p>
+            <div class="ft-acoes">
+              <button type="button" class="ct-botao" data-salvar>Salvar</button>
+              <button type="button" class="ct-botao laranja" data-apresentar>Apresentar</button>
+              <button type="button" class="ct-botao claro" data-pdf>Baixar PDF</button>
+              <button type="button" class="ct-botao claro" data-jpg>Baixar JPG</button>
+            </div>
+            <div class="ft-acoes menor" data-estados>
+              <button type="button" class="ct-link" data-estado="inativo">Inativar cliente</button>
+              <button type="button" class="ct-link" data-estado="ativo" hidden>Reativar cliente</button>
+              <button type="button" class="ct-link perigo" data-estado="anonimizado">Anonimizar (LGPD)</button>
+            </div>
+
+            <section class="ft-bloco">
+              <h3 class="ft-subtitulo">Histórico</h3>
+              <ol class="ft-historico" data-historico></ol>
+            </section>
+          </div>
+        </form>
+      </section>
+    </div>
+
     <!-- abertura: escolher a logo do cliente -->
     <div id="abertura">
       <span class="ab-marca natal"><img src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229" /></span>
@@ -270,6 +423,7 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
 
     <script>
       import "../scripts/onboard.ts";
+      import "../scripts/onboard-clientes.ts";
     </script>
   </body>
 </html>
