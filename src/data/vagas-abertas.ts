@@ -101,7 +101,7 @@ export const vagasAbertas: VagaAberta[] = [
     papel: "Levar a nossa tradição até novos clientes e fechar parcerias que geram resultado. Quer fazer parte?",
   },
   {
-    ativa: true,
+    ativa: false, // retirada em 17/12/2026: vaga preenchida (o link leva para a lista de vagas)
     slug: "video-maker-junior",
     titulo: "Vídeo Maker Júnior",
     area: "Captação e Criação de Conteúdo, Marketing e Comunicação",

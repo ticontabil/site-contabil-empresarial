@@ -32,6 +32,8 @@ RewriteRule ^(aquisicao|link|links|malotes|ouvidoria|reinf|requisicao|evolution)
 RewriteRule ^(?:vaga-)?auxiliar-(?:de-arquivo|administrativo)(?:\.html)?/?$ https://vagas.contabilempresarial.com.br/ [R=302,L]
 # vaga de Social Mídia Júnior retirada em 02/12/2026 (temporário): quem tiver o link vai para a lista de vagas
 RewriteRule ^(?:vaga-)?social-midia-junior(?:\.html)?/?$ https://vagas.contabilempresarial.com.br/ [R=302,L]
+# vaga de Vídeo Maker Júnior preenchida em 17/12/2026: quem tiver o link vai para a lista de vagas
+RewriteRule ^(?:vaga-)?video-maker-junior(?:\.html)?/?$ https://vagas.contabilempresarial.com.br/ [R=302,L]
 
 # ---- /branco: a versão branca virou o botão ao lado da logo no início (30/11/2026) ----
 RewriteRule ^branco(?:\.html)?/?$ https://contabilempresarial.com.br/ [R=301,L]
