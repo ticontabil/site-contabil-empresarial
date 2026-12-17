@@ -74,7 +74,7 @@ export function desenhar(m: ResumoModelo, f: Ficha) {
   if (rodapes.children.length) raiz.append(rodapes);
   if (m.combinados.length || m.pendencias.length || m.proximoAcompanhamento) {
     const corpo: HTMLElement[] = [];
-    if (m.combinados.length) corpo.push(lista(m.combinados));
+    if (m.combinados.length) { const ul = lista(m.combinados); ul.dataset.combinados = ""; corpo.push(ul); }
     if (m.pendencias.length) { corpo.push(el("p", "rs-forte", "Pendências iniciais")); corpo.push(lista(m.pendencias)); }
     if (m.proximoAcompanhamento) corpo.push(el("p", "rs-forte", `Próximo acompanhamento: ${m.proximoAcompanhamento}`));
     raiz.append(secao("Combinados", ...corpo));
@@ -83,6 +83,23 @@ export function desenhar(m: ResumoModelo, f: Ficha) {
   pe.append(el("span", "", ["Canais oficiais", ...m.canais].join(" · ")));
   if (m.registro) pe.append(el("span", "", m.registro));
   raiz.append(pe);
+  caberNaFolha();
+}
+
+/** a folha é fixa (A4): se o conteúdo não cabe, diminui a letra aos poucos e, no limite, troca o fim dos combinados por "e mais N" */
+function caberNaFolha() {
+  raiz.style.fontSize = "";
+  let tam = 12;
+  const sobra = () => raiz.scrollHeight - raiz.clientHeight;
+  while (sobra() > 0 && tam > 8.5) { tam -= 0.25; raiz.style.fontSize = `${tam}px`; }
+  if (sobra() <= 0) return;
+  const lis = Array.from(raiz.querySelectorAll<HTMLElement>("[data-combinados] li"));
+  let tirados = 0;
+  while (sobra() > 0 && lis.length > 1) { lis.pop()!.remove(); tirados++; }
+  if (tirados) {
+    const ul = raiz.querySelector("[data-combinados]")!;
+    ul.append(el("li", "", `…e mais ${tirados} combinado${tirados > 1 ? "s" : ""}, que estão com a Contábil`));
+  }
 }
 
 function modeloDe(f: Ficha, rascunho: boolean): ResumoModelo {

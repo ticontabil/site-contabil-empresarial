@@ -313,6 +313,18 @@ function iniciarCentral(raiz: HTMLElement) {
     const { j } = await api("ver", { extra: `&id=${id}` });
     if (j.ok) preencher(j.ficha, j.historico);
   }
+  /** depois de enviar a logo: atualiza só versão, logo e histórico; o que foi digitado e não salvo continua na tela */
+  async function aposLogo(id: number) {
+    const { j } = await api("ver", { extra: `&id=${id}` });
+    if (!j.ok) return;
+    const f = j.ficha as Ficha & { id?: number; versao?: number };
+    ficha = f;
+    arquivoLogo = f.logo && "arquivo" in f.logo ? f.logo.arquivo : undefined;
+    marcarRadio("logoTipo", f.logo ? ("arquivo" in f.logo ? "arquivo" : "nome") : "nenhuma");
+    marcarRadio("logoFundo", f.logo?.fundo ?? "claro");
+    atualizarLogo();
+    desenharHistorico(j.historico);
+  }
   q("[data-salvar]").addEventListener("click", salvar);
   form.addEventListener("submit", (ev) => { ev.preventDefault(); salvar(); });
 
@@ -329,7 +341,7 @@ function iniciarCentral(raiz: HTMLElement) {
     mostrar(aviso, "Enviando a logo…");
     try {
       const { status, j } = await api("logo", { form: d });
-      if (status === 200 && j.ok) { await aposSalvar(j.ficha.id); mostrar(aviso, "Logo salva."); }
+      if (status === 200 && j.ok) { await aposLogo(j.ficha.id); mostrar(aviso, "Logo salva."); }
       else { mostrar(aviso, ""); mostrar(erro, status === 409 ? "Outra pessoa salvou esta ficha antes de você. Recarregue a ficha." : j.erro || "Não deu para enviar a logo."); }
     } catch { mostrar(aviso, ""); mostrar(erro, "Sem conexão com o servidor. A logo não foi enviada."); }
   });

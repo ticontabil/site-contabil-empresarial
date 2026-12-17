@@ -283,15 +283,15 @@ html:not(.tem-logo) .fim h2 { margin-top: 90px; font-size: 110px; }
 .nv-lista { list-style: none; display: flex; flex-direction: column; gap: 16px; margin-top: 14px; }
 .nv-lista li { position: relative; padding: 4px 0 4px 56px; font-size: 46px; line-height: 1.25; color: #f1f1f1; }
 .nv-lista li::before { content: ""; position: absolute; left: 6px; top: 22px; width: 22px; height: 22px; border-radius: 50%; background: var(--laranja); } /* ponto, não faixa */
-.nv-lista.menor li { font-size: 40px; }
-.nv-rodape { margin-top: auto; max-width: 1450px; font-size: 40px; line-height: 1.3; color: #d7d7d7; font-weight: 600; } /* não passa por baixo da logo do canto */
+.nv-lista.menor li { font-size: 44px; }
+.nv-rodape { margin-top: auto; max-width: 1450px; font-size: 44px; line-height: 1.3; color: #d7d7d7; font-weight: 600; } /* não passa por baixo da logo do canto */
 
 /* quem faz o quê: dois cartões lado a lado */
 .nv-colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 8px; }
 .nv-cartao { border-radius: 28px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .14); overflow: hidden; }
 .nv-cartao h3 { padding: 20px 40px; font-size: 46px; font-weight: 700; background: var(--laranja); }
 .nv-cartao ul { list-style: none; }
-.nv-cartao li { padding: 16px 40px; font-size: 40px; line-height: 1.25; border-top: 1px solid rgba(255, 255, 255, .1); }
+.nv-cartao li { padding: 14px 40px; font-size: 44px; line-height: 1.25; border-top: 1px solid rgba(255, 255, 255, .1); }
 .nv-cartao li:first-child { border-top: 0; }
 
 /* lucro: tabela de exemplo */
@@ -304,10 +304,10 @@ html:not(.tem-logo) .fim h2 { margin-top: 90px; font-size: 110px; }
 
 /* com quem eu falo: uma linha por assunto → departamento → pessoa (termina antes da logo do canto) */
 .cq-linhas { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
-.cq-linhas li { display: grid; grid-template-columns: 1fr 520px 250px; align-items: center; gap: 24px; padding: 6px 30px; border-radius: 22px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); min-height: 88px; }
-.cq-assunto { font-size: 42px; font-weight: 600; line-height: 1.15; }
-.cq-dep { font-size: 42px; font-weight: 700; color: var(--laranja); line-height: 1.1; }
-.cq-pessoa { display: flex; align-items: center; justify-content: flex-end; gap: 16px; font-size: 38px; font-weight: 700; text-align: right; line-height: 1.1; }
+.cq-linhas li { display: grid; grid-template-columns: 1fr 520px 300px; align-items: center; gap: 24px; padding: 6px 30px; border-radius: 22px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); min-height: 88px; }
+.cq-assunto { font-size: 44px; font-weight: 600; line-height: 1.15; }
+.cq-dep { font-size: 44px; font-weight: 700; color: var(--laranja); line-height: 1.1; }
+.cq-pessoa { display: flex; align-items: center; justify-content: flex-end; gap: 16px; font-size: 44px; font-weight: 700; text-align: right; line-height: 1.1; }
 .cq-pessoa .cq-foto { width: 72px; height: 72px; border-radius: 50%; overflow: hidden; background: #151515; flex: none; }
 .cq-pessoa .cq-foto img, .cq-pessoa .cq-foto picture { width: 100%; height: 100%; object-fit: cover; object-position: var(--enquadrar, 50% 25%); }
 .cq-pessoa .cq-foto picture { display: block; }
@@ -315,8 +315,8 @@ html:not(.tem-logo) .fim h2 { margin-top: 90px; font-size: 110px; }
 /* isso não é com a contabilidade */
 .nc-linhas { list-style: none; display: flex; flex-direction: column; gap: 14px; margin-top: 6px; }
 .nc-linhas li { display: grid; grid-template-columns: 1fr 560px; gap: 40px; align-items: center; padding: 18px 36px; border-radius: 22px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); }
-.nc-pergunta { font-size: 40px; line-height: 1.25; font-weight: 600; }
-.nc-quem { font-size: 42px; font-weight: 700; color: var(--laranja); line-height: 1.15; }
+.nc-pergunta { font-size: 44px; line-height: 1.25; font-weight: 600; }
+.nc-quem { font-size: 44px; font-weight: 700; color: var(--laranja); line-height: 1.15; }
 
 /* teste rápido: a pergunta fica grande, a resposta aparece com a seta/toque */
 .teste-pergunta { font-size: 84px; margin-top: 110px; }
@@ -327,5 +327,5 @@ html:not(.tem-logo) .fim h2 { margin-top: 90px; font-size: 110px; }
 
 /* combinados: lista, pendências e próximo acompanhamento numa coluna */
 .cb-corpo { display: flex; flex-direction: column; gap: 18px; }
-.cb-corpo .nv-chamada { font-size: 40px; margin-top: 10px; }
+.cb-corpo .nv-chamada { font-size: 44px; margin-top: 10px; }
 .slide.novo [data-combinados]:empty::before { content: attr(data-vazio); color: var(--cinza); font-size: 44px; }

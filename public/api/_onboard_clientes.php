@@ -226,24 +226,42 @@ function ocListar(bool $comInativos): array {
   return $linhas;
 }
 
+/** roda $fn dentro de uma transação que já segura a escrita: ler e gravar sem ninguém no meio */
+function ocTransacao(callable $fn) {
+  $db = ocBanco();
+  $db->exec('BEGIN IMMEDIATE');
+  try {
+    $r = $fn();
+    $db->exec('COMMIT');
+    return $r;
+  } catch (Throwable $e) {
+    $db->exec('ROLLBACK');
+    throw $e;
+  }
+}
+
 /** ativo ⇄ inativo, e (ativo|inativo) → anonimizado, que não volta. Devolve ['ficha' => ..., 'logoRemovida' => ?string]. */
 function ocEstado(int $id, string $novo, string $quem): array {
   ocQuem($quem);
   if (!in_array($novo, OC_ESTADOS, true)) throw new InvalidArgumentException('Estado inválido.');
-  $linha = ocLinha($id);
-  if ($linha === null) throw new RuntimeException('Cliente não encontrado.');
-  if ($linha['status'] === 'anonimizado') throw new RuntimeException('Cliente anonimizado não volta.');
-  $dados = json_decode($linha['dados'], true) ?: [];
-  $logoRemovida = null;
-  if ($novo === 'anonimizado') {
-    $logoRemovida = isset($dados['logo']['arquivo']) ? $dados['logo']['arquivo'] : null;
-    unset($dados['contato'], $dados['logo']);
-  }
-  if ($novo !== $linha['status']) {
-    ocBanco()->prepare('UPDATE clientes SET versao = versao + 1, status = ?, dados = ?, atualizado_em = ? WHERE id = ?')
-      ->execute([$novo, json_encode($dados, JSON_UNESCAPED_UNICODE), ocAgora(), $id]);
-    ocRegistrarLinha($id, $quem, ['ativo' => 'reativada', 'inativo' => 'inativada', 'anonimizado' => 'anonimizada'][$novo]);
-  }
+  $logoRemovida = ocTransacao(function () use ($id, $novo, $quem) {
+    $linha = ocLinha($id);
+    if ($linha === null) throw new RuntimeException('Cliente não encontrado.');
+    if ($linha['status'] === 'anonimizado') throw new RuntimeException('Cliente anonimizado não volta.');
+    $dados = json_decode($linha['dados'], true) ?: [];
+    $logo = null;
+    if ($novo === 'anonimizado') {
+      $logo = isset($dados['logo']['arquivo']) ? $dados['logo']['arquivo'] : null;
+      // só empresa e datas ficam: o resto pode citar pessoas ("ligar para o João sobre o RG")
+      $dados = array_intersect_key($dados, array_flip(['nome', 'regime', 'cnpj', 'ramo', 'funcionarios', 'internet', 'estoque', 'dataReuniao', 'proximoAcompanhamento', 'apresentadaEm']));
+    }
+    if ($novo !== $linha['status']) {
+      ocBanco()->prepare('UPDATE clientes SET versao = versao + 1, status = ?, dados = ?, atualizado_em = ? WHERE id = ?')
+        ->execute([$novo, json_encode($dados, JSON_UNESCAPED_UNICODE), ocAgora(), $id]);
+      ocRegistrarLinha($id, $quem, ['ativo' => 'reativada', 'inativo' => 'inativada', 'anonimizado' => 'anonimizada'][$novo]);
+    }
+    return $logo;
+  });
   return ['ficha' => ocMontar(ocLinha($id)), 'logoRemovida' => $logoRemovida];
 }
 
@@ -251,12 +269,14 @@ function ocEstado(int $id, string $novo, string $quem): array {
 function ocRegistrar(int $id, string $quem, string $acao, string $detalhe = ''): void {
   ocQuem($quem);
   if (!in_array($acao, OC_ACOES, true)) throw new InvalidArgumentException('Ação inválida.');
-  $linha = ocLinha($id);
-  if ($linha === null) throw new RuntimeException('Cliente não encontrado.');
-  if ($acao === 'apresentada') {
-    $dados = json_decode($linha['dados'], true) ?: [];
-    $dados['apresentadaEm'] = ocAgora();
-    ocBanco()->prepare('UPDATE clientes SET dados = ? WHERE id = ?')->execute([json_encode($dados, JSON_UNESCAPED_UNICODE), $id]);
-  }
-  ocRegistrarLinha($id, $quem, $acao, $detalhe);
+  ocTransacao(function () use ($id, $quem, $acao, $detalhe) {
+    $linha = ocLinha($id);
+    if ($linha === null) throw new RuntimeException('Cliente não encontrado.');
+    if ($acao === 'apresentada') {
+      $dados = json_decode($linha['dados'], true) ?: [];
+      $dados['apresentadaEm'] = ocAgora();
+      ocBanco()->prepare('UPDATE clientes SET dados = ? WHERE id = ?')->execute([json_encode($dados, JSON_UNESCAPED_UNICODE), $id]);
+    }
+    ocRegistrarLinha($id, $quem, $acao, $detalhe);
+  });
 }

@@ -249,7 +249,7 @@ fetch(SERVIDOR, { cache: "no-store" })
   .then((r) => (r.ok && (r.headers.get("content-type") || "").includes("json") ? r.json() : Promise.reject()))
   .then((j) => {
     noServidor = true;
-    if (chaveCliente || pendente) return; // o link de um cliente (ou uma logo recém-escolhida) manda nesta abertura
+    if (chaveCliente || pendente || fichaAtual) return; // o link de um cliente, uma logo recém-escolhida ou a ficha em apresentação (F5) mandam nesta abertura
     if (j.vazio) salvar(null);
     else if (typeof j.nome === "string" && limparNome(j.nome)) salvar({ nome: limparNome(j.nome), fundo: fundoValido(j.fundo) });
     else if (typeof j.src === "string" && j.src.startsWith("/onboard-logo/")) salvar({ src: j.src, fundo: fundoValido(j.fundo) });
@@ -308,6 +308,13 @@ function regraDe(e: HTMLElement): Regra {
 }
 
 const dataBR = (iso?: string) => (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : "");
+/** na TV cabem poucas linhas: corta cada item e, se sobrar, troca o último por "e mais N na ficha-resumo" */
+function caberNaTv(textos: string[], max: number, letras = 64): string[] {
+  const curtos = textos.map((t) => (t.length > letras ? t.slice(0, letras - 1).trimEnd() + "…" : t));
+  if (curtos.length <= max) return curtos;
+  return [...curtos.slice(0, max - 1), `…e mais ${curtos.length - max + 1} na ficha-resumo`];
+}
+
 function itens(ul: Element | null, textos: string[]) {
   ul?.replaceChildren(...textos.map((t) => { const li = document.createElement("li"); li.textContent = t; return li; }));
 }
@@ -332,8 +339,8 @@ function preencherPessoa(slot: HTMLElement, f: Ficha) {
 }
 
 function preencherCombinados(s: HTMLElement, f: Ficha) {
-  itens(s.querySelector("[data-combinados]"), f.combinados ?? []);
-  itens(s.querySelector("[data-pendencias]"), f.pendencias ?? []);
+  itens(s.querySelector("[data-combinados]"), caberNaTv(f.combinados ?? [], 4));
+  itens(s.querySelector("[data-pendencias]"), caberNaTv(f.pendencias ?? [], 2));
   s.querySelector<HTMLElement>("[data-pendencias-titulo]")!.hidden = !f.pendencias?.length;
   const prox = s.querySelector<HTMLElement>("[data-proximo]")!;
   prox.textContent = f.proximoAcompanhamento ? `Próximo acompanhamento: ${dataBR(f.proximoAcompanhamento)}` : "";

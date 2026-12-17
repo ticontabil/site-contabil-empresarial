@@ -56,6 +56,20 @@ ok($res['logoRemovida'] === 'c7-1.png', 'anonimizar informa o arquivo da logo pa
 ok(count(ocVer($a)['historico']) >= 4, 'histórico continua depois de anonimizar');
 ok(lanca(fn() => ocEstado($a, 'ativo', 'Marina'), RuntimeException::class) !== null, 'anonimizado não volta a ativo');
 
+// anonimizar guarda só empresa e datas: combinados, pendências, atendimento e dia de envio podem citar pessoas
+$b = ocSalvar(['nome' => 'Loja Anon', 'regime' => 'simples', 'funcionarios' => false, 'combinados' => ['Ligar para o João sobre o RG'], 'pendencias' => ['Trazer documento da Joana'], 'atendimento' => ['fiscal' => 'Ludmila'], 'diaEnvio' => 5, 'dataReuniao' => '2026-12-20', 'blocosOff' => ['golpes']], 'Marina')['id'];
+ocEstado($b, 'anonimizado', 'Hiago');
+$g = ocVer($b)['ficha'];
+ok(!isset($g['combinados']) && !isset($g['pendencias']) && !isset($g['atendimento']) && !isset($g['diaEnvio']) && !isset($g['blocosOff']), 'anonimizar apaga combinados, pendências, atendimento, dia de envio e blocos');
+ok($g['nome'] === 'Loja Anon' && $g['regime'] === 'simples' && $g['dataReuniao'] === '2026-12-20', 'anonimizar mantém empresa, regime e datas');
+
+// registrar "apresentada" não desfaz uma edição: lê e grava dentro da mesma transação, com os dados do momento
+$c = ocSalvar(['nome' => 'Loja Corrida', 'regime' => 'mei', 'funcionarios' => false], 'Marina');
+ocSalvar(['id' => $c['id'], 'versao' => $c['versao'], 'nome' => 'Loja Corrida', 'regime' => 'mei', 'funcionarios' => false, 'combinados' => ['Item novo']], 'Marina');
+ocRegistrar($c['id'], 'Marina', 'apresentada', 'teste');
+$cc = ocVer($c['id'])['ficha'];
+ok(($cc['combinados'] ?? []) === ['Item novo'] && isset($cc['apresentadaEm']), 'apresentada mantém os combinados salvos antes');
+
 // ---- registros do histórico e lista
 ocRegistrar($id, 'Marina', 'apresentada', '12 telas');
 ok(ocVer($id)['historico'][0]['acao'] === 'apresentada' && ocVer($id)['ficha']['apresentadaEm'] !== null, 'apresentada entra no histórico e marca a data na ficha');

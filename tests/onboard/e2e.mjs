@@ -34,6 +34,17 @@ function tamanhoJpeg(b) {
   }
   return [0, 0];
 }
+/** capturas de todas as telas de uma apresentação (só com ONBOARD_SHOTS) */
+async function capturarTelas(pg, prefixo, n) {
+  if (!fotos) return;
+  await pg.keyboard.press("Home");
+  for (let i = 1; i <= n; i++) {
+    await pg.waitForTimeout(1300);
+    await foto(pg, `${prefixo}-${String(i).padStart(2, "0")}`);
+    if (await pg.locator(".slide.ativa [data-resposta]").count()) { await pg.keyboard.press("ArrowRight"); await pg.waitForTimeout(900); await foto(pg, `${prefixo}-${String(i).padStart(2, "0")}-resposta`); }
+    await pg.keyboard.press("ArrowRight");
+  }
+}
 let falhas = 0, total = 0;
 const ok = (c, msg) => { total++; if (!c) { falhas++; console.log("FALHOU: " + msg); } };
 const browser = await chromium.launch();
@@ -81,6 +92,7 @@ try {
   await p.waitForSelector("[data-historico] li:has-text('regime')");
   ok(/regime: simples → presumido/i.test(await p.locator("[data-historico]").innerText()), "histórico mostra a mudança de regime");
 
+  if (fotos) { await p.setViewportSize({ width: 1366, height: 1750 }); await p.waitForTimeout(300); await foto(p, "central-ficha-inteira"); await p.setViewportSize({ width: 1366, height: 768 }); }
   await foto(p, "central-ficha");
   await p.click("[data-estado=inativo]");
   await p.waitForSelector(".cl-card", { state: "detached" });
@@ -136,6 +148,7 @@ try {
   await p.waitForSelector("html.apresentando");
   const nMei = await numeroDeTelas();
   ok(nMei > baseDeTelas, "com rascunho entram as telas novas");
+  await capturarTelas(p, "mei", nMei);
   ok(await p.locator('#palco .slide.no-roteiro[data-func="sim"], #palco .slide.no-roteiro [data-func="sim"]').count() === 0, "MEI sem funcionários: nada de folha/DP nas telas novas");
   const comQuem = await p.locator('#palco [data-tela="com-quem-falo"]').textContent();
   ok(!/Departamento Pessoal|Funcion/i.test(comQuem) && /Fiscal/.test(comQuem), "Com quem eu falo do MEI não lista o Departamento Pessoal");
@@ -164,21 +177,18 @@ try {
   const comQuemPres = await p.locator('#palco [data-tela="com-quem-falo"]').textContent();
   ok(/Departamento Pessoal/.test(comQuemPres) && /Naiara/.test(comQuemPres), "Com quem eu falo traz o DP e a Naiara");
   ok(await p.locator('#palco [data-tela="notas-e-vendas"]').textContent().then((t) => /estoque/i.test(t) && !/internet/i.test(t)), "linhas de estoque entram; as de internet saem");
-  if (fotos) { // capturas de todas as telas (só com ONBOARD_SHOTS)
-    for (let i = 1; i <= nPres; i++) {
-      await p.waitForTimeout(1300);
-      await foto(p, `apres-${String(i).padStart(2, "0")}`);
-      if (await p.locator(".slide.ativa [data-resposta]").count()) { await p.keyboard.press("ArrowRight"); await p.waitForTimeout(900); await foto(p, `apres-${String(i).padStart(2, "0")}-resposta`); }
-      await p.keyboard.press("ArrowRight");
-    }
-    await p.keyboard.press("Home");
-  }
+  await capturarTelas(p, "pres", nPres);
   // F5 no meio volta para a mesma tela
   await p.keyboard.press("ArrowRight"); await p.keyboard.press("ArrowRight");
   const antes = await p.locator("#anuncio").textContent();
+  // a logo única da abertura antiga responde devagar e com outro nome: não pode passar por cima da ficha em apresentação
+  await p.route("**/onboard-logo.php*", async (r) => { await new Promise((ok) => setTimeout(ok, 1500)); r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ nome: "Empresa Errada", fundo: "claro" }) }); });
   await p.reload();
   await p.waitForSelector("html.apresentando");
   ok((await p.locator("#anuncio").textContent()) === antes, "F5 volta para a mesma tela da mesma ficha");
+  await p.waitForTimeout(2500);
+  ok(!(await p.locator("#palco").textContent()).includes("Empresa Errada"), "F5: a logo única antiga, que chega depois, não troca a logo do cliente");
+  await p.unroute("**/onboard-logo.php*");
   await voltarDaApresentacao();
   ok(!/#\d+$/.test(p.url()), "ao voltar para a abertura o endereço perde o #tela");
 
@@ -225,6 +235,36 @@ try {
   await p.click("[data-pdf]");
   await p.waitForFunction(() => window.__imprimiu === true);
   ok(!/undefined|null|NaN/.test(await p.locator("#resumo").textContent()) && (await p.locator("#resumo").textContent()).includes("Mini Teste"), "ficha mínima: o resumo não mostra undefined/null/NaN");
+
+  // muitos combinados e pendências longos: nada pode sair da tela da TV nem da folha A4 (nem o rodapé com os canais)
+  const longo = (n, t) => Array.from({ length: n }, (_, i) => `${t} ${i + 1}: ` + "combinado com bastante texto para ocupar linhas ".repeat(2)).join("\n");
+  await p.fill("textarea[name=combinados]", longo(8, "Combinado"));
+  await p.fill("textarea[name=pendencias]", longo(4, "Pendência"));
+  await p.click("[data-salvar]");
+  await p.waitForSelector("[data-aviso]:has-text('Ficha salva')");
+  await p.click("[data-apresentar]");
+  await p.waitForSelector("html.apresentando");
+  await p.keyboard.press("End"); await p.keyboard.press("ArrowLeft");
+  await p.waitForSelector('.slide.ativa[data-tela="combinados"]');
+  await p.waitForTimeout(1200);
+  const tv = await p.locator('.slide.ativa[data-tela="combinados"]').evaluate((s) => Math.max(...Array.from(s.children).map((e) => e.offsetTop + e.offsetHeight)));
+  ok(tv <= 1080, `TV: combinados longos cabem na tela de 1080 px (mais baixo: ${tv}px)`);
+  await voltarDaApresentacao();
+  await p.evaluate(() => { window.__imprimiu = false; });
+  await p.click("[data-pdf]");
+  await p.waitForFunction(() => window.__imprimiu === true);
+  const folha = await p.locator("#resumo").evaluate((r) => ({ sobra: r.scrollHeight - r.clientHeight, pe: r.querySelector(".rs-pe").getBoundingClientRect().bottom - r.getBoundingClientRect().bottom }));
+  ok(folha.sobra <= 0 && folha.pe <= 0, `ficha-resumo: combinados longos não cortam o rodapé (sobra ${folha.sobra}px)`);
+
+  // enviar a logo não pode apagar o que foi digitado e ainda não foi salvo
+  await p.fill("textarea[name=combinados]", "Digitado e ainda sem salvar");
+  const png = join(tmp, "logo-teste.png");
+  gravar(png, Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64"));
+  await p.setInputFiles("[data-logo-arquivo-input]", png);
+  await p.waitForSelector("[data-aviso]:has-text('Logo salva')");
+  ok((await p.inputValue("textarea[name=combinados]")) === "Digitado e ainda sem salvar", "enviar a logo mantém o que foi digitado e ainda não foi salvo");
+  await p.click("[data-salvar]");
+  await p.waitForSelector("[data-aviso]:has-text('Ficha salva')");
 
   // duas pessoas na mesma ficha: a segunda gravação recebe aviso e não apaga a primeira
   const p3 = await ctx.newPage();
