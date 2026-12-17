@@ -1,4 +1,4 @@
-<title>Escala 5x2 Contábil</title>
+<title>Escala 5x2 Contábil</title><meta name="claude:search" content="Ferramenta de escala de trabalho 5x2 do RH: monta as folgas do mês por setor, confere regras da CLT, jornada e intervalo de almoço. Painel em vidro fosco com fundo animado, medidor em arco e grade de dias por pessoa. Parecido com uma planilha de escala ou quadro de turnos.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -564,6 +564,16 @@ table.f input:not([type=checkbox]),table.f select{width:100%}
   .cfg-fundo:not([hidden]){animation:cfgFd .26s ease-out}
 }
 #fundo .img{transition:opacity .8s ease}
+/* jornada e intervalo no passo Horários */
+.jor{display:flex;flex-direction:column;gap:6px}
+.jor .hl{width:62px;flex:none;color:var(--faint);font-size:12px}
+.jor-res{font-size:12.5px;color:var(--muted);padding-left:68px}
+.jor-res b{color:var(--ink);font-weight:600}
+.jor-res small{display:block;margin-top:2px;line-height:1.4}
+.jor-res.ok b::before{content:"✓ ";color:#7fe0a6}
+.jor-res.warn small{color:#ffd08a}
+.jor-res.bad small,.jor-res.bad b{color:#ffb4ad}
+.gh-hor{display:block;margin-top:2px;font-size:12.5px;color:var(--faint)}
 /* fundo vivo: manchas que se movem e mudam de cor com o resultado (verde ótimo, azul bom, vermelho com problema) */
 @property --a1{syntax:"<color>";inherits:true;initial-value:#14d68a}
 @property --a2{syntax:"<color>";inherits:true;initial-value:#0fb5c8}
@@ -678,6 +688,41 @@ const MES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agos
 const LIMITES = [ {ate:"2026-12-15", horas:44}, {ate:"2027-12-15", horas:42}, {ate:"9999-12-31", horas:40} ];
 const limiteEm = iso => LIMITES.find(l => iso <= l.ate).horas;
 const JORNADA_DIARIA_MAX = 8;
+/* ---- jornada do dia: horário da empresa menos o intervalo (CLT art. 58, 59 e 71) ---- */
+function paraMin(t){ const m = /^(\d{1,2}):(\d{2})$/.exec(t || ""); return m ? (+m[1])*60 + (+m[2]) : NaN; }
+function hmin(m){ const H = Math.floor(m/60), M = Math.round(m%60); return `${H}h${M ? pad(M) : ""}`; }
+function jornadaDia(h){
+  const a = paraMin(h.abre), f = paraMin(h.fecha), ii = paraMin(h.intIni), fi = paraMin(h.intFim);
+  const r = {bruta: 0, intervalo: 0, jornada: 0, erros: [], avisos: [], ok: true};
+  if (!h.aberto) return r;
+  if (!Number.isFinite(a) || !Number.isFinite(f) || f <= a){ r.erros.push("o horário de fechar precisa ser depois do de abrir"); r.ok = false; return r; }
+  r.bruta = f - a;
+  const temInt = Number.isFinite(ii) || Number.isFinite(fi);
+  if (temInt){
+    if (!Number.isFinite(ii) || !Number.isFinite(fi) || fi <= ii) r.erros.push("o fim do intervalo precisa ser depois do início");
+    else if (ii < a || fi > f) r.erros.push("o intervalo está fora do horário em que a empresa abre");
+    else r.intervalo = fi - ii;
+  }
+  r.jornada = r.bruta - r.intervalo;
+  if (r.jornada > 360 && r.intervalo < 60) r.erros.push(`jornada de ${hmin(r.jornada)} precisa de pelo menos 1h de intervalo${r.intervalo ? ` (tem ${hmin(r.intervalo)})` : ""}`);
+  else if (r.jornada > 240 && r.jornada <= 360 && r.intervalo < 15) r.erros.push(`jornada de ${hmin(r.jornada)} precisa de pelo menos 15 min de intervalo`);
+  if (r.intervalo > 120) r.avisos.push(`intervalo de ${hmin(r.intervalo)} passa de 2h: só vale com acordo escrito ou convenção coletiva`);
+  if (r.jornada > 600) r.erros.push(`jornada de ${hmin(r.jornada)} passa do máximo de 10h (8h + 2h extras)`);
+  else if (r.jornada > 480) r.avisos.push(`jornada de ${hmin(r.jornada)} passa de 8h: o que passar é hora extra ou precisa de acordo de compensação`);
+  r.ok = !r.erros.length;
+  return r;
+}
+function textoHorarioDia(h){
+  const temInt = paraMin(h.intFim) > paraMin(h.intIni);
+  return temInt ? `${h.abre}–${h.intIni} e ${h.intFim}–${h.fecha}` : `${h.abre}–${h.fecha}`;
+}
+function resumoHorarios(){
+  const grupos = [];
+  S.horario.forEach((h, wd) => { if (!h.aberto) return;
+    const t = `${textoHorarioDia(h)} (${hmin(jornadaDia(h).jornada)})`, g = grupos[grupos.length-1];
+    if (g && g.t === t && g.ate === wd - 1) g.ate = wd; else grupos.push({de: wd, ate: wd, t}); });
+  return grupos.map(g => `${g.de === g.ate ? DIA3[g.de] : `${DIA3[g.de]} a ${DIA3[g.ate]}`} ${g.t}`).join(" · ");
+}
 
 function pascoa(y){ const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1; return new Date(y,mo-1,da); }
 function feriadosNacionais(y){
@@ -710,7 +755,7 @@ const MIN_SABADO = {atd:1, com:0, ctb:1, fis:2, leg:1, dp:1, ger:2, ti:0, dir:0}
 const EXEMPLO = () => ({
   empresa:{nome:"Contábil Empresarial", regime:"simples", rat:2, fap:1, terceiros:5.8, periodo:"2026-12"},
   cargos: CARGOS_EX.map(c => ({...c})),
-  horario:[0,1,2,3,4,5,6].map(wd => ({aberto: wd!==6, abre:"08:00", fecha: wd===5?"12:00":"18:00",
+  horario:[0,1,2,3,4,5,6].map(wd => ({aberto: wd!==6, abre:"08:00", fecha: wd===5?"12:00":"18:00", intIni: wd===5?"":"12:00", intFim: wd===5?"":"14:00",
     min: wd===5 ? {...MIN_SABADO} : wd===6 ? {} : {...MIN_SEMANA}})),
   equipe: EQUIPE_EX.map(e => ({...e})),
   fotos:{},
@@ -722,6 +767,7 @@ let S;
 try { S = JSON.parse(localStorage.getItem(CHAVE)) || EXEMPLO(); } catch(e){ S = EXEMPLO(); }
 if (!REGIMES[S.empresa.regime]) S.empresa.regime = "presumido";
 if (!S.fotos || typeof S.fotos !== "object") S.fotos = {};
+S.horario.forEach(h => { if (h.intIni === undefined){ const longo = paraMin(h.fecha) - paraMin(h.abre) > 360; h.intIni = longo ? "12:00" : ""; h.intFim = longo ? "14:00" : ""; } });
 const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch(e){} };
 const celular = () => window.innerWidth < 760;
 const desktop = () => window.matchMedia("(min-width: 900px) and (pointer: fine)").matches;
@@ -865,7 +911,12 @@ function analisar(res){
     if (d.noMes){ exigido += min; coberto += Math.min(tem,min); if (tem<min){ faltaPessoasDia += min-tem; faltaPorCargo[c.id]=(faltaPorCargo[c.id]||0)+(min-tem); faltas.push({iso:d.iso, wd:d.wd, cargo:c.id, falta:min-tem}); } }
     return {tem, min};
   }); });
-  const leis = [], feriados = [], erroCel = new Set();
+  const leis = [], feriados = [], erroCel = new Set(), jornadaAv = [];
+  const JD = S.horario.map(jornadaDia);
+  JD.forEach((j, wd) => {
+    j.erros.forEach(t => leis.push({txt:`<b>${DIA[wd]}</b>: ${t}.`, dica:`ajuste o horário ou o intervalo de ${DIA[wd].toLowerCase()} no passo Horários.`}));
+    j.avisos.forEach(t => jornadaAv.push({txt:`<b>${DIA[wd]}</b>: ${t}.`, dica:`confira no passo Horários.`}));
+  });
   let custoTotal = 0, feriadoExtra = 0;
   emps.forEach((e,i) => {
     const hDia = (+e.carga) / diasTrab, nome = `<b>${esc(e.nome)}</b>`;
@@ -889,11 +940,24 @@ function analisar(res){
       const horas = pat.filter(p => p === "T").length * hDia, limite = limiteEm(sem[0].iso);
       if (horas > limite + 1e-9 && folgas >= +R.folgas) leis.push({txt:`${nome} soma ${hm(horas)} na semana de ${dm(sem[0].iso)}, acima do limite de ${limite}h.`, dica:`reduza as horas semanais de ${esc(e.nome)}.`});
     }
+    /* horas de verdade na semana: soma da jornada (já sem o intervalo) dos dias em que a pessoa trabalha */
+    const difs = [];
+    for (let w=0; w<dias.length/7; w++){
+      const sem = dias.slice(w*7, w*7+7); if (!sem.every(d => d.noMes)) continue;
+      const min = sem.reduce((t, d, k) => t + (plano[i][w*7+k] === "T" || plano[i][w*7+k] === "FER" ? JD[d.wd].jornada : 0), 0);
+      if (min / 60 > limiteEm(sem[0].iso) + 1e-9) leis.push({txt:`${nome} trabalharia ${hmin(min)} na semana de ${dm(sem[0].iso)}, contando o horário da empresa sem o intervalo. O limite é ${limiteEm(sem[0].iso)}h.`, dica:`diminua o horário de algum dia ou dê mais uma folga a ${esc(e.nome)} nessa semana.`});
+      else if (Math.abs(min - (+e.carga)*60) >= 1) difs.push({sem: sem[0].iso, min});
+    }
+    if (difs.length){
+      const acima = difs.filter(d => d.min > e.carga*60);
+      const t = difs.map(d => `${dm(d.sem)}: ${hmin(d.min)}`).join(", ");
+      jornadaAv.push({txt:`${nome} tem contrato de ${e.carga}h, mas a escala dá ${t}.`, dica: acima.length ? "o que passar do contrato é hora extra; confira se há banco de horas ou acordo de compensação." : "a semana fica abaixo do contrato; confira se a diferença é compensada em outro dia."});
+    }
     custoTotal += custoMensal(+e.salario, E);
   });
   const semanasMes = dias.filter(d => d.noMes).length / 7;
   return {cob, cobertura: exigido ? coberto/exigido : 1, faltaHorasSemana: faltaPessoasDia * JORNADA_DIARIA_MAX / semanasMes,
-    faltaPorCargo, faltas, leis, feriados, erroCel, custoTotal: custoTotal + feriadoExtra, feriadoExtra};
+    faltaPorCargo, faltas, leis, feriados, erroCel, jornadaAv, custoTotal: custoTotal + feriadoExtra, feriadoExtra};
 }
 function sugerirContratacao(base){
   if (base.cobertura >= 1) return null;
@@ -1713,7 +1777,7 @@ function viewEscala(){
 
     <section class="card">
       <div class="gridhead">
-        <div><h2>Escala de ${MES[m-1]}</h2><span class="muted">${S.equipe.length} pessoas · 2 folgas por semana</span></div>
+        <div><h2>Escala de ${MES[m-1]}</h2><span class="muted">${S.equipe.length} pessoas · 2 folgas por semana</span><span class="gh-hor">Horário: ${esc(resumoHorarios())}</span></div>
         <div class="chips" role="group" aria-label="Período">
           <button data-act="semana" data-k="-1" aria-pressed="${ui.semana===-1}">Mês inteiro</button>
           ${sems.map(s=>`<button data-act="semana" data-k="${s.w}" aria-pressed="${ui.semana===s.w}">${s.de} a ${s.ate}</button>`).join("")}
@@ -1771,10 +1835,12 @@ function grade(res, an){
 }
 
 function atencao(an){
-  if (!an.leis.length && !an.faltas.length && !an.feriados.length) return `<p class="allgood">✓ Nada a corrigir. A escala cumpre a lei e cobre todos os dias.</p>`;
+  if (!an.leis.length && !an.faltas.length && !an.feriados.length && !(an.jornadaAv || []).length) return `<p class="allgood">✓ Nada a corrigir. A escala cumpre a lei e cobre todos os dias.</p>`;
   let h = `<div class="att">`;
   if (an.leis.length) h += `<div><h3><span class="dot lei"></span>Regras da lei (${an.leis.length})</h3><ul class="alist">${an.leis.map(a => `<li>${a.txt}<small>${a.dica}</small></li>`).join("")}</ul></div>`;
   if (an.faltas.length) h += `<div><h3><span class="dot cob"></span>Dias com menos gente que o mínimo (${new Set(an.faltas.map(f=>f.iso)).size})</h3><div class="daychips">${an.faltas.map(f => `<span><b>${DIA3[f.wd]} ${dm(f.iso)}</b> falta ${f.falta} em ${esc(nomeCargo(f.cargo).toLowerCase())}</span>`).join("")}</div><p class="hint">use “Simular contratação” no resumo lá em cima, ou troque a folga de alguém desse setor para outro dia da mesma semana.</p></div>`;
+  if ((an.jornadaAv || []).length){ const L = an.jornadaAv, max = 12;
+    h += `<div><h3><span class="dot info"></span>Jornada e intervalo (${L.length})</h3><ul class="alist">${L.slice(0, max).map(a => `<li>${a.txt}<small>${a.dica}</small></li>`).join("")}${L.length > max ? `<li>E mais ${L.length - max} ${L.length - max === 1 ? "pessoa" : "pessoas"} com a mesma situação.</li>` : ""}</ul></div>`; }
   if (an.feriados.length) h += `<div><h3><span class="dot info"></span>Feriados trabalhados (${an.feriados.length})</h3><ul class="alist">${an.feriados.map(a => `<li>${a.txt}<small>${a.dica}</small></li>`).join("")}</ul></div>`;
   return h + `</div>`;
 }
@@ -1808,12 +1874,15 @@ function viewHorarios(){
   const fer = [...nac.map(([iso,n])=>({data:iso,nome:n,nac:true})), ...S.feriadosExtras.map((f,i)=>({...f,i}))].sort((a,b)=>a.data<b.data?-1:1);
   return `<div class="row">
   <section class="card">
-    <div class="card-head"><h2>Quando a empresa abre e quantas pessoas precisam estar lá</h2><p>Informe o mínimo de pessoas de cada setor em cada dia. A escala é montada para nunca ficar abaixo disso.</p></div>
+    <div class="card-head"><h2>Quando a empresa abre e quantas pessoas precisam estar lá</h2><p>Informe o horário, o intervalo de almoço (intrajornada) e o mínimo de pessoas de cada setor em cada dia. A jornada é o horário da empresa menos o intervalo. Pela CLT, quem trabalha mais de 6h precisa de 1h a 2h de intervalo, e de 4h a 6h, de 15 min.</p></div>
     <div class="days-list">${S.horario.map((h,wd) => `
       <div class="dayrow ${h.aberto?"":"off"}">
         <span class="dname">${DIA[wd]}</span>
         <label class="toggle">${chk(`horario.${wd}.aberto`,h.aberto)} ${h.aberto?"Abre":"Fechada"}</label>
-        ${h.aberto ? `<div class="hours">${inp(`horario.${wd}.abre`,h.abre,"time")} às ${inp(`horario.${wd}.fecha`,h.fecha,"time")}</div>
+        ${h.aberto ? `<div class="jor">${(() => { const j = jornadaDia(h); return `
+          <div class="hours"><span class="hl">Abre</span>${inp(`horario.${wd}.abre`,h.abre,"time")} às ${inp(`horario.${wd}.fecha`,h.fecha,"time")}</div>
+          <div class="hours"><span class="hl">Intervalo</span>${inp(`horario.${wd}.intIni`,h.intIni||"","time")} às ${inp(`horario.${wd}.intFim`,h.intFim||"","time")}</div>
+          <div class="jor-res ${j.erros.length ? "bad" : j.avisos.length ? "warn" : "ok"}"><b>Jornada ${hmin(j.jornada)}</b>${j.intervalo ? ` · intervalo ${hmin(j.intervalo)}` : " · sem intervalo"}${[...j.erros, ...j.avisos].map(t => `<small>${esc(t)}</small>`).join("")}</div>`; })()}</div>
         <div class="mins">${S.cargos.map(c => stepper(`horario.${wd}.min.${c.id}`, +h.min[c.id]||0, c.nome)).join("")}</div>` : `<span class="muted" style="grid-column:span 2">Dia fechado conta como folga.</span>`}
       </div>`).join("")}</div>
   </section>
@@ -2162,7 +2231,7 @@ document.addEventListener("click", ev => {
   if (a === "copiar"){
     if (!ultimo) return; const {res} = ultimo; const cols = res.dias.map((d,j)=>[d,j]).filter(([d])=>d.noMes);
     const linhas = [["Nome","Cargo",...cols.map(([d])=>`${DIA3[d.wd]} ${dm(d.iso)}`)].join("\t")];
-    res.emps.forEach((e,i) => linhas.push([e.nome, nomeCargo(e.cargo), ...cols.map(([d,j]) => d.fechadoRegular ? "Fechado" : res.plano[i][j]==="FER" ? "Feriado" : res.plano[i][j]==="F" ? "Folga" : "Trabalha")].join("\t")));
+    res.emps.forEach((e,i) => linhas.push([e.nome, nomeCargo(e.cargo), ...cols.map(([d,j]) => d.fechadoRegular ? "Fechado" : res.plano[i][j]==="FER" ? "Feriado" : res.plano[i][j]==="F" ? "Folga" : textoHorarioDia(S.horario[d.wd]))].join("\t")));
     const txt = linhas.join("\n");
     const fallback = () => { const t = document.createElement("textarea"); t.value = txt; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); toast("Escala copiada. Abra o Excel e cole."); } catch(e){ toast("Não deu para copiar neste navegador"); } t.remove(); };
     if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => toast("Escala copiada. Abra o Excel e cole."), fallback); else fallback();
