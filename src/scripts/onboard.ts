@@ -9,7 +9,7 @@ type Logo = { src?: string; nome?: string; fundo: Fundo }; // ou a imagem (src) 
 
 const html = document.documentElement;
 const palco = document.getElementById("palco") as HTMLElement;
-const slides = Array.from(palco.querySelectorAll<HTMLElement>(".slide"));
+const slides = Array.from(palco.querySelectorAll<HTMLElement>(".slide:not([data-bloco])"));
 const barra = palco.querySelector<HTMLElement>(".progresso-barra")!;
 const anuncio = document.getElementById("anuncio")!;
 const form = document.querySelector<HTMLFormElement>("[data-ab-form]")!;

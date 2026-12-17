@@ -6,6 +6,7 @@
 import "@fontsource-variable/montserrat";
 import Foto from "../components/apresentacao/Foto.astro";
 import { abertura, tutorial, clientes, capa, boasVindas, escritorio, departamentos, encerramento } from "../data/onboard.ts";
+import { quemFazOQue, regimeEmUmMinuto, listas, lucro, comQuemFalo, naoEContabilidade, testeRapido, combinadosTela, equipe, atributos } from "../data/onboard-blocos.ts";
 import "../styles/onboard.css";
 import "../styles/natal.css"; // logo temática (gorro de Natal), a mesma do site e das outras apresentações
 
@@ -148,6 +149,94 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
         </section>
       ))}
 
+      <!-- telas novas de educação do cliente: escondidas até a ficha pedir (data-*) e o bloco ser aprovado (src/data/onboard-blocos.ts) -->
+      <section class="slide novo" aria-label="Quem faz o quê" data-tela="quem-faz-o-que" data-bloco="quem-faz-o-que">
+        <p class="rotulo topo e" style="--d:.1s">{quemFazOQue.rotulo}</p>
+        <h2 class="nv-titulo e" style="--d:.2s">{quemFazOQue.titulo}</h2>
+        <div class="nv-colunas">
+          {[quemFazOQue.nos, quemFazOQue.voce].map((c, k) => (
+            <div class="nv-cartao e" style={`--d:${0.35 + k * 0.15}s`}>
+              <h3>{c.titulo}</h3>
+              <ul>{c.itens.map((i) => <li {...atributos(i)}>{i.texto}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {(Object.keys(regimeEmUmMinuto.porRegime) as Array<keyof typeof regimeEmUmMinuto.porRegime>).map((r) => (
+        <section class="slide novo" aria-label={`Seu regime: ${regimeEmUmMinuto.porRegime[r].nome}`} data-tela={`regime-em-1-minuto-${r}`} data-bloco="regime-em-1-minuto" data-regimes={r}>
+          <p class="rotulo topo e" style="--d:.1s">{regimeEmUmMinuto.rotulo}</p>
+          <h2 class="nv-titulo e" style="--d:.2s">{regimeEmUmMinuto.titulo}</h2>
+          <p class="nv-chamada e" style="--d:.3s">{regimeEmUmMinuto.porRegime[r].nome}</p>
+          <ul class="nv-lista e" style="--d:.4s">{regimeEmUmMinuto.porRegime[r].itens.map((t) => <li>{t}</li>)}</ul>
+        </section>
+      ))}
+
+      {listas.map((l) => (
+        <section class="slide novo" aria-label={l.titulo} data-tela={l.id} data-bloco={l.id} data-func={l.id === "contratacao" ? "sim" : undefined}>
+          <p class="rotulo topo e" style="--d:.1s">{l.rotulo}</p>
+          <h2 class="nv-titulo e" style="--d:.2s">{l.titulo}</h2>
+          {l.chamada && <p class="nv-chamada e" style="--d:.3s">{l.chamada}</p>}
+          <ul class="nv-lista e" style="--d:.4s">{l.itens.map((i) => <li {...atributos(i)}>{i.texto}</li>)}</ul>
+        </section>
+      ))}
+
+      <section class="slide novo" aria-label={lucro.titulo} data-tela="lucro-exemplo" data-bloco="lucro-exemplo">
+        <p class="rotulo topo e" style="--d:.1s">{lucro.rotulo}</p>
+        <h2 class="nv-titulo e" style="--d:.2s">{lucro.titulo}</h2>
+        <p class="nv-aviso e" style="--d:.3s">{lucro.aviso}</p>
+        <table class="nv-tabela e" style="--d:.4s">
+          <tbody>
+            {lucro.linhas.map((l) => <tr data-func={l.func ? "sim" : undefined}><th>{l.nome}</th><td>{l.valor}</td></tr>)}
+            {lucro.resultado.map((l) => <tr class="total" data-func={l.func ? "sim" : "nao"}><th>{l.nome}</th><td>{l.valor}</td></tr>)}
+          </tbody>
+        </table>
+        <p class="nv-rodape e" style="--d:.55s">{lucro.rodape}</p>
+      </section>
+
+      <section class="slide novo" aria-label={comQuemFalo.titulo} data-tela="com-quem-falo" data-bloco="com-quem-falo">
+        <p class="rotulo topo e" style="--d:.1s">{comQuemFalo.rotulo}</p>
+        <h2 class="nv-titulo e" style="--d:.2s">{comQuemFalo.titulo}</h2>
+        <ul class="cq-linhas">
+          {comQuemFalo.linhas.map((l, i) => (
+            <li class="e" style={`--d:${0.3 + i * 0.08}s`} data-func={l.func ? "sim" : undefined} data-dep={l.dep}>
+              <span class="cq-assunto">{l.assunto}</span>
+              <span class="cq-dep">{l.nome}</span>
+              <span class="cq-pessoa" data-pessoa-de={l.dep}></span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="slide novo" aria-label={naoEContabilidade.titulo} data-tela="nao-e-contabilidade" data-bloco="nao-e-contabilidade">
+        <p class="rotulo topo e" style="--d:.1s">{naoEContabilidade.rotulo}</p>
+        <h2 class="nv-titulo e" style="--d:.2s">{naoEContabilidade.titulo}</h2>
+        <ul class="nc-linhas">
+          {naoEContabilidade.exemplos.map((x, i) => (
+            <li class="e" style={`--d:${0.3 + i * 0.1}s`} data-func={x.func ? "sim" : undefined}><span class="nc-pergunta">“{x.pergunta}”</span><span class="nc-quem">{x.quem}</span></li>
+          ))}
+        </ul>
+        <p class="nv-rodape e" style="--d:.7s">{naoEContabilidade.rodape}</p>
+      </section>
+
+      {testeRapido.perguntas.map((q, i) => (
+        <section class="slide novo teste" aria-label={`Teste rápido ${i + 1}`} data-tela={`teste-rapido-${i + 1}`} data-bloco="teste-rapido" data-func={q.func ? "sim" : undefined}>
+          <p class="rotulo topo e" style="--d:.1s">{testeRapido.rotulo}</p>
+          <h2 class="nv-titulo teste-pergunta e" style="--d:.25s">{q.pergunta}</h2>
+          <p class="teste-resposta" data-resposta>{q.resposta}</p>
+          <p class="teste-dica" aria-hidden="true">Toque ou aperte a seta para ver a resposta</p>
+        </section>
+      ))}
+
+      <section class="slide novo" aria-label={combinadosTela.titulo} data-tela="combinados" data-bloco="combinados">
+        <p class="rotulo topo e" style="--d:.1s">{combinadosTela.rotulo}</p>
+        <h2 class="nv-titulo e" style="--d:.2s">{combinadosTela.titulo}</h2>
+        <ul class="nv-lista e" style="--d:.35s" data-combinados data-vazio={combinadosTela.vazio}></ul>
+        <p class="nv-chamada e" style="--d:.45s" data-pendencias-titulo hidden>{combinadosTela.pendencias}</p>
+        <ul class="nv-lista menor e" style="--d:.5s" data-pendencias></ul>
+        <p class="nv-rodape e" style="--d:.6s" data-proximo hidden></p>
+      </section>
+
       <!-- 9 · encerramento -->
       <section class="slide fim" aria-label="Obrigado">
         <p class="fim-topo e" style="--d:.15s">{encerramento.topo}</p>
@@ -157,6 +246,16 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
         <img class="fim-contabil e" style="--d:.75s" src="/logo-negative-hd.webp" alt="Contábil Empresarial" width="1800" height="712" />
         <p class="fim-slogan e" style="--d:.85s">{encerramento.slogan}</p>
       </section>
+
+      <!-- fotos da equipe para a tela "Com quem eu falo": o script copia a foto da pessoa que a ficha escolheu -->
+      <div id="pessoas" hidden>
+        {Object.values(equipe).map((p) => (
+          <figure data-pessoa={p.nome} style={`--enquadrar:${p.enquadrar}`}>
+            <Foto arquivo={p.foto} descricao={p.nome} larguras={[160, 320]} tamanho="160px" />
+            <figcaption>{p.nome}</figcaption>
+          </figure>
+        ))}
+      </div>
 
       <!-- a logo do canto abre a configuração (logo do cliente): no celular/tablet não há tecla L -->
       <button type="button" class="marca natal" data-configurar aria-label="Abrir a configuração (logo do cliente)"><img src="/logo-negative.png" alt="" width="568" height="229" /></button>
