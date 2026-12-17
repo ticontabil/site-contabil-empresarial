@@ -173,3 +173,21 @@ test("resumo: texto do cliente volta como texto puro, sem escapar nem interpreta
   assert.equal(r.empresa.nome, nome);
   assert.deepEqual(r.combinados, ["<b>negrito</b>"]);
 });
+
+// ---------- as listas fechadas do PHP e do TypeScript têm de ser iguais ----------
+import { readFileSync } from "node:fs";
+import { DEPARTAMENTOS } from "../../src/lib/onboard-regras.ts";
+
+const php = readFileSync(new URL("../../public/api/_onboard_clientes.php", import.meta.url), "utf8");
+const listaPhp = (nome: string): string[] => {
+  const m = new RegExp(`const ${nome} = \\[([^\\]]*)\\];`).exec(php);
+  assert.ok(m, `não achei ${nome} no PHP`);
+  return [...m![1].matchAll(/'([^']+)'/g)].map((x) => x[1]);
+};
+test("listas do PHP e do TS são iguais (regimes, ramos, fundos, estados, departamentos)", () => {
+  assert.deepEqual(listaPhp("OC_REGIMES"), [...REGIMES]);
+  assert.deepEqual(listaPhp("OC_RAMOS"), [...RAMOS]);
+  assert.deepEqual(listaPhp("OC_FUNDOS"), [...FUNDOS]);
+  assert.deepEqual(listaPhp("OC_ESTADOS"), [...ESTADOS]);
+  assert.deepEqual(listaPhp("OC_DEPARTAMENTOS"), [...DEPARTAMENTOS]);
+});

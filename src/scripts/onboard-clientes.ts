@@ -193,6 +193,7 @@ function iniciarCentral(raiz: HTMLElement) {
     q<HTMLElement>('[data-estado="ativo"]').hidden = f.status !== "inativo";
     q<HTMLElement>('[data-estado="anonimizado"]').hidden = f.status === "anonimizado";
     form.querySelectorAll<HTMLElement>("input, select, textarea, [data-salvar], [data-apresentar]").forEach((e) => ((e as HTMLInputElement).disabled = !ativo));
+    raiz.querySelectorAll<HTMLElement>("[data-apresentar], [data-pdf], [data-jpg]").forEach((b) => (b.hidden = !ativo)); // inativo ou anonimizado não se apresenta
     q<HTMLElement>("[data-ficha-titulo]").textContent = f.nome;
     if (f.status && f.status !== "ativo") mostrar(aviso, f.status === "inativo" ? "Este cliente está inativo: reative para editar ou apresentar." : "Cliente anonimizado: contato e logo foram apagados e a ficha não pode mais ser editada.");
   }
@@ -275,6 +276,7 @@ function iniciarCentral(raiz: HTMLElement) {
     q<HTMLElement>("[data-ficha-titulo]").textContent = "Novo cliente";
     q<HTMLElement>('[data-estado="inativo"]').hidden = true; q<HTMLElement>('[data-estado="ativo"]').hidden = true; q<HTMLElement>('[data-estado="anonimizado"]').hidden = true;
     form.querySelectorAll<HTMLElement>("input, select, textarea, [data-salvar], [data-apresentar]").forEach((e) => ((e as HTMLInputElement).disabled = false));
+    raiz.querySelectorAll<HTMLElement>("[data-apresentar], [data-pdf], [data-jpg]").forEach((b) => (b.hidden = false));
     if (id) {
       const { status, j } = await api("ver", { extra: `&id=${id}` });
       if (status !== 200 || !j.ok) { mostrar(avisoCentral, j.erro || "Não deu para abrir a ficha."); await carregarLista(); return; }

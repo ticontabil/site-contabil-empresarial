@@ -107,7 +107,9 @@ try {
 
   // ---- parte 2: a apresentação se molda pela ficha
   let alerta = false;
-  p.on("dialog", (d) => { alerta = true; d.dismiss(); });
+  let aceitarConfirmacao = false;
+  p.on("dialog", (d) => { if (d.type() === "confirm" && aceitarConfirmacao) { d.accept(); return; } alerta = true; d.dismiss(); });
+  const numeroDeTelasEm = async (pg) => Number(/de (\d+):/.exec((await pg.locator("#anuncio").textContent()) ?? "")?.[1] ?? 0);
   const numeroDeTelas = async () => Number(/de (\d+):/.exec((await p.locator("#anuncio").textContent()) ?? "")?.[1] ?? 0);
   const voltarDaApresentacao = async () => { await p.keyboard.press("l"); await p.waitForSelector("#central", { state: "visible" }); };
   const baseDeTelas = await p.evaluate(() => document.querySelectorAll("#palco .slide:not([data-bloco])").length);
@@ -204,6 +206,64 @@ try {
   const acoes = ver.historico.map((h) => h.acao);
   ok(acoes.includes("resumo-jpg") && acoes.includes("resumo-pdf"), "cada download entra no histórico");
 
+  // ---- parte 4: ficha mínima, estados e duas pessoas na mesma ficha
+  await p.click("[data-voltar]");
+  await p.click("[data-novo]");
+  await p.fill("input[name=nome]", "Mini Teste");
+  await p.check("input[name=regime][value=real]");
+  await p.check("input[name=funcionarios][value=nao]");
+  await p.click("[data-salvar]");
+  await p.waitForSelector("[data-aviso]:has-text('Ficha salva')");
+  await p.click("[data-apresentar]");
+  await p.waitForSelector("html.apresentando");
+  const nMini = await numeroDeTelas();
+  const textoPalco = await p.locator("#palco .slide:not([data-bloco]), #palco .slide.no-roteiro").evaluateAll((l) => l.map((e) => e.textContent).join(" "));
+  ok(nMini > baseDeTelas && !/undefined|null|NaN/.test(textoPalco), "ficha mínima: nenhuma tela mostra undefined/null/NaN");
+  ok(await p.locator(".capa .cliente-nome").evaluate((e) => e.hidden), "sem logo nem nome escolhido a capa mostra a logo da Contábil, sem cartão vazio");
+  await voltarDaApresentacao();
+  await p.evaluate(() => { window.__imprimiu = false; });
+  await p.click("[data-pdf]");
+  await p.waitForFunction(() => window.__imprimiu === true);
+  ok(!/undefined|null|NaN/.test(await p.locator("#resumo").textContent()) && (await p.locator("#resumo").textContent()).includes("Mini Teste"), "ficha mínima: o resumo não mostra undefined/null/NaN");
+
+  // duas pessoas na mesma ficha: a segunda gravação recebe aviso e não apaga a primeira
+  const p3 = await ctx.newPage();
+  await p3.goto(base + "/onboard");
+  await p3.waitForSelector(".cl-card");
+  await p3.locator(".cl-card", { hasText: "Mini Teste" }).click();
+  await p3.waitForSelector("[data-historico] li");
+  await p.fill("input[name=nome]", "Mini Teste Um");
+  await p.click("[data-salvar]");
+  await p.waitForSelector("[data-aviso]:has-text('Ficha salva')");
+  await p3.selectOption("[data-quem]", "Hiago");
+  await p3.fill("input[name=nome]", "Mini Teste Dois");
+  await p3.click("[data-salvar]");
+  await p3.waitForSelector("[data-erro]:has-text('Outra pessoa salvou')");
+  ok(await p3.locator("[data-erro] button").isVisible(), "conflito: aparece o botão para recarregar a versão atual");
+  await p3.click("[data-erro] button");
+  await p3.waitForFunction(() => document.querySelector("[data-ficha] input[name=nome]").value === "Mini Teste Um");
+  ok(true, "recarregar traz a versão que a primeira pessoa salvou");
+  await p3.close();
+
+  // API cai no meio do trabalho: nada é dado como salvo
+  await p.route("**/api/onboard-clientes.php*", (r) => r.abort());
+  await p.click("[data-salvar]");
+  await p.waitForSelector("[data-erro]:has-text('Sem conexão')");
+  ok(true, "sem API no meio, gravar avisa 'Sem conexão' e não diz que salvou");
+  await p.unroute("**/api/onboard-clientes.php*");
+
+  // anonimizado: some da lista e não tem como apresentar
+  aceitarConfirmacao = true; // anonimizar pede confirmação
+  await p.click("[data-estado=anonimizado]");
+  await p.waitForSelector(".cl-card:has-text('Mini Teste Um')", { state: "detached" });
+  ok(await p.locator(".cl-card", { hasText: "Mini Teste Um" }).count() === 0, "anonimizado some da lista");
+  await p.check("[data-inativos]");
+  await p.locator(".cl-card", { hasText: "Mini Teste Um" }).click();
+  await p.waitForSelector("[data-historico] li");
+  ok(await p.locator("[data-apresentar]").isHidden() && await p.locator("[data-jpg]").isHidden() && await p.locator("[data-salvar]").isDisabled(), "anonimizado: sem Apresentar, sem baixar e sem salvar");
+  await p.click("[data-voltar]");
+  await p.uncheck("[data-inativos]");
+
   // ---- sem o servidor: aviso e apresentação básica
   const p2 = await ctx.newPage();
   await p2.route("**/api/onboard-clientes.php*", (r) => r.abort());
@@ -212,6 +272,9 @@ try {
   ok(/Sem conexão com o servidor/.test(await p2.locator("#central").innerText()), "sem API: mostra o aviso");
   await p2.click("[data-basica]");
   ok(await p2.locator("#abertura").isVisible() && await p2.locator("#central").isHidden(), "Apresentação básica abre a abertura antiga");
+  await p2.click(".ab-botao");
+  await p2.waitForSelector("html.apresentando");
+  ok(await numeroDeTelasEm(p2) === baseDeTelas, `a apresentação básica inicia as ${baseDeTelas} telas de sempre`);
 
   ok(erros.length === 0, "sem erros de JavaScript: " + erros.join(" | "));
 } finally {
