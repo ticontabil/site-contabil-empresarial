@@ -29,7 +29,9 @@ self.addEventListener("notificationclick", (e) => {
   e.waitUntil((async () => {
     const janelas = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     for (const c of janelas) {
-      if (new URL(c.url).origin === self.location.origin) {
+      const u = new URL(c.url);
+      // só a janela do calendário (o painel também abre neste endereço, em aba ou dentro da aba Métricas)
+      if (c.frameType !== "nested" && u.origin === self.location.origin && (u.pathname === "/" || u.pathname.startsWith("/calendario"))) {
         c.postMessage({ abrir: alvo.pathname + alvo.search });
         return c.focus();
       }

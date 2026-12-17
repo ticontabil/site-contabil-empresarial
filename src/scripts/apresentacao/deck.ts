@@ -7,7 +7,7 @@ import { iniciarFaixasArrastaveis } from "./faixa-arrastar.ts";
 
 const html = document.documentElement;
 const q = new URLSearchParams(location.search);
-/** "" em comercial.contabilempresarial.com.br, "/comercial" no domínio principal e no computador (ver layouts/Apresentacao.astro) */
+/** "" em apresentacao.contabilempresarial.com.br, "/comercial" no domínio principal e no computador (ver layouts/Apresentacao.astro) */
 const BASE = ((window as any).BASE_COMERCIAL ?? "/comercial") as string;
 
 if (q.get("modo") === "apresentador") {

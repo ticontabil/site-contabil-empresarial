@@ -210,7 +210,7 @@ const emPreparacao = import.meta.env.PROD && !publicar && import.meta.env.PUBLIC
           if (!form.reportValidity() || !salvar()) return;
           const depois = ((e as SubmitEvent).submitter as HTMLElement | null)?.dataset.depois;
           avisar("Salvo.");
-          const inicio = (window as any).BASE_COMERCIAL || "/"; // "/" em comercial.contabilempresarial.com.br, "/comercial" no computador
+          const inicio = (window as any).BASE_COMERCIAL || "/"; // "/" em apresentacao.contabilempresarial.com.br, "/comercial" no computador
           location.href = depois === "inicio" ? `${inicio}#01` : `${inicio}#${telaPreco}`;
         });
         document.getElementById("cfg-restaurar")!.addEventListener("click", () => {

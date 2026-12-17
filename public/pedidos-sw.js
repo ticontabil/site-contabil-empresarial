@@ -27,7 +27,8 @@ self.addEventListener("notificationclick", (e) => {
   e.waitUntil((async () => {
     const janelas = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     for (const c of janelas) {
-      if (new URL(c.url).origin === self.location.origin) { await c.navigate(alvo.href).catch(() => {}); return c.focus(); }
+      const u = new URL(c.url);
+      if (c.frameType !== "nested" && u.origin === self.location.origin && (u.pathname === "/" || u.pathname.startsWith("/pedidos"))) { await c.navigate(alvo.href).catch(() => {}); return c.focus(); }
     }
     return self.clients.openWindow(alvo.href);
   })());

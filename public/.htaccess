@@ -11,8 +11,17 @@ RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
 RewriteCond %{REQUEST_URI} !^/(aquisicao|auditoriafiscal|chamados|chat|evolution|legalizacaocontabil|link|links|malotes|marketingcontabil|ouvidoria|portal|reinf|requisicao|status|vagas|\.well-known)(/|$)
 RewriteCond %{HTTPS} !=on [OR]
 RewriteCond %{HTTP_HOST} ^www\. [NC]
-# mantém o subdomínio (calendario.contabilempresarial.com.br continua nele); só tira o www
-RewriteCond %{HTTP_HOST} ^(?:www\.)?((?:[a-z0-9-]+\.)?contabilempresarial\.com\.br)\.?(?::\d+)?$ [NC]
+# os subdomínios das páginas internas continuam neles (só tira o www); o resto vai para o domínio principal, como antes
+RewriteCond %{HTTP_HOST} ^(?:www\.)?((?:(?:calendario|pedidos|painel|apresentacao|onboard|confra|papainoel)\.)?contabilempresarial\.com\.br)\.?(?::\d+)?$ [NC]
+RewriteRule ^(.*)$ https://%1/$1 [R=301,L,NE]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteCond %{REQUEST_URI} !^/(aquisicao|auditoriafiscal|chamados|chat|evolution|legalizacaocontabil|link|links|malotes|marketingcontabil|ouvidoria|portal|reinf|requisicao|status|vagas|\.well-known)(/|$)
+RewriteCond %{HTTPS} !=on [OR]
+RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteRule ^(.*)$ https://contabilempresarial.com.br/$1 [R=301,L,NE]
+# endereço com ponto no fim (calendario.contabilempresarial.com.br.): tira o ponto
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteCond %{HTTP_HOST} ^((?:(?:calendario|pedidos|painel|apresentacao|onboard|confra|papainoel)\.)?contabilempresarial\.com\.br)\.(?::\d+)?$ [NC]
 RewriteRule ^(.*)$ https://%1/$1 [R=301,L,NE]
 
 # ---- Pastas vazias que listavam o conteúdo (17/12/2026): desativadas ----
@@ -35,9 +44,9 @@ RewriteCond %{HTTP_HOST} ^pedidos\.contabilempresarial\.com\.br$ [NC]
 RewriteRule ^$ pedidos.php [L,QSA]
 RewriteCond %{HTTP_HOST} ^painel\.contabilempresarial\.com\.br$ [NC]
 RewriteRule ^$ painel.php [L,QSA]
-RewriteCond %{HTTP_HOST} ^comercial\.contabilempresarial\.com\.br$ [NC]
+RewriteCond %{HTTP_HOST} ^apresentacao\.contabilempresarial\.com\.br$ [NC]
 RewriteRule ^$ apresentacao-portao.php?arquivo=comercial [L,QSA]
-RewriteCond %{HTTP_HOST} ^comercial\.contabilempresarial\.com\.br$ [NC]
+RewriteCond %{HTTP_HOST} ^apresentacao\.contabilempresarial\.com\.br$ [NC]
 RewriteRule ^(configurar|apresentador)/?$ apresentacao-portao.php?arquivo=comercial/$1 [L,QSA,B]
 RewriteCond %{HTTP_HOST} ^onboard\.contabilempresarial\.com\.br$ [NC]
 RewriteRule ^$ onboard-portao.php [L,QSA]
@@ -52,8 +61,8 @@ RewriteRule ^ - [S=8]
 RewriteRule ^calendario/?$ https://calendario.contabilempresarial.com.br/ [R=301,L]
 RewriteRule ^pedidos/?$ https://pedidos.contabilempresarial.com.br/ [R=301,L]
 RewriteRule ^painel/?$ https://painel.contabilempresarial.com.br/ [R=301,L]
-RewriteRule ^comercial(?:\.html)?/?$ https://comercial.contabilempresarial.com.br/ [R=301,L]
-RewriteRule ^comercial/(configurar|apresentador)(?:\.html)?/?$ https://comercial.contabilempresarial.com.br/$1 [R=301,L]
+RewriteRule ^comercial(?:\.html)?/?$ https://apresentacao.contabilempresarial.com.br/ [R=301,L]
+RewriteRule ^comercial/(configurar|apresentador)(?:\.html)?/?$ https://apresentacao.contabilempresarial.com.br/$1 [R=301,L]
 RewriteRule ^onboard(?:\.html)?/?$ https://onboard.contabilempresarial.com.br/ [R=301,L]
 RewriteRule ^confra(?:\.html)?/?$ https://confra.contabilempresarial.com.br/ [R=301,L]
 RewriteRule ^papai-noel(?:\.html)?/?$ https://papainoel.contabilempresarial.com.br/ [R=301,L]
@@ -114,7 +123,7 @@ RewriteRule ^novo(?:\.html)?/?$ https://contabilempresarial.com.br/ [R=301,L]
 RewriteRule ^novo/(.+?)(?:\.html)?/?$ https://contabilempresarial.com.br/$1 [R=301,L,QSA]
 
 # nos subdomínios das páginas internas, as páginas do site (notícias, vagas…) ficam no domínio principal
-RewriteCond %{HTTP_HOST} ^(calendario|pedidos|painel|comercial|onboard|confra|papainoel)\.contabilempresarial\.com\.br$ [NC]
+RewriteCond %{HTTP_HOST} ^(calendario|pedidos|painel|apresentacao|onboard|confra|papainoel)\.contabilempresarial\.com\.br$ [NC]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME}.html -f
 RewriteRule ^(.+?)/?$ https://contabilempresarial.com.br/$1 [R=301,L]
@@ -129,7 +138,7 @@ ErrorDocument 404 /404.html
 # /onboard (boas-vindas aos clientes na sala de reunião): senha própria ONBOARD_PIN (10/12/2026), pelo onboard-portao.php;
 # também fora do Google (noindex na página, Disallow no robots.txt e fora do sitemap)
 <IfModule mod_headers.c>
-<If "%{REQUEST_URI} =~ m#^/(onboard|papai-noel|calendario|pedidos)# || %{HTTP_HOST} =~ m#^(calendario|pedidos|painel|comercial|onboard|confra|papainoel)\.#i">
+<If "%{REQUEST_URI} =~ m#^/(onboard|papai-noel|calendario|pedidos)# || %{HTTP_HOST} =~ m#^(calendario|pedidos|painel|apresentacao|onboard|confra|papainoel)\.#i">
 Header always set X-Robots-Tag "noindex, nofollow, noarchive"
 </If>
 </IfModule>
