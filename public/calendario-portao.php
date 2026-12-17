@@ -29,7 +29,7 @@ if (!$cfg['ok']) {
   } elseif (($papel = calPapelPorSenha((string) $_POST['pin'], in_array($_POST['papel'] ?? '', CAL_PAPEIS, true) ? (string) $_POST['papel'] : null)) !== null) {
     @unlink($arqTent);
     calEntrar($papel);
-    header('Location: /calendario', true, 303);
+    header('Location: ' . (preg_match('#^/(?![/\\\\])[A-Za-z0-9/_.\-]*$#', $c = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH)) ? $c : '/'), true, 303); // volta para o mesmo endereço (calendario.contabilempresarial.com.br/ ou /calendario)
     exit;
   } else {
     usleep(400000);

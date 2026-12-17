@@ -598,7 +598,7 @@
 
   /* peças que só existem no celular */
   .so-cel{display:none!important}
-  .fab,.filtros .ch.redes{display:none}
+  .fab{display:none}
   .pontos-rede{display:inline-flex}
   .pontos-rede i{width:.55rem;height:.55rem;border-radius:50%;background:var(--cor);box-shadow:0 0 0 2px var(--glass-painel)}
   .pontos-rede i+i{margin-left:-.18rem}
@@ -639,7 +639,6 @@
     .acoes-topo{flex-wrap:nowrap;gap:.5rem}
     .acoes-topo>.busca{flex:1 1 auto;min-width:0;width:auto}
     .so-cel{display:inline-grid!important}
-    .filtros .ch.rede{display:none}
     .filtros .ch.redes{display:inline-flex}
     .barra{padding:.85rem 1rem .2rem;gap:.7rem}
     .abas .pilula{background:color-mix(in srgb,var(--txt) 15%,transparent);box-shadow:none}
@@ -1157,9 +1156,6 @@ function desenharTopo(){
   $("#abaMet").hidden = papel() !== "master";
   var f = $("#filtros"); f.replaceChildren();
   if (!semFiltro) {
-    Object.keys(REDES).forEach(function(r){
-      f.append(h("button",{class:"ch rede",type:"button","aria-pressed":S.rede[r] ? "true" : "false",style:"--cor:"+REDES[r].cor,onclick:function(){ S.rede[r] = !S.rede[r]; desenhar(); }}, h("i"), REDES[r].nome));
-    });
     f.append(botaoRedes());
     if (papel() === "master") f.append(botaoDono());
     f.append(botaoProjetos());
@@ -2761,6 +2757,8 @@ function etapaLote(lista, para){
 }
 
 /* ---------- notificação no celular (Web Push, sem serviço pago) ---------- */
+/** endereço da página de pedidos: pedidos.contabilempresarial.com.br no site; /pedidos no computador (testes) */
+function urlPedidos(){ return /(^|\.)contabilempresarial\.com\.br$/.test(location.hostname) ? "https://pedidos.contabilempresarial.com.br/" : location.origin + "/pedidos"; }
 function pushPossivel(){ return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window; }
 function pushPrecisaInstalar(){ return ehIos() && !jaInstalado(); }
 function b64aBytes(s){ s = s.replace(/-/g, "+").replace(/_/g, "/"); s += "===".slice((s.length + 3) % 4); var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
@@ -2871,7 +2869,7 @@ function carregarPedidos(){
   }).catch(function(){});
 }
 function copiarLinkPedidos(){
-  var u = location.origin + "/pedidos";
+  var u = urlPedidos();
   (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function(){ aviso("Link copiado: " + u); }, function(){ aviso("Link da página: " + u); });
 }
 function osDoDia(k){ return S.os.pronto ? S.os.itens.filter(function(o){ return o.grav_data === k && OS_ATIVOS.indexOf(o.estado) >= 0; }) : []; }
@@ -2911,7 +2909,7 @@ function desenharPedidos(){
   var topo = h("div",{class:"ped-topo"},
     h("div",{}, h("h2",{text:"Pedidos"}), h("p",{class:"ped-sub",text: m === "master" ? "O que a equipe pede pela página de pedidos e as demandas que você passa." : "Demandas que o Hiago passou para você."})),
     h("span",{class:"espaco"}),
-    botao("Copiar link", "", copiarLinkPedidos, "Copia o link da página de pedidos, para mandar à equipe: " + location.origin + "/pedidos"),
+    botao("Copiar link", "", copiarLinkPedidos, "Copia o link da página de pedidos, para mandar à equipe: " + urlPedidos()),
     m === "master" ? botao("Baixar O.S.", "", function(){ location.href = "/api/calendario.php?acao=os_exportar"; }, "Baixa um arquivo com todas as O.S., para importar no Painel de Marketing (aba Demandas → Importar O.S.)") : null,
     m === "master" ? botao("+ Nova demanda", "prim", function(){ abrirLista("os_nova"); }) : null);
   var corpo;
@@ -3054,7 +3052,7 @@ function conteudoOS(id){
   var tituloRecado = { aguardando:"Você perguntou para quem pediu", recusada:"Motivo enviado para quem pediu", entregue:"Recado para quem pediu" }[o.estado];
   var rodape = h("div",{class:"rodape"});
   if (m === "master") rodape.append(botao("Copiar link de quem pediu", "plano", function(){
-    var u = location.origin + "/pedidos?os=" + o.token;
+    var u = urlPedidos() + "?os=" + o.token;
     (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function(){ aviso("Link de acompanhamento copiado."); }, function(){ aviso(u); });
   }, "O mesmo link que a pessoa recebeu para acompanhar"));
   if (m === "master") rodape.append(botao("Apagar O.S.", "plano", function(){ apagarOS(o); }, "Para O.S. de teste: some da lista, do arquivo das O.S. e do link de quem pediu"));
@@ -3225,11 +3223,11 @@ $("#btnInstalar").onclick = function(){
   else $("#dlgApp").showModal();
 };
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("/calendario-sw.js", { scope: "/calendario" }).catch(function(){});
+  navigator.serviceWorker.register("/calendario-sw.js", { scope: location.pathname.indexOf("/calendario") === 0 ? "/calendario" : "/" }).catch(function(){}); // calendario.contabilempresarial.com.br/ (no computador, /calendario)
   // tocou numa notificação com o calendário já aberto: o service worker manda abrir o post (ou os avisos)
   navigator.serviceWorker.addEventListener("message", function(ev){
     var a = ev.data && ev.data.abrir;
-    if (typeof a !== "string" || a.indexOf("/calendario") !== 0 || !S.eu) return;
+    if (typeof a !== "string" || a.charAt(0) !== "/" || a.charAt(1) === "/" || !S.eu) return;
     Promise.all([carregar(true), carregarPedidos()]).then(function(){
       if (document.querySelector("#dlg[open], #dlgMotivo[open], #dlgConfirma[open], #dlgProg[open]")) { aviso("Chegou um aviso novo. Veja no sino."); return; }
       abrirPorEndereco(a.split("?")[1] || "");
@@ -3257,7 +3255,7 @@ api("eu").then(function(j){
   if (S.vista === "met" && j.papel !== "master") S.vista = "cal";
   if (S.vista === "prog") carregarProgramas();
   return Promise.all([carregar(false), carregarPedidos()]).then(function(){
-    if (location.search) { abrirPorEndereco(location.search); history.replaceState(null, "", "/calendario"); }
+    if (location.search) { abrirPorEndereco(location.search); history.replaceState(null, "", location.pathname); }
     sincronizarPush();
     setTimeout(convidarPush, 1500);
   });

@@ -10,7 +10,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/_calendario.php';
 
-const PUSH_SUJEITO = 'https://contabilempresarial.com.br/calendario';
+const PUSH_SUJEITO = 'https://calendario.contabilempresarial.com.br/';
 // só entrega para serviços de push conhecidos (o endereço vem do navegador de quem entrou com senha, mas não custa conferir)
 const PUSH_HOSTS = ['fcm.googleapis.com', 'android.googleapis.com', 'web.push.apple.com', 'updates.push.services.mozilla.com', 'push.services.mozilla.com', 'notify.windows.com'];
 
@@ -183,11 +183,11 @@ function pushMensagemEtapa(string $papel, string $para, array $posts, string $mo
     $tit = $para === 'para_aprovar' ? $quem . ' enviou para aprovar' : ($para === 'aprovado' ? $quem . ' aprovou' : $quem . ' pediu ajustes');
     $tit .= ': ' . pushCorta($p0['titulo'], 60);
     $corpo = $para === 'ajustes' && $motivo !== '' ? pushCorta($motivo, 140) : ucfirst($coisa) . ' de ' . pushDataCurta($p0['data']) . ($p0['hora'] ? ' às ' . $p0['hora'] : '');
-    $url = '/calendario?post=' . $p0['id'];
+    $url = CAL_ENDERECO . '?post=' . $p0['id'];
   } else {
     $tit = $para === 'para_aprovar' ? "$quem enviou $n $coisa para aprovar$quando" : ($para === 'aprovado' ? "$quem aprovou $n $coisa$quando" : "$quem pediu ajustes em $n $coisa$quando");
     $corpo = $para === 'ajustes' && $motivo !== '' ? pushCorta($motivo, 140) : 'Toque para ver.';
-    $url = '/calendario?avisos=1';
+    $url = CAL_ENDERECO . '?avisos=1';
   }
   return ['destino' => $destino, 'msg' => ['titulo' => $tit, 'corpo' => $corpo, 'url' => $url, 'tag' => 'cal-' . $para . '-' . $p0['id']]];
 }

@@ -104,7 +104,7 @@ $ehPagina = strpos($pedido, 'confra') === 0;
 
 if (isset($_GET['sair'])) {
   gravarCookie('', time() - 3600, $https);
-  header('Location: /confra', true, 303);
+  header('Location: ' . (stripos((string) ($_SERVER['HTTP_HOST'] ?? ''), 'confra.') === 0 ? '/' : '/confra'), true, 303);
   exit;
 }
 
@@ -119,7 +119,7 @@ if (configurado() && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($
     limparTentativas();
     $expira = time() + VALIDADE;
     gravarCookie($expira . '.' . assinatura($expira), $expira, $https);
-    header('Location: /confra', true, 303);
+    header('Location: ' . (stripos((string) ($_SERVER['HTTP_HOST'] ?? ''), 'confra.') === 0 ? '/' : '/confra'), true, 303);
     exit;
   } else {
     usleep(400000);

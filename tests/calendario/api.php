@@ -231,8 +231,8 @@ ok($c === 200 && ($j['numero'] ?? '') === '—', 'robô (rápido demais) recebe 
 [$c, $j] = pub('POST', 'acao=enviar', ['nome' => ''] + $form);
 ok($c === 422, 'pedido sem nome: 422');
 [$c, $j] = pub('POST', 'acao=enviar', $form);
-ok($c === 200 && preg_match('/^\d{4}-001$/', $j['numero'] ?? '') === 1 && preg_match('#^/pedidos\?os=[a-f0-9]{24}$#', $j['link'] ?? '') === 1, 'pedido aceito: número 001 e link de acompanhamento');
-$token = substr($j['link'] ?? '', strlen('/pedidos?os='));
+ok($c === 200 && preg_match('/^\d{4}-001$/', $j['numero'] ?? '') === 1 && preg_match('#^\?os=[a-f0-9]{24}$#', $j['link'] ?? '') === 1, 'pedido aceito: número 001 e link de acompanhamento');
+$token = substr($j['link'] ?? '', strlen('?os='));
 [$c, $j] = pub('GET', 'acao=ver&os=' . $token);
 ok($c === 200 && ($j['pedido']['estado'] ?? '') === 'nova' && !isset($j['pedido']['token']) && !isset($j['pedido']['id']), 'acompanhar mostra o estado sem dados internos');
 [$c] = pub('GET', 'acao=ver&os=abc');
@@ -288,7 +288,7 @@ $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42m
 $pdf = "%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF";
 [$c, $j] = multipart('/api/pedidos.php?acao=enviar', $form, [['logo.png', $png], ['briefing.pdf', $pdf]]);
 ok($c === 200 && preg_match('/^\d{4}-\d{3}$/', $j['numero'] ?? '') === 1, 'pedido de Design com 2 anexos aceito');
-$tokA = substr($j['link'] ?? '', strlen('/pedidos?os='));
+$tokA = substr($j['link'] ?? '', strlen('?os='));
 [$c, $j] = pub('GET', 'acao=ver&os=' . $tokA);
 ok(($j['pedido']['arquivos'] ?? []) === ['logo.png', 'briefing.pdf'], 'quem pediu vê o nome dos anexos');
 [$c, $j] = multipart('/api/pedidos.php?acao=enviar', $form, [['virus.php', '<?php echo 1;']]);

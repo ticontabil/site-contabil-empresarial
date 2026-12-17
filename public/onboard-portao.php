@@ -20,7 +20,7 @@ $arqTent = sys_get_temp_dir() . '/ce-onboard-portao-' . hash('sha256', ($_SERVER
 $recentes = array_values(array_filter((array) (@json_decode((string) @file_get_contents($arqTent), true) ?: []), fn($t) => is_int($t) && $t > time() - JANELA));
 
 // de onde veio (só /onboard, guardando o ?cliente=)
-$volta = '/onboard' . (isset($_GET['cliente']) && is_string($_GET['cliente']) ? '?cliente=' . rawurlencode($_GET['cliente']) : '');
+$volta = (preg_match('#^/(?![/\\\\])[A-Za-z0-9/_.\-]*$#', $c = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH)) ? $c : '/') . (isset($_GET['cliente']) && is_string($_GET['cliente']) ? '?cliente=' . rawurlencode($_GET['cliente']) : '');
 
 $erro = '';
 if (!$cfg['ok']) {

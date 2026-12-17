@@ -16,8 +16,9 @@ const extra = q.get("rascunho") === "1" ? "&rascunho=1" : "";
 
 const atual = document.getElementById("ap-atual") as HTMLIFrameElement;
 const proxima = document.getElementById("ap-proxima") as HTMLIFrameElement;
-atual.src = `/comercial?embed=1${extra}`;
-proxima.src = `/comercial?embed=1${extra}`;
+const paginaComercial = (window as any).BASE_COMERCIAL || "/"; // "/" em comercial.contabilempresarial.com.br
+atual.src = `${paginaComercial}?embed=1${extra}`;
+proxima.src = `${paginaComercial}?embed=1${extra}`;
 
 let tela = 0, passo = 0;
 

@@ -13,19 +13,23 @@ self.addEventListener("push", (e) => {
     icon: "/site-novo-icone-192.png",
     tag: d.tag || undefined,
     renotify: !!d.tag,
-    data: { url: d.url || "/calendario" },
+    data: { url: d.url || "/" },
   }));
 });
 
 // tocar na notificação abre o calendário no post (ou nos avisos); se já estiver aberto, usa a mesma janela
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
-  const alvo = new URL((e.notification.data && e.notification.data.url) || "/calendario", self.location.origin);
-  if (alvo.origin !== self.location.origin || !alvo.pathname.startsWith("/calendario")) return;
+  const alvo = new URL((e.notification.data && e.notification.data.url) || "/", self.location.origin);
+  // o aviso traz o endereço do calendário (calendario.contabilempresarial.com.br); de outro endereço, abre em janela nova
+  if (alvo.origin !== self.location.origin) {
+    if (alvo.hostname === "calendario.contabilempresarial.com.br") e.waitUntil(self.clients.openWindow(alvo.href));
+    return;
+  }
   e.waitUntil((async () => {
     const janelas = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     for (const c of janelas) {
-      if (new URL(c.url).pathname.startsWith("/calendario")) {
+      if (new URL(c.url).origin === self.location.origin) {
         c.postMessage({ abrir: alvo.pathname + alvo.search });
         return c.focus();
       }

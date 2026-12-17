@@ -256,7 +256,7 @@ function osLembretesPendentes(PDO $db, int $agora): array {
     $up->execute([$prazo, $r['id'], $prazo]);
     if ($up->rowCount() !== 1) continue;
     $p = osTipos($r);
-    $msgs[] = ['titulo' => ($prazo === $hoje ? 'Vence hoje' : 'Vence amanhã') . ' · OS ' . $p['numero'], 'corpo' => $p['nome'] . ' · ' . osTitulo($p), 'url' => '/calendario?os=' . $p['id'], 'tag' => 'os-prazo-' . $p['id']];
+    $msgs[] = ['titulo' => ($prazo === $hoje ? 'Vence hoje' : 'Vence amanhã') . ' · OS ' . $p['numero'], 'corpo' => $p['nome'] . ' · ' . osTitulo($p), 'url' => CAL_ENDERECO . '?os=' . $p['id'], 'tag' => 'os-prazo-' . $p['id']];
   }
   return $msgs;
 }
@@ -613,7 +613,7 @@ function osMensagemQuemPediu(string $acao, array $p, ?array $antes = null): ?arr
   elseif ($acao === 'urgencia' && $p['urgencia'] === 'aceita') $m = ['Seu pedido entrou como urgente · ' . $os, 'O marketing vai priorizar o seu pedido. Toque para acompanhar.'];
   elseif ($acao === 'urgencia' && $p['urgencia'] === 'negada') $m = ['Seu pedido segue na fila normal · ' . $os, 'Ele continua na fila na ordem de prazo e chegada. Toque para acompanhar.'];
   if (!$m) return null;
-  return ['pedido_id' => (int) $p['id'], 'msg' => ['titulo' => $m[0], 'corpo' => $m[1], 'url' => '/pedidos?os=' . $p['token'], 'tag' => 'pedido-' . $p['id']]];
+  return ['pedido_id' => (int) $p['id'], 'msg' => ['titulo' => $m[0], 'corpo' => $m[1], 'url' => PEDIDOS_ENDERECO . '?os=' . $p['token'], 'tag' => 'pedido-' . $p['id']]];
 }
 
 /** Entrega o aviso nos aparelhos de quem pediu depois de responder à tela. Inscrição vencida (404/410) é apagada. */
@@ -638,7 +638,7 @@ function osAvisarQuemPediuDepois(PDO $db, ?array $aviso): void {
 /** Quem recebe o aviso de cada mudança (ou null). */
 function osMensagem(?string $papel, string $acao, array $p, array $in = []): ?array {
   $corta = function (string $t, int $n): string { $t = trim(preg_replace('/\s+/', ' ', $t)); return mb_strlen($t, 'UTF-8') > $n ? rtrim(mb_substr($t, 0, $n - 1, 'UTF-8')) . '…' : $t; };
-  $url = '/calendario?os=' . $p['id'];
+  $url = CAL_ENDERECO . '?os=' . $p['id'];
   $tag = 'os-' . $p['id'];
   if ($papel === null && ($acao === 'urgencia' || ($acao === 'criou' && $p['urgencia'] === 'pedida'))) {
     return ['destino' => 'master', 'msg' => ['titulo' => 'Pediu urgência · OS ' . $p['numero'] . ($acao === 'criou' ? ' (pedido novo)' : ''), 'corpo' => $p['nome'] . ' · ' . $corta($p['urgencia_motivo'], 120), 'url' => $url, 'tag' => $tag]];

@@ -50,7 +50,7 @@ erro(fn() => osAcao($db, 'equipe', $p['id'], 1, 'aceitar', ['responsavel' => 'eq
 $p = osAcao($db, 'master', $p['id'], 1, 'aceitar', ['responsavel' => 'equipe', 'prazo_interno' => '2026-12-21', 'prioridade' => 'alta']);
 ok($p['estado'] === 'producao' && $p['responsavel'] === 'equipe' && $p['prioridade'] === 'alta' && $p['prazo_interno'] === '2026-12-21', 'aceitar passa para a Yasmin com prazo e urgência');
 $m = osMensagem('master', 'aceitar', $p);
-ok($m['destino'] === 'equipe' && strpos($m['msg']['titulo'], 'Hiago passou uma demanda') === 0 && $m['msg']['url'] === '/calendario?os=' . $p['id'], 'aviso no celular da Yasmin');
+ok($m['destino'] === 'equipe' && strpos($m['msg']['titulo'], 'Hiago passou uma demanda') === 0 && $m['msg']['url'] === 'https://calendario.contabilempresarial.com.br/?os=' . $p['id'], 'aviso no celular da Yasmin');
 
 // ---- a Yasmin vê só o que é dela
 $ids = array_column(osListar($db, 'equipe'), 'id');
@@ -114,7 +114,7 @@ ok(osMensagemQuemPediu('criou', $a) === null, 'pedido novo não avisa quem pediu
 $a = osAcao($db, 'master', $a['id'], $a['versao'], 'aceitar', ['responsavel' => 'equipe', 'prazo_interno' => '2026-12-18']);
 $m = osMensagemQuemPediu('aceitar', $a);
 ok($m['pedido_id'] === $a['id'] && strpos($m['msg']['titulo'], 'Seu pedido começou') === 0 && strpos($m['msg']['corpo'], 'Previsão de entrega: 18/12') === 0, 'iniciar avisa quem pediu com o prazo');
-ok($m['msg']['url'] === '/pedidos?os=' . $a['token'], 'o aviso abre o link do pedido');
+ok($m['msg']['url'] === 'https://pedidos.contabilempresarial.com.br/?os=' . $a['token'], 'o aviso abre o link do pedido');
 ok(osPublico($db, osPorToken($db, $a['token']))['previsao'] === '2026-12-18', 'quem pediu vê a previsão de entrega');
 $antes = $a;
 $a = osAcao($db, 'master', $a['id'], $a['versao'], 'passar', ['responsavel' => 'equipe', 'prazo_interno' => '2026-12-21']);
@@ -250,7 +250,7 @@ ok(count($l1) === 2, 'às 8h avisa só as duas OS certas (' . count($l1) . ')');
 ok(in_array('Vence amanhã · OS ' . $la['numero'], $titulos($l1), true), 'vence amanhã (prazo de quem pediu)');
 ok(in_array('Vence hoje · OS ' . $lb['numero'], $titulos($l1), true), 'vence hoje (prazo interno vale mais que o pedido)');
 $m = array_values(array_filter($l1, fn($x) => str_contains($x['titulo'], $la['numero'])))[0];
-ok($m['url'] === '/calendario?os=' . $la['id'] && str_contains($m['corpo'], 'Ana') && str_contains($m['corpo'], 'Arte do Natal'), 'aviso abre a OS e diz quem pediu e o quê');
+ok($m['url'] === 'https://calendario.contabilempresarial.com.br/?os=' . $la['id'] && str_contains($m['corpo'], 'Ana') && str_contains($m['corpo'], 'Arte do Natal'), 'aviso abre a OS e diz quem pediu e o quê');
 ok(osLembretesPendentes($L, $hora('2026-12-21 15:00')) === [], 'o mesmo aviso não repete');
 $L->exec("UPDATE pedidos SET prazo_interno = '2026-12-23' WHERE id = " . $lb['id']);
 $l2 = osLembretesPendentes($L, $hora('2026-12-22 08:10'));

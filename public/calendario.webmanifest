@@ -1,9 +1,9 @@
 {
   "name": "Calendário de posts · Contábil Empresarial",
   "short_name": "Calendário",
-  "id": "/calendario",
-  "start_url": "/calendario",
-  "scope": "/calendario",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "orientation": "any",
   "lang": "pt-BR",

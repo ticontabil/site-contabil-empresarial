@@ -1,7 +1,7 @@
 // Service worker da apresentação: guarda a página, os scripts, as fontes e as imagens
 // depois da primeira visita, para o Pedro apresentar mesmo se a internet cair.
 // Troque a versão abaixo para forçar a limpeza do cache antigo.
-const CACHE = "apresentacao-v7"; // v7: endereços novos /comercial e /integracao
+const CACHE = "apresentacao-v8"; // v8: comercial.contabilempresarial.com.br
 // ignoreVary: servidores que mandam "Vary: Origin" não podem impedir o uso do cache sem internet
 const OPCOES = { ignoreVary: true };
 
@@ -36,7 +36,7 @@ self.addEventListener("fetch", (e) => {
           caches.open(CACHE).then((c) => c.put(req, copia));
           return res;
         })
-        .catch(() => caches.match(req, OPCOES).then((m) => m || caches.match(url.pathname, OPCOES).then((m2) => m2 || caches.match(url.pathname.startsWith("/integracao") ? "/integracao" : "/comercial", OPCOES)))),
+        .catch(() => caches.match(req, OPCOES).then((m) => m || caches.match(url.pathname, OPCOES).then((m2) => m2 || caches.match(url.pathname.startsWith("/integracao") ? "/integracao" : (self.location.hostname.indexOf("comercial.") === 0 ? "/" : "/comercial"), OPCOES)))),
     );
     return;
   }

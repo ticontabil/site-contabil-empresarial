@@ -11,19 +11,23 @@ self.addEventListener("push", (e) => {
     icon: "/site-novo-icone-192.png",
     tag: d.tag || undefined,
     renotify: !!d.tag,
-    data: { url: d.url || "/pedidos" },
+    data: { url: d.url || "/" },
   }));
 });
 
 // tocar no aviso abre o pedido; se a página já estiver aberta, usa a mesma janela
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
-  const alvo = new URL((e.notification.data && e.notification.data.url) || "/pedidos", self.location.origin);
-  if (alvo.origin !== self.location.origin || !alvo.pathname.startsWith("/pedidos")) return;
+  const alvo = new URL((e.notification.data && e.notification.data.url) || "/", self.location.origin);
+  // o aviso traz o endereço da página de pedidos (pedidos.contabilempresarial.com.br); de outro endereço, abre em janela nova
+  if (alvo.origin !== self.location.origin) {
+    if (alvo.hostname === "pedidos.contabilempresarial.com.br") e.waitUntil(self.clients.openWindow(alvo.href));
+    return;
+  }
   e.waitUntil((async () => {
     const janelas = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     for (const c of janelas) {
-      if (new URL(c.url).pathname.startsWith("/pedidos")) { await c.navigate(alvo.href).catch(() => {}); return c.focus(); }
+      if (new URL(c.url).origin === self.location.origin) { await c.navigate(alvo.href).catch(() => {}); return c.focus(); }
     }
     return self.clients.openWindow(alvo.href);
   })());

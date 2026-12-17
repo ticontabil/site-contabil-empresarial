@@ -14,6 +14,9 @@ class CalErro extends RuntimeException {
   public function __construct(string $msg, int $http = 422) { parent::__construct($msg); $this->http = $http; }
 }
 
+/** endereços (subdomínios) que vão nos avisos do celular: o toque no aviso abre aqui */
+const CAL_ENDERECO = 'https://calendario.contabilempresarial.com.br/';
+const PEDIDOS_ENDERECO = 'https://pedidos.contabilempresarial.com.br/';
 const CAL_REDES = ['instagram', 'tiktok', 'linkedin'];
 const CAL_FORMATOS = [
   'instagram' => ['Feed', 'Reels', 'Stories', 'Carrossel'],
@@ -72,6 +75,14 @@ function calBanco(?string $arquivo = null): PDO {
     id INTEGER PRIMARY KEY AUTOINCREMENT, papel TEXT NOT NULL, endpoint TEXT NOT NULL UNIQUE,
     p256dh TEXT NOT NULL, auth TEXT NOT NULL, criado_em INTEGER NOT NULL
   )");
+  // mudanças que rodam uma vez só
+  $db->exec('CREATE TABLE IF NOT EXISTS migracoes (nome TEXT PRIMARY KEY, em INTEGER NOT NULL)');
+  // dez/2026: o calendário mudou para calendario.contabilempresarial.com.br. Os avisos ligados no endereço antigo
+  // param de valer (o Hiago e a Yasmin ligam de novo no novo), senão cada aviso chegaria duas vezes.
+  if (!$db->query("SELECT 1 FROM migracoes WHERE nome = 'push-subdominio'")->fetchColumn()) {
+    $db->exec('DELETE FROM push_inscricoes');
+    $db->prepare("INSERT INTO migracoes (nome, em) VALUES ('push-subdominio', ?)")->execute([time()]);
+  }
   // pedidos de serviço ao marketing (OS), feitos pela página /pedidos ou criados pelo Hiago. Regras em _pedidos.php.
   $db->exec("CREATE TABLE IF NOT EXISTS pedidos (
     id INTEGER PRIMARY KEY AUTOINCREMENT, numero TEXT NOT NULL UNIQUE, token TEXT NOT NULL UNIQUE,

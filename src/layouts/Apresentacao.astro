@@ -34,6 +34,14 @@ const { titulo = geral.titulo, descricao = geral.slogan } = Astro.props;
         if (q.get("rascunho") === "1") h.classList.add("rascunho");
         if (q.get("imprimir") === "1") h.classList.add("imprimir", "estatico");
         if (q.get("embed") === "1") h.classList.add("embutido");
+        // em comercial.contabilempresarial.com.br os endereços /comercial/... viram /... (no computador continuam /comercial)
+        var base = window.BASE_COMERCIAL = location.hostname.indexOf("comercial.") === 0 ? "" : "/comercial";
+        if (!base) document.addEventListener("DOMContentLoaded", function () {
+          document.querySelectorAll('a[href^="/comercial"]').forEach(function (a) {
+            var n = a.getAttribute("href").replace(/^\/comercial(?=[\/?#]|$)/, "");
+            a.setAttribute("href", n.charAt(0) === "/" ? n : "/" + n);
+          });
+        });
       })();
     </script>
   </head>

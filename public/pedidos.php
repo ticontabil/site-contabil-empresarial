@@ -257,7 +257,7 @@ function chaveBytes(b64){ var s = atob(b64.replace(/-/g, "+").replace(/_/g, "/")
 function ligarAviso(token){
   return Notification.requestPermission().then(function(p){
     if (p !== "granted") throw new Error(p === "denied" ? "As notificações estão bloqueadas neste navegador. Libere nas configurações do site e tente de novo." : "Sem permissão para avisar.");
-    return navigator.serviceWorker.register("/pedidos-sw.js", { scope: "/pedidos" }).then(function(){ return navigator.serviceWorker.ready; });
+    return navigator.serviceWorker.register("/pedidos-sw.js", { scope: location.pathname.indexOf("/pedidos") === 0 ? "/pedidos" : "/" }).then(function(){ return navigator.serviceWorker.ready; });
   }).then(function(r){
     return r.pushManager.getSubscription().then(function(s){ return s || r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: chaveBytes(D.chave) }); });
   }).then(function(s){ return api("avisar", { os: token, inscricao: s.toJSON() }); })
@@ -294,7 +294,7 @@ function telaInicio(){
 function carregarMeus(meus){
   var caixa = $("#meus");
   meus.slice(0, 10).forEach(function(m){
-    var a = h("a", { class: "linha-os", href: "/pedidos?os=" + m.os }, h("small", { text: m.numero }), h("b", { text: m.servico }), h("span", { class: "estado", text: "…" }));
+    var a = h("a", { class: "linha-os", href: "?os=" + m.os }, h("small", { text: m.numero }), h("b", { text: m.servico }), h("span", { class: "estado", text: "…" }));
     caixa.append(a);
     api("ver&os=" + encodeURIComponent(m.os)).then(function(r){
       var st = a.querySelector(".estado");
@@ -404,7 +404,7 @@ function telaForm(s){
 
 /* ---------- 3. pedido enviado ---------- */
 function telaFeito(r, s){
-  var url = location.origin + r.link;
+  var url = new URL(r.link, location.href).href; // r.link é relativo (?os=…)
   var caixa = h("input", { readonly: true, value: url, "aria-label": "Link para acompanhar o pedido", onfocus: function(){ this.select(); } });
   var copiar = h("button", { class: "btn peq", type: "button", text: "Copiar link", onclick: function(){
     (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function(){ copiar.textContent = "Copiado"; }, function(){ caixa.select(); document.execCommand("copy"); copiar.textContent = "Copiado"; });
@@ -426,7 +426,7 @@ function telaFeito(r, s){
 function telaOS(token){
   trocar(h("p", { class: "sub", text: "Carregando o pedido…" }));
   api("ver&os=" + encodeURIComponent(token)).then(function(r){
-    if (!r.ok) { trocar(h("div", { class: "bloco" }, h("h2", { text: "Pedido não encontrado" }), h("p", { class: "sub", text: r.erro }), h("div", { class: "acoes" }, h("a", { class: "btn cheio", href: "/pedidos", text: "Fazer um pedido" })))); return; }
+    if (!r.ok) { trocar(h("div", { class: "bloco" }, h("h2", { text: "Pedido não encontrado" }), h("p", { class: "sub", text: r.erro }), h("div", { class: "acoes" }, h("a", { class: "btn cheio", href: location.pathname, text: "Fazer um pedido" })))); return; }
     desenharOS(token, r.pedido);
   });
 }
@@ -481,7 +481,7 @@ function desenharOS(token, p){
     } }, h("label", null, "Sua resposta", txt), erro, h("div", { class: "acoes" }, bt));
   }
   trocar(
-    h("a", { class: "volta", href: "/pedidos" }, "← Fazer outro pedido"),
+    h("a", { class: "volta", href: location.pathname }, "← Fazer outro pedido"),
     h("div", { class: "bloco" },
       h("div", { class: "os-topo" }, h("div", null, h("small", { text: "OS " + p.numero }), h("h2", { text: p.servico })), h("span", { class: "estado " + p.estado, text: p.rotulo })),
       (p.recado || p.entrega) && titRecado ? h("div", { class: "recado " + p.estado }, h("b", { text: titRecado }), p.recado ? h("p", { text: p.recado }) : null,

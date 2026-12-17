@@ -59,6 +59,15 @@ $pdoAnt->exec("CREATE TABLE posts (id INTEGER PRIMARY KEY AUTOINCREMENT, titulo 
 $pdoAnt->exec("INSERT INTO posts (titulo, rede, formato, data, criado_por, criado_em, atualizado_em) VALUES ('Antigo', 'instagram', 'Feed', '2026-12-01', 'equipe', 1, 1)");
 unset($pdoAnt);
 $dbAnt = calBanco($ant);
+// avisos ligados no endereço antigo do calendário saem uma vez só (dez/2026: calendario.contabilempresarial.com.br)
+$arqPush = sys_get_temp_dir() . '/cal-push-' . bin2hex(random_bytes(4)) . '.sqlite';
+$dbP = new PDO('sqlite:' . $arqPush); $dbP->exec("CREATE TABLE push_inscricoes (id INTEGER PRIMARY KEY AUTOINCREMENT, papel TEXT NOT NULL, endpoint TEXT NOT NULL UNIQUE, p256dh TEXT NOT NULL, auth TEXT NOT NULL, criado_em INTEGER NOT NULL)");
+$dbP->exec("INSERT INTO push_inscricoes (papel, endpoint, p256dh, auth, criado_em) VALUES ('master', 'https://fcm.googleapis.com/antigo', 'x', 'y', 1)"); $dbP = null;
+$dbP = calBanco($arqPush);
+ok((int) $dbP->query('SELECT COUNT(*) FROM push_inscricoes')->fetchColumn() === 0, 'migração: os avisos do endereço antigo saem');
+$dbP->exec("INSERT INTO push_inscricoes (papel, endpoint, p256dh, auth, criado_em) VALUES ('master', 'https://fcm.googleapis.com/novo', 'x', 'y', 2)"); $dbP = null;
+$dbP = calBanco($arqPush);
+ok((int) $dbP->query('SELECT COUNT(*) FROM push_inscricoes')->fetchColumn() === 1, 'migração: roda uma vez só (o aviso ligado depois fica)'); $dbP = null;
 ok(calListar($dbAnt)[0]['titulo'] === 'Antigo' && calListar($dbAnt)[0]['tipo'] === '', 'migracao: post antigo ganha tipo vazio');
 ok(calListar($dbAnt)[0]['projeto'] === 'Contábil Empresarial' && calListar($dbAnt)[0]['copy'] === '', 'migracao: post antigo vai para o projeto principal e ganha copy vazia');
 unset($dbAnt); @unlink($ant); @unlink($ant . '-wal'); @unlink($ant . '-shm');
@@ -235,9 +244,9 @@ $p1 = ['id' => 7, 'titulo' => 'Dica de MEI', 'formato' => 'Reels', 'data' => '20
 $s1 = ['id' => 8, 'titulo' => 'Story 1', 'formato' => 'Stories', 'data' => '2026-12-24', 'hora' => ''];
 $s2 = ['id' => 9, 'titulo' => 'Story 2', 'formato' => 'Stories', 'data' => '2026-12-24', 'hora' => ''];
 $m = pushMensagemEtapa('equipe', 'para_aprovar', [$s1, $s2]);
-ok($m['destino'] === 'master' && $m['msg']['titulo'] === 'Yasmin enviou 2 stories para aprovar (24/12)' && $m['msg']['url'] === '/calendario?avisos=1', 'push: Yasmin envia stories → Hiago');
+ok($m['destino'] === 'master' && $m['msg']['titulo'] === 'Yasmin enviou 2 stories para aprovar (24/12)' && $m['msg']['url'] === 'https://calendario.contabilempresarial.com.br/?avisos=1', 'push: Yasmin envia stories → Hiago');
 $m = pushMensagemEtapa('master', 'aprovado', [$p1]);
-ok($m['destino'] === 'equipe' && $m['msg']['titulo'] === 'Hiago aprovou: Dica de MEI' && $m['msg']['url'] === '/calendario?post=7', 'push: Hiago aprova → Yasmin, abre o post');
+ok($m['destino'] === 'equipe' && $m['msg']['titulo'] === 'Hiago aprovou: Dica de MEI' && $m['msg']['url'] === 'https://calendario.contabilempresarial.com.br/?post=7', 'push: Hiago aprova → Yasmin, abre o post');
 $m = pushMensagemEtapa('master', 'ajustes', [$p1], 'Trocar a capa');
 ok($m['msg']['titulo'] === 'Hiago pediu ajustes: Dica de MEI' && $m['msg']['corpo'] === 'Trocar a capa', 'push: ajustes leva o motivo');
 ok(pushMensagemEtapa('equipe', 'publicado', [$p1]) === null && pushMensagemEtapa('master', 'para_aprovar', [$p1]) === null && pushMensagemEtapa('master', 'rascunho', [$p1]) === null, 'push: outras mudanças não avisam ninguém');

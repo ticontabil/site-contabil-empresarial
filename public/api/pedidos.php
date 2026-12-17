@@ -55,14 +55,14 @@ try {
       osResponder(['ok' => true, 'pedido' => osPublico($db, osPorToken($db, (string) ($_GET['os'] ?? '')))]);
     case 'enviar':
       // robô: preencheu o campo escondido ou mandou rápido demais. Responde "ok" sem gravar, para não ensinar o robô.
-      if (trim((string) ($in['site'] ?? '')) !== '' || (int) ($in['tempo'] ?? 0) < 2500) osResponder(['ok' => true, 'numero' => '—', 'link' => '/pedidos']);
+      if (trim((string) ($in['site'] ?? '')) !== '' || (int) ($in['tempo'] ?? 0) < 2500) osResponder(['ok' => true, 'numero' => '—', 'link' => '?']);
       $anexos = $multipart && $acao === 'enviar' ? osArquivosDoEnvio($_FILES) : [];
       if ($anexos && empty(osServico((string) ($in['servico'] ?? ''))['arquivos'])) throw new CalErro('Esta área não recebe arquivos. Mande o link no campo de referências.', 422);
       osConferirVolume($db, $anexos);
       $p = osCriar($db, null, $in, osIp());
       osGuardarArquivos($db, (int) $p['id'], $anexos);
       pushDepoisDeResponder($db, osMensagem(null, 'criou', $p));
-      osResponder(['ok' => true, 'numero' => $p['numero'], 'link' => '/pedidos?os=' . $p['token']]);
+      osResponder(['ok' => true, 'numero' => $p['numero'], 'link' => '?os=' . $p['token']]); // relativo: vale em pedidos.contabilempresarial.com.br/ e em /pedidos
     case 'avisar':
       osInscreverAviso($db, (string) ($in['os'] ?? ''), is_array($in['inscricao'] ?? null) ? $in['inscricao'] : []);
       osResponder(['ok' => true]);
