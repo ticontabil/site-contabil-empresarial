@@ -117,10 +117,3 @@ jobs:
           server-dir: ${{ secrets.FTP_REMOTE_DIR || './public_html/' }}
           dry-run: ${{ inputs.modo != 'enviar' }}
           log-level: verbose
-          # Desde 17/12/2026 o calendário fica na conta "hiago" do cPanel (separada pelo Renan; outras pessoas
-          # acessam a conta principal). A página do calendário é gravada lá pelo cPanel, não por este envio.
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/node_modules/**
-            api/_calendario/**
