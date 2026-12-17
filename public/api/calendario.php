@@ -61,7 +61,7 @@ try {
       $posts = calMudarEtapaLote($db, $papel, $in['itens'] ?? null, $para, $motivo);
       pushDepoisDeResponder($db, pushMensagemEtapa($papel, $para, $posts, $motivo));
       calResponder(['ok' => true, 'posts' => $posts]);
-    case 'listar': calResponder(['ok' => true, 'posts' => calListar($db)]);
+    case 'listar': calResponder(['ok' => true, 'posts' => calListar($db, $papel)]);
     case 'os_listar': osLimpezaDiaria($db); osEnviarLembretes($db, true); calResponder(['ok' => true, 'pedidos' => osListar($db, $papel), 'servicos' => OS_SERVICOS, 'projetos' => OS_PROJETOS]);
     case 'os_arquivo':
       $a = osArquivo($db, $papel, $id);
@@ -91,7 +91,7 @@ try {
       pushDepoisDeResponder($db, osMensagem($papel, $passo, $os, $in));
       osAvisarQuemPediuDepois($db, osMensagemQuemPediu($passo, $os, $antes));
       calResponder(['ok' => true, 'pedido' => $os]);
-    case 'historico': calPost($db, $id); calResponder(['ok' => true, 'eventos' => calHistorico($db, $id)]);
+    case 'historico': calPostDe($db, $papel, $id); calResponder(['ok' => true, 'eventos' => calHistorico($db, $id)]);
     case 'exportar':
       if ($papel !== 'master') throw new CalErro('Só o master baixa a cópia.', 403);
       header('Content-Disposition: attachment; filename="calendario-copia-' . date('Y-m-d') . '.json"');

@@ -983,12 +983,12 @@ function lerProjetosGuardados(){
   var antigo = guardado("cal-projeto", ""); return antigo ? [antigo] : [];
 }
 function gravarProjetos(){ guardar_("cal-projetos", JSON.stringify(S.projetos)); }
-/** de quem são os posts que aparecem: "" = juntos, "eu" = só os que eu criei, "outro" = só os da outra pessoa (fica guardado no aparelho) */
+/** de quem são os posts que aparecem: "" = juntos, "eu" = só os que eu criei, "outro" = só os da Yasmin (fica guardado no aparelho). Só o Hiago tem esse filtro: a Yasmin recebe só os posts dela. */
 function lerDono(){ var v = guardado("cal-dono", ""); return v === "eu" || v === "outro" ? v : ""; }
 function outroNome(){ return NOMES[papel() === "master" ? "equipe" : "master"]; }
-function casaDono(p){ return !S.dono || (S.dono === "eu") === (p.criado_por === papel()); }
+function casaDono(p){ return papel() !== "master" || !S.dono || (S.dono === "eu") === (p.criado_por === "master"); }
 /** no modo "Juntos", a inicial de quem criou o post (H ou Y) */
-function inicialDono(p){ return S.dono || !NOMES[p.criado_por] ? null : h("span",{class:"dono d-" + p.criado_por,title:"Criado por " + NOMES[p.criado_por],"aria-label":"criado por " + NOMES[p.criado_por],text:NOMES[p.criado_por].charAt(0)}); }
+function inicialDono(p){ return papel() !== "master" || S.dono || !NOMES[p.criado_por] ? null : h("span",{class:"dono d-" + p.criado_por,title:"Criado por " + NOMES[p.criado_por],"aria-label":"criado por " + NOMES[p.criado_por],text:NOMES[p.criado_por].charAt(0)}); }
 
 var VISTAS = ["cal","semana","quadro","prog","met","ped"];
 var hoje0 = new Date();
@@ -1161,10 +1161,10 @@ function desenharTopo(){
       f.append(h("button",{class:"ch rede",type:"button","aria-pressed":S.rede[r] ? "true" : "false",style:"--cor:"+REDES[r].cor,onclick:function(){ S.rede[r] = !S.rede[r]; desenhar(); }}, h("i"), REDES[r].nome));
     });
     f.append(botaoRedes());
-    f.append(botaoDono());
+    if (papel() === "master") f.append(botaoDono());
     f.append(botaoProjetos());
     f.append(botaoEtapas());
-    if (S.etapa || S.projetos.length || S.busca || S.dono) f.append(h("button",{class:"btn peq plano",type:"button",onclick:function(){ S.etapa = ""; S.projetos = []; S.busca = ""; S.dono = ""; guardar_("cal-dono", ""); $("#busca").value = ""; gravarProjetos(); desenhar(); if (S.menuProj) montarMenuProjetos(); }},"Limpar filtros"));
+    if (S.etapa || S.projetos.length || S.busca || (S.dono && papel() === "master")) f.append(h("button",{class:"btn peq plano",type:"button",onclick:function(){ S.etapa = ""; S.projetos = []; S.busca = ""; S.dono = ""; guardar_("cal-dono", ""); $("#busca").value = ""; gravarProjetos(); desenhar(); if (S.menuProj) montarMenuProjetos(); }},"Limpar filtros"));
   } else fecharMenus("mais");
   f.hidden = semFiltro;
   [["#abaCal","cal"],["#abaSemana","semana"],["#abaQuadro","quadro"],["#abaProg","prog"],["#abaPed","ped"],["#abaMet","met"]].forEach(function(x){ $(x[0]).setAttribute("aria-selected", S.vista === x[1] ? "true" : "false"); });
@@ -1182,7 +1182,7 @@ function botaoProjetos(){
 }
 function contarProjeto(nome){ return S.posts.filter(function(p){ return normTipo(p.projeto) === normTipo(nome); }).length; }
 /** filtro "Calendário": meu, da outra pessoa ou juntos */
-function rotuloDono(v){ return v === "eu" ? "Meu calendário" : v === "outro" ? (papel() === "master" ? "Da " : "Do ") + outroNome() : "Juntos"; }
+function rotuloDono(v){ return v === "eu" ? "Meu calendário" : v === "outro" ? "Da " + outroNome() : "Juntos"; }
 function botaoDono(){
   return h("button",{class:"ch pjmenu"+(S.dono ? " ativo" : ""),id:"btnDono",type:"button","aria-haspopup":"true","aria-expanded":S.menuDono ? "true" : "false","aria-controls":"menuDono","aria-label":"Calendário: " + rotuloDono(S.dono),
     onclick:function(){ if (S.menuDono) fecharMenuSimples("dono", true); else abrirMenuDono(); }}, rotuloDono(S.dono), h("span",{class:"seta","aria-hidden":"true"}));

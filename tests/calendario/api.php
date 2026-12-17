@@ -163,6 +163,25 @@ ok(is_file($tmp . '/calendario-vapid.json'), 'push: chaves guardadas na pasta de
 [$c, $j] = api('POST', 'acao=push_inscrever', ['endpoint' => 'https://exemplo.com/x', 'keys' => ['p256dh' => 'x', 'auth' => 'y']], $ck);
 ok($c === 422, 'push: inscrição com endereço estranho recusada');
 
+// ---- a Yasmin não vê o calendário do Hiago; o Hiago vê o dela
+$cm2 = $cm; $ck2 = $ck;
+[, $jh] = api('POST', 'acao=criar', ['titulo' => 'Segredo do Hiago', 'rede' => 'instagram', 'formato' => 'Feed', 'data' => '2026-12-28'], $cm2);
+[, $jy] = api('POST', 'acao=criar', ['titulo' => 'Rascunho da Yasmin', 'rede' => 'instagram', 'formato' => 'Feed', 'data' => '2026-12-28'], $ck2);
+$hid = (int) ($jh['post']['id'] ?? 0); $hv = (int) ($jh['post']['versao'] ?? 0); $yid = (int) ($jy['post']['id'] ?? 0);
+ok($hid > 0 && $yid > 0, 'cria um post de cada');
+$titulos = function ($ck) { [, $j] = api('GET', 'acao=listar', null, $ck); return array_column($j['posts'] ?? [], 'titulo'); };
+ok(!in_array('Segredo do Hiago', $titulos($ck2), true) && in_array('Rascunho da Yasmin', $titulos($ck2), true), 'listar da Yasmin: só os posts dela');
+ok(in_array('Segredo do Hiago', $titulos($cm2), true) && in_array('Rascunho da Yasmin', $titulos($cm2), true), 'listar do Hiago: os dois');
+[$c] = api('GET', 'acao=historico&id=' . $hid, null, $ck2); ok($c === 404, 'Yasmin não lê o histórico do post do Hiago');
+[$c] = api('POST', 'acao=editar', ['id' => $hid, 'versao' => $hv, 'titulo' => 'x', 'rede' => 'instagram', 'formato' => 'Feed', 'data' => '2026-12-28'], $ck2); ok($c === 404, 'Yasmin não edita o post do Hiago');
+[$c] = api('POST', 'acao=comentar', ['id' => $hid, 'texto' => 'oi'], $ck2); ok($c === 404, 'Yasmin não comenta no post do Hiago');
+[$c] = api('POST', 'acao=duplicar', ['id' => $hid, 'rede' => 'tiktok'], $ck2); ok($c === 404, 'Yasmin não duplica o post do Hiago');
+[$c] = api('POST', 'acao=apagar', ['id' => $hid, 'versao' => $hv], $ck2); ok($c === 404, 'Yasmin não apaga o post do Hiago');
+[$c] = api('POST', 'acao=etapa', ['id' => $hid, 'versao' => $hv, 'para' => 'para_aprovar'], $ck2); ok($c === 404, 'Yasmin não muda a etapa do post do Hiago');
+[$c] = api('POST', 'acao=etapa_lote', ['itens' => [['id' => $hid, 'versao' => $hv]], 'para' => 'para_aprovar'], $ck2); ok($c === 404, 'Yasmin não muda a etapa do post do Hiago em lote');
+[$c] = api('GET', 'acao=historico&id=' . $yid, null, $cm2); ok($c === 200, 'Hiago lê o histórico do post da Yasmin');
+[$c, $j] = api('GET', 'acao=listar', null, $cm2); ok($c === 200 && ($j['posts'][0]['criado_por'] ?? '') !== '', 'listar diz quem criou');
+
 // ---- /painel dentro do calendário: o master do calendário entra sem a segunda senha; a equipe não
 file_put_contents($raiz . '/public/painel-config.php', '<?php return ' . var_export(cfg('999999'), true) . ';');
 register_shutdown_function(function () use ($raiz) { @unlink($raiz . '/public/painel-config.php'); });

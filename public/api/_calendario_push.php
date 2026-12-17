@@ -170,6 +170,8 @@ function pushMensagemEtapa(string $papel, string $para, array $posts, string $mo
   if ($papel === 'equipe' && $para === 'para_aprovar') $destino = 'master';
   elseif ($papel === 'master' && ($para === 'aprovado' || $para === 'ajustes')) $destino = 'equipe';
   else return null;
+  if ($destino === 'equipe') $posts = array_values(array_filter($posts, function ($p) { return calVisivelPara('equipe', $p); })); // não avisa a Yasmin dos posts do Hiago
+  if (!$posts) return null;
   $quem = CAL_NOMES[$papel];
   $n = count($posts);
   $p0 = $posts[0];

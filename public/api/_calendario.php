@@ -161,6 +161,16 @@ function calPost(PDO $db, int $id): array {
   return calPostTipos($p);
 }
 
+/** A Yasmin (equipe) não vê os posts que o Hiago (master) criou; o Hiago vê todos. */
+function calVisivelPara(string $papel, array $p): bool { return $papel === 'master' || ($p['criado_por'] ?? '') !== 'master'; }
+
+/** O post, se quem pede pode vê-lo; senão 404, como se não existisse. */
+function calPostDe(PDO $db, string $papel, int $id): array {
+  $p = calPost($db, $id);
+  if (!calVisivelPara($papel, $p)) throw new CalErro('Post não encontrado.', 404);
+  return $p;
+}
+
 function calPostTipos(array $p): array {
   foreach (['id', 'versao', 'apagado', 'criado_em', 'atualizado_em'] as $k) $p[$k] = (int) $p[$k];
   return $p;
@@ -222,7 +232,7 @@ function calCriarLote(PDO $db, string $papel, $lista, bool $enviar): array {
 function calEditar(PDO $db, string $papel, int $id, int $versao, array $d): array {
   calPapelValido($papel);
   return calTransacao($db, function () use ($db, $papel, $id, $versao, $d) {
-    $p = calPost($db, $id);
+    $p = calPostDe($db, $papel, $id);
     if ($p['estado'] === 'publicado') throw new CalErro('Post publicado está travado. Só o master reabre.', 403);
     if ($papel === 'equipe' && !in_array($p['estado'], ['rascunho', 'ajustes'], true)) throw new CalErro('Este post está em aprovação. Retire-o da aprovação para editar.', 403);
     calConferirVersao($p, $versao);
@@ -267,7 +277,7 @@ function calEtapaInterna(PDO $db, string $papel, array $p, int $versao, string $
 function calMudarEtapa(PDO $db, string $papel, int $id, int $versao, string $para, string $motivo = ''): array {
   calPapelValido($papel);
   return calTransacao($db, function () use ($db, $papel, $id, $versao, $para, $motivo) {
-    calEtapaInterna($db, $papel, calPost($db, $id), $versao, $para, $motivo);
+    calEtapaInterna($db, $papel, calPostDe($db, $papel, $id), $versao, $para, $motivo);
     return calPost($db, $id);
   });
 }
@@ -283,7 +293,7 @@ function calMudarEtapaLote(PDO $db, string $papel, $itens, string $para, string 
       $id = (int) (is_array($it) ? ($it['id'] ?? 0) : 0);
       if ($id <= 0 || isset($vistos[$id])) continue;
       $vistos[$id] = 1;
-      $p = calPost($db, $id);
+      $p = calPostDe($db, $papel, $id);
       try { calEtapaInterna($db, $papel, $p, (int) ($it['versao'] ?? 0), $para, $motivo); }
       catch (CalErro $e) { throw new CalErro($e->http === 409 ? '“' . $p['titulo'] . '” foi alterado por outra pessoa. Recarregue e tente de novo.' : '“' . $p['titulo'] . '”: ' . $e->getMessage(), $e->http); }
       $posts[] = calPost($db, $id);
@@ -308,7 +318,7 @@ function calMarcarVisto(PDO $db, string $papel): int {
 function calApagar(PDO $db, string $papel, int $id, int $versao): void {
   calPapelValido($papel);
   calTransacao($db, function () use ($db, $papel, $id, $versao) {
-    $p = calPost($db, $id);
+    $p = calPostDe($db, $papel, $id);
     if ($papel === 'equipe' && $p['estado'] !== 'rascunho') throw new CalErro('Só dá para apagar post em rascunho. Peça ao master.', 403);
     calConferirVersao($p, $versao);
     $db->prepare('UPDATE posts SET apagado=1, versao=versao+1, atualizado_em=? WHERE id=?')->execute([time(), $id]);
@@ -319,7 +329,7 @@ function calApagar(PDO $db, string $papel, int $id, int $versao): void {
 function calDuplicar(PDO $db, string $papel, int $id, string $redeNova): array {
   calPapelValido($papel);
   if (!in_array($redeNova, CAL_REDES, true)) throw new CalErro('Rede inválida.', 422);
-  $o = calPost($db, $id);
+  $o = calPostDe($db, $papel, $id);
   if ($o['rede'] === $redeNova) throw new CalErro('Escolha outra rede para duplicar.', 422);
   $formato = in_array($o['formato'], CAL_FORMATOS[$redeNova], true) ? $o['formato'] : CAL_FORMATOS[$redeNova][0];
   $n = calCriar($db, $papel, ['titulo' => $o['titulo'], 'projeto' => $o['projeto'], 'rede' => $redeNova, 'formato' => $formato, 'tipo' => $o['tipo'], 'data' => $o['data'], 'hora' => $o['hora'], 'copy' => $o['copy'], 'legenda' => $o['legenda'], 'arte' => $o['arte'], 'obs' => $o['obs']]);
@@ -329,7 +339,7 @@ function calDuplicar(PDO $db, string $papel, int $id, string $redeNova): array {
 
 function calComentar(PDO $db, string $papel, int $id, string $texto): array {
   calPapelValido($papel);
-  calPost($db, $id);
+  calPostDe($db, $papel, $id);
   $texto = calTexto($texto, 2000, 'O comentário');
   if ($texto === '') throw new CalErro('Escreva o comentário.', 422);
   return calTransacao($db, function () use ($db, $papel, $id, $texto) {
@@ -341,8 +351,8 @@ function calComentar(PDO $db, string $papel, int $id, string $texto): array {
   });
 }
 
-function calListar(PDO $db): array {
-  $posts = array_map('calPostTipos', $db->query('SELECT * FROM posts WHERE apagado = 0 ORDER BY data, hora, id')->fetchAll());
+function calListar(PDO $db, string $papel = 'master'): array {
+  $posts = array_values(array_filter(array_map('calPostTipos', $db->query('SELECT * FROM posts WHERE apagado = 0 ORDER BY data, hora, id')->fetchAll()), function ($p) use ($papel) { return calVisivelPara($papel, $p); }));
   $por = [];
   foreach ($db->query('SELECT c.* FROM comentarios c JOIN posts p ON p.id = c.post_id WHERE p.apagado = 0 ORDER BY c.id')->fetchAll() as $c) {
     $c['id'] = (int) $c['id']; $c['post_id'] = (int) $c['post_id']; $c['ts'] = (int) $c['ts'];

@@ -241,6 +241,9 @@ ok($m['destino'] === 'equipe' && $m['msg']['titulo'] === 'Hiago aprovou: Dica de
 $m = pushMensagemEtapa('master', 'ajustes', [$p1], 'Trocar a capa');
 ok($m['msg']['titulo'] === 'Hiago pediu ajustes: Dica de MEI' && $m['msg']['corpo'] === 'Trocar a capa', 'push: ajustes leva o motivo');
 ok(pushMensagemEtapa('equipe', 'publicado', [$p1]) === null && pushMensagemEtapa('master', 'para_aprovar', [$p1]) === null && pushMensagemEtapa('master', 'rascunho', [$p1]) === null, 'push: outras mudanças não avisam ninguém');
+$doHiago = ['id' => 99, 'titulo' => 'Post do Hiago', 'formato' => 'Feed', 'data' => '2026-12-22', 'hora' => '', 'criado_por' => 'master'];
+ok(pushMensagemEtapa('master', 'aprovado', [$doHiago]) === null && pushMensagemEtapa('master', 'ajustes', [$doHiago], 'x') === null, 'push: a Yasmin não é avisada dos posts do Hiago');
+$mm = pushMensagemEtapa('master', 'aprovado', [$doHiago, ['criado_por' => 'equipe'] + $doHiago]); ok($mm !== null && strpos($mm['msg']['titulo'], 'Post do Hiago') !== false && strpos($mm['msg']['titulo'], ' 2 ') === false, 'push: em lote, só conta os posts dela');
 ok(pushEnderecoValido('https://fcm.googleapis.com/fcm/send/x') && pushEnderecoValido('https://web.push.apple.com/abc') && !pushEnderecoValido('https://exemplo.com/x') && !pushEnderecoValido('http://fcm.googleapis.com/x') && !pushEnderecoValido('https://fcm.googleapis.com.exemplo.com/x'), 'push: só serviços de push conhecidos, com https');
 erro(fn() => pushInscrever($db, 'equipe', ['endpoint' => 'https://exemplo.com/x', 'keys' => ['p256dh' => 'a', 'auth' => 'b']]), 422, 'push: inscrição com endereço estranho');
 $chave = pushB64("\x04" . random_bytes(64)); $seg = pushB64(random_bytes(16));
