@@ -6,7 +6,7 @@
 import "@fontsource-variable/montserrat";
 import Foto from "../components/apresentacao/Foto.astro";
 import { abertura, tutorial, clientes, capa, boasVindas, escritorio, departamentos, encerramento } from "../data/onboard.ts";
-import { blocos, quemFazOQue, regimeEmUmMinuto, listas, lucro, comQuemFalo, naoEContabilidade, testeRapido, combinadosTela, equipe, atributos } from "../data/onboard-blocos.ts";
+import { conteudoResumo, blocos, quemFazOQue, regimeEmUmMinuto, listas, lucro, comQuemFalo, naoEContabilidade, testeRapido, combinadosTela, equipe, atributos } from "../data/onboard-blocos.ts";
 import "../styles/onboard.css";
 import "../styles/onboard-clientes.css";
 import "../styles/natal.css"; // logo temática (gorro de Natal), a mesma do site e das outras apresentações
@@ -416,6 +416,8 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
       <button type="button" class="marca natal" data-configurar aria-label="Abrir a configuração (logo do cliente)"><img src="/logo-negative.png" alt="" width="568" height="229" /></button>
       <div class="progresso" aria-hidden="true"><div class="progresso-barra"></div></div>
     </main>
+    <!-- ficha-resumo A4 (PDF pelo "imprimir" do navegador, JPG pelo html-to-image): montada pelo script com textContent -->
+    <article id="resumo" aria-hidden="true" data-conteudo={JSON.stringify(conteudoResumo)}></article>
     <p id="anuncio" class="sr-only" aria-live="polite"></p>
     <!-- celular/tablet em pé durante a apresentação: a tela é 16:9, então só roda deitado (o aviso some ao girar) -->
     <div id="girar" role="dialog" aria-label="Gire o aparelho">
@@ -426,6 +428,7 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
     <script>
       import "../scripts/onboard.ts";
       import "../scripts/onboard-clientes.ts";
+      import "../scripts/onboard-resumo.ts";
     </script>
   </body>
 </html>

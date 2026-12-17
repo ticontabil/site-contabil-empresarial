@@ -2,7 +2,7 @@
 // Antes: npm run build   ·   Rodar: node tests/onboard/e2e.mjs
 // Sobe um servidor PHP local com o site pronto (dist/), pasta de dados temporária e senha 4444. Nomes de cliente são inventados.
 import { spawn } from "node:child_process";
-import { mkdtempSync, writeFileSync, rmSync, existsSync } from "node:fs";
+import { mkdtempSync, writeFileSync, rmSync, existsSync, readFileSync, copyFileSync, writeFileSync as gravar } from "node:fs";
 import { createHmac, randomBytes } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -23,6 +23,17 @@ for (let i = 0; i < 50; i++) { try { await fetch(base + "/onboard"); break; } ca
 
 const fotos = process.env.ONBOARD_SHOTS; // pasta para guardar capturas de tela (opcional)
 const foto = async (pg, nome) => { if (fotos) await pg.screenshot({ path: join(fotos, nome + ".png") }); };
+/** [largura, altura] de um JPEG (lê o cabeçalho SOF) */
+function tamanhoJpeg(b) {
+  let i = 2;
+  while (i < b.length) {
+    if (b[i] !== 0xff) { i++; continue; }
+    const m = b[i + 1];
+    if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)];
+    i += 2 + b.readUInt16BE(i + 2);
+  }
+  return [0, 0];
+}
 let falhas = 0, total = 0;
 const ok = (c, msg) => { total++; if (!c) { falhas++; console.log("FALHOU: " + msg); } };
 const browser = await chromium.launch();
@@ -31,6 +42,8 @@ try {
   const p = await ctx.newPage();
   const erros = [];
   p.on("pageerror", (e) => erros.push(String(e)));
+  if (process.env.ONBOARD_DEBUG) p.on("response", (r) => { if (r.status() >= 400) console.log("[http]", r.status(), r.url()); });
+  if (process.env.ONBOARD_DEBUG) p.on("console", (m) => console.log("[console]", m.type(), m.text()));
 
   const entrar = async () => {
     await p.goto(base + "/onboard");
@@ -166,6 +179,30 @@ try {
   ok((await p.locator("#anuncio").textContent()) === antes, "F5 volta para a mesma tela da mesma ficha");
   await voltarDaApresentacao();
   ok(!/#\d+$/.test(p.url()), "ao voltar para a abertura o endereço perde o #tela");
+
+  // ---- parte 3: ficha-resumo em JPG e PDF (ficha aberta: Loja Teste, Presumido com funcionários)
+  await p.waitForSelector(".cl-card");
+  await p.locator(".cl-card", { hasText: "Loja Teste" }).click();
+  await p.waitForSelector("[data-historico] li");
+  await p.evaluate(() => { window.print = () => { window.__imprimiu = true; }; }); // o diálogo de impressão não existe aqui
+  const [dl] = await Promise.all([p.waitForEvent("download"), p.click("[data-jpg]")]);
+  ok(/^ficha-loja-teste-\d{4}-\d{2}-\d{2}\.jpg$/.test(dl.suggestedFilename()), "JPG sai com o nome ficha-<cliente>-<data>.jpg (veio " + dl.suggestedFilename() + ")");
+  const caminhoJpg = join(tmp, dl.suggestedFilename());
+  await dl.saveAs(caminhoJpg);
+  const [lw, la] = tamanhoJpeg(readFileSync(caminhoJpg));
+  ok(lw === 1588 && la === 2246, `JPG tem o tamanho de uma A4 em 2x (${lw}×${la})`);
+  ok(readFileSync(caminhoJpg).length > 80000, `JPG não está em branco (${readFileSync(caminhoJpg).length} bytes)`);
+  if (fotos) copyFileSync(caminhoJpg, join(fotos, "resumo.jpg"));
+  await p.click("[data-pdf]");
+  await p.waitForFunction(() => window.__imprimiu === true);
+  const pdf = await p.pdf({ preferCSSPageSize: true, printBackground: true });
+  ok((pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length === 1, "PDF tem uma única página");
+  if (fotos) gravar(join(fotos, "resumo.pdf"), pdf);
+  const listar = await p.evaluate(() => fetch("/api/onboard-clientes.php?acao=listar", { headers: { "X-Requested-With": "fetch" } }).then((r) => r.json()));
+  const idLoja = listar.clientes.find((c) => c.nome === "Loja Teste").id;
+  const ver = await p.evaluate((id) => fetch("/api/onboard-clientes.php?acao=ver&id=" + id, { headers: { "X-Requested-With": "fetch" } }).then((r) => r.json()), idLoja);
+  const acoes = ver.historico.map((h) => h.acao);
+  ok(acoes.includes("resumo-jpg") && acoes.includes("resumo-pdf"), "cada download entra no histórico");
 
   // ---- sem o servidor: aviso e apresentação básica
   const p2 = await ctx.newPage();

@@ -93,3 +93,83 @@ test("as listas fechadas existem", () => {
   assert.deepEqual([...FUNDOS], ["claro", "escuro", "nenhum"]);
   assert.deepEqual([...ESTADOS], ["ativo", "inativo", "anonimizado"]);
 });
+
+// ---------- ficha-resumo (montarResumo) ----------
+import { montarResumo } from "../../src/lib/onboard-regras.ts";
+import type { ResumoConteudo } from "../../src/lib/onboard-regras.ts";
+
+const conteudo: ResumoConteudo = {
+  nosso: [{ texto: "Calculamos impostos" }, { texto: "Calculamos a folha", func: true }],
+  voce: [{ texto: "Pagar as guias" }, { texto: "Avisar contratações", func: true }],
+  enviar: [{ texto: "Extratos" }, { texto: "Informações da folha", func: true }, { texto: "Inventário", campo: "estoque" }],
+  golpes: [{ texto: "Confirme boletos pelo canal oficial" }],
+  direito: [{ pergunta: "Cobrar um cliente", quem: "Advogado" }, { pergunta: "Justa causa", quem: "Advogado trabalhista", func: true }],
+  comQuemFalo: [
+    { assunto: "Impostos e notas", dep: "fiscal", nome: "Fiscal" },
+    { assunto: "Funcionários", dep: "pessoal", nome: "Departamento Pessoal", func: true },
+    { assunto: "Boletos", dep: "financeiro", nome: "Financeiro" },
+  ],
+  canais: ["Portal: portal.exemplo.com.br"],
+};
+const equipeTeste = { Ludmila: { nome: "Ludmila", departamento: "fiscal" }, Naiara: { nome: "Naiara", departamento: "pessoal" } };
+const todosAprovados = ["quem-faz-o-que", "o-que-enviar", "nao-e-contabilidade", "golpes", "com-quem-falo", "combinados"].map((id) => ({ id, aprovado: true }));
+const ctx = { equipe: equipeTeste, blocos: todosAprovados, conteudo, hoje: "2026-12-17" };
+
+test("resumo: MEI sem funcionários não tem folha nem Departamento Pessoal", () => {
+  const r = montarResumo(mei, ctx);
+  assert.deepEqual(r.nosso, ["Calculamos impostos"]);
+  assert.deepEqual(r.seu, ["Pagar as guias"]);
+  assert.ok(!r.comQuemFalo.some((l) => l.departamento === "Departamento Pessoal"));
+  assert.deepEqual(r.direito, ["Cobrar um cliente → Advogado"]);
+  assert.deepEqual(r.enviar, ["Extratos"]);
+});
+
+test("resumo: com funcionários e estoque entram as linhas de folha, o DP e o inventário, com o nome de quem atende", () => {
+  const r = montarResumo({ ...simples, estoque: true }, ctx);
+  assert.deepEqual(r.enviar, ["Extratos", "Informações da folha", "Inventário"]);
+  assert.deepEqual(r.comQuemFalo.find((l) => l.departamento === "Departamento Pessoal"), { assunto: "Funcionários", pessoa: "Naiara", departamento: "Departamento Pessoal" });
+  assert.equal(r.comQuemFalo.find((l) => l.departamento === "Fiscal")?.pessoa, "Ludmila");
+  assert.equal(r.comQuemFalo.find((l) => l.departamento === "Financeiro")?.pessoa, "", "sem gestora definida fica vazio, nunca 'undefined'");
+});
+
+test("resumo: quem a ficha escolhe para atender vale mais que a gestora padrão", () => {
+  const r = montarResumo({ ...simples, atendimento: { fiscal: "Naiara" } }, ctx);
+  assert.equal(r.comQuemFalo.find((l) => l.departamento === "Fiscal")?.pessoa, "Naiara");
+});
+
+test("resumo: ficha mínima não gera 'undefined' nem campos soltos", () => {
+  const r = montarResumo(mei, ctx);
+  assert.equal(r.reuniao, "");
+  assert.equal(r.empresa.cnpj, undefined);
+  assert.equal(r.envieAte, "");
+  assert.deepEqual(r.combinados, []);
+  assert.deepEqual(r.pendencias, []);
+  assert.equal(r.proximoAcompanhamento, undefined);
+  assert.ok(!JSON.stringify(r).includes("undefined"));
+  assert.equal(r.empresa.regime, "MEI");
+});
+
+test("resumo: datas e dia de envio aparecem formatados", () => {
+  const r = montarResumo({ ...simples, dataReuniao: "2026-12-18", diaEnvio: 5, proximoAcompanhamento: "2027-01-17", combinados: ["Enviar extratos"], pendencias: ["Certificado digital"] }, ctx);
+  assert.equal(r.reuniao, "18/12/2026");
+  assert.equal(r.envieAte, "Todo mês, até o dia 5");
+  assert.equal(r.proximoAcompanhamento, "17/01/2027");
+  assert.deepEqual(r.combinados, ["Enviar extratos"]);
+  assert.deepEqual(r.pendencias, ["Certificado digital"]);
+});
+
+test("resumo: bloco não aprovado fica fora, a menos que seja rascunho; bloco desligado na ficha fica sempre fora", () => {
+  const semGolpes = { ...ctx, blocos: todosAprovados.map((b) => (b.id === "golpes" ? { ...b, aprovado: false } : b)) };
+  assert.deepEqual(montarResumo(mei, semGolpes).golpes, []);
+  assert.deepEqual(montarResumo(mei, { ...semGolpes, rascunho: true }).golpes, ["Confirme boletos pelo canal oficial"]);
+  assert.deepEqual(montarResumo({ ...mei, blocosOff: ["golpes"] }, { ...semGolpes, rascunho: true }).golpes, []);
+  const nada = montarResumo(mei, { ...ctx, blocos: todosAprovados.map((b) => ({ ...b, aprovado: false })) });
+  assert.deepEqual([nada.nosso, nada.seu, nada.enviar, nada.direito, nada.golpes, nada.comQuemFalo, nada.combinados], [[], [], [], [], [], [], []]);
+});
+
+test("resumo: texto do cliente volta como texto puro, sem escapar nem interpretar", () => {
+  const nome = `<img src=x onerror=alert(1)> & "aspas"`;
+  const r = montarResumo({ ...mei, nome, combinados: ["<b>negrito</b>"] }, ctx);
+  assert.equal(r.empresa.nome, nome);
+  assert.deepEqual(r.combinados, ["<b>negrito</b>"]);
+});

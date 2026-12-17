@@ -119,3 +119,75 @@ export function validarFicha(x: unknown): { ok: true; ficha: Ficha } | { ok: fal
     return { ok: false, erro: e instanceof Error ? e.message : "Ficha inválida." };
   }
 }
+
+// ---------- ficha-resumo (uma página A4 para o cliente guardar) ----------
+// Mesmas regras das telas: só entra o que vale para o regime e os campos da ficha, e só de bloco aprovado
+// (ou em rascunho), nunca de bloco desligado na ficha. Devolve só texto: quem desenha usa textContent.
+export const NOMES_REGIME: Record<Regime, string> = { mei: "MEI", simples: "Simples Nacional", presumido: "Lucro Presumido", real: "Lucro Real" };
+
+export type ResumoItem = { texto: string } & Pick<Regra, "regimes" | "func" | "campo">;
+export type ResumoConteudo = {
+  nosso: ResumoItem[];
+  voce: ResumoItem[];
+  enviar: ResumoItem[];
+  golpes: ResumoItem[];
+  direito: { pergunta: string; quem: string; func?: boolean }[];
+  comQuemFalo: { assunto: string; dep: string; nome: string; func?: boolean }[];
+  canais: string[];
+  registro?: string;
+};
+export type ResumoBloco = { id: string; aprovado: boolean };
+export type ResumoModelo = {
+  titulo: string;
+  empresa: { nome: string; cnpj?: string; regime: string };
+  reuniao: string;
+  contato?: string;
+  comQuemFalo: { assunto: string; pessoa: string; departamento: string }[];
+  nosso: string[];
+  seu: string[];
+  envieAte: string;
+  enviar: string[];
+  direito: string[];
+  golpes: string[];
+  combinados: string[];
+  pendencias: string[];
+  proximoAcompanhamento?: string;
+  canais: string[];
+  registro?: string;
+};
+
+const dataBR = (iso?: string) => (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : "");
+
+export function montarResumo(
+  f: Ficha,
+  ctx: { equipe: Record<string, { nome: string; departamento: string }>; blocos: ResumoBloco[]; conteudo: ResumoConteudo; hoje: string; rascunho?: boolean },
+): ResumoModelo {
+  const aprovados = Object.fromEntries(ctx.blocos.map((b) => [b.id, b.aprovado]));
+  const opt = { rascunho: ctx.rascunho, aprovados };
+  const bloco = (id: string) => visivel({ bloco: id }, f, opt);
+  const itens = (id: string, l: ResumoItem[]) => (bloco(id) ? l.filter((i) => visivel(i, f)).map((i) => i.texto) : []);
+  const gestora = (dep: string) => Object.values(ctx.equipe).find((p) => p.departamento === dep)?.nome ?? "";
+  const c = ctx.conteudo;
+  const m: ResumoModelo = {
+    titulo: "Reunião de boas-vindas",
+    empresa: { nome: f.nome, regime: NOMES_REGIME[f.regime] },
+    reuniao: dataBR(f.dataReuniao),
+    comQuemFalo: bloco("com-quem-falo")
+      ? c.comQuemFalo.filter((l) => l.func === undefined || l.func === f.funcionarios).map((l) => ({ assunto: l.assunto, pessoa: f.atendimento?.[l.dep as Departamento] || gestora(l.dep), departamento: l.nome }))
+      : [],
+    nosso: itens("quem-faz-o-que", c.nosso),
+    seu: itens("quem-faz-o-que", c.voce),
+    envieAte: bloco("o-que-enviar") && f.diaEnvio ? `Todo mês, até o dia ${f.diaEnvio}` : "",
+    enviar: itens("o-que-enviar", c.enviar),
+    direito: bloco("nao-e-contabilidade") ? c.direito.filter((d) => d.func === undefined || d.func === f.funcionarios).map((d) => `${d.pergunta} → ${d.quem}`) : [],
+    golpes: itens("golpes", c.golpes),
+    combinados: bloco("combinados") ? f.combinados ?? [] : [],
+    pendencias: bloco("combinados") ? f.pendencias ?? [] : [],
+    canais: c.canais,
+  };
+  if (f.cnpj) m.empresa.cnpj = f.cnpj;
+  if (f.contato?.nome) m.contato = f.contato.papel ? `${f.contato.nome} (${f.contato.papel})` : f.contato.nome;
+  if (bloco("combinados") && f.proximoAcompanhamento) m.proximoAcompanhamento = dataBR(f.proximoAcompanhamento);
+  if (c.registro) m.registro = c.registro;
+  return m;
+}

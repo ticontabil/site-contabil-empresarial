@@ -11,6 +11,7 @@
 // ============================================================================
 import type { Regime } from "../lib/onboard-regras.ts";
 import { departamentos } from "./onboard.ts";
+import { contato } from "./site.ts";
 
 /** Regras de exibição que um item, linha ou tela pode ter. */
 export type Regras = { regimes?: Regime[]; func?: boolean; campo?: "internet" | "estoque" };
@@ -264,4 +265,22 @@ export const combinadosTela = {
   vazio: "Nenhum combinado registrado ainda.",
   pendencias: "Pendências iniciais",
   proximo: "Próximo acompanhamento",
+};
+
+// ---------- ficha-resumo (A4): usa os mesmos textos das telas, para nunca dizerem coisas diferentes ----------
+export const conteudoResumo = {
+  nosso: quemFazOQue.nos.itens,
+  voce: quemFazOQue.voce.itens,
+  enviar: listas.find((l) => l.id === "o-que-enviar")!.itens,
+  golpes: listas.find((l) => l.id === "golpes")!.itens,
+  direito: naoEContabilidade.exemplos,
+  comQuemFalo: comQuemFalo.linhas.map((l) => ({ assunto: l.assunto, dep: l.dep, nome: l.nome, func: l.func })),
+  // só canais oficiais da empresa (nada de número pessoal de ninguém)
+  canais: [
+    `Telefone e WhatsApp da Contábil: ${contato.telefone.replace(" (WhatsApp)", "")}`,
+    "Chamados: chamados.contabilempresarial.com.br",
+    "Portal: portal.contabilempresarial.com.br",
+    "Site: contabilempresarial.com.br",
+  ],
+  registro: contato.crc,
 };

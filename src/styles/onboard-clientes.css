@@ -90,3 +90,33 @@ html.modo-central #abertura { display: none; }
   .ct-quem { width: 100%; }
   .ct-quem select { flex: 1; }
 }
+
+/* ---------- ficha-resumo A4 (794×1123 px = A4 a 96 dpi): fora da tela, só aparece ao imprimir; o JPG é tirado dela ---------- */
+#resumo { position: fixed; left: -10000px; top: 0; width: 794px; height: 1123px; overflow: hidden; background: #fff; color: #161616; padding: 44px 48px 30px; font-family: var(--fonte); font-size: 12px; line-height: 1.35; display: flex; flex-direction: column; gap: 14px; }
+#resumo h1 { font-size: 24px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; overflow-wrap: anywhere; }
+#resumo h3 { font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #c24400; margin-bottom: 6px; }
+#resumo ul { list-style: none; display: flex; flex-direction: column; gap: 3px; }
+#resumo li { position: relative; padding-left: 14px; }
+#resumo li::before { content: ""; position: absolute; left: 0; top: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--laranja); } /* ponto, não faixa */
+#resumo .rs-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; padding-bottom: 14px; border-bottom: 2px solid var(--laranja); }
+#resumo .rs-quem { display: flex; gap: 16px; align-items: center; min-width: 0; }
+#resumo .rs-logo { width: 84px; height: 64px; object-fit: contain; flex: none; }
+#resumo .rs-sub { color: #555; font-size: 12.5px; font-weight: 600; margin-top: 4px; }
+#resumo .rs-reuniao { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; text-align: right; flex: none; }
+#resumo .rs-marca { width: 112px; height: auto; margin-bottom: 6px; }
+#resumo .rs-reuniao strong { font-size: 13px; }
+#resumo .rs-secao { padding: 12px 16px 14px; border: 1px solid #e4e4e4; border-radius: 12px; background: #fafafa; }
+#resumo .rs-duas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+#resumo .rs-forte { font-weight: 700; margin: 6px 0 3px; }
+#resumo .rs-tabela { width: 100%; border-collapse: collapse; }
+#resumo .rs-tabela td { padding: 4px 8px 4px 0; border-bottom: 1px solid #ececec; vertical-align: top; }
+#resumo .rs-tabela tr:last-child td { border-bottom: 0; }
+#resumo .rs-tabela td.rs-forte { margin: 0; color: #c24400; }
+#resumo .rs-pe { margin-top: auto; display: flex; justify-content: space-between; gap: 16px; color: #666; font-size: 10px; font-weight: 600; padding-top: 10px; border-top: 1px solid #e4e4e4; }
+
+@page { size: A4; margin: 0; }
+@media print {
+  html.imprimindo-resumo, html.imprimindo-resumo body { height: auto; overflow: visible; background: #fff; }
+  html.imprimindo-resumo body > *:not(#resumo) { display: none !important; }
+  html.imprimindo-resumo #resumo { position: static; left: auto; width: 210mm; height: 297mm; margin: 0; padding: 12mm 13mm 8mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
