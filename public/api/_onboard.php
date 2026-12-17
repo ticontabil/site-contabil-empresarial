@@ -12,7 +12,8 @@ const ONBOARD_VALIDADE = 2592000; // 30 dias
 function onboardConfig(): array {
   static $c = null;
   if ($c !== null) return $c;
-  $a = is_file(dirname(__DIR__) . '/onboard-config.php') ? include dirname(__DIR__) . '/onboard-config.php' : null;
+  $dir = getenv('ONBOARD_TESTE') ?: dirname(__DIR__); // ONBOARD_TESTE: pasta de teste com o onboard-config.php (só nos testes)
+  $a = is_file($dir . '/onboard-config.php') ? include $dir . '/onboard-config.php' : null;
   $sal = is_array($a) ? (string) ($a['sal'] ?? '') : '';
   $hash = is_array($a) ? (string) ($a['hash'] ?? '') : '';
   return $c = ['sal' => $sal, 'hash' => $hash, 'ok' => strlen($sal) >= 16 && (bool) preg_match('/^[a-f0-9]{64}$/', $hash)];
