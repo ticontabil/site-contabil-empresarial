@@ -67,6 +67,7 @@ import { link } from "../../lib/enderecos";
 </style>
 
 <script>
+  import { lerLembranca, gravarLembranca } from "../../lib/enderecos";
   const raiz = document.querySelector<HTMLElement>("[data-assinatura]")!;
   const previa = new URLSearchParams(location.search).has("previa-cadastro");
   const ativo = raiz.dataset.ativo === "1";
@@ -88,7 +89,7 @@ import { link } from "../../lib/enderecos";
   }
 
   if (previa) abrir();
-  else if (ativo && id && ler("nt-leitor") !== "1") {
+  else if (ativo && id && ler("nt-leitor") !== "1" && lerLembranca("nt-leitor") !== "1") {
     let lidas: string[] = [];
     try { lidas = JSON.parse(ler("nt-lidas") || "[]"); } catch {}
     if (!lidas.includes(id)) { lidas.push(id); gravar("nt-lidas", JSON.stringify(lidas.slice(-200))); }
@@ -136,7 +137,7 @@ import { link } from "../../lib/enderecos";
     }
     botao.disabled = false;
     if (!ok) return;
-    if (!previa) gravar("nt-leitor", "1");
+    if (!previa) gravarLembranca("nt-leitor", "1");
     form.hidden = true;
     raiz.querySelector<HTMLElement>("[data-as-feito]")!.hidden = false;
   });

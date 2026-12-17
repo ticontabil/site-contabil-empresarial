@@ -40,6 +40,25 @@ export function caminhoLogico(u: URL): string {
   const h = u.hostname.toLowerCase();
   if (h === HOST_NOTICIAS) return u.searchParams.has("id") ? "/noticia" : u.pathname === "/" ? "/noticias" : u.pathname;
   if (h === HOST_PRIVACIDADE) return u.pathname === "/" ? "/privacidade" : u.pathname;
-  if (h === HOST_VAGAS) return u.pathname === "/" ? "/vagas-abertas" : /^\/[a-z0-9-]+$/.test(u.pathname) ? "/vaga-" + u.pathname.slice(1) : u.pathname;
+  const pv = u.pathname.replace(/(.)\/$/, "$1");
+  if (h === HOST_VAGAS) return pv === "/" ? "/vagas-abertas" : /^\/[a-z0-9-]+$/.test(pv) ? "/vaga-" + pv.slice(1) : u.pathname;
   return u.pathname;
+}
+
+/**
+ * Lembrança que vale em todos os subdomínios (o localStorage é separado por subdomínio): grava no localStorage
+ * e num cookie do domínio .contabilempresarial.com.br. Usado na escolha dos cookies e no cadastro das notícias.
+ */
+const NO_DOMINIO = () => /(^|\.)contabilempresarial\.com\.br$/.test(location.hostname);
+export function lerLembranca(chave: string): string | null {
+  const m = document.cookie.match(new RegExp("(?:^|; )" + chave.replace(/[^\w-]/g, "") + "=([^;]*)"));
+  if (m) return decodeURIComponent(m[1]);
+  let v: string | null = null;
+  try { v = localStorage.getItem(chave); } catch {}
+  if (v !== null) gravarLembranca(chave, v); // escolha feita antes (só no localStorage): passa a valer nos outros subdomínios
+  return v;
+}
+export function gravarLembranca(chave: string, valor: string): void {
+  try { localStorage.setItem(chave, valor); } catch {}
+  document.cookie = `${chave.replace(/[^\w-]/g, "")}=${encodeURIComponent(valor)}; Max-Age=31536000; Path=/; SameSite=Lax${NO_DOMINIO() ? "; Domain=.contabilempresarial.com.br; Secure" : ""}`;
 }

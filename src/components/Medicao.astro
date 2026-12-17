@@ -22,7 +22,7 @@ const temTerceiros = !!(medicao.ga4 || medicao.googleAds || medicao.pixelMeta);
 )}
 
 <script>
-  import { caminhoLogico } from "../lib/enderecos";
+  import { caminhoLogico, lerLembranca, gravarLembranca } from "../lib/enderecos";
   type Config = { ga4: string; googleAds: string; googleAdsRotuloWhatsapp: string; pixelMeta: string };
   const cfg: Config = JSON.parse(document.getElementById("medicao-config")?.textContent || "{}");
   const CHAVE = "consentimento-cookies";
@@ -115,13 +115,13 @@ const temTerceiros = !!(medicao.ga4 || medicao.googleAds || medicao.pixelMeta);
   // ---------- aviso de cookies ----------
   const aviso = document.getElementById("aviso-cookies");
   let escolha: string | null = null;
-  try { escolha = localStorage.getItem(CHAVE); } catch {}
+  escolha = lerLembranca(CHAVE); // vale em todos os subdomínios (cookie do domínio)
   if (escolha === "sim") ligarTerceiros();
   else if (escolha !== "nao" && aviso) aviso.hidden = false;
   aviso?.querySelectorAll<HTMLButtonElement>("[data-cookies]").forEach((b) =>
     b.addEventListener("click", () => {
       const v = b.dataset.cookies!;
-      try { localStorage.setItem(CHAVE, v); } catch {}
+      gravarLembranca(CHAVE, v);
       aviso.hidden = true;
       if (v === "sim") ligarTerceiros();
       coletar(v === "sim" ? "cookies-aceitos" : "cookies-recusados");
