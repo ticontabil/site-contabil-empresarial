@@ -1,0 +1,71 @@
+<?php
+// Testa a camada de dados das fichas do /onboard (sem servidor): php tests/onboard/dados.php
+declare(strict_types=1);
+
+$falhas = 0; $total = 0;
+function ok(bool $c, string $msg): void { global $falhas, $total; $total++; if (!$c) { $falhas++; echo "FALHOU: $msg\n"; } }
+function lanca(callable $f, string $classe): ?Throwable { try { $f(); } catch (Throwable $e) { return $e instanceof $classe ? $e : null; } return null; }
+
+$tmp = sys_get_temp_dir() . '/onb-dados-' . bin2hex(random_bytes(4));
+mkdir($tmp);
+putenv('ONBOARD_TESTE=' . $tmp);
+require dirname(__DIR__, 2) . '/public/api/_onboard_clientes.php';
+
+// ---- criar e ver
+$r = ocSalvar(['nome' => 'Padaria Teste', 'regime' => 'mei', 'funcionarios' => false], 'Marina');
+$id = $r['id'];
+ok($id >= 1 && $r['versao'] === 1 && $r['status'] === 'ativo', 'criar devolve id, versao 1 e status ativo');
+$v = ocVer($id);
+ok($v['ficha']['nome'] === 'Padaria Teste' && $v['ficha']['regime'] === 'mei' && $v['ficha']['funcionarios'] === false, 'ver devolve a mesma ficha');
+ok(count($v['historico']) === 1 && $v['historico'][0]['acao'] === 'criada' && $v['historico'][0]['quem'] === 'Marina', 'histórico: criada por Marina');
+ok(ocVer(9999) === null, 'ver id que não existe devolve null');
+
+// ---- editar com versão
+$r2 = ocSalvar(['id' => $id, 'versao' => 1, 'nome' => 'Padaria Teste', 'regime' => 'simples', 'funcionarios' => false], 'Hiago');
+ok($r2['versao'] === 2 && $r2['regime'] === 'simples', 'editar com a versão certa sobe para 2');
+$h = ocVer($id)['historico'];
+ok($h[0]['acao'] === 'editada' && strpos($h[0]['detalhe'], 'regime') !== false && strpos($h[0]['detalhe'], 'mei') !== false && strpos($h[0]['detalhe'], 'simples') !== false, 'histórico lista só o que mudou (regime mei → simples)');
+ok(strpos($h[0]['detalhe'], 'nome') === false, 'campo que não mudou não aparece no histórico');
+$e = lanca(fn() => ocSalvar(['id' => $id, 'versao' => 1, 'nome' => 'Outro', 'regime' => 'real', 'funcionarios' => true], 'Marina'), OcConflito::class);
+ok($e instanceof OcConflito && $e->atual['versao'] === 2, 'versão velha lança OcConflito com a ficha atual');
+ok(ocVer($id)['ficha']['nome'] === 'Padaria Teste', 'conflito não grava nada');
+
+// ---- validação
+ok(lanca(fn() => ocSalvar(['nome' => 'X', 'regime' => 'mei', 'funcionarios' => false], 'Fulano'), InvalidArgumentException::class) !== null, 'quem fora da lista é recusado');
+ok(lanca(fn() => ocSalvar(['nome' => '', 'regime' => 'mei', 'funcionarios' => false], 'Marina'), InvalidArgumentException::class) !== null, 'nome vazio é recusado');
+ok(lanca(fn() => ocSalvar(['nome' => 'X', 'regime' => 'lucro', 'funcionarios' => false], 'Marina'), InvalidArgumentException::class) !== null, 'regime fora da lista é recusado');
+ok(lanca(fn() => ocSalvar(['nome' => 'X', 'regime' => 'mei', 'funcionarios' => false, 'diaEnvio' => 40], 'Marina'), InvalidArgumentException::class) !== null, 'diaEnvio 40 é recusado');
+$long = ocSalvar(['nome' => str_repeat('A', 200) . "\n\x07", 'regime' => 'real', 'funcionarios' => true, 'dataReuniao' => '2026-12-18', 'combinados' => ['Enviar extratos até dia 5']], 'Marina');
+ok(strlen($long["nome"]) === 60 && strpos($long['nome'], "\n") === false, 'nome é cortado em 60 e sem caracteres de controle');
+ok($long['combinados'] === ['Enviar extratos até dia 5'] && $long['dataReuniao'] === '2026-12-18', 'campos opcionais guardados');
+$xss = ocSalvar(['nome' => '<b>&"x"</b>', 'regime' => 'mei', 'funcionarios' => false], 'Marina');
+ok($xss['nome'] === '<b>&"x"</b>', 'a camada guarda o texto como veio (a tela é que usa textContent)');
+
+// ---- estados
+$a = ocSalvar(['nome' => 'Loja Estado', 'regime' => 'presumido', 'funcionarios' => true, 'contato' => ['nome' => 'Joana', 'papel' => 'sócia'], 'logo' => ['arquivo' => 'c7-1.png', 'fundo' => 'claro']], 'Marina')['id'];
+ocEstado($a, 'inativo', 'Marina');
+ok(!in_array($a, array_column(ocListar(false), 'id'), true), 'inativo some da lista padrão');
+ok(in_array($a, array_column(ocListar(true), 'id'), true), 'inativo aparece com inativos');
+ok(lanca(fn() => ocSalvar(['id' => $a, 'versao' => ocVer($a)['ficha']['versao'], 'nome' => 'Loja', 'regime' => 'presumido', 'funcionarios' => true], 'Marina'), RuntimeException::class) !== null, 'ficha inativa não é editada');
+ocEstado($a, 'ativo', 'Marina');
+ok(in_array($a, array_column(ocListar(false), 'id'), true), 'reativar volta para a lista');
+$res = ocEstado($a, 'anonimizado', 'Hiago');
+$f = ocVer($a)['ficha'];
+ok(!isset($f['contato']) && !isset($f['logo']) && $f['nome'] === 'Loja Estado' && $f['regime'] === 'presumido' && $f['status'] === 'anonimizado', 'anonimizar apaga contato e logo e mantém empresa e regime');
+ok($res['logoRemovida'] === 'c7-1.png', 'anonimizar informa o arquivo da logo para o endpoint apagar');
+ok(count(ocVer($a)['historico']) >= 4, 'histórico continua depois de anonimizar');
+ok(lanca(fn() => ocEstado($a, 'ativo', 'Marina'), RuntimeException::class) !== null, 'anonimizado não volta a ativo');
+
+// ---- registros do histórico e lista
+ocRegistrar($id, 'Marina', 'apresentada', '12 telas');
+ok(ocVer($id)['historico'][0]['acao'] === 'apresentada' && ocVer($id)['ficha']['apresentadaEm'] !== null, 'apresentada entra no histórico e marca a data na ficha');
+ok(ocVer($id)['ficha']['versao'] === 2, 'registrar não muda a versão da ficha');
+ok(lanca(fn() => ocRegistrar($id, 'Marina', 'apagou-tudo', ''), InvalidArgumentException::class) !== null, 'ação de histórico fora da lista é recusada');
+$lista = ocListar(false);
+$linha = array_values(array_filter($lista, fn($x) => $x['id'] === $id))[0];
+ok($linha['nome'] === 'Padaria Teste' && $linha['regime'] === 'simples' && $linha['pronta'] === false && $linha['apresentadaEm'] !== null, 'lista traz resumo da ficha');
+$linha2 = array_values(array_filter($lista, fn($x) => $x['id'] === $long['id']))[0];
+ok($linha2['pronta'] === false, 'sem logo não está pronta');
+
+echo $falhas === 0 ? "OK ($total verificacoes)\n" : "$falhas FALHA(S) de $total\n";
+exit($falhas === 0 ? 0 : 1);
