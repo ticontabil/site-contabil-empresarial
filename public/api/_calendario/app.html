@@ -853,6 +853,42 @@
     .os-dados{grid-template-columns:1fr;gap:.1rem}
     .os-dados dd{margin-bottom:.35rem}
   }
+  /*CUIDADOS-CSS*/
+  #cuidados{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem .8rem;padding:.7rem 1.4rem 0}
+  #cuidados[hidden]{display:none}
+  .cuid-card{position:relative;overflow:hidden;flex:1 1 22rem;min-width:0;background:var(--glass-tile);border:1px solid var(--borda-vidro);border-radius:16px;padding:.8rem .95rem .7rem}
+  .cuid-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--acc)}
+  .cuid-linha{display:flex;align-items:center;gap:.8rem}
+  .cuid-ic{flex:none;display:grid;place-items:center;width:2.6rem;height:2.6rem;border-radius:50%;background:var(--acc-fundo);color:var(--acc-t)}
+  .cuid-ic svg{width:1.4rem;height:1.4rem}
+  .cuid-txt{flex:1 1 auto;min-width:0}
+  .cuid-rot{font-size:.66rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--acc-t)}
+  .cuid-tit{font-size:.96rem;font-weight:700;line-height:1.25;margin-top:.05rem}
+  .cuid-tx{font-size:.84rem;font-weight:500;color:var(--mudo);line-height:1.4;margin-top:.1rem}
+  .cuid-acoes{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:.35rem}
+  .cuid-acoes .btn{white-space:nowrap}
+  .cuid-todas{display:flex;flex-direction:column;gap:.5rem;margin-top:.7rem;padding-top:.7rem;border-top:1px solid var(--linha)}
+  .cuid-todas .cuid-ic{width:2.1rem;height:2.1rem}
+  .cuid-todas .cuid-ic svg{width:1.15rem;height:1.15rem}
+  .cuid-todas .cuid-tit{font-size:.88rem}
+  .cuid-todas .cuid-tx{font-size:.8rem}
+  .cuid-hoje{display:inline-block;margin-left:.4rem;font-size:.62rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:.08rem .45rem;border-radius:999px;background:var(--acc-fundo);color:var(--acc-t);vertical-align:middle}
+  .rd-grupo{flex:none;display:flex;align-items:center;align-self:flex-start;gap:.4rem;margin-left:auto;padding-top:.15rem}
+  .rd-bt{display:inline-flex;align-items:center;gap:.45rem;border:1px solid var(--borda-vidro);background:var(--glass-tile);color:var(--mudo);border-radius:999px;padding:.25rem .8rem .25rem .3rem;font-size:.8rem;font-weight:700;min-height:2.3rem;cursor:pointer}
+  .rd-bt:hover{background:var(--glass-tile-h);color:var(--txt)}
+  .rd-bt[aria-pressed=true]{color:var(--txt);box-shadow:inset 0 0 0 1.5px var(--cor)}
+  .rd-bt svg{width:1.55rem;height:1.55rem;display:block;flex:none}
+  .rd-bt.cuid-chip{padding-left:.8rem}
+  @media (max-width:760px){
+    #cuidados{padding:.5rem .9rem 0}
+    .cuid-card{flex-basis:100%}
+    .cuid-linha{flex-wrap:wrap}
+    .cuid-acoes{flex-direction:row;flex:1 1 100%;justify-content:flex-end}
+    .rd-grupo{margin-left:0;width:100%;justify-content:space-between}
+    .rd-bt{flex:1 1 0;justify-content:center;padding:.25rem .5rem;min-width:0}
+    .rd-bt:not(.cuid-chip) span{display:none}
+  }
+  /*CUIDADOS-CSS-FIM*/
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -871,6 +907,8 @@
     <div class="eu"><span id="euNome"></span><button class="btn peq plano" id="btnInstalar" type="button" hidden title="Instalar o calendário no celular, como um aplicativo">Instalar app</button><button class="btn peq plano" id="btnBaixar" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menuBaixar" title="Baixar o calendário em imagem">Baixar</button><button class="btn peq plano" id="btnSair" type="button">Sair</button></div>
   </div>
 </header>
+
+<section id="cuidados" aria-label="Cuidado do dia e redes sociais" hidden></section>
 
 <div class="barra">
   <div class="abas" role="tablist" aria-label="Visualização">
@@ -979,6 +1017,31 @@ function corTipo(t){
   return PALETA[n % PALETA.length];
 }
 function segundaDe(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay()+6)%7)); }
+
+/*CUIDADOS-INICIO*/
+/* cuidados com os equipamentos da empresa: o card "Cuidado do dia" é só da Yasmin; uma dica por dia, em rodízio */
+var CUIDADOS = [
+  { id:"celular", icone:"celular", titulo:"Celular no carregador? Não vá embora", texto:"Antes de sair, tire o celular da empresa do carregador e guarde no lugar dele." },
+  { id:"bateria", icone:"bateria", titulo:"Bateria em 100%? Tire do carregador", texto:"Carregar com a bateria cheia gasta o aparelho e esquenta. Cheio? Desconecte." },
+  { id:"tomada", icone:"tomada", titulo:"Carregador sem uso fica fora da tomada", texto:"Carregador ligado sem celular esquenta e gasta energia. Terminou? Desligue da tomada." },
+  { id:"fio", icone:"fio", titulo:"Fio no chão dá tropeço", texto:"Carregador e fio soltos onde passa gente podem machucar alguém. Deixe preso na mesa ou guardado." }
+];
+/** a dica de um dia ("AAAA-MM-DD"): conta os dias desde 1970 e gira entre as dicas; data inválida cai na primeira */
+function cuidadoDoDia(iso){
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+  if (!m) return CUIDADOS[0];
+  var dias = Math.floor(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000);
+  return CUIDADOS[((dias % CUIDADOS.length) + CUIDADOS.length) % CUIDADOS.length];
+}
+function verCuidados(papel){ return papel === "equipe"; }
+/** clique no botão de uma rede: mostra só ela; se ela já era a única, volta a mostrar todas (devolve um objeto novo) */
+function redesAposClique(rede, r){
+  var nomes = Object.keys(rede), ligadas = nomes.filter(function(k){ return rede[k]; }), novo = {};
+  var voltaTodas = ligadas.length === 1 && ligadas[0] === r;
+  nomes.forEach(function(k){ novo[k] = voltaTodas || k === r; });
+  return novo;
+}
+/*CUIDADOS-FIM*/
 
 function guardado(k, padrao){ try { return localStorage.getItem(k) || padrao; } catch (e) { return padrao; } }
 function guardar_(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }
@@ -1172,6 +1235,60 @@ function desenharTopo(){
   f.hidden = semFiltro;
   [["#abaCal","cal"],["#abaSemana","semana"],["#abaQuadro","quadro"],["#abaProg","prog"],["#abaPed","ped"],["#abaMet","met"]].forEach(function(x){ $(x[0]).setAttribute("aria-selected", S.vista === x[1] ? "true" : "false"); });
   if (abasEl) { posicionarPilula(!primeiraPilula); primeiraPilula = false; }
+  desenharCuidados(semFiltro);
+}
+
+/* ---------- faixa abaixo do topo: cuidado do dia (só a Yasmin) e botões das redes (os dois) ---------- */
+var ICONES_CUIDADO = {
+  celular:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M12.6 7l-2.1 3.5h3L11.4 14"/><path d="M11 18.6h2"/>',
+  bateria:'<rect x="3" y="8" width="16" height="9" rx="2.2"/><path d="M21.5 11v3"/><path d="M6.5 12.5h9"/>',
+  tomada:'<path d="M9 3v4M15 3v4"/><path d="M6.5 7h11v3.5a5.5 5.5 0 0 1-11 0z"/><path d="M12 16v5"/>',
+  fio:'<path d="M3.5 17c4.5 0 3-9 8.5-9s4 9 8.5 9"/><circle cx="3.5" cy="17" r="1.2"/><circle cx="20.5" cy="17" r="1.2"/>'
+};
+function iconeCuidado(nome){ return svgFixo('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONES_CUIDADO[nome] || "") + '</svg>'); }
+/* logo de cada rede: azulejo na cor da rede com o desenho em branco */
+var LOGO_REDE = {
+  instagram:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6.5" fill="#e1306c"/><rect x="5.2" y="5.2" width="13.6" height="13.6" rx="4" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="16" cy="8" r="1" fill="#fff"/></svg>',
+  tiktok:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6.5" fill="#00b5ad"/><path d="M13.4 5v8.6a2.4 2.4 0 1 1-2.4-2.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M13.4 5c.3 2 1.6 3.3 3.6 3.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
+  linkedin:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6.5" fill="#2f7fd8"/><rect x="5.6" y="9.6" width="2.5" height="8" fill="#fff"/><circle cx="6.85" cy="6.7" r="1.45" fill="#fff"/><path d="M10.4 9.6h2.4v1.1c.5-.8 1.4-1.3 2.7-1.3 2.4 0 2.9 1.6 2.9 3.6v4.6h-2.5v-4.1c0-1-.1-1.9-1.3-1.9s-1.7.9-1.7 1.9v4.1h-2.5z" fill="#fff"/></svg>'
+};
+var CUID = { todas:false };
+function desenharCuidados(semFiltro){
+  var el = $("#cuidados"); if (!el) return;
+  var veCard = verCuidados(papel()), hojeK = iso(new Date());
+  var dispensado = guardado("cal-cuidado-ok", "") === hojeK;
+  var mostraCard = veCard && !dispensado, mostraRedes = !semFiltro;
+  if (!mostraCard && !mostraRedes) { el.hidden = true; el.replaceChildren(); return; }
+  var partes = [];
+  if (mostraCard) {
+    var d = cuidadoDoDia(hojeK);
+    var linha = h("div",{class:"cuid-linha"},
+      h("span",{class:"cuid-ic"}, iconeCuidado(d.icone)),
+      h("div",{class:"cuid-txt"}, h("div",{class:"cuid-rot",text:"Cuidado do dia"}), h("div",{class:"cuid-tit",text:d.titulo}), h("div",{class:"cuid-tx",text:d.texto})),
+      h("div",{class:"cuid-acoes"},
+        h("button",{class:"btn peq prim",type:"button",onclick:function(){ guardar_("cal-cuidado-ok", hojeK); CUID.todas = false; desenharCuidados(semFiltro); }},"Entendi"),
+        h("button",{class:"btn peq plano",type:"button","aria-expanded":CUID.todas ? "true" : "false",onclick:function(){ CUID.todas = !CUID.todas; desenharCuidados(semFiltro); }}, CUID.todas ? "Ver menos" : "Ver todas")));
+    var card = h("div",{class:"cuid-card",role:"region","aria-label":"Cuidado do dia"}, linha);
+    if (CUID.todas) card.append(h("div",{class:"cuid-todas"}, CUIDADOS.map(function(c){
+      return h("div",{class:"cuid-linha"}, h("span",{class:"cuid-ic"}, iconeCuidado(c.icone)),
+        h("div",{class:"cuid-txt"}, h("div",{class:"cuid-tit"}, c.titulo, c.id === d.id ? h("span",{class:"cuid-hoje",text:"hoje"}) : null), h("div",{class:"cuid-tx",text:c.texto})));
+    })));
+    partes.push(card);
+  }
+  if (mostraRedes) {
+    var g = h("div",{class:"rd-grupo",role:"group","aria-label":"Mostrar só uma rede social"});
+    if (veCard && dispensado) g.append(h("button",{class:"rd-bt cuid-chip",type:"button",title:"Ver o cuidado do dia de novo",onclick:function(){ guardar_("cal-cuidado-ok", ""); desenharCuidados(semFiltro); }},"Cuidados"));
+    var lig = redesLigadas(), so = lig.length === 1 ? lig[0] : "";
+    Object.keys(REDES).forEach(function(r){
+      var b = h("button",{class:"rd-bt",type:"button",style:"--cor:" + REDES[r].cor,"aria-pressed":so === r ? "true" : "false",
+        "aria-label":REDES[r].nome + (so === r ? ": mostrando só esta rede. Toque para mostrar todas" : ": mostrar só esta rede"),title:so === r ? "Mostrar todas as redes" : "Mostrar só o " + REDES[r].nome,
+        onclick:function(){ S.rede = redesAposClique(S.rede, r); desenhar(); }});
+      b.append(svgFixo(LOGO_REDE[r]), h("span",{text:REDES[r].nome}));
+      g.append(b);
+    });
+    partes.push(g);
+  }
+  el.hidden = false; el.replaceChildren.apply(el, partes);
 }
 
 /* ---------- filtro de projetos: um botão que abre a lista para marcar ---------- */
