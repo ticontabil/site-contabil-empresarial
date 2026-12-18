@@ -1,0 +1,326 @@
+// Teste de ponta a ponta do /onboard num navegador de verdade (Playwright), contra o site já construído.
+// Antes: npm run build   ·   Rodar: node tests/onboard/e2e.mjs
+// Sobe um servidor PHP local com o site pronto (dist/), pasta de dados temporária e senha 4444. Nomes de cliente são inventados.
+import { spawn } from "node:child_process";
+import { mkdtempSync, writeFileSync, rmSync, existsSync, readFileSync, copyFileSync, writeFileSync as gravar } from "node:fs";
+import { createHmac, randomBytes } from "node:crypto";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const raiz = resolve(import.meta.dirname, "../..");
+const php = join(raiz, ".ferramentas/php82/php.exe");
+const { chromium } = await import(pathToFileURL("C:/Users/User/.claude/skills/reanimate/scripts/node_modules/playwright/index.mjs").href);
+if (!existsSync(join(raiz, "dist/onboard.html"))) { console.error("Rode npm run build antes."); process.exit(2); }
+
+const tmp = mkdtempSync(join(tmpdir(), "onb-e2e-"));
+const sal = randomBytes(16).toString("hex");
+writeFileSync(join(tmp, "onboard-config.php"), `<?php return ['sal' => '${sal}', 'hash' => '${createHmac("sha256", sal).update("4444").digest("hex")}'];`);
+const porta = 8900 + Math.floor(Math.random() * 90);
+const servidor = spawn(php, ["-S", `127.0.0.1:${porta}`, "-t", join(raiz, "dist"), join(raiz, "tests/onboard/roteador.php")], { env: { ...process.env, ONBOARD_TESTE: tmp }, stdio: "ignore" });
+const base = `http://127.0.0.1:${porta}`;
+for (let i = 0; i < 50; i++) { try { await fetch(base + "/onboard"); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
+
+const fotos = process.env.ONBOARD_SHOTS; // pasta para guardar capturas de tela (opcional)
+const foto = async (pg, nome) => { if (fotos) await pg.screenshot({ path: join(fotos, nome + ".png") }); };
+/** [largura, altura] de um JPEG (lê o cabeçalho SOF) */
+function tamanhoJpeg(b) {
+  let i = 2;
+  while (i < b.length) {
+    if (b[i] !== 0xff) { i++; continue; }
+    const m = b[i + 1];
+    if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)];
+    i += 2 + b.readUInt16BE(i + 2);
+  }
+  return [0, 0];
+}
+/** capturas de todas as telas de uma apresentação (só com ONBOARD_SHOTS) */
+async function capturarTelas(pg, prefixo, n) {
+  if (!fotos) return;
+  await pg.keyboard.press("Home");
+  for (let i = 1; i <= n; i++) {
+    await pg.waitForTimeout(1300);
+    await foto(pg, `${prefixo}-${String(i).padStart(2, "0")}`);
+    if (await pg.locator(".slide.ativa [data-resposta]").count()) { await pg.keyboard.press("ArrowRight"); await pg.waitForTimeout(900); await foto(pg, `${prefixo}-${String(i).padStart(2, "0")}-resposta`); }
+    await pg.keyboard.press("ArrowRight");
+  }
+}
+let falhas = 0, total = 0;
+const ok = (c, msg) => { total++; if (!c) { falhas++; console.log("FALHOU: " + msg); } };
+const browser = await chromium.launch();
+try {
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+  const p = await ctx.newPage();
+  const erros = [];
+  p.on("pageerror", (e) => erros.push(String(e)));
+  if (process.env.ONBOARD_DEBUG) p.on("response", (r) => { if (r.status() >= 400) console.log("[http]", r.status(), r.url()); });
+  if (process.env.ONBOARD_DEBUG) p.on("console", (m) => console.log("[console]", m.type(), m.text()));
+
+  const entrar = async () => {
+    await p.goto(base + "/onboard");
+    await p.fill("input[name=pin]", "4444");
+    await p.click("button[type=submit]");
+    await p.waitForSelector("#central:not([hidden])");
+  };
+  await entrar();
+
+  // ---- parte 1: lista, ficha, histórico, inativar
+  ok(await p.locator("[data-novo]").isVisible(), "botão Novo cliente aparece");
+  await p.waitForSelector("[data-sem-clientes]:not([hidden])");
+  ok(/Nenhum cliente/i.test(await p.locator("[data-sem-clientes]").innerText()), "lista vazia avisa que não há cliente");
+  await p.selectOption("[data-quem]", "Marina");
+
+  await p.click("[data-novo]");
+  await p.fill("input[name=nome]", "Padaria Teste");
+  await p.check("input[name=regime][value=simples]");
+  await p.check("input[name=funcionarios][value=sim]");
+  await p.click("[data-salvar]");
+  await p.waitForSelector("[data-aviso]:has-text('Ficha salva')");
+  ok(await p.locator("input[name=bloco]").count() > 0 && await p.locator("input[name=bloco]:not(:checked)").count() === 0, "ficha nova nasce com todos os blocos ligados (nada em blocosOff)");
+  await p.click("[data-voltar]");
+  await p.waitForSelector(".cl-card");
+  const card = p.locator(".cl-card", { hasText: "Padaria Teste" });
+  ok(await card.count() === 1, "cliente aparece na lista");
+  ok(/falta a logo/i.test(await card.innerText()), "cliente sem logo mostra 'falta a logo'");
+
+  await foto(p, "central-lista");
+  await card.click();
+  await p.waitForSelector("[data-historico] li");
+  ok(/ficha criada por Marina/i.test(await p.locator("[data-historico]").innerText()), "histórico: ficha criada por Marina");
+  await p.check("input[name=regime][value=presumido]");
+  await p.click("[data-salvar]");
+  await p.waitForSelector("[data-historico] li:has-text('regime')");
+  ok(/regime: simples → presumido/i.test(await p.locator("[data-historico]").innerText()), "histórico mostra a mudança de regime");
+
+  if (fotos) { await p.setViewportSize({ width: 1366, height: 1750 }); await p.waitForTimeout(300); await foto(p, "central-ficha-inteira"); await p.setViewportSize({ width: 1366, height: 768 }); }
+  await foto(p, "central-ficha");
+  await p.click("[data-estado=inativo]");
+  await p.waitForSelector(".cl-card", { state: "detached" });
+  ok(await p.locator(".cl-card").count() === 0, "inativar tira da lista");
+  await p.check("[data-inativos]");
+  await p.waitForSelector(".cl-card");
+  ok(await p.locator(".cl-card", { hasText: "Padaria Teste" }).count() === 1, "Mostrar inativos devolve o cliente");
+  await p.uncheck("[data-inativos]");
+
+  // ---- texto do servidor nunca vira HTML
+  await p.click("[data-novo]");
+  const NOME_RUIM = "<img src=x onerror=window.__x=1;alert(1)> & \"aspas\"";
+  await p.fill("input[name=nome]", NOME_RUIM);
+  await p.check("input[name=regime][value=mei]");
+  await p.check("input[name=funcionarios][value=nao]");
+  await p.check("input[name=logoTipo][value=nome]");
+  await p.click("[data-salvar]");
+  await p.waitForSelector("[data-aviso]:has-text('Ficha salva')");
+  await p.click("[data-voltar]");
+  await p.waitForSelector(".cl-card");
+  ok(await p.locator(".cl-card img").count() === 0, "nome com <img> não vira imagem na lista");
+  ok((await p.locator(".cl-card").first().innerText()).includes("<img src=x"), "o nome aparece como texto");
+  ok(await p.evaluate(() => window.__x === undefined), "nada foi executado");
+
+  // ---- parte 2: a apresentação se molda pela ficha
+  let alerta = false;
+  let aceitarConfirmacao = false;
+  p.on("dialog", (d) => { if (d.type() === "confirm" && aceitarConfirmacao) { d.accept(); return; } alerta = true; d.dismiss(); });
+  const numeroDeTelasEm = async (pg) => Number(/de (\d+):/.exec((await pg.locator("#anuncio").textContent()) ?? "")?.[1] ?? 0);
+  const numeroDeTelas = async () => Number(/de (\d+):/.exec((await p.locator("#anuncio").textContent()) ?? "")?.[1] ?? 0);
+  const voltarDaApresentacao = async () => { await p.keyboard.press("l"); await p.waitForSelector("#central", { state: "visible" }); };
+  const baseDeTelas = await p.evaluate(() => document.querySelectorAll("#palco .slide:not([data-bloco])").length);
+
+  // sem ?rascunho=1 e com todos os blocos ainda não aprovados: só as telas de sempre
+  await p.locator(".cl-card", { hasText: "<img src=x" }).click();
+  await p.waitForSelector("[data-historico] li");
+  await p.click("[data-apresentar]");
+  await p.waitForSelector("html.apresentando");
+  ok(await numeroDeTelas() === baseDeTelas, `sem rascunho só aparecem as ${baseDeTelas} telas de sempre`);
+  ok(await p.locator("#palco .slide.no-roteiro").count() === 0, "nenhuma tela nova entra sem aprovação");
+  ok((await p.locator(".capa .cliente-nome").textContent()) === NOME_RUIM, "a capa mostra o nome do cliente como texto");
+  ok(await p.locator(".capa .cliente-nome img").count() === 0 && !alerta, "nome malicioso não vira HTML nem dispara alerta");
+  await voltarDaApresentacao();
+
+  // com ?rascunho=1: MEI sem funcionários
+  await p.goto(base + "/onboard?rascunho=1");
+  await p.waitForSelector(".cl-card");
+  await p.selectOption("[data-quem]", "Marina");
+  ok(await p.locator("[data-rascunho]").isChecked(), "?rascunho=1 liga os textos em revisão");
+  await p.locator(".cl-card", { hasText: "<img src=x" }).click();
+  await p.waitForSelector("[data-historico] li");
+  await p.click("[data-apresentar]");
+  await p.waitForSelector("html.apresentando");
+  const nMei = await numeroDeTelas();
+  ok(nMei > baseDeTelas, "com rascunho entram as telas novas");
+  await capturarTelas(p, "mei", nMei);
+  ok(await p.locator('#palco .slide.no-roteiro[data-func="sim"], #palco .slide.no-roteiro [data-func="sim"]').count() === 0, "MEI sem funcionários: nada de folha/DP nas telas novas");
+  const comQuem = await p.locator('#palco [data-tela="com-quem-falo"]').textContent();
+  ok(!/Departamento Pessoal|Funcion/i.test(comQuem) && /Fiscal/.test(comQuem), "Com quem eu falo do MEI não lista o Departamento Pessoal");
+  ok(await p.locator('#palco .slide.no-roteiro[data-tela^="regime-em-1-minuto"]').count() === 1, "só a tela do regime do cliente");
+  ok(/Ludmila/.test(comQuem), "a gestora do Fiscal aparece em Com quem eu falo");
+  await p.keyboard.press("End");
+  await voltarDaApresentacao();
+  await p.waitForSelector("[data-historico] li:has-text('apresentada por Marina')");
+  ok(true, "chegar na última tela grava 'apresentada' no histórico");
+
+  // Presumido com funcionários: mais telas que o MEI
+  await p.click("[data-voltar]");
+  await p.click("[data-novo]");
+  await p.fill("input[name=nome]", "Loja Teste");
+  await p.check("input[name=regime][value=presumido]");
+  await p.check("input[name=funcionarios][value=sim]");
+  await p.check("input[name=estoque]");
+  await p.fill("textarea[name=combinados]", "Enviar extratos até o dia 5\nAvisar contratações antes do primeiro dia");
+  await p.click("[data-salvar]");
+  await p.waitForSelector("[data-aviso]:has-text('Ficha salva')");
+  await p.click("[data-apresentar]");
+  await p.waitForSelector("html.apresentando");
+  const nPres = await numeroDeTelas();
+  ok(nPres > nMei, `Presumido com funcionários tem mais telas (${nPres}) que o MEI sem (${nMei})`);
+  ok(await p.locator('#palco .slide.no-roteiro[data-func="sim"]').count() > 0, "funcionários: a tela de contratação entra");
+  const comQuemPres = await p.locator('#palco [data-tela="com-quem-falo"]').textContent();
+  ok(/Departamento Pessoal/.test(comQuemPres) && /Naiara/.test(comQuemPres), "Com quem eu falo traz o DP e a Naiara");
+  ok(await p.locator('#palco [data-tela="notas-e-vendas"]').textContent().then((t) => /estoque/i.test(t) && !/internet/i.test(t)), "linhas de estoque entram; as de internet saem");
+  await capturarTelas(p, "pres", nPres);
+  // F5 no meio volta para a mesma tela
+  await p.keyboard.press("ArrowRight"); await p.keyboard.press("ArrowRight");
+  const antes = await p.locator("#anuncio").textContent();
+  // a logo única da abertura antiga responde devagar e com outro nome: não pode passar por cima da ficha em apresentação
+  await p.route("**/onboard-logo.php*", async (r) => { await new Promise((ok) => setTimeout(ok, 1500)); r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ nome: "Empresa Errada", fundo: "claro" }) }); });
+  await p.reload();
+  await p.waitForSelector("html.apresentando");
+  ok((await p.locator("#anuncio").textContent()) === antes, "F5 volta para a mesma tela da mesma ficha");
+  await p.waitForTimeout(2500);
+  ok(!(await p.locator("#palco").textContent()).includes("Empresa Errada"), "F5: a logo única antiga, que chega depois, não troca a logo do cliente");
+  await p.unroute("**/onboard-logo.php*");
+  await voltarDaApresentacao();
+  ok(!/#\d+$/.test(p.url()), "ao voltar para a abertura o endereço perde o #tela");
+
+  // ---- parte 3: ficha-resumo em JPG e PDF (ficha aberta: Loja Teste, Presumido com funcionários)
+  await p.waitForSelector(".cl-card");
+  await p.locator(".cl-card", { hasText: "Loja Teste" }).click();
+  await p.waitForSelector("[data-historico] li");
+  await p.evaluate(() => { window.print = () => { window.__imprimiu = true; }; }); // o diálogo de impressão não existe aqui
+  const [dl] = await Promise.all([p.waitForEvent("download"), p.click("[data-jpg]")]);
+  ok(/^ficha-loja-teste-\d{4}-\d{2}-\d{2}\.jpg$/.test(dl.suggestedFilename()), "JPG sai com o nome ficha-<cliente>-<data>.jpg (veio " + dl.suggestedFilename() + ")");
+  const caminhoJpg = join(tmp, dl.suggestedFilename());
+  await dl.saveAs(caminhoJpg);
+  const [lw, la] = tamanhoJpeg(readFileSync(caminhoJpg));
+  ok(lw === 1588 && la === 2246, `JPG tem o tamanho de uma A4 em 2x (${lw}×${la})`);
+  ok(readFileSync(caminhoJpg).length > 80000, `JPG não está em branco (${readFileSync(caminhoJpg).length} bytes)`);
+  if (fotos) copyFileSync(caminhoJpg, join(fotos, "resumo.jpg"));
+  await p.click("[data-pdf]");
+  await p.waitForFunction(() => window.__imprimiu === true);
+  const pdf = await p.pdf({ preferCSSPageSize: true, printBackground: true });
+  ok((pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length === 1, "PDF tem uma única página");
+  if (fotos) gravar(join(fotos, "resumo.pdf"), pdf);
+  const listar = await p.evaluate(() => fetch("/api/onboard-clientes.php?acao=listar", { headers: { "X-Requested-With": "fetch" } }).then((r) => r.json()));
+  const idLoja = listar.clientes.find((c) => c.nome === "Loja Teste").id;
+  const ver = await p.evaluate((id) => fetch("/api/onboard-clientes.php?acao=ver&id=" + id, { headers: { "X-Requested-With": "fetch" } }).then((r) => r.json()), idLoja);
+  const acoes = ver.historico.map((h) => h.acao);
+  ok(acoes.includes("resumo-jpg") && acoes.includes("resumo-pdf"), "cada download entra no histórico");
+
+  // ---- parte 4: ficha mínima, estados e duas pessoas na mesma ficha
+  await p.click("[data-voltar]");
+  await p.click("[data-novo]");
+  await p.fill("input[name=nome]", "Mini Teste");
+  await p.check("input[name=regime][value=real]");
+  await p.check("input[name=funcionarios][value=nao]");
+  await p.click("[data-salvar]");
+  await p.waitForSelector("[data-aviso]:has-text('Ficha salva')");
+  await p.click("[data-apresentar]");
+  await p.waitForSelector("html.apresentando");
+  const nMini = await numeroDeTelas();
+  const textoPalco = await p.locator("#palco .slide:not([data-bloco]), #palco .slide.no-roteiro").evaluateAll((l) => l.map((e) => e.textContent).join(" "));
+  ok(nMini > baseDeTelas && !/undefined|null|NaN/.test(textoPalco), "ficha mínima: nenhuma tela mostra undefined/null/NaN");
+  ok(await p.locator(".capa .cliente-nome").evaluate((e) => e.hidden), "sem logo nem nome escolhido a capa mostra a logo da Contábil, sem cartão vazio");
+  await voltarDaApresentacao();
+  await p.evaluate(() => { window.__imprimiu = false; });
+  await p.click("[data-pdf]");
+  await p.waitForFunction(() => window.__imprimiu === true);
+  ok(!/undefined|null|NaN/.test(await p.locator("#resumo").textContent()) && (await p.locator("#resumo").textContent()).includes("Mini Teste"), "ficha mínima: o resumo não mostra undefined/null/NaN");
+
+  // muitos combinados e pendências longos: nada pode sair da tela da TV nem da folha A4 (nem o rodapé com os canais)
+  const longo = (n, t) => Array.from({ length: n }, (_, i) => `${t} ${i + 1}: ` + "combinado com bastante texto para ocupar linhas ".repeat(2)).join("\n");
+  await p.fill("textarea[name=combinados]", longo(8, "Combinado"));
+  await p.fill("textarea[name=pendencias]", longo(4, "Pendência"));
+  await p.click("[data-salvar]");
+  await p.waitForSelector("[data-aviso]:has-text('Ficha salva')");
+  await p.click("[data-apresentar]");
+  await p.waitForSelector("html.apresentando");
+  await p.keyboard.press("End"); await p.keyboard.press("ArrowLeft");
+  await p.waitForSelector('.slide.ativa[data-tela="combinados"]');
+  await p.waitForTimeout(1200);
+  const tv = await p.locator('.slide.ativa[data-tela="combinados"]').evaluate((s) => Math.max(...Array.from(s.children).map((e) => e.offsetTop + e.offsetHeight)));
+  ok(tv <= 1080, `TV: combinados longos cabem na tela de 1080 px (mais baixo: ${tv}px)`);
+  await voltarDaApresentacao();
+  await p.evaluate(() => { window.__imprimiu = false; });
+  await p.click("[data-pdf]");
+  await p.waitForFunction(() => window.__imprimiu === true);
+  const folha = await p.locator("#resumo").evaluate((r) => ({ sobra: r.scrollHeight - r.clientHeight, pe: r.querySelector(".rs-pe").getBoundingClientRect().bottom - r.getBoundingClientRect().bottom }));
+  ok(folha.sobra <= 0 && folha.pe <= 0, `ficha-resumo: combinados longos não cortam o rodapé (sobra ${folha.sobra}px)`);
+
+  // enviar a logo não pode apagar o que foi digitado e ainda não foi salvo
+  await p.fill("textarea[name=combinados]", "Digitado e ainda sem salvar");
+  const png = join(tmp, "logo-teste.png");
+  gravar(png, Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64"));
+  await p.setInputFiles("[data-logo-arquivo-input]", png);
+  await p.waitForSelector("[data-aviso]:has-text('Logo salva')");
+  ok((await p.inputValue("textarea[name=combinados]")) === "Digitado e ainda sem salvar", "enviar a logo mantém o que foi digitado e ainda não foi salvo");
+  await p.click("[data-salvar]");
+  await p.waitForSelector("[data-aviso]:has-text('Ficha salva')");
+
+  // duas pessoas na mesma ficha: a segunda gravação recebe aviso e não apaga a primeira
+  const p3 = await ctx.newPage();
+  await p3.goto(base + "/onboard");
+  await p3.waitForSelector(".cl-card");
+  await p3.locator(".cl-card", { hasText: "Mini Teste" }).click();
+  await p3.waitForSelector("[data-historico] li");
+  await p.fill("input[name=nome]", "Mini Teste Um");
+  await p.click("[data-salvar]");
+  await p.waitForSelector("[data-aviso]:has-text('Ficha salva')");
+  await p3.selectOption("[data-quem]", "Hiago");
+  await p3.fill("input[name=nome]", "Mini Teste Dois");
+  await p3.click("[data-salvar]");
+  await p3.waitForSelector("[data-erro]:has-text('Outra pessoa salvou')");
+  ok(await p3.locator("[data-erro] button").isVisible(), "conflito: aparece o botão para recarregar a versão atual");
+  await p3.click("[data-erro] button");
+  await p3.waitForFunction(() => document.querySelector("[data-ficha] input[name=nome]").value === "Mini Teste Um");
+  ok(true, "recarregar traz a versão que a primeira pessoa salvou");
+  await p3.close();
+
+  // API cai no meio do trabalho: nada é dado como salvo
+  await p.route("**/api/onboard-clientes.php*", (r) => r.abort());
+  await p.click("[data-salvar]");
+  await p.waitForSelector("[data-erro]:has-text('Sem conexão')");
+  ok(true, "sem API no meio, gravar avisa 'Sem conexão' e não diz que salvou");
+  await p.unroute("**/api/onboard-clientes.php*");
+
+  // anonimizado: some da lista e não tem como apresentar
+  aceitarConfirmacao = true; // anonimizar pede confirmação
+  await p.click("[data-estado=anonimizado]");
+  await p.waitForSelector(".cl-card:has-text('Mini Teste Um')", { state: "detached" });
+  ok(await p.locator(".cl-card", { hasText: "Mini Teste Um" }).count() === 0, "anonimizado some da lista");
+  await p.check("[data-inativos]");
+  await p.locator(".cl-card", { hasText: "Mini Teste Um" }).click();
+  await p.waitForSelector("[data-historico] li");
+  ok(await p.locator("[data-apresentar]").isHidden() && await p.locator("[data-jpg]").isHidden() && await p.locator("[data-salvar]").isDisabled(), "anonimizado: sem Apresentar, sem baixar e sem salvar");
+  await p.click("[data-voltar]");
+  await p.uncheck("[data-inativos]");
+
+  // ---- sem o servidor: aviso e apresentação básica
+  const p2 = await ctx.newPage();
+  await p2.route("**/api/onboard-clientes.php*", (r) => r.abort());
+  await p2.goto(base + "/onboard");
+  await p2.waitForSelector("[data-basica]");
+  ok(/Sem conexão com o servidor/.test(await p2.locator("#central").innerText()), "sem API: mostra o aviso");
+  await p2.click("[data-basica]");
+  ok(await p2.locator("#abertura").isVisible() && await p2.locator("#central").isHidden(), "Apresentação básica abre a abertura antiga");
+  await p2.click(".ab-botao");
+  await p2.waitForSelector("html.apresentando");
+  ok(await numeroDeTelasEm(p2) === baseDeTelas, `a apresentação básica inicia as ${baseDeTelas} telas de sempre`);
+
+  ok(erros.length === 0, "sem erros de JavaScript: " + erros.join(" | "));
+} finally {
+  await browser.close();
+  servidor.kill();
+  try { rmSync(tmp, { recursive: true, force: true }); } catch {}
+}
+console.log(falhas === 0 ? `OK (${total} verificacoes)` : `${falhas} FALHA(S) de ${total}`);
+process.exit(falhas === 0 ? 0 : 1);
