@@ -30,11 +30,11 @@ set_exception_handler(function (Throwable $t) {
 
 const PARA = 'vagas@contabilempresarial.com.br';
 const MAX_PDF = 5 * 1024 * 1024;
-// slug => título (mesmas vagas de src/data/vagas-abertas.ts; vaga encerrada sai daqui também)
+// slug => título (as vagas com ativa = true em src/data/vagas-abertas.ts; vaga encerrada sai daqui também).
+// tests/vagas/candidatura.test.ts confere as duas listas: se abrir uma vaga lá e esquecer aqui, o teste falha.
 const VAGAS = [
-  'video-maker-junior' => 'Vídeo Maker Júnior',
-  'auxiliar-administrativo' => 'Auxiliar Administrativo',
-  'auxiliar-de-arquivo' => 'Auxiliar Administrativo', // nome antigo da mesma vaga (formulários abertos antes da troca)
+  'consultor-comercial-goiania' => 'Consultor Comercial',
+  'supervisor-de-atendimento' => 'Supervisor de Atendimento',
 ];
 
 function falhar(string $msg, int $status = 400): void { responderJson(['ok' => false, 'erro' => $msg], $status); exit; }
