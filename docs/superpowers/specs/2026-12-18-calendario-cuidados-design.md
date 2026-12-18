@@ -8,8 +8,8 @@ Educar a Yasmin e ajudá-la a lembrar dos cuidados com os equipamentos da empres
 
 ## Objetivos
 
-- Um card de "Cuidado do dia" no topo do calendário da Yasmin (papel `equipe`), com texto curto e simpático. A dica muda a cada dia, em rodízio entre as quatro.
-- Sem botão "Entendi" (o Hiago dispensou): o card do dia fica sempre à vista. "Ver todas" mostra as quatro de uma vez.
+- Um card de "Cuidado do dia" no topo do calendário da Yasmin (papel `equipe`), com texto curto e simpático. A dica muda a cada dia, em rodízio entre as dicas (hoje cinco). Depois o Hiago pediu que as dicas passem na horizontal, sozinhas, com bolinhas embaixo: a dica do dia é a primeira, troca a cada 6 s e para com mouse em cima, toque, janela aberta ou "reduzir movimento".
+- Sem botão "Entendi" (o Hiago dispensou): o card do dia fica sempre à vista. "Ver todas" mostra todas de uma vez.
 - Três botões com a logo do Instagram, TikTok e LinkedIn. Clicar mostra só os posts daquela rede; clicar de novo na rede que já está sozinha volta a mostrar todas. Valem para o Hiago e para a Yasmin.
 
 ## Fora do escopo
@@ -37,6 +37,7 @@ Educar a Yasmin e ajudá-la a lembrar dos cuidados com os equipamentos da empres
 2. Bateria cheia: com 100%, tire do carregador. Carregar à toa gasta a bateria e esquenta o aparelho.
 3. Carregador na tomada: sem uso, desligue da tomada. Carregador esquecido ligado esquenta e gasta energia.
 4. Fio no chão: carregador e fio solto onde passa gente dão tropeço. Deixe preso na mesa ou guardado.
+5. Microfone: ao gravar alguém, o microfone vai na roupa da pessoa, não na mão dela. Solto, cai e quebra. (Pedido do Hiago em 18/12/2026; texto escrito por mim.)
 
 ## Abordagens
 

@@ -859,6 +859,14 @@
   .cuid-card{position:relative;overflow:hidden;flex:1 1 22rem;min-width:0;background:var(--glass-tile);border:1px solid var(--borda-vidro);border-radius:16px;padding:.8rem .95rem .7rem}
   .cuid-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--acc)}
   .cuid-linha{display:flex;align-items:center;gap:.8rem}
+  .cuid-meio{flex:1 1 14rem;min-width:0}
+  .cuid-vista{overflow:hidden}
+  .cuid-track{display:flex;transition:transform .55s cubic-bezier(.4,0,.2,1)}
+  .cuid-slide{flex:0 0 100%;min-width:0;display:flex;align-items:center;gap:.8rem}
+  .cuid-pontos{display:flex;align-items:center;gap:0;margin-top:.15rem;margin-left:-.25rem}
+  .cuid-ponto{border:0;background:transparent;padding:.4rem .25rem;cursor:pointer;display:block}
+  .cuid-ponto::before{content:"";display:block;width:.45rem;height:.45rem;border-radius:999px;background:var(--linha2);transition:width .3s,background .3s}
+  .cuid-ponto[aria-current=true]::before{width:1.1rem;background:var(--acc)}
   .cuid-ic{flex:none;display:grid;place-items:center;width:2.6rem;height:2.6rem;border-radius:50%;background:var(--acc-fundo);color:var(--acc-t)}
   .cuid-ic svg{width:1.4rem;height:1.4rem}
   .cuid-txt{flex:1 1 auto;min-width:0}
@@ -882,6 +890,7 @@
     #cuidados{padding:.5rem .9rem 0}
     .cuid-card{flex-basis:100%}
     .cuid-linha{flex-wrap:wrap}
+    .cuid-meio{flex-basis:100%}
     .cuid-acoes{flex-direction:row;flex:1 1 100%;justify-content:flex-end}
     .rd-grupo{margin-left:0;width:100%;justify-content:space-between}
     .rd-bt{flex:1 1 0;justify-content:center;padding:.25rem .5rem;min-width:0}
@@ -1022,12 +1031,13 @@ function corTipo(t){
 function segundaDe(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay()+6)%7)); }
 
 /*CUIDADOS-INICIO*/
-/* cuidados com os equipamentos da empresa: o card "Cuidado do dia" é só da Yasmin; uma dica por dia, em rodízio */
+/* cuidados com os equipamentos da empresa: o card de dicas é só da Yasmin; as dicas passam sozinhas e a primeira é a do dia (rodízio por dia) */
 var CUIDADOS = [
   { id:"celular", icone:"celular", titulo:"Celular no carregador? Não vá embora", texto:"Antes de sair, tire o celular da empresa do carregador e guarde no lugar dele." },
   { id:"bateria", icone:"bateria", titulo:"Bateria em 100%? Tire do carregador", texto:"Carregar com a bateria cheia gasta o aparelho e esquenta. Cheio? Desconecte." },
   { id:"tomada", icone:"tomada", titulo:"Carregador sem uso fica fora da tomada", texto:"Carregador ligado sem celular esquenta e gasta energia. Terminou? Desligue da tomada." },
-  { id:"fio", icone:"fio", titulo:"Fio no chão dá tropeço", texto:"Carregador e fio soltos onde passa gente podem machucar alguém. Deixe preso na mesa ou guardado." }
+  { id:"fio", icone:"fio", titulo:"Fio no chão dá tropeço", texto:"Carregador e fio soltos onde passa gente podem machucar alguém. Deixe preso na mesa ou guardado." },
+  { id:"microfone", icone:"microfone", titulo:"Gravando alguém? O microfone vai na pessoa", texto:"Ao gravar, prenda o microfone na roupa de quem fala, em vez de entregar na mão. Solto, ele cai e quebra." }
 ];
 /** a dica de um dia ("AAAA-MM-DD"): conta os dias desde 1970 e gira entre as dicas; data inválida cai na primeira */
 function cuidadoDoDia(iso){
@@ -1036,6 +1046,8 @@ function cuidadoDoDia(iso){
   var dias = Math.floor(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000);
   return CUIDADOS[((dias % CUIDADOS.length) + CUIDADOS.length) % CUIDADOS.length];
 }
+/** a dica seguinte no carrossel; depois da última volta para a primeira */
+function cuidadoSeguinte(i){ return (i + 1) % CUIDADOS.length; }
 function verCuidados(papel){ return papel === "equipe"; }
 /** clique no botão de uma rede: mostra só ela; se ela já era a única, volta a mostrar todas (devolve um objeto novo) */
 function redesAposClique(rede, r){
@@ -1246,6 +1258,7 @@ var ICONES_CUIDADO = {
   celular:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M12.6 7l-2.1 3.5h3L11.4 14"/><path d="M11 18.6h2"/>',
   bateria:'<rect x="3" y="8" width="16" height="9" rx="2.2"/><path d="M21.5 11v3"/><path d="M6.5 12.5h9"/>',
   tomada:'<path d="M9 3v4M15 3v4"/><path d="M6.5 7h11v3.5a5.5 5.5 0 0 1-11 0z"/><path d="M12 16v5"/>',
+  microfone:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3M9 21h6"/>',
   fio:'<path d="M3.5 17c4.5 0 3-9 8.5-9s4 9 8.5 9"/><circle cx="3.5" cy="17" r="1.2"/><circle cx="20.5" cy="17" r="1.2"/>'
 };
 function iconeCuidado(nome){ return svgFixo('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONES_CUIDADO[nome] || "") + '</svg>'); }
@@ -1255,7 +1268,7 @@ var LOGO_REDE = {
   tiktok:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6.5" fill="#00b5ad"/><path d="M13.4 5v8.6a2.4 2.4 0 1 1-2.4-2.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M13.4 5c.3 2 1.6 3.3 3.6 3.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
   linkedin:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6.5" fill="#2f7fd8"/><rect x="5.6" y="9.6" width="2.5" height="8" fill="#fff"/><circle cx="6.85" cy="6.7" r="1.45" fill="#fff"/><path d="M10.4 9.6h2.4v1.1c.5-.8 1.4-1.3 2.7-1.3 2.4 0 2.9 1.6 2.9 3.6v4.6h-2.5v-4.1c0-1-.1-1.9-1.3-1.9s-1.7.9-1.7 1.9v4.1h-2.5z" fill="#fff"/></svg>'
 };
-var CUID = { todas:false };
+var CUID = { todas:false, i:-1, pausaAte:0, sobre:false, timer:0 };
 var SVG_BOLHA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>';
 /** bolinha com balão nos posts em que o outro escreveu uma observação que ainda não li */
 function selaObs(p){
@@ -1270,23 +1283,56 @@ function marcarLido(p){
   api("lido", { id:p.id }).catch(function(){});
   desenhar();
 }
+/** põe o carrossel na dica atual (sem animar quando a faixa acabou de ser desenhada) */
+function aplicarCuidado(animar){
+  var tr = $("#cuidados .cuid-track"); if (!tr) return;
+  if (!animar) tr.style.transition = "none";
+  tr.style.transform = "translateX(" + (-100 * CUID.i) + "%)";
+  if (!animar) { void tr.offsetWidth; tr.style.transition = ""; }
+  tr.querySelectorAll(".cuid-slide").forEach(function(sl, k){ sl.setAttribute("aria-hidden", k === CUID.i ? "false" : "true"); });
+  document.querySelectorAll("#cuidados .cuid-ponto").forEach(function(b, k){ b.setAttribute("aria-current", k === CUID.i ? "true" : "false"); });
+}
+function irCuidado(i, pausar){ CUID.i = i; if (pausar) CUID.pausaAte = Date.now() + 10000; aplicarCuidado(true); }
+/** a cada 6 s passa para a próxima dica; fica parado com o mouse em cima, com foco, depois de um toque, com janela aberta ou com "reduzir movimento" */
+function girarCuidados(){
+  if (CUID.timer) return;
+  CUID.timer = setInterval(function(){
+    if (!$("#cuidados .cuid-track") || CUID.todas || CUID.sobre || document.hidden || semMovimento.matches || Date.now() < CUID.pausaAte || document.querySelector("dialog[open]")) return;
+    irCuidado(cuidadoSeguinte(CUID.i), false);
+  }, 6000);
+}
 function desenharCuidados(semFiltro){
   var el = $("#cuidados"); if (!el) return;
-  var mostraCard = verCuidados(papel()), hojeK = iso(new Date()), mostraRedes = !semFiltro;
+  var mostraCard = verCuidados(papel()), mostraRedes = !semFiltro, hojeK = iso(new Date());
   if (!mostraCard && !mostraRedes) { el.hidden = true; el.replaceChildren(); return; }
   var partes = [];
   if (mostraCard) {
     var d = cuidadoDoDia(hojeK);
+    if (CUID.i < 0) CUID.i = CUIDADOS.indexOf(d);
+    var slides = CUIDADOS.map(function(c, k){
+      return h("div",{class:"cuid-slide","aria-hidden":k === CUID.i ? "false" : "true"},
+        h("span",{class:"cuid-ic"}, iconeCuidado(c.icone)),
+        h("div",{class:"cuid-txt"}, h("div",{class:"cuid-rot",text:"Dica de cuidado"}), h("div",{class:"cuid-tit",text:c.titulo}), h("div",{class:"cuid-tx",text:c.texto})));
+    });
+    var pontos = h("div",{class:"cuid-pontos",role:"group","aria-label":"Escolher a dica"}, CUIDADOS.map(function(c, k){
+      return h("button",{class:"cuid-ponto",type:"button","aria-label":"Dica " + (k + 1) + " de " + CUIDADOS.length + ": " + c.titulo,"aria-current":k === CUID.i ? "true" : "false",onclick:function(){ irCuidado(k, true); }});
+    }));
     var linha = h("div",{class:"cuid-linha"},
-      h("span",{class:"cuid-ic"}, iconeCuidado(d.icone)),
-      h("div",{class:"cuid-txt"}, h("div",{class:"cuid-rot",text:"Cuidado do dia"}), h("div",{class:"cuid-tit",text:d.titulo}), h("div",{class:"cuid-tx",text:d.texto})),
+      h("div",{class:"cuid-meio"}, h("div",{class:"cuid-vista","aria-live":"off"}, h("div",{class:"cuid-track"}, slides)), CUID.todas ? null : pontos),
       h("div",{class:"cuid-acoes"},
         h("button",{class:"btn peq plano",type:"button","aria-expanded":CUID.todas ? "true" : "false",onclick:function(){ CUID.todas = !CUID.todas; desenharCuidados(semFiltro); }}, CUID.todas ? "Ver menos" : "Ver todas")));
-    var card = h("div",{class:"cuid-card",role:"region","aria-label":"Cuidado do dia"}, linha);
-    if (CUID.todas) card.append(h("div",{class:"cuid-todas"}, CUIDADOS.map(function(c){
-      return h("div",{class:"cuid-linha"}, h("span",{class:"cuid-ic"}, iconeCuidado(c.icone)),
-        h("div",{class:"cuid-txt"}, h("div",{class:"cuid-tit"}, c.titulo, c.id === d.id ? h("span",{class:"cuid-hoje",text:"hoje"}) : null), h("div",{class:"cuid-tx",text:c.texto})));
-    })));
+    var card = h("div",{class:"cuid-card",role:"region","aria-label":"Dicas de cuidado com os equipamentos",
+      onmouseenter:function(){ CUID.sobre = true; },onmouseleave:function(){ CUID.sobre = false; },
+      onfocusin:function(){ CUID.sobre = true; },onfocusout:function(){ CUID.sobre = false; },
+      onpointerdown:function(ev){ if (ev.pointerType === "touch") CUID.pausaAte = Date.now() + 10000; }}, linha);
+    if (CUID.todas) {
+      // lista: o card fica parado e mostra só a dica atual na linha de cima
+      card.querySelector(".cuid-track").style.transform = "translateX(" + (-100 * CUID.i) + "%)";
+      card.append(h("div",{class:"cuid-todas"}, CUIDADOS.map(function(c){
+        return h("div",{class:"cuid-linha"}, h("span",{class:"cuid-ic"}, iconeCuidado(c.icone)),
+          h("div",{class:"cuid-txt"}, h("div",{class:"cuid-tit"}, c.titulo, c.id === d.id ? h("span",{class:"cuid-hoje",text:"hoje"}) : null), h("div",{class:"cuid-tx",text:c.texto})));
+      })));
+    }
     partes.push(card);
   }
   if (mostraRedes) {
@@ -1302,6 +1348,8 @@ function desenharCuidados(semFiltro){
     partes.push(g);
   }
   el.hidden = false; el.replaceChildren.apply(el, partes);
+  aplicarCuidado(false);
+  if (mostraCard) girarCuidados();
 }
 
 /* ---------- filtro de projetos: um botão que abre a lista para marcar ---------- */
