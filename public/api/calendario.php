@@ -28,7 +28,7 @@ if ($papel === null) calResponder(['ok' => false, 'erro' => 'Entre com a senha.'
 $acao = (string) ($_GET['acao'] ?? '');
 $metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $leituras = ['eu', 'listar', 'historico', 'exportar', 'programas', 'previa', 'push_chave', 'os_listar', 'os_historico', 'os_arquivo', 'os_exportar'];
-$gravacoes = ['criar', 'criar_lote', 'editar', 'etapa', 'etapa_lote', 'apagar', 'duplicar', 'comentar', 'programa_salvar', 'programas_copiar', 'visto', 'push_inscrever', 'push_cancelar', 'os_criar', 'os_acao', 'os_apagar', 'sair'];
+$gravacoes = ['criar', 'criar_lote', 'editar', 'etapa', 'etapa_lote', 'apagar', 'duplicar', 'comentar', 'lido', 'programa_salvar', 'programas_copiar', 'visto', 'push_inscrever', 'push_cancelar', 'os_criar', 'os_acao', 'os_apagar', 'sair'];
 if (!in_array($acao, array_merge($leituras, $gravacoes), true)) calResponder(['ok' => false, 'erro' => 'Ação desconhecida.'], 404);
 if (in_array($acao, $leituras, true) && $metodo !== 'GET') calResponder(['ok' => false, 'erro' => 'Método não permitido.'], 405);
 if (in_array($acao, $gravacoes, true)) {
@@ -106,7 +106,11 @@ try {
     case 'programas_copiar':
       calResponder(['ok' => true, 'itens' => calCopiarProgramas($db, $papel, (string) ($in['de'] ?? ''), (string) ($in['para'] ?? ''))]);
     case 'criar': calResponder(['ok' => true, 'post' => calCriar($db, $papel, $in)]);
-    case 'editar': calResponder(['ok' => true, 'post' => calEditar($db, $papel, $id, $versao, $in)]);
+    case 'editar':
+      $obsAntes = (string) (calPostDe($db, $papel, $id)['obs'] ?? '');
+      $post = calEditar($db, $papel, $id, $versao, $in);
+      if ((string) $post['obs'] !== $obsAntes) pushDepoisDeResponder($db, pushMensagemObs($papel, $post, (string) $post['obs'], 'obs'));
+      calResponder(['ok' => true, 'post' => $post]);
     case 'etapa':
       $para = (string) ($in['para'] ?? ''); $motivo = (string) ($in['motivo'] ?? '');
       $post = calMudarEtapa($db, $papel, $id, $versao, $para, $motivo);
@@ -114,7 +118,11 @@ try {
       calResponder(['ok' => true, 'post' => $post]);
     case 'apagar': calApagar($db, $papel, $id, $versao); calResponder(['ok' => true]);
     case 'duplicar': calResponder(['ok' => true, 'post' => calDuplicar($db, $papel, $id, (string) ($in['rede'] ?? ''))]);
-    case 'comentar': calResponder(['ok' => true, 'comentario' => calComentar($db, $papel, $id, (string) ($in['texto'] ?? ''))]);
+    case 'comentar':
+      $comentario = calComentar($db, $papel, $id, (string) ($in['texto'] ?? ''));
+      pushDepoisDeResponder($db, pushMensagemObs($papel, calPostDe($db, $papel, $id), $comentario['texto'], 'comentario'));
+      calResponder(['ok' => true, 'comentario' => $comentario]);
+    case 'lido': calResponder(['ok' => true, 'lido' => calMarcarLido($db, $papel, $id)]);
   }
 } catch (CalErro $e) {
   calResponder(['ok' => false, 'erro' => $e->getMessage()], $e->http);

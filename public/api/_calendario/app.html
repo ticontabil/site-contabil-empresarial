@@ -888,6 +888,10 @@
     .rd-bt{flex:1 1 0;justify-content:center;padding:.25rem .5rem;min-width:0}
     .rd-bt:not(.cuid-chip) span{display:none}
   }
+  .obs-novo{flex:none;display:inline-grid;place-items:center;width:1rem;height:1rem;border-radius:50%;background:var(--acc);color:var(--sobre-acc,#fff);vertical-align:middle}
+  .obs-novo svg{width:.62rem;height:.62rem}
+  .cartao .obs-novo,.sc-f .obs-novo{margin-left:.3rem}
+  .av-obs{display:block;margin-top:.15rem;font-size:.78rem;font-weight:500;color:var(--mudo)}
   /*CUIDADOS-CSS-FIM*/
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -1253,6 +1257,20 @@ var LOGO_REDE = {
   linkedin:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6.5" fill="#2f7fd8"/><rect x="5.6" y="9.6" width="2.5" height="8" fill="#fff"/><circle cx="6.85" cy="6.7" r="1.45" fill="#fff"/><path d="M10.4 9.6h2.4v1.1c.5-.8 1.4-1.3 2.7-1.3 2.4 0 2.9 1.6 2.9 3.6v4.6h-2.5v-4.1c0-1-.1-1.9-1.3-1.9s-1.7.9-1.7 1.9v4.1h-2.5z" fill="#fff"/></svg>'
 };
 var CUID = { todas:false };
+var SVG_BOLHA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>';
+/** bolinha com balão nos posts em que o outro escreveu uma observação que ainda não li */
+function selaObs(p){
+  if (!p || !(p.obs_novo > 0)) return null;
+  var t = p.obs_novo === 1 ? "Observação nova" : p.obs_novo + " observações novas";
+  return h("span",{class:"obs-novo",title:t,"aria-label":t}, svgFixo(SVG_BOLHA));
+}
+/** abrir o post = ler: zera o aviso na tela na hora e avisa o servidor */
+function marcarLido(p){
+  if (!p || !(p.obs_novo > 0)) return;
+  p.obs_novo = 0;
+  api("lido", { id:p.id }).catch(function(){});
+  desenhar();
+}
 function desenharCuidados(semFiltro){
   var el = $("#cuidados"); if (!el) return;
   var veCard = verCuidados(papel()), hojeK = iso(new Date());
@@ -1817,7 +1835,7 @@ function baixarImagem(tipo){
 function chip(p){
   var tip = p.titulo + " · " + p.projeto + " · " + REDES[p.rede].nome + " · " + fmtFormato(p.formato) + " · " + ETAPAS[p.estado];
   return arrastavel(h("div",{class:"chip e-"+p.estado+(S.chegou === p.id ? " chegou" : ""),role:"button",tabindex:"0",style:"--cor:"+REDES[p.rede].cor,title:tip,"aria-label":tip,onclick:function(ev){ ev.stopPropagation(); abrir(p.id); },onkeydown:teclaBotao},
-    p.hora ? h("span",{class:"hr",text:p.hora}) : null, inicialDono(p), etiquetaProjeto(p), h("span",{class:"tt",text:p.titulo}), h("span",{class:"ponto"})), p);
+    p.hora ? h("span",{class:"hr",text:p.hora}) : null, inicialDono(p), etiquetaProjeto(p), h("span",{class:"tt",text:p.titulo}), selaObs(p), h("span",{class:"ponto"})), p);
 }
 /* ---------- stories: vários no mesmo dia viram um item só ("5 stories") ---------- */
 var SVG_PILHA = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3.5 6v12M20.5 6v12"/></svg>';
@@ -2050,7 +2068,7 @@ function desenharCalendario(){
 /* ---------- semana ---------- */
 function cartaoSemana(p){
   return arrastavel(h("div",{class:"sc e-"+p.estado+(S.chegou === p.id ? " chegou" : ""),role:"button",tabindex:"0",style:"--tc:"+corTipo(p.tipo)+";--cor:"+REDES[p.rede].cor,title:p.titulo,onclick:function(ev){ ev.stopPropagation(); abrir(p.id); },onkeydown:teclaBotao},
-    h("span",{class:"sc-f"}, fmtFormato(p.formato), inicialDono(p)),
+    h("span",{class:"sc-f"}, fmtFormato(p.formato), inicialDono(p), selaObs(p)),
     etiquetaProjeto(p, true),
     h("span",{class:"sc-t",text:p.titulo}),
     h("span",{class:"sc-r"}, h("i"), REDES[p.rede].nome + (p.hora ? " · " + p.hora : "")),
@@ -2203,7 +2221,7 @@ function desenharQuadro(){
           document.body.classList.add("movendo");
         },
         ondragend:function(ev){ ev.currentTarget.classList.remove("arrastando"); S.arrastando = 0; fimArraste(); }},
-        h("b",{text:p.titulo}), etiquetaProjeto(p, true), p.tipo ? h("small",{class:"tipo-tag",text:p.tipo}) : null, h("small",{text:REDES[p.rede].nome + " · " + fmtFormato(p.formato)}), h("small",{text:fmtData(p.data) + (p.hora ? " · " + p.hora : "")})));
+        h("b",{}, p.titulo, selaObs(p)), etiquetaProjeto(p, true), p.tipo ? h("small",{class:"tipo-tag",text:p.tipo}) : null, h("small",{text:REDES[p.rede].nome + " · " + fmtFormato(p.formato)}), h("small",{text:fmtData(p.data) + (p.hora ? " · " + p.hora : "")})));
     });
     if (!itens.length) col.append(h("div",{class:"vz",text:"—"}));
     q.append(col);
@@ -2325,6 +2343,7 @@ function abrir(id, dataNova, pre){
     modo: p ? (ehStory(p) ? "story" : "post") : (pre.modo === "story" || pre.formato === "Stories" ? "story" : "post") };
   desenharPainel();
   var d = $("#dlg"); d.classList.remove("saindo"); if (!d.open) d.showModal();
+  if (id) marcarLido(p);
   if (id) api("historico&id="+id).then(function(j){ if (P && P.id === id && j.ok) { P.historico = j.eventos; desenharHistorico(); } });
 }
 function fechar(){ var d = $("#dlg"); if (d.open) d.close(); P = null; }
@@ -2762,15 +2781,19 @@ function ultimoMotivo(p){
 function novoDesde(p, ts){ return (p.etapa_em || p.atualizado_em || 0) > ts; }
 function plural(n, um, varios){ return n + " " + (n === 1 ? um : varios); }
 /** Hiago: o que está esperando aprovação. Yasmin: aprovados e ajustes que chegaram desde a última vez que abriu o sino. */
+function postsComObs(){ return S.posts.filter(function(p){ return p.obs_novo > 0; }); }
+function textoObsSino(){ var n = postsComObs().length; return n ? plural(n, "post com observação nova", "posts com observação nova") : ""; }
 function resumoSino(){
+  var nObs = postsComObs().length, tObs = textoObsSino();
   if (papel() === "master") {
     var n = S.posts.filter(function(p){ return p.estado === "para_aprovar"; }).length;
-    return { n:n, msg: n ? plural(n, "post esperando sua aprovação", "posts esperando sua aprovação") : "Nada esperando aprovação" };
+    var ms = []; if (n) ms.push(plural(n, "post esperando sua aprovação", "posts esperando sua aprovação")); if (tObs) ms.push(tObs);
+    return { n:n + nObs, msg: ms.length ? ms.join(" · ") : "Nada esperando aprovação" };
   }
   var apr = S.posts.filter(function(p){ return p.estado === "aprovado" && novoDesde(p, S.visto); }).length;
   var aj = S.posts.filter(function(p){ return p.estado === "ajustes" && novoDesde(p, S.visto); }).length;
-  var partes = []; if (apr) partes.push(plural(apr, "aprovado", "aprovados")); if (aj) partes.push(plural(aj, "com ajuste", "com ajuste"));
-  return { n: apr + aj, msg: partes.length ? partes.join(" · ") : "Nenhum aviso novo" };
+  var partes = []; if (apr) partes.push(plural(apr, "aprovado", "aprovados")); if (aj) partes.push(plural(aj, "com ajuste", "com ajuste")); if (tObs) partes.push(tObs);
+  return { n: apr + aj + nObs, msg: partes.length ? partes.join(" · ") : "Nenhum aviso novo" };
 }
 
 /* ---------- janela de lista (avisos ou stories de um dia) ---------- */
@@ -2810,7 +2833,8 @@ function linhaPost(p, op){
   var txt = h("div",{class:"av-txt",role:"button",tabindex:"0",title:"Abrir o post",onclick:function(){ abrirDaLista(p.id); },onkeydown:teclaBotao},
     h("b",{}, p.titulo, op.novo ? h("span",{class:"av-novo",text:"novo"}) : null),
     h("small",{text:sub.join(" · ")}),
-    op.motivo ? h("span",{class:"av-motivo",text:"Hiago: " + op.motivo}) : null);
+    op.motivo ? h("span",{class:"av-motivo",text:"Hiago: " + op.motivo}) : null,
+    op.obs ? h("span",{class:"av-obs",text:op.obs}) : null);
   return h("div",{class:"av-item e-"+p.estado,style:"--cor:"+REDES[p.rede].cor},
     h("span",{class:"av-bola","aria-hidden":"true"}), txt,
     op.etapa ? h("span",{class:"estado"}, h("i"), ETAPAS[p.estado]) : null,
@@ -2834,16 +2858,28 @@ function blocosPorDia(lista, acoesGrupo, opLinha){
 }
 function vazio(titulo, texto){ return h("div",{class:"av-vazio"}, h("b",{text:titulo}), texto ? h("span",{text:texto}) : null); }
 
+/** "Observações novas": posts em que o outro comentou ou escreveu no campo Observações e eu ainda não abri */
+function secaoObs(){
+  var l = postsComObs().sort(porDataHora);
+  if (!l.length) return null;
+  var quem = outroNome();
+  return h("div",{class:"av-sec"}, h("h3",{}, h("i"), "Observações novas"),
+    h("div",{class:"av-lista"}, l.map(function(p){
+      var t = String(p.obs_novo_texto || "").replace(/\s+/g, " ").trim();
+      return linhaPost(p, { novo:true, obs: quem + (t ? ": " + (t.length > 140 ? t.slice(0, 139) + "…" : t) : " escreveu uma observação") });
+    })));
+}
 function conteudoAvisos(){
   var rodape = h("div",{class:"rodape"}, linhaPush());
+  var obsSec = secaoObs();
   if (papel() === "master") {
     var pend = S.posts.filter(function(p){ return p.estado === "para_aprovar"; });
-    if (!pend.length) return { titulo:"Para aprovar", corpo: vazio("Nada esperando sua aprovação.", "Quando a Yasmin enviar um post ou stories, eles aparecem aqui."), rodape:rodape };
+    if (!pend.length) return { titulo: obsSec ? "Avisos" : "Para aprovar", corpo:[obsSec, vazio("Nada esperando sua aprovação.", "Quando a Yasmin enviar um post ou stories, eles aparecem aqui.")], rodape:rodape };
     var topo = h("div",{class:"av-resumo"}, h("span",{text: plural(pend.length, "post esperando sua aprovação", "posts esperando sua aprovação")}),
       pend.length > 1 ? botao("Aprovar todos (" + pend.length + ")", "ok", function(){
         confirmar("Os " + pend.length + " posts passam para Aprovado e a Yasmin é avisada.", "Aprovar todos?", "Aprovar todos").then(function(sim){ if (sim) etapaLote(pend, "aprovado"); });
       }) : null);
-    return { titulo:"Para aprovar", rodape:rodape, corpo:[topo, blocosPorDia(pend,
+    return { titulo: obsSec ? "Avisos" : "Para aprovar", rodape:rodape, corpo:[obsSec, topo, blocosPorDia(pend,
       function(g){ return [botao("Pedir ajustes", "perigo", function(){ etapaLote(g.itens, "ajustes"); }, "O mesmo recado vai para os " + g.itens.length), botao("Aprovar os " + g.itens.length, "ok", function(){ etapaLote(g.itens, "aprovado"); })]; },
       function(){ return {}; })] };
   }
@@ -2858,7 +2894,8 @@ function conteudoAvisos(){
   if (apr.length) corpo.push(h("div",{class:"av-sec e-aprovado"}, h("h3",{}, h("i"), "Aprovados · falta publicar"),
     blocosPorDia(apr, function(g){ return botao("Marcar os " + g.itens.length + " como publicados", "dest", function(){ etapaLote(g.itens, "publicado"); }); },
       function(p){ return { novo:novoDesde(p, antes) }; })));
-  if (!aj.length && !apr.length) corpo.push(vazio("Nenhum aviso por enquanto.", "Quando o Hiago aprovar ou pedir ajustes, aparece aqui."));
+  if (obsSec) corpo.splice(1, 0, obsSec);
+  if (!aj.length && !apr.length && !obsSec) corpo.push(vazio("Nenhum aviso por enquanto.", "Quando o Hiago aprovar, pedir ajustes ou escrever uma observação, aparece aqui."));
   return { titulo:"Avisos", corpo:corpo, rodape:rodape };
 }
 

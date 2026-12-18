@@ -192,6 +192,19 @@ function pushMensagemEtapa(string $papel, string $para, array $posts, string $mo
   return ['destino' => $destino, 'msg' => ['titulo' => $tit, 'corpo' => $corpo, 'url' => $url, 'tag' => 'cal-' . $para . '-' . $p0['id']]];
 }
 
+/**
+ * Aviso de observação nova: comentário ($tipo 'comentario') ou texto no campo Observações ($tipo 'obs').
+ * Vai para o outro (Yasmin ↔ Hiago); a Yasmin não é avisada de posts do Hiago. null = ninguém precisa saber.
+ */
+function pushMensagemObs(string $papel, array $post, string $texto, string $tipo): ?array {
+  $texto = trim($texto);
+  if ($texto === '' || !in_array($papel, CAL_PAPEIS, true)) return null;
+  $destino = $papel === 'master' ? 'equipe' : 'master';
+  if (!calVisivelPara($destino, $post)) return null;
+  $tit = CAL_NOMES[$papel] . ($tipo === 'comentario' ? ' comentou' : ' escreveu uma observação') . ': ' . pushCorta((string) $post['titulo'], 60);
+  return ['destino' => $destino, 'msg' => ['titulo' => $tit, 'corpo' => pushCorta($texto, 140), 'url' => CAL_ENDERECO . '?post=' . $post['id'], 'tag' => 'cal-obs-' . $post['id']]];
+}
+
 /** Entrega o aviso depois de responder à tela (quem clicou não espera o serviço de push). */
 function pushDepoisDeResponder(PDO $db, ?array $aviso): void {
   if (!$aviso) return;

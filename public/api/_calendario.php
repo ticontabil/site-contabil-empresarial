@@ -83,6 +83,11 @@ function calBanco(?string $arquivo = null): PDO {
     $db->exec('DELETE FROM push_inscricoes');
     $db->prepare("INSERT INTO migracoes (nome, em) VALUES ('push-subdominio', ?)")->execute([time()]);
   }
+  // alertas de observação: quando cada um abriu cada post pela última vez; só conta o que o outro escreveu depois (e depois de o recurso entrar)
+  $db->exec('CREATE TABLE IF NOT EXISTS leituras (papel TEXT NOT NULL, post_id INTEGER NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (papel, post_id))');
+  if (!$db->query("SELECT 1 FROM migracoes WHERE nome = 'obs-avisos'")->fetchColumn()) {
+    $db->prepare("INSERT INTO migracoes (nome, em) VALUES ('obs-avisos', ?)")->execute([time()]);
+  }
   // pedidos de serviço ao marketing (OS), feitos pela página /pedidos ou criados pelo Hiago. Regras em _pedidos.php.
   $db->exec("CREATE TABLE IF NOT EXISTS pedidos (
     id INTEGER PRIMARY KEY AUTOINCREMENT, numero TEXT NOT NULL UNIQUE, token TEXT NOT NULL UNIQUE,
@@ -362,6 +367,45 @@ function calComentar(PDO $db, string $papel, int $id, string $texto): array {
   });
 }
 
+/**
+ * Quantas novidades de observação cada post tem para quem pede: comentários do outro e observações que o outro
+ * escreveu no campo "Observações", depois da última vez que quem pede abriu o post. Devolve id do post => ['n' => quantas, 'texto' => o que o outro escreveu por último].
+ */
+function calObsNovas(PDO $db, string $papel): array {
+  $outro = $papel === 'master' ? 'equipe' : 'master';
+  $piso = (int) $db->query("SELECT em FROM migracoes WHERE nome = 'obs-avisos'")->fetchColumn();
+  $lido = [];
+  $st = $db->prepare('SELECT post_id, ts FROM leituras WHERE papel = ?'); $st->execute([$papel]);
+  foreach ($st->fetchAll() as $l) $lido[(int) $l['post_id']] = (int) $l['ts'];
+  $n = [];
+  $ult = [];
+  $conta = function (int $postId, int $ts, string $texto) use (&$n, &$ult, $lido) {
+    if ($ts <= ($lido[$postId] ?? 0)) return;
+    $n[$postId] = ($n[$postId] ?? 0) + 1;
+    if ($ts >= ($ult[$postId] ?? 0)) { $ult[$postId] = $ts; $n['t' . $postId] = $texto; }
+  };
+  $st = $db->prepare('SELECT post_id, ts, texto FROM comentarios WHERE usuario = ? AND ts >= ? ORDER BY id'); $st->execute([$outro, $piso]);
+  foreach ($st->fetchAll() as $c) $conta((int) $c['post_id'], (int) $c['ts'], (string) $c['texto']);
+  $st = $db->prepare("SELECT post_id, ts, detalhe FROM eventos WHERE usuario = ? AND acao = 'editou' AND ts >= ? ORDER BY id"); $st->execute([$outro, $piso]);
+  foreach ($st->fetchAll() as $e) {
+    $d = json_decode((string) $e['detalhe'], true);
+    $obs = $d['campos']['obs']['para'] ?? null;
+    if (is_string($obs) && trim($obs) !== '') $conta((int) $e['post_id'], (int) $e['ts'], trim($obs));
+  }
+  $r = [];
+  foreach ($n as $k => $v) if (is_int($k)) $r[$k] = ['n' => $v, 'texto' => (string) ($n['t' . $k] ?? '')];
+  return $r;
+}
+
+/** Marca o post como lido por quem pede (abrir o post na tela). Devolve o momento da leitura. */
+function calMarcarLido(PDO $db, string $papel, int $id): int {
+  calPapelValido($papel);
+  calPostDe($db, $papel, $id);
+  $t = time();
+  $db->prepare('INSERT OR REPLACE INTO leituras (papel, post_id, ts) VALUES (?, ?, ?)')->execute([$papel, $id, $t]);
+  return $t;
+}
+
 function calListar(PDO $db, string $papel = 'master'): array {
   $posts = array_values(array_filter(array_map('calPostTipos', $db->query('SELECT * FROM posts WHERE apagado = 0 ORDER BY data, hora, id')->fetchAll()), function ($p) use ($papel) { return calVisivelPara($papel, $p); }));
   $por = [];
@@ -372,7 +416,8 @@ function calListar(PDO $db, string $papel = 'master'): array {
   // quando o post entrou na etapa em que está (o sino da Yasmin conta aprovados e ajustes que chegaram depois da última olhada)
   $etapaEm = [];
   foreach ($db->query("SELECT post_id, MAX(ts) AS ts FROM eventos WHERE acao = 'etapa' GROUP BY post_id")->fetchAll() as $e) $etapaEm[(int) $e['post_id']] = (int) $e['ts'];
-  foreach ($posts as &$p) { $p['comentarios'] = $por[$p['id']] ?? []; $p['etapa_em'] = $etapaEm[$p['id']] ?? $p['criado_em']; }
+  $obsNovas = calObsNovas($db, $papel);
+  foreach ($posts as &$p) { $p['comentarios'] = $por[$p['id']] ?? []; $p['etapa_em'] = $etapaEm[$p['id']] ?? $p['criado_em']; $p['obs_novo'] = $obsNovas[$p['id']]['n'] ?? 0; $p['obs_novo_texto'] = $obsNovas[$p['id']]['texto'] ?? ''; }
   return $posts;
 }
 
