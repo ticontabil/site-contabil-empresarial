@@ -92,7 +92,7 @@ if ($pedido === '' || strpos($pedido, '..') !== false || !preg_match('#^(apresen
 // sair (bloquear este aparelho)
 if (isset($_GET['sair'])) {
   gravarCookie('', time() - 3600, $https);
-  header('Location: ' . (strpos($pedido, 'novo') === 0 ? '/novo' : (strpos($pedido, 'integracao') === 0 ? '/integracao' : (strpos($pedido, 'escala') === 0 ? '/escala' : (stripos((string) ($_SERVER['HTTP_HOST'] ?? ''), 'apresentacao.') === 0 ? '/' : '/comercial')))), true, 303);
+  header('Location: ' . (strpos($pedido, 'novo') === 0 ? '/novo' : (strpos($pedido, 'integracao') === 0 ? '/integracao' : (strpos($pedido, 'escala') === 0 ? (stripos((string) ($_SERVER['HTTP_HOST'] ?? ''), 'escala.') === 0 ? '/' : '/escala') : (stripos((string) ($_SERVER['HTTP_HOST'] ?? ''), 'apresentacao.') === 0 ? '/' : '/comercial')))), true, 303);
   exit;
 }
 
@@ -111,7 +111,8 @@ if (!$semSenha && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_PO
     // volta para a página que pediu a senha (só endereços das apresentações)
     $volta = (string) ($_SERVER['REQUEST_URI'] ?? '/comercial');
     $noApresentacao = stripos((string) ($_SERVER['HTTP_HOST'] ?? ''), 'apresentacao.') === 0; // apresentacao.contabilempresarial.com.br
-    if (!preg_match('#^/(comercial|integracao|escala|apresentacao|novo)([/?.\#]|$)#', $volta) && !($noApresentacao && preg_match('#^/((configurar|apresentador)/?)?([?\#]|$)#', $volta))) $volta = $noApresentacao ? '/' : '/comercial';
+    $noEscala = stripos((string) ($_SERVER['HTTP_HOST'] ?? ''), 'escala.') === 0; // escala.contabilempresarial.com.br (página na raiz)
+    if (!preg_match('#^/(comercial|integracao|escala|apresentacao|novo)([/?.\#]|$)#', $volta) && !($noApresentacao && preg_match('#^/((configurar|apresentador)/?)?([?\#]|$)#', $volta)) && !($noEscala && preg_match('#^/([?\#]|$)#', $volta))) $volta = ($noApresentacao || $noEscala) ? '/' : '/comercial';
     header('Location: ' . $volta, true, 303);
     exit;
   } else {
