@@ -1,7 +1,7 @@
 // /onboard — abertura (logo do cliente) e navegação das telas. Feito para um PC fraco:
 // sem bibliotecas, sem laço de animação; só troca de classes e transições de CSS.
 
-import { visivel } from "../lib/onboard-regras.ts";
+import { visivel, SEM_PESSOA } from "../lib/onboard-regras.ts";
 import type { Ficha, Regra, Regime, Departamento } from "../lib/onboard-regras.ts";
 
 const CHAVE = "contabil-onboard-logo"; // { src: dataURL, fundo } ou, para cliente sem logo, { nome, fundo }
@@ -323,7 +323,7 @@ function preencherPessoa(slot: HTMLElement, f: Ficha) {
   const dep = slot.dataset.pessoaDe as Departamento;
   const nome = f.atendimento?.[dep] || equipe.find((p) => p.departamento === dep)?.nome;
   slot.replaceChildren();
-  if (!nome) return;
+  if (!nome) { slot.append(document.createTextNode(SEM_PESSOA)); return; }
   const fig = Array.from(document.querySelectorAll<HTMLElement>("#pessoas [data-pessoa]")).find((x) => x.dataset.pessoa === nome);
   const foto = fig?.querySelector("picture, img");
   if (fig && foto) {

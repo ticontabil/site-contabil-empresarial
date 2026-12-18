@@ -129,7 +129,7 @@ test("resumo: com funcionários e estoque entram as linhas de folha, o DP e o in
   assert.deepEqual(r.enviar, ["Extratos", "Informações da folha", "Inventário"]);
   assert.deepEqual(r.comQuemFalo.find((l) => l.departamento === "Departamento Pessoal"), { assunto: "Funcionários", pessoa: "Naiara", departamento: "Departamento Pessoal" });
   assert.equal(r.comQuemFalo.find((l) => l.departamento === "Fiscal")?.pessoa, "Ludmila");
-  assert.equal(r.comQuemFalo.find((l) => l.departamento === "Financeiro")?.pessoa, "", "sem gestora definida fica vazio, nunca 'undefined'");
+  assert.equal(r.comQuemFalo.find((l) => l.departamento === "Financeiro")?.pessoa, "Canais oficiais", "sem gestora definida mostra o canal oficial, nunca em branco nem 'undefined'");
 });
 
 test("resumo: quem a ficha escolhe para atender vale mais que a gestora padrão", () => {

@@ -77,7 +77,7 @@ function ocLista($v, int $maxItens, int $maxLetras): array {
 }
 
 /** valida e limpa a ficha vinda do navegador; devolve só os campos que ficam em "dados" (sem id, versao e status) */
-function ocLimpar(array $f): array {
+function ocLimpar(array $f, ?int $idCliente = null): array {
   $o = [];
   $o['nome'] = ocTexto($f['nome'] ?? '', 60);
   if ($o['nome'] === '') throw new InvalidArgumentException('Escreva o nome da empresa.');
@@ -115,7 +115,8 @@ function ocLimpar(array $f): array {
   if ($off) $o['blocosOff'] = array_slice(array_values(array_unique($off)), 0, 40);
   if (is_array($f['logo'] ?? null)) {
     $fundo = in_array($f['logo']['fundo'] ?? '', OC_FUNDOS, true) ? $f['logo']['fundo'] : 'claro';
-    if (is_string($f['logo']['arquivo'] ?? null) && preg_match('/^c\d+-\d+\.(png|jpg|webp)$/', $f['logo']['arquivo'])) $o['logo'] = ['arquivo' => $f['logo']['arquivo'], 'fundo' => $fundo];
+    // o arquivo da logo precisa ser deste cliente (c<id>-...): ficha nova ainda não tem logo enviada
+    if ($idCliente !== null && is_string($f['logo']['arquivo'] ?? null) && preg_match('/^c' . $idCliente . '-\d+\.(png|jpg|webp)$/', $f['logo']['arquivo'])) $o['logo'] = ['arquivo' => $f['logo']['arquivo'], 'fundo' => $fundo];
     elseif (!empty($f['logo']['nomeNoLugar'])) $o['logo'] = ['nomeNoLugar' => true, 'fundo' => $fundo];
   }
   return $o;
@@ -161,7 +162,7 @@ function ocRegistrarLinha(int $id, string $quem, string $acao, string $detalhe =
 /** cria (sem id) ou edita (com id + versao). Devolve a ficha completa. */
 function ocSalvar(array $ficha, string $quem): array {
   ocQuem($quem);
-  $dados = ocLimpar($ficha);
+  $dados = ocLimpar($ficha, isset($ficha['id']) ? (int) $ficha['id'] : null);
   $db = ocBanco();
   $agora = ocAgora();
   if (!isset($ficha['id'])) {

@@ -36,6 +36,9 @@ export type Ficha = {
 };
 
 /** Quando uma tela, linha ou pergunta aparece. Todas as condições juntas precisam valer. */
+/** linha sem pessoa definida (ex.: Financeiro, que não tem gestora na equipe fixa): manda para o canal oficial em vez de sair em branco */
+export const SEM_PESSOA = "Canais oficiais";
+
 export type Regra = {
   regimes?: Regime[];
   func?: boolean; // true: só com funcionários · false: só sem funcionários
@@ -173,7 +176,7 @@ export function montarResumo(
     empresa: { nome: f.nome, regime: NOMES_REGIME[f.regime] },
     reuniao: dataBR(f.dataReuniao),
     comQuemFalo: bloco("com-quem-falo")
-      ? c.comQuemFalo.filter((l) => l.func === undefined || l.func === f.funcionarios).map((l) => ({ assunto: l.assunto, pessoa: f.atendimento?.[l.dep as Departamento] || gestora(l.dep), departamento: l.nome }))
+      ? c.comQuemFalo.filter((l) => l.func === undefined || l.func === f.funcionarios).map((l) => ({ assunto: l.assunto, pessoa: f.atendimento?.[l.dep as Departamento] || gestora(l.dep) || SEM_PESSOA, departamento: l.nome }))
       : [],
     nosso: itens("quem-faz-o-que", c.nosso),
     seu: itens("quem-faz-o-que", c.voce),

@@ -129,8 +129,9 @@ export async function baixarPdf(f: Ficha & { id: number }, rascunho: boolean, qu
   document.title = nomeArquivo(f, "pdf").replace(/\.pdf$/, ""); // o navegador sugere este nome ao salvar como PDF
   const fim = () => { document.documentElement.classList.remove("imprimindo-resumo"); document.title = titulo; removeEventListener("afterprint", fim); };
   addEventListener("afterprint", fim);
+  window.print(); // no navegador, print() só volta depois que a janela de impressão fecha
+  // só registra depois de abrir a janela (se ela não abriu, nada foi gerado); cancelar na janela o navegador não conta
   registrar(f.id, quem, "pdf");
-  window.print();
 }
 
 export async function baixarJpg(f: Ficha & { id: number }, rascunho: boolean, quem: string) {

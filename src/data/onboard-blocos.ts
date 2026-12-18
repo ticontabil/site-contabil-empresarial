@@ -56,21 +56,21 @@ export const quemFazOQue = {
   nos: {
     titulo: "A contabilidade faz",
     itens: [
-      { texto: "Organizamos a contabilidade da empresa" },
-      { texto: "Calculamos os impostos e geramos as guias" },
-      { texto: "Entregamos as obrigações ao governo" },
+      { texto: "Organizamos a contabilidade" },
+      { texto: "Calculamos impostos e guias" },
+      { texto: "Entregamos as obrigações" },
       { texto: "Calculamos folha, férias e 13º", func: true },
-      { texto: "Cuidamos de abertura, alterações e alvarás" },
+      { texto: "Cuidamos de abertura e alvarás" },
     ] as Item[],
   },
   voce: {
     titulo: "Você faz",
     itens: [
-      { texto: "Pagar as guias até o vencimento" },
+      { texto: "Pagar as guias no prazo" },
       { texto: "Enviar extratos e notas todo mês" },
-      { texto: "Emitir a nota fiscal de cada venda" },
-      { texto: "Avisar a contratação antes do 1º dia", func: true },
-      { texto: "Separar o dinheiro da empresa do pessoal" },
+      { texto: "Emitir nota de cada venda" },
+      { texto: "Avisar antes de contratar", func: true },
+      { texto: "Não misturar conta pessoal" },
     ] as Item[],
   },
 };
@@ -252,7 +252,7 @@ export const testeRapido = {
     { pergunta: "Todo Pix recebido é faturamento?", resposta: "Nem sempre. Pode ser venda, empréstimo ou transferência. Conte para a gente o que foi cada entrada." },
     { pergunta: "Posso contratar primeiro e registrar depois?", resposta: "Não. O registro vem antes do primeiro dia de trabalho.", func: true },
     { pergunta: "Se não vendi nada, ainda preciso enviar documentos?", resposta: "Sim. Avise que o mês foi sem movimento: isso também é uma informação para a contabilidade." },
-    { pergunta: "Se tenho dinheiro no banco, tive lucro?", resposta: "Não. Saldo no banco não é lucro: impostos, funcionários e fornecedores também passam por ali." },
+    { pergunta: "Se tenho dinheiro no banco, tive lucro?", resposta: "Não. Saldo no banco não é lucro: impostos, contas a pagar e fornecedores também passam por ali." },
     { pergunta: "Não recebi a guia do imposto. E agora?", resposta: "Avise a contabilidade antes do vencimento. E nunca pague uma guia que chegou de desconhecidos." },
   ] as { pergunta: string; resposta: string; func?: boolean }[],
 };

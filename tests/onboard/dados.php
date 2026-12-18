@@ -43,6 +43,11 @@ ok($xss['nome'] === '<b>&"x"</b>', 'a camada guarda o texto como veio (a tela é
 
 // ---- estados
 $a = ocSalvar(['nome' => 'Loja Estado', 'regime' => 'presumido', 'funcionarios' => true, 'contato' => ['nome' => 'Joana', 'papel' => 'sócia'], 'logo' => ['arquivo' => 'c7-1.png', 'fundo' => 'claro']], 'Marina')['id'];
+ok(!isset(ocVer($a)['ficha']['logo']), 'ficha nova não aceita arquivo de logo (ainda não houve envio)');
+ocSalvar(['id' => $a, 'versao' => 1, 'nome' => 'Loja Estado', 'regime' => 'presumido', 'funcionarios' => true, 'contato' => ['nome' => 'Joana', 'papel' => 'sócia'], 'logo' => ['arquivo' => 'c' . ($a + 1) . '-1.png', 'fundo' => 'claro']], 'Marina');
+ok(!isset(ocVer($a)['ficha']['logo']), 'logo de outro cliente é descartada na ficha');
+ocSalvar(['id' => $a, 'versao' => 2, 'nome' => 'Loja Estado', 'regime' => 'presumido', 'funcionarios' => true, 'contato' => ['nome' => 'Joana', 'papel' => 'sócia'], 'logo' => ['arquivo' => "c$a-1.png", 'fundo' => 'claro']], 'Marina');
+ok(ocVer($a)['ficha']['logo']['arquivo'] === "c$a-1.png", 'logo do próprio cliente é aceita');
 ocEstado($a, 'inativo', 'Marina');
 ok(!in_array($a, array_column(ocListar(false), 'id'), true), 'inativo some da lista padrão');
 ok(in_array($a, array_column(ocListar(true), 'id'), true), 'inativo aparece com inativos');
@@ -52,7 +57,7 @@ ok(in_array($a, array_column(ocListar(false), 'id'), true), 'reativar volta para
 $res = ocEstado($a, 'anonimizado', 'Hiago');
 $f = ocVer($a)['ficha'];
 ok(!isset($f['contato']) && !isset($f['logo']) && $f['nome'] === 'Loja Estado' && $f['regime'] === 'presumido' && $f['status'] === 'anonimizado', 'anonimizar apaga contato e logo e mantém empresa e regime');
-ok($res['logoRemovida'] === 'c7-1.png', 'anonimizar informa o arquivo da logo para o endpoint apagar');
+ok($res['logoRemovida'] === "c$a-1.png", 'anonimizar informa o arquivo da logo para o endpoint apagar');
 ok(count(ocVer($a)['historico']) >= 4, 'histórico continua depois de anonimizar');
 ok(lanca(fn() => ocEstado($a, 'ativo', 'Marina'), RuntimeException::class) !== null, 'anonimizado não volta a ativo');
 

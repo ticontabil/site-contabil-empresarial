@@ -250,8 +250,8 @@ function iniciarCentral(raiz: HTMLElement) {
       case "criada": return `ficha criada ${por}`;
       case "editada": return `ficha editada ${por}${e.detalhe ? `: ${e.detalhe}` : ""}`;
       case "apresentada": return `apresentada ${por}${e.detalhe ? ` (${e.detalhe})` : ""}`;
-      case "resumo-pdf": return `ficha-resumo em PDF baixada ${por}`;
-      case "resumo-jpg": return `ficha-resumo em JPG baixada ${por}`;
+      case "resumo-pdf": return `ficha-resumo em PDF gerada ${por}`;
+      case "resumo-jpg": return `ficha-resumo em JPG gerada ${por}`;
       case "inativada": return `cliente inativado ${por}`;
       case "reativada": return `cliente reativado ${por}`;
       case "anonimizada": return `cliente anonimizado ${por}`;
@@ -292,7 +292,16 @@ function iniciarCentral(raiz: HTMLElement) {
   }
 
   // ---------- gravar ----------
-  async function salvar(): Promise<boolean> {
+  // clique duplo (ou Salvar + Apresentar juntos): o segundo pedido espera o primeiro em vez de sair com a versão velha e dar falso conflito
+  let salvando: Promise<boolean> | null = null;
+  function salvar(): Promise<boolean> {
+    if (salvando) return salvando;
+    const botao = q<HTMLButtonElement>("[data-salvar]");
+    botao.disabled = true;
+    salvando = gravar().finally(() => { salvando = null; if (!ficha || (ficha.status ?? "ativo") === "ativo") botao.disabled = false; });
+    return salvando;
+  }
+  async function gravar(): Promise<boolean> {
     mostrar(aviso, ""); mostrar(erro, "");
     if (!exigirQuem()) return false;
     const c = coletar();
@@ -382,6 +391,9 @@ function iniciarCentral(raiz: HTMLElement) {
   chkInativos.addEventListener("change", carregarLista);
   selQuem.addEventListener("change", () => { try { localStorage.setItem(CHAVE_QUEM, selQuem.value); } catch {} if (selQuem.value) { mostrar(avisoCentral, ""); mostrar(erro, ""); } });
   chkRascunho.checked = new URLSearchParams(location.search).get("rascunho") === "1";
+
+  // a ficha-resumo não saiu (JPG que falhou, imagem que não carregou): avisa na tela em vez de ficar parado
+  document.addEventListener("onboard:resumo-erro", () => mostrar(erro, "Não deu para gerar a ficha-resumo agora. Tente de novo; se continuar, use o PDF (ou o JPG, se o PDF falhou)."));
 
   // voltou da apresentação (tecla L ou logo do canto): a ficha ganhou a linha "apresentada" no histórico
   document.addEventListener("onboard:voltar", () => { if (viewFicha.hidden) carregarLista(); else recarregarFicha(); });

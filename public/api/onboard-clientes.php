@@ -64,6 +64,10 @@ try {
   }
 
   // ---- gravações
+  // arquivo maior que o post_max_size do PHP: o PHP descarta o pedido inteiro e $_POST chega vazio
+  if ($acao === 'logo' && empty($_POST) && empty($_FILES) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+    ocResponder(['ok' => false, 'erro' => 'Arquivo grande demais (máximo 2,5 MB).'], 413);
+  }
   $quem = (string) ($acao === 'logo' ? ($_POST['quem'] ?? '') : ($in['quem'] ?? ''));
   ocQuem($quem);
 
@@ -111,6 +115,12 @@ try {
   elseif (strncmp($bytes, "\xFF\xD8\xFF", 3) === 0) $ext = 'jpg';
   elseif (substr($bytes, 0, 4) === 'RIFF' && substr($bytes, 8, 4) === 'WEBP') $ext = 'webp';
   else ocResponder(['ok' => false, 'erro' => 'Use uma imagem PNG, JPG ou WEBP (SVG não).'], 415);
+  // os primeiros bytes podem ser forjados: confere se o conteúdo abre como imagem do mesmo tipo
+  $info = @getimagesizefromstring($bytes);
+  $tiposOk = ['png' => IMAGETYPE_PNG, 'jpg' => IMAGETYPE_JPEG, 'webp' => IMAGETYPE_WEBP];
+  if ($info === false || $info[0] < 1 || $info[1] < 1 || $info[0] > 8000 || $info[1] > 8000 || $info[2] !== $tiposOk[$ext]) {
+    ocResponder(['ok' => false, 'erro' => 'Esse arquivo não abre como imagem. Use um PNG, JPG ou WEBP de verdade.'], 415);
+  }
 
   $pasta = ocPastaLogos();
   if (!is_dir($pasta) && !@mkdir($pasta, 0755, true)) ocResponder(['ok' => false, 'erro' => 'Não deu para criar a pasta da logo no servidor.'], 500);
@@ -136,6 +146,9 @@ try {
   ocResponder(['ok' => false, 'erro' => 'Outra pessoa salvou esta ficha antes. Recarregue para ver a versão atual.', 'atual' => $e->atual], 409);
 } catch (InvalidArgumentException $e) {
   ocResponder(['ok' => false, 'erro' => $e->getMessage()], 400);
+} catch (PDOException $e) {
+  // PDOException também é RuntimeException: sem este desvio a mensagem crua do banco iria para a tela
+  ocResponder(['ok' => false, 'erro' => 'O banco de fichas não respondeu agora. Tente de novo em instantes.'], 503);
 } catch (RuntimeException $e) {
   ocResponder(['ok' => false, 'erro' => $e->getMessage()], 409);
 } catch (Throwable $e) {

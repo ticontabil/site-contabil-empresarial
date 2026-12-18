@@ -91,6 +91,13 @@ try {
   await p.click("[data-salvar]");
   await p.waitForSelector("[data-historico] li:has-text('regime')");
   ok(/regime: simples → presumido/i.test(await p.locator("[data-historico]").innerText()), "histórico mostra a mudança de regime");
+  // clique duplo em Salvar: o segundo clique espera o primeiro, sem falso conflito
+  await p.fill("input[name=cnpj]", "00.000.000/0001-00");
+  await p.dblclick("[data-salvar]");
+  await p.waitForSelector("[data-aviso]:has-text('Ficha salva')");
+  await p.waitForTimeout(400);
+  ok(!(await p.locator("[data-erro]").isVisible()), "clique duplo em Salvar não mostra falso conflito");
+  ok(await p.locator("[data-historico] li:has-text('cnpj')").count() === 1, "clique duplo em Salvar grava uma vez só");
 
   if (fotos) { await p.setViewportSize({ width: 1366, height: 1750 }); await p.waitForTimeout(300); await foto(p, "central-ficha-inteira"); await p.setViewportSize({ width: 1366, height: 768 }); }
   await foto(p, "central-ficha");
