@@ -9,13 +9,13 @@ Educar a Yasmin e ajudá-la a lembrar dos cuidados com os equipamentos da empres
 ## Objetivos
 
 - Um card de "Cuidado do dia" no topo do calendário da Yasmin (papel `equipe`), com texto curto e simpático. A dica muda a cada dia, em rodízio entre as quatro.
-- "Entendi" esconde o card até o dia seguinte (guardado no aparelho). "Ver todas" mostra as quatro de uma vez.
+- Sem botão "Entendi" (o Hiago dispensou): o card do dia fica sempre à vista. "Ver todas" mostra as quatro de uma vez.
 - Três botões com a logo do Instagram, TikTok e LinkedIn. Clicar mostra só os posts daquela rede; clicar de novo na rede que já está sozinha volta a mostrar todas. Valem para o Hiago e para a Yasmin.
 
 ## Fora do escopo
 
 - Editar as dicas pela tela (precisaria de tabela no banco e formulário). Para mudar um texto, o Hiago pede.
-- Mostrar os cards ao Hiago. Contar quem clicou "Entendi" (nada vai para o servidor).
+- Mostrar os cards ao Hiago. Guardar qualquer coisa no servidor sobre os cards.
 
 ## Anti-objetivos
 

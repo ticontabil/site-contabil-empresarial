@@ -15,7 +15,7 @@
 - Só `app.html` muda no produto; sem servidor, banco ou dado privado.
 - Card só para `papel() === "equipe"`; botões das redes para os dois.
 - Sem faixa lateral colorida (usar ponto/barra no topo); peso de fonte ≤ 700; sem barra de rolagem (CSS global já esconde).
-- "Entendi" guarda a data de hoje em `localStorage` chave `cal-cuidado-ok`.
+- Sem botão "Entendi": o card do dia fica sempre à vista (decisão do Hiago).
 
 ## Review Focus
 
@@ -39,7 +39,7 @@
 
 **Files:** Modify `public/api/_calendario/app.html` (HTML `<section id="cuidados">` entre `</header>` e `.barra`, CSS, `desenharCuidados()`).
 
-- [ ] Card: ponto/ícone, título, texto, "Entendi", "Ver todas/Ver só a de hoje". Três botões com SVG das logos (`aria-pressed`, `aria-label`, `title`).
+- [ ] Card: ponto/ícone, título, texto, "Ver todas/Ver só a de hoje". Três botões com SVG das logos (`aria-pressed`, `aria-label`, `title`).
 - [ ] Chamar `desenharCuidados()` no fim de `desenharTopo()`; botões escondidos quando `semFiltro`.
 - [ ] Teste de estrutura em `cuidados.mjs`: marcadores, `id="cuidados"`, sem `border-left` no CSS novo, `font-weight` ≤ 700.
 - [ ] Conferir no navegador (Yasmin e Hiago; desktop e celular) com o servidor local de `.ferramentas`.

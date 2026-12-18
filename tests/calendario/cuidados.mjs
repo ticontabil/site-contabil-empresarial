@@ -56,7 +56,8 @@ ok(!/border-(left|right|inline-start|inline-end)/.test(css), "sem faixa lateral 
 ok(!/inset\s*:[^;]*(-?\d+px)\s+0\s+0\s+(\d{2,}px)/.test(css) && !/box-shadow:\s*inset\s+[3-9]px/.test(css), "sem sombra interna grossa lateral");
 (css.match(/font-weight\s*:\s*(\d+)/g) || []).forEach(function (f) { ok(parseInt(f.replace(/\D/g, ""), 10) <= 700, "peso de fonte até 700: " + f); });
 ok(/desenharCuidados\(/.test(html), "desenharCuidados é chamado");
-ok(/cal-cuidado-ok/.test(html), "'Entendi' guarda no aparelho");
+ok(!/cal-cuidado-ok|"Entendi"/.test(html), "sem botão 'Entendi': o card do dia fica sempre à vista");
+ok(/"Ver todas"/.test(html), "'Ver todas' continua");
 
 console.log(falhas ? falhas + " falha(s) em " + total + " verificações." : "OK: " + total + " verificações.");
 process.exit(falhas ? 1 : 0);
