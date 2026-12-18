@@ -901,6 +901,67 @@
   .cartao .obs-novo,.sc-f .obs-novo{margin-left:.3rem}
   .av-obs{display:block;margin-top:.15rem;font-size:.78rem;font-weight:500;color:var(--mudo)}
   /*CUIDADOS-CSS-FIM*/
+  /*NOTAS-CSS*/
+  .vista.notas{display:flex;flex-direction:column;gap:.9rem}
+  .nt-topo{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+  .nt-topo h2{font-size:1.3rem;font-weight:700}
+  .nt-busca{flex:0 1 20rem;min-width:10rem}
+  .nt-sec{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mudo);margin:.5rem .2rem .5rem}
+  .nt-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(12.5rem,1fr));gap:.8rem}
+  .nt-card{position:relative;display:flex;flex-direction:column;gap:.35rem;min-height:9rem;padding:.85rem .95rem;border-radius:18px;cursor:pointer;background:color-mix(in srgb,var(--nc,transparent) 22%,var(--glass-tile));border:1px solid color-mix(in srgb,var(--nc,var(--borda-vidro)) 45%,var(--borda-vidro));box-shadow:var(--sombra);transition:transform .15s,background .15s}
+  .nt-card:hover{transform:translateY(-2px)}
+  .nt-tt{display:flex;align-items:flex-start;justify-content:space-between;gap:.4rem}
+  .nt-tt b{font-size:.98rem;font-weight:700;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+  .nt-tt b.sem{color:var(--mudo);font-weight:600}
+  .nt-pin{flex:none;color:var(--acc-t);line-height:0;margin-top:.15rem}
+  .nt-pv{flex:1;font-size:.84rem;font-weight:500;color:var(--mudo);line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;word-break:break-word}
+  .nt-dt{color:var(--mudo);font-size:.72rem;font-weight:600}
+  .nt-vazio{display:flex;flex-direction:column;gap:.25rem;align-items:center;text-align:center;color:var(--mudo);padding:2.5rem 1rem;font-size:.9rem}
+  .nt-vazio b{color:var(--txt);font-size:1rem;font-weight:700}
+  dialog.centro.nota{width:min(46rem,96vw);height:min(44rem,90dvh);max-height:90dvh}
+  dialog.centro.nota .painel{position:relative;height:100%;max-height:none}
+  .nt-cab{display:flex;align-items:center;gap:.3rem;padding:.8rem 1rem .4rem}
+  .nt-cab .nt-titulo{flex:1;min-width:0;border:0;box-shadow:none;background:transparent;color:var(--txt);font:inherit;font-size:1.3rem;font-weight:700;outline:none;padding:.3rem .2rem}
+  .nt-cab .nt-titulo::placeholder{color:var(--mudo)}
+  .nt-pin-bt[aria-pressed=true]{color:var(--acc-t);background:var(--acc-fundo)}
+  .nt-barra{display:flex;align-items:center;gap:.15rem;padding:.3rem 1rem;overflow-x:auto;border-block:1px solid var(--linha);flex:none}
+  .nt-bt{flex:none;min-width:2.1rem;height:2.1rem;border:0;border-radius:9px;background:transparent;color:var(--txt);font-size:.86rem;font-weight:700;padding:0 .5rem;cursor:pointer}
+  .nt-bt:hover{background:var(--acc-fundo)}
+  .nt-bt.i{font-style:italic} .nt-bt.u{text-decoration:underline} .nt-bt.s{text-decoration:line-through}
+  .nt-bt.cor{color:#e03131} .nt-bt.dest{color:#f2b705}
+  .nt-barra .sep{flex:none;width:1px;height:1.2rem;background:var(--linha2);margin:0 .25rem}
+  .nt-pop{position:absolute;z-index:3;display:flex;gap:.45rem;padding:.55rem;border-radius:12px;background:var(--surf);border:1px solid var(--borda-vidro);box-shadow:var(--sombra-g);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+  .nt-amostra{width:1.7rem;height:1.7rem;border-radius:50%;border:2px solid var(--linha2);cursor:pointer}
+  .nt-editor{flex:1;min-height:0;overflow-y:auto;padding:1rem 1.2rem 1.4rem;outline:none;font-size:1rem;font-weight:500;line-height:1.55;word-break:break-word;color:var(--txt)}
+  .nt-editor:empty::before{content:attr(data-vazio);color:var(--mudo);pointer-events:none}
+  .nt-editor h2{font-size:1.45rem;font-weight:700;margin:.6rem 0 .3rem}
+  .nt-editor h3{font-size:1.15rem;font-weight:700;margin:.5rem 0 .25rem}
+  .nt-editor b,.nt-editor strong{font-weight:700}
+  .nt-editor p,.nt-editor div{margin:0 0 .35rem}
+  .nt-editor ul,.nt-editor ol{margin:.3rem 0 .5rem;padding-left:1.5rem}
+  .nt-editor ul.tarefas{list-style:none;padding-left:0}
+  .nt-editor ul.tarefas li{position:relative;padding-left:1.9rem;min-height:1.5rem}
+  .nt-editor ul.tarefas li::before{content:"";position:absolute;left:.1rem;top:.28em;width:1.1rem;height:1.1rem;border:2px solid var(--mudo);border-radius:6px;cursor:pointer}
+  .nt-editor ul.tarefas li[data-ok="1"]::before{background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center/80% no-repeat;border-color:var(--acc)}
+  .nt-editor ul.tarefas li[data-ok="1"]{text-decoration:line-through;color:var(--mudo)}
+  .nt-pe{display:flex;align-items:center;gap:.6rem;padding:.6rem 1rem;border-top:1px solid var(--linha);flex:none}
+  .nt-cores{display:flex;gap:.45rem}
+  .nt-cor{width:1.45rem;height:1.45rem;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+  .nt-cor.pad{background:var(--surf3);border:2px dashed var(--linha2)}
+  .nt-cor[aria-checked=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--txt)}
+  .nt-estado{font-size:.76rem;color:var(--mudo);font-weight:600}
+  @media (max-width:760px){
+    dialog.centro.nota{width:100vw;height:100dvh;max-height:100dvh;margin:0}
+    dialog.centro.nota .painel{border-radius:0;border:0}
+    .nt-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+    .nt-card{min-height:7.5rem;padding:.7rem .75rem}
+    .nt-busca{flex:1 1 100%;order:3}
+    .nt-cab{padding:.6rem .5rem .3rem;gap:0}
+    .nt-cab .nt-titulo{font-size:1.1rem}
+    .nt-barra{padding:.3rem .5rem}
+    .nt-editor{padding:.9rem 1rem 1.2rem}
+  }
+  /*NOTAS-CSS-FIM*/
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -929,6 +990,7 @@
     <button role="tab" id="abaQuadro" aria-selected="false" type="button" title="Quadro por etapa (tecla 3)">Quadro</button>
     <button role="tab" id="abaProg" aria-selected="false" type="button" title="Programas da semana (tecla 4)">Programas</button>
     <button role="tab" id="abaPed" aria-selected="false" type="button" title="Pedidos de serviço (tecla 6)">Pedidos</button>
+    <button role="tab" id="abaNotas" aria-selected="false" type="button" title="Suas notas (tecla 7)">Notas</button>
     <button role="tab" id="abaMet" aria-selected="false" type="button" title="Métricas do site (tecla 5)" hidden>Métricas</button>
   </div>
   <div class="filtros" id="filtros" aria-label="Filtros"></div>
@@ -937,6 +999,8 @@
 <main id="principal" aria-live="polite"><div class="esqueleto"><div></div><div></div><div></div></div></main>
 
 <button class="fab" id="fabNovo" type="button"><span id="fabTxt">Novo post</span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+
+<dialog id="dlgNota" class="centro nota" aria-label="Nota"><div class="painel" id="painelNota"></div></dialog>
 
 <dialog id="dlg" aria-labelledby="dlgTitulo"><div class="painel" id="painel"></div></dialog>
 
@@ -1075,7 +1139,7 @@ function casaDono(p){ return papel() !== "master" || !S.dono || (S.dono === "eu"
 /** no modo "Juntos", a inicial de quem criou o post (H ou Y) */
 function inicialDono(p){ return papel() !== "master" || S.dono || !NOMES[p.criado_por] ? null : h("span",{class:"dono d-" + p.criado_por,title:"Criado por " + NOMES[p.criado_por],"aria-label":"criado por " + NOMES[p.criado_por],text:NOMES[p.criado_por].charAt(0)}); }
 
-var VISTAS = ["cal","semana","quadro","prog","met","ped"];
+var VISTAS = ["cal","semana","quadro","prog","met","ped","notas"];
 var hoje0 = new Date();
 var S = {
   eu:null, posts:[], vista:(VISTAS.indexOf(guardado("cal-vista","cal")) >= 0 ? guardado("cal-vista","cal") : "cal"),
@@ -1203,6 +1267,218 @@ function etiquetaProjeto(p, comNome){
   return h("span",{class:"pj",title:p.projeto}, marcaProjeto(p.projeto), comNome ? h("span",{class:"n",text:p.projeto}) : null);
 }
 
+/* ---------- Notas: cada um vê só as suas (cards + editor de texto) ---------- */
+var NOTA_CORES = { padrao:"", amarelo:"#f2b705", laranja:"#ff9500", verde:"#34c759", azul:"#5ea0ff", rosa:"#ff6b9a", roxo:"#b08cff" };
+var NOTA_NOMES = { padrao:"Sem cor", amarelo:"Amarelo", laranja:"Laranja", verde:"Verde", azul:"Azul", rosa:"Rosa", roxo:"Roxo" };
+var NOTA_TEXTO = ["#e03131", "#f08c00", "#2f9e44", "#1c7ed6", "#9c36b5"];
+var NOTA_DESTAQUE = ["#ffe066", "#ffd8a8", "#b2f2bb", "#a5d8ff", "#eebefa"];
+var NT = null; // nota aberta: { id, dados, timer, salvando, pend, sujo }
+S.notas = { itens:[], pronto:false, busca:"" };
+function carregarNotas(){
+  return api("notas_listar").then(function(j){
+    if (!j.ok) { aviso(j.erro || "Não consegui carregar as notas.", true); return; }
+    S.notas.itens = j.notas; S.notas.pronto = true;
+    if (S.vista === "notas" && !NT) desenhar();
+  }).catch(function(e){ if (e.message !== "sessao") aviso("Sem conexão com o servidor.", true); });
+}
+function ordenarNotas(){ S.notas.itens.sort(function(a, b){ return (b.fixada - a.fixada) || (b.atualizado_em - a.atualizado_em) || (b.id - a.id); }); }
+/** "14:32" se foi hoje; "18 dez." se foi neste ano; senão com o ano */
+function dataNota(ts){
+  var d = new Date(ts * 1000), n = new Date();
+  if (d.toDateString() === n.toDateString()) return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  return d.getDate() + " " + MESES[d.getMonth()].slice(0, 3) + "." + (d.getFullYear() !== n.getFullYear() ? " " + d.getFullYear() : "");
+}
+var SVG_ALFINETE = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M16 3l5 5-2 1-3.5 3.5.5 4.5-1.5 1.5-3-3-5.5 5.5-1-1L9.5 14.5l-3-3L8 10l4.5.5L16 7z"/></svg>';
+function cartaoNota(x){
+  var cor = NOTA_CORES[x.cor] || "";
+  return h("div",{class:"nt-card"+(x.fixada ? " fixa" : ""),role:"button",tabindex:"0",style:cor ? "--nc:" + cor : null,title:x.titulo || "Nota sem título",onclick:function(){ abrirNota(x.id); },onkeydown:teclaBotao},
+    h("div",{class:"nt-tt"}, h("b",{class:x.titulo ? "" : "sem",text:x.titulo || "Sem título"}), x.fixada ? h("span",{class:"nt-pin",title:"Fixada","aria-label":"Fixada"}, svgFixo(SVG_ALFINETE)) : null),
+    h("p",{class:"nt-pv",text:x.previa || (x.titulo ? "" : "Nota vazia")}),
+    h("small",{class:"nt-dt",text:dataNota(x.atualizado_em)}));
+}
+function desenharGradeNotas(){
+  var g = $("#principal .nt-grade"); if (!g) return;
+  var q = normTipo(S.notas.busca), todas = S.notas.itens;
+  var lista = todas.filter(function(x){ return !q || normTipo(x.titulo + " " + x.previa).indexOf(q) >= 0; });
+  var fix = lista.filter(function(x){ return x.fixada; }), outras = lista.filter(function(x){ return !x.fixada; });
+  var partes = [];
+  if (!S.notas.pronto) partes.push(h("p",{class:"nt-vazio",text:"Carregando as notas…"}));
+  else if (!lista.length) partes.push(h("div",{class:"nt-vazio"}, h("b",{text:q ? "Nenhuma nota encontrada" : "Nenhuma nota ainda"}), q ? "Tente outra palavra." : "Toque em “+ Nova nota” para começar. Só você vê as suas notas."));
+  else {
+    if (fix.length) partes.push(h("h3",{class:"nt-sec",text:"Fixadas"}), h("div",{class:"nt-cards"}, fix.map(cartaoNota)));
+    if (outras.length) partes.push(fix.length ? h("h3",{class:"nt-sec",text:"Outras"}) : null, h("div",{class:"nt-cards"}, outras.map(cartaoNota)));
+  }
+  g.replaceChildren.apply(g, partes.filter(Boolean));
+}
+function desenharNotas(){
+  if ($("#principal .vista.notas")) { desenharGradeNotas(); return; } // já aberto: só atualiza os cards (não perde o que está sendo digitado na busca)
+  var busca = h("input",{type:"search",placeholder:"Buscar nas notas",value:S.notas.busca,"aria-label":"Buscar nas notas",autocomplete:"off",spellcheck:"false"});
+  busca.addEventListener("input", function(){ S.notas.busca = busca.value; desenharGradeNotas(); });
+  troca($("#principal"), h("div",{class:"vista notas"},
+    h("div",{class:"nt-topo"}, h("h2",{text:"Notas"}), h("label",{class:"busca nt-busca"}, busca), h("span",{class:"espaco"}),
+      h("button",{class:"btn prim",type:"button",onclick:novaNota},"+ Nova nota")),
+    h("div",{class:"nt-grade"})));
+  desenharGradeNotas();
+  if (!S.notas.pronto) carregarNotas();
+}
+function novaNota(){
+  api("nota_criar", {}).then(function(j){
+    if (!j.ok) { aviso(j.erro || "Não consegui criar a nota.", true); return; }
+    S.notas.itens.unshift(j.nota); ordenarNotas(); abrirNota(j.nota.id, true);
+  }).catch(function(e){ if (e.message !== "sessao") aviso("Sem conexão com o servidor.", true); });
+}
+/* ----- editor ----- */
+var NT_BARRA = [
+  ["B", "Negrito (Ctrl+B)", function(){ cmd("bold"); }, "b"],
+  ["I", "Itálico (Ctrl+I)", function(){ cmd("italic"); }, "i"],
+  ["U", "Sublinhado (Ctrl+U)", function(){ cmd("underline"); }, "u"],
+  ["S", "Tachado", function(){ cmd("strikeThrough"); }, "s"],
+  ["|"],
+  ["Título", "Título grande", function(){ bloco("H2"); }, "tx"],
+  ["Sub", "Subtítulo", function(){ bloco("H3"); }, "tx"],
+  ["|"],
+  ["•", "Lista com marcadores", function(){ cmd("insertUnorderedList"); }, "tx"],
+  ["1.", "Lista numerada", function(){ cmd("insertOrderedList"); }, "tx"],
+  ["☑", "Lista de tarefas com caixinhas", function(){ alternarTarefas(); }, "tx"],
+  ["|"],
+  ["A", "Cor do texto", function(b){ abrirCores(b, "texto"); }, "cor"],
+  ["◼", "Destaque (marca-texto)", function(b){ abrirCores(b, "destaque"); }, "dest"],
+  ["Tx", "Limpar a formatação", function(){ cmd("removeFormat"); }, "tx"],
+  ["|"],
+  ["↶", "Desfazer (Ctrl+Z)", function(){ cmd("undo"); }, "tx"],
+  ["↷", "Refazer (Ctrl+Y)", function(){ cmd("redo"); }, "tx"]
+];
+function edNota(){ return $("#dlgNota .nt-editor"); }
+function cmd(c, v){ var ed = edNota(); if (!ed) return; ed.focus(); try { document.execCommand("styleWithCSS", false, true); } catch (e) {} document.execCommand(c, false, v == null ? null : v); agendarSalvarNota(); }
+function bloco(tag){
+  var ed = edNota(); if (!ed) return; ed.focus();
+  var sel = getSelection(), n = sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement);
+  var ja = n && n.closest && n.closest(tag.toLowerCase());
+  document.execCommand("formatBlock", false, ja ? "P" : tag); agendarSalvarNota(); // de novo no mesmo botão volta para texto normal
+}
+function alternarTarefas(){
+  var ed = edNota(); if (!ed) return; ed.focus();
+  document.execCommand("insertUnorderedList");
+  var sel = getSelection(), n = sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement);
+  var ul = n && n.closest && n.closest("ul");
+  if (ul && ed.contains(ul)) { ul.classList.toggle("tarefas"); if (!ul.className) ul.removeAttribute("class"); ul.querySelectorAll("li").forEach(function(li){ if (!ul.classList.contains("tarefas")) li.removeAttribute("data-ok"); else if (!li.hasAttribute("data-ok")) li.setAttribute("data-ok", "0"); }); }
+  agendarSalvarNota();
+}
+function abrirCores(botao, modo){
+  var barra = botao.closest(".nt-barra"), painel = barra.parentNode, velho = painel.querySelector(".nt-pop");
+  var mesmo = velho && velho.getAttribute("data-modo") === modo;
+  if (velho) velho.remove();
+  if (mesmo) return;
+  var cores = modo === "texto" ? NOTA_TEXTO : NOTA_DESTAQUE;
+  var pop = h("div",{class:"nt-pop","data-modo":modo,role:"group","aria-label":modo === "texto" ? "Cor do texto" : "Cor do destaque"}, cores.map(function(c){
+    return h("button",{class:"nt-amostra",type:"button",style:"background:" + c,"aria-label":c,title:modo === "texto" ? "Cor do texto" : "Destaque",
+      onmousedown:function(ev){ ev.preventDefault(); },
+      onclick:function(){ var ed = edNota(); ed.focus(); try { document.execCommand("styleWithCSS", false, true); } catch (e) {}
+        if (modo === "texto") document.execCommand("foreColor", false, c); else { document.execCommand("hiliteColor", false, c); document.execCommand("foreColor", false, "#1b1208"); }
+        agendarSalvarNota(); pop.remove(); }});
+  }));
+  painel.append(pop);
+  var pr = painel.getBoundingClientRect(), br = botao.getBoundingClientRect();
+  pop.style.top = (barra.offsetTop + barra.offsetHeight + 4) + "px";
+  pop.style.left = Math.max(8, Math.min(br.left - pr.left, pr.width - pop.offsetWidth - 8)) + "px";
+}
+function montarEditorNota(){
+  var d = $("#dlgNota"), n = NT.dados, cor;
+  var titulo = h("input",{class:"nt-titulo",type:"text",maxlength:"120",placeholder:"Título","aria-label":"Título da nota",value:n.titulo,autocomplete:"off",spellcheck:"true"});
+  titulo.addEventListener("input", agendarSalvarNota);
+  titulo.addEventListener("keydown", function(ev){ if (ev.key === "Enter") { ev.preventDefault(); edNota().focus(); } });
+  var pin = h("button",{class:"btn icone plano nt-pin-bt",type:"button","aria-pressed":n.fixada ? "true" : "false",title:n.fixada ? "Desafixar" : "Fixar no topo","aria-label":"Fixar no topo",onclick:function(){
+    NT.dados.fixada = NT.dados.fixada ? 0 : 1; pin.setAttribute("aria-pressed", NT.dados.fixada ? "true" : "false"); pin.title = NT.dados.fixada ? "Desafixar" : "Fixar no topo"; agendarSalvarNota(true); }}, svgFixo(SVG_ALFINETE));
+  var apagar = h("button",{class:"btn icone plano",type:"button",title:"Apagar a nota","aria-label":"Apagar a nota",onclick:apagarNota}, svgFixo('<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>'));
+  var fechar = h("button",{class:"x",type:"button","aria-label":"Fechar (Esc)",title:"Fechar (Esc)",onclick:fecharNota},"✕");
+  var barra = h("div",{class:"nt-barra",role:"toolbar","aria-label":"Formatação do texto"}, NT_BARRA.map(function(b){
+    if (b[0] === "|") return h("span",{class:"sep","aria-hidden":"true"});
+    var bt = h("button",{class:"nt-bt "+b[3],type:"button",title:b[1],"aria-label":b[1],onmousedown:function(ev){ ev.preventDefault(); },onclick:function(){ b[2](bt); }}, b[0]);
+    return bt;
+  }));
+  var ed = h("div",{class:"nt-editor",contenteditable:"true",role:"textbox","aria-multiline":"true","aria-label":"Texto da nota",spellcheck:"true",lang:"pt-BR","data-vazio":"Escreva aqui…"});
+  ed.innerHTML = n.corpo; // já veio limpo do servidor
+  ed.addEventListener("input", function(ev){
+    if (ev.inputType === "insertParagraph") { var sel = getSelection(), el = sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement), li = el && el.closest && el.closest("li"); if (li && li.parentNode.classList && li.parentNode.classList.contains("tarefas")) li.setAttribute("data-ok", "0"); } // item novo nasce sem marca
+    agendarSalvarNota();
+  });
+  ed.addEventListener("click", function(ev){
+    var li = ev.target.closest && ev.target.closest("li");
+    if (li && li.parentNode.classList.contains("tarefas") && ev.offsetX < 30 && ev.target === li) { li.setAttribute("data-ok", li.getAttribute("data-ok") === "1" ? "0" : "1"); ev.preventDefault(); agendarSalvarNota(); }
+  });
+  ed.addEventListener("pointerdown", function(){ var pp = $("#painelNota .nt-pop"); if (pp) pp.remove(); });
+  ed.addEventListener("paste", function(ev){ // cola só o texto: nada de estilo vindo de fora
+    ev.preventDefault(); var t = (ev.clipboardData || window.clipboardData).getData("text/plain"); document.execCommand("insertText", false, t);
+  });
+  var cores = h("div",{class:"nt-cores",role:"radiogroup","aria-label":"Cor do card"}, Object.keys(NOTA_CORES).map(function(k){
+    var b = h("button",{class:"nt-cor"+(k === "padrao" ? " pad" : ""),type:"button",role:"radio","aria-checked":n.cor === k ? "true" : "false",title:NOTA_NOMES[k],"aria-label":NOTA_NOMES[k],style:NOTA_CORES[k] ? "background:" + NOTA_CORES[k] : null,
+      onclick:function(){ NT.dados.cor = k; cores.querySelectorAll(".nt-cor").forEach(function(x){ x.setAttribute("aria-checked", x === b ? "true" : "false"); }); agendarSalvarNota(true); }});
+    return b;
+  }));
+  var estado = h("span",{class:"nt-estado","aria-live":"polite",text:"Salvo"});
+  troca($("#painelNota"), h("header",{class:"nt-cab"}, titulo, pin, apagar, fechar), barra, ed, h("footer",{class:"nt-pe"}, cores, h("span",{class:"espaco"}), estado));
+}
+function abrirNota(id, nova){
+  var n = S.notas.itens.filter(function(x){ return x.id === id; })[0]; if (!n) return;
+  NT = { id:id, dados:JSON.parse(JSON.stringify(n)), timer:0, salvando:false, pend:false, sujo:false, apagando:false };
+  montarEditorNota();
+  var d = $("#dlgNota"); d.classList.remove("saindo"); if (!d.open) d.showModal();
+  (nova || !n.titulo ? $("#dlgNota .nt-titulo") : edNota()).focus();
+}
+function estadoNota(t){ var e = $("#dlgNota .nt-estado"); if (e) e.textContent = t; }
+function agendarSalvarNota(logo){
+  if (!NT) return; NT.sujo = true; estadoNota("Salvando…");
+  clearTimeout(NT.timer); NT.timer = setTimeout(salvarNota, logo ? 0 : 700);
+}
+/** grava o que está na tela; se já há uma gravação em andamento, grava de novo logo depois */
+function salvarNota(){
+  if (!NT || NT.apagando) return Promise.resolve();
+  var nt = NT, t = $("#dlgNota .nt-titulo"), ed = edNota();
+  if (!t || !ed) return Promise.resolve();
+  if (nt.salvando) { nt.pend = true; return nt.promessa; }
+  nt.sujo = false; nt.salvando = true; clearTimeout(nt.timer);
+  var corpo = { id:nt.id, titulo:t.value, corpo:ed.innerHTML, cor:nt.dados.cor, fixada:nt.dados.fixada };
+  nt.promessa = api("nota_salvar", corpo).then(function(j){
+    nt.salvando = false;
+    if (!j.ok) { nt.sujo = true; estadoNota("Não salvou"); aviso(j.erro || "Não consegui salvar a nota.", true); return; }
+    var i = S.notas.itens.findIndex(function(x){ return x.id === nt.id; });
+    if (i >= 0) S.notas.itens[i] = j.nota;
+    if (NT === nt) { nt.dados.versao = j.nota.versao; estadoNota(nt.sujo || nt.pend ? "Salvando…" : "Salvo"); }
+    if (nt.pend) { nt.pend = false; return salvarNota(); }
+  }).catch(function(e){ nt.salvando = false; nt.sujo = true; if (e.message !== "sessao") { estadoNota("Sem conexão"); } });
+  return nt.promessa;
+}
+function notaVazia(){ var t = $("#dlgNota .nt-titulo"), ed = edNota(); return t && ed && !t.value.trim() && !ed.textContent.trim() && !ed.querySelector("ul.tarefas li"); }
+function fecharNota(){
+  var d = $("#dlgNota"); if (!NT || !d.open) return;
+  var nt = NT;
+  if (nt.apagando) { d.close(); return; }
+  var vazia = notaVazia(), p = vazia ? Promise.resolve() : (nt.sujo || nt.salvando ? salvarNota() : Promise.resolve());
+  d.close();
+  if (vazia) api("nota_apagar", { id:nt.id }).catch(function(){}); // nota que ficou em branco não vira card
+  if (vazia) S.notas.itens = S.notas.itens.filter(function(x){ return x.id !== nt.id; });
+  Promise.resolve(p).then(function(){ ordenarNotas(); if (S.vista === "notas") desenharGradeNotas(); });
+}
+function apagarNota(){
+  if (!NT) return; var nt = NT;
+  confirmar("A nota será apagada e não dá para desfazer.", "Apagar esta nota?", "Apagar").then(function(sim){
+    if (!sim || NT !== nt) return;
+    nt.apagando = true; clearTimeout(nt.timer);
+    api("nota_apagar", { id:nt.id }).then(function(j){
+      if (!j.ok) { nt.apagando = false; aviso(j.erro || "Não consegui apagar.", true); return; }
+      S.notas.itens = S.notas.itens.filter(function(x){ return x.id !== nt.id; });
+      $("#dlgNota").close(); aviso("Nota apagada."); if (S.vista === "notas") desenharGradeNotas();
+    }).catch(function(e){ nt.apagando = false; if (e.message !== "sessao") aviso("Sem conexão com o servidor.", true); });
+  });
+}
+document.addEventListener("visibilitychange", function(){ if (document.hidden && NT && NT.sujo) salvarNota(); }); // trocou de aba ou bloqueou o celular: grava já
+(function(){
+  var d = $("#dlgNota");
+  d.addEventListener("cancel", function(ev){ ev.preventDefault(); fecharNota(); });
+  d.addEventListener("mousedown", function(ev){ if (ev.target === d) fecharNota(); });
+  d.addEventListener("close", function(){ if (!d.open) NT = null; });
+})();
+
 /* ---------- carregar ---------- */
 function carregar(silencioso){
   return api("listar").then(function(j){
@@ -1235,7 +1511,7 @@ function desenharTopo(){
   a.replaceChildren(svgFixo(SVG_SINO), h("span",{class:"so-leitor",text:s.msg}));
   if (s.n) a.append(h("b",{class:"cont","aria-hidden":"true",text:String(s.n)}));
   a.onclick = abrirAvisos;
-  var semFiltro = S.vista === "prog" || S.vista === "met" || S.vista === "ped";
+  var semFiltro = S.vista === "prog" || S.vista === "met" || S.vista === "ped" || S.vista === "notas";
   var nOs = osContagem(), abaPed = $("#abaPed");
   abaPed.replaceChildren("Pedidos"); if (nOs) abaPed.append(h("b",{class:"cont",text:String(nOs)}));
   abaPed.title = "Pedidos de serviço (tecla 6)" + (nOs ? " · " + nOs + (papel() === "master" ? " pedindo sua atenção" : " para fazer") : "");
@@ -1250,7 +1526,7 @@ function desenharTopo(){
     if (S.etapa || S.projetos.length || S.busca || (S.dono && papel() === "master")) f.append(h("button",{class:"btn peq plano",type:"button",onclick:function(){ S.etapa = ""; S.projetos = []; S.busca = ""; S.dono = ""; guardar_("cal-dono", ""); $("#busca").value = ""; gravarProjetos(); desenhar(); if (S.menuProj) montarMenuProjetos(); }},"Limpar filtros"));
   } else fecharMenus("mais");
   f.hidden = semFiltro;
-  [["#abaCal","cal"],["#abaSemana","semana"],["#abaQuadro","quadro"],["#abaProg","prog"],["#abaPed","ped"],["#abaMet","met"]].forEach(function(x){ $(x[0]).setAttribute("aria-selected", S.vista === x[1] ? "true" : "false"); });
+  [["#abaCal","cal"],["#abaSemana","semana"],["#abaQuadro","quadro"],["#abaProg","prog"],["#abaPed","ped"],["#abaNotas","notas"],["#abaMet","met"]].forEach(function(x){ $(x[0]).setAttribute("aria-selected", S.vista === x[1] ? "true" : "false"); });
   if (abasEl) { posicionarPilula(!primeiraPilula); primeiraPilula = false; }
   desenharCuidados(semFiltro);
 }
@@ -1482,6 +1758,7 @@ function abrirMenuMais(){
   var pref = guardado("cal-tema","auto"), tipo = S.vista === "semana" ? "semana" : "mes";
   m.append(h("div",{class:"op-quem"}, h("span",{text: papel()==="master" ? "Master" : "Equipe"}), h("b",{text:S.eu.nome})));
   m.append(item("Pedidos" + (osContagem() ? " (" + osContagem() + ")" : ""), "Pedidos de serviço feitos pela página /pedidos.", function(){ irVista(S.vista === "ped" ? "cal" : "ped"); }));
+  m.append(item("Notas", "Suas anotações, só você vê.", function(){ irVista(S.vista === "notas" ? "cal" : "notas"); }));
   if (papel() === "master") m.append(item("Métricas do site", "O Painel de Marketing: site ao vivo e acessos.", function(){ irVista(S.vista === "met" ? "cal" : "met"); }));
   if (!$("#btnInstalar").hidden) m.append(item("Instalar app", "Abre como aplicativo, sem passar pela loja.", function(){ $("#btnInstalar").click(); }));
   if (pushPrecisaInstalar()) m.append(item("Notificações no celular", "No iPhone, instale o app primeiro (veja como).", function(){ $("#dlgApp").showModal(); }));
@@ -2047,7 +2324,7 @@ function atualizarFab(){
   var t = $("#fabTxt"); if (!t) return;
   if (S.vista === "cal" && S.diaSel) { var d = dePartes(S.diaSel); t.textContent = "Novo post em " + d.getDate() + " de " + MESES[d.getMonth()].slice(0, 3) + "."; }
   else t.textContent = "Novo post";
-  $("#fabNovo").hidden = S.vista === "prog" || S.vista === "met" || S.vista === "ped";
+  $("#fabNovo").hidden = S.vista === "prog" || S.vista === "met" || S.vista === "ped" || S.vista === "notas";
 }
 function selecionarDia(k){
   S.diaSel = k; atualizarFab();
@@ -2280,7 +2557,7 @@ function desenhar(){
   if (!S.eu) return;
   desenharTopo();
   if (S.vista === "met" && papel() !== "master") S.vista = "cal";
-  if (S.vista === "cal") desenharCalendario(); else if (S.vista === "semana") desenharSemana(); else if (S.vista === "prog") desenharProgramas(); else if (S.vista === "met") desenharMetricas(); else if (S.vista === "ped") desenharPedidos(); else desenharQuadro();
+  if (S.vista === "cal") desenharCalendario(); else if (S.vista === "semana") desenharSemana(); else if (S.vista === "prog") desenharProgramas(); else if (S.vista === "met") desenharMetricas(); else if (S.vista === "ped") desenharPedidos(); else if (S.vista === "notas") desenharNotas(); else desenharQuadro();
   atualizarFab();
   // a tela só entra animada quando muda de tela, mês ou semana (e do lado de onde se vem); filtros e arrastos não piscam
   var k = chaveVista(), v = $("#principal .vista");
@@ -2374,6 +2651,7 @@ var primeiraPilula = true;
 function irVista(v){
   S.vista = v; guardar_("cal-vista", v);
   if (v === "prog" && !S.prog.pronto) carregarProgramas();
+  if (v === "notas" && !S.notas.pronto) carregarNotas();
   desenhar();
 }
 
@@ -3394,6 +3672,7 @@ document.addEventListener("keydown", function(ev){
   else if (k >= "1" && k <= "4") irVista(VISTAS[+k - 1]);
   else if (k === "5" && papel() === "master") irVista("met");
   else if (k === "6") irVista("ped");
+  else if (k === "7") irVista("notas");
   else if (k === "/" && !$("#buscaCx").hidden) { ev.preventDefault(); $("#busca").focus(); }
 });
 (function(){
@@ -3417,6 +3696,7 @@ $("#abaQuadro").onclick = function(){ irVista("quadro"); };
 $("#abaProg").onclick = function(){ irVista("prog"); };
 $("#abaMet").onclick = function(){ irVista("met"); };
 $("#abaPed").onclick = function(){ irVista("ped"); };
+$("#abaNotas").onclick = function(){ irVista("notas"); };
 $("#dlg").addEventListener("close", function(){ if (!$("#dlg").open) P = null; });
 
 /* ---------- janelas: mesma saída animada em todas ---------- */

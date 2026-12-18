@@ -88,6 +88,13 @@ function calBanco(?string $arquivo = null): PDO {
   if (!$db->query("SELECT 1 FROM migracoes WHERE nome = 'obs-avisos'")->fetchColumn()) {
     $db->prepare("INSERT INTO migracoes (nome, em) VALUES ('obs-avisos', ?)")->execute([time()]);
   }
+  // notas pessoais (aba Notas): cada pessoa só enxerga as suas. Regras em _calendario_notas.php.
+  $db->exec("CREATE TABLE IF NOT EXISTS notas (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, papel TEXT NOT NULL, titulo TEXT NOT NULL DEFAULT '', corpo TEXT NOT NULL DEFAULT '',
+    cor TEXT NOT NULL DEFAULT 'padrao', fixada INTEGER NOT NULL DEFAULT 0, versao INTEGER NOT NULL DEFAULT 1, apagado INTEGER NOT NULL DEFAULT 0,
+    criado_em INTEGER NOT NULL, atualizado_em INTEGER NOT NULL
+  )");
+  $db->exec('CREATE INDEX IF NOT EXISTS idx_notas_papel ON notas(papel, apagado)');
   // pedidos de serviço ao marketing (OS), feitos pela página /pedidos ou criados pelo Hiago. Regras em _pedidos.php.
   $db->exec("CREATE TABLE IF NOT EXISTS pedidos (
     id INTEGER PRIMARY KEY AUTOINCREMENT, numero TEXT NOT NULL UNIQUE, token TEXT NOT NULL UNIQUE,

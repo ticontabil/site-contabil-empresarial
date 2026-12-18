@@ -10,6 +10,7 @@ require __DIR__ . '/_calendario.php';
 require __DIR__ . '/_calendario_previa.php';
 require __DIR__ . '/_calendario_push.php';
 require __DIR__ . '/_pedidos.php';
+require __DIR__ . '/_calendario_notas.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -27,8 +28,8 @@ if ($papel === null) calResponder(['ok' => false, 'erro' => 'Entre com a senha.'
 
 $acao = (string) ($_GET['acao'] ?? '');
 $metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-$leituras = ['eu', 'listar', 'historico', 'exportar', 'programas', 'previa', 'push_chave', 'os_listar', 'os_historico', 'os_arquivo', 'os_exportar'];
-$gravacoes = ['criar', 'criar_lote', 'editar', 'etapa', 'etapa_lote', 'apagar', 'duplicar', 'comentar', 'lido', 'programa_salvar', 'programas_copiar', 'visto', 'push_inscrever', 'push_cancelar', 'os_criar', 'os_acao', 'os_apagar', 'sair'];
+$leituras = ['eu', 'listar', 'historico', 'exportar', 'programas', 'previa', 'push_chave', 'notas_listar', 'os_listar', 'os_historico', 'os_arquivo', 'os_exportar'];
+$gravacoes = ['criar', 'criar_lote', 'editar', 'etapa', 'etapa_lote', 'apagar', 'duplicar', 'comentar', 'lido', 'nota_criar', 'nota_salvar', 'nota_apagar', 'programa_salvar', 'programas_copiar', 'visto', 'push_inscrever', 'push_cancelar', 'os_criar', 'os_acao', 'os_apagar', 'sair'];
 if (!in_array($acao, array_merge($leituras, $gravacoes), true)) calResponder(['ok' => false, 'erro' => 'Ação desconhecida.'], 404);
 if (in_array($acao, $leituras, true) && $metodo !== 'GET') calResponder(['ok' => false, 'erro' => 'Método não permitido.'], 405);
 if (in_array($acao, $gravacoes, true)) {
@@ -123,6 +124,10 @@ try {
       pushDepoisDeResponder($db, pushMensagemObs($papel, calPostDe($db, $papel, $id), $comentario['texto'], 'comentario'));
       calResponder(['ok' => true, 'comentario' => $comentario]);
     case 'lido': calResponder(['ok' => true, 'lido' => calMarcarLido($db, $papel, $id)]);
+    case 'notas_listar': calResponder(['ok' => true, 'notas' => notaListar($db, $papel)]);
+    case 'nota_criar': calResponder(['ok' => true, 'nota' => notaCriar($db, $papel, $in)]);
+    case 'nota_salvar': calResponder(['ok' => true, 'nota' => notaSalvar($db, $papel, $id, $in)]);
+    case 'nota_apagar': notaApagar($db, $papel, $id); calResponder(['ok' => true]);
   }
 } catch (CalErro $e) {
   calResponder(['ok' => false, 'erro' => $e->getMessage()], $e->http);

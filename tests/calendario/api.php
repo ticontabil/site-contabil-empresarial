@@ -367,6 +367,23 @@ ok($c === 404, 'depois de apagado o anexo dá 404');
 [$c, $j] = api('GET', 'acao=os_listar', null, $cmp);
 ok($c === 200 && is_file($tmp . '/pedidos-arquivos/.limpeza'), 'os_listar marca a limpeza diária');
 
+// ---- notas pessoais: cada um vê só as suas
+$cmn = entrar('111111');
+[$c] = api('GET', 'acao=notas_listar', null, null); ok($c === 401, 'notas: sem senha, 401');
+[$c, $j] = api('POST', 'acao=nota_criar', ['titulo' => 'Da Yasmin', 'corpo' => '<p>oi</p><script>x</script>'], $ck);
+ok($c === 200 && $j['nota']['titulo'] === 'Da Yasmin' && strpos($j['nota']['corpo'], 'script') === false, 'notas: a Yasmin cria e o texto sai limpo');
+$notaY = $j['nota']['id'];
+[$c, $j] = api('POST', 'acao=nota_criar', ['titulo' => 'Do Hiago'], $cmn); $notaH = $j['nota']['id'];
+[, $j] = api('GET', 'acao=notas_listar', null, $ck); ok(array_column($j['notas'], 'titulo') === ['Da Yasmin'], 'notas: a Yasmin lista só a dela');
+[, $j] = api('GET', 'acao=notas_listar', null, $cmn); ok(array_column($j['notas'], 'titulo') === ['Do Hiago'], 'notas: o Hiago lista só a dele');
+[$c] = api('POST', 'acao=nota_salvar', ['id' => $notaH, 'titulo' => 'invadida'], $ck); ok($c === 404, 'notas: a Yasmin não edita a nota do Hiago');
+[$c] = api('POST', 'acao=nota_apagar', ['id' => $notaY], $cmn); ok($c === 404, 'notas: o Hiago não apaga a nota da Yasmin');
+[$c, $j] = api('POST', 'acao=nota_salvar', ['id' => $notaY, 'titulo' => 'Mudou', 'fixada' => true, 'cor' => 'verde'], $ck); ok($c === 200 && $j['nota']['fixada'] === 1 && $j['nota']['cor'] === 'verde', 'notas: salvar pela API');
+[$c] = api('POST', 'acao=nota_salvar', ['id' => $notaY, 'titulo' => 'x'], $ck, false); ok($c === 403, 'notas: gravar exige o cabeçalho de segurança');
+[$c] = api('GET', 'acao=nota_criar', null, $ck); ok($c === 405, 'notas: criar só por POST');
+[$c] = api('POST', 'acao=nota_apagar', ['id' => $notaY], $ck); ok($c === 200, 'notas: a Yasmin apaga a dela');
+[, $j] = api('GET', 'acao=notas_listar', null, $ck); ok($j['notas'] === [], 'notas: apagada some da lista');
+
 // limite por endereço: 6 por hora (já foram 3)
 for ($i = 0; $i < 3; $i++) pub('POST', 'acao=enviar', $form);
 [$c] = pub('POST', 'acao=enviar', $form);
