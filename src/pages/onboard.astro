@@ -251,9 +251,8 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
       <!-- 2 · boas-vindas -->
       <section class="slide boas" aria-label="Boas-vindas">
         <!-- mosaico com a foto de cada colaborador (gerado por scripts/onboard-mosaico.py, sobe à mão no servidor);
-             se ainda não estiver lá, fica a foto da equipe em frente à matriz -->
+             sem ele a tela fica só laranja: a foto antiga da equipe na porta está desatualizada e não volta como reserva -->
         <div class="boas-mosaico e" style="--d:.1s">
-          <Foto arquivo={boasVindas.foto.arquivo} descricao={boasVindas.foto.descricao} larguras={[672, 1344]} tamanho="(min-width: 2400px) 1344px, 672px" carregar="eager" />
           <img class="mosaico" src={boasVindas.mosaico} alt="Fotos de cada pessoa da equipe da Contábil Empresarial" width="1344" height="2160" decoding="async" onerror="this.remove()" />
         </div>
         <div class="boas-texto">

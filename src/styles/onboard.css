@@ -182,10 +182,9 @@ html.tem-logo .capa-contabil, html.tem-logo .capa-mais { display: none; }
    (some de vez em 82%, antes da borda da última coluna de fotos, que fica em ~87% da caixa) */
 .boas { background: var(--laranja); }
 .boas-mosaico { position: absolute; left: 0; top: 0; width: 864px; height: 1080px; }
-.boas-mosaico picture, .boas-mosaico img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+.boas-mosaico img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
   -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 28%, rgba(0, 0, 0, .84) 38%, rgba(0, 0, 0, .6) 48%, rgba(0, 0, 0, .36) 58%, rgba(0, 0, 0, .17) 67%, rgba(0, 0, 0, .05) 75%, transparent 82%);
           mask-image: linear-gradient(90deg, #000 0%, #000 28%, rgba(0, 0, 0, .84) 38%, rgba(0, 0, 0, .6) 48%, rgba(0, 0, 0, .36) 58%, rgba(0, 0, 0, .17) 67%, rgba(0, 0, 0, .05) 75%, transparent 82%); }
-.boas-mosaico:has(.mosaico) picture { display: none; } /* a foto da equipe só aparece se o mosaico ainda não estiver no servidor */
 .boas-texto { position: absolute; left: 860px; right: 100px; top: 230px; }
 .boas-texto .rotulo { margin-bottom: 22px; color: #fff; opacity: .85; }
 .boas-texto h2 { color: #fff; font-size: 64px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 40px; }
