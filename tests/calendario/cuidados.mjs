@@ -69,6 +69,8 @@ ok(m.CUIDADOS.every(c => /microfone/.test(c.id) ? /microfone/i.test(c.texto) : t
   // logos das redes: abrem o perfil da empresa (não filtram o calendário)
   ok(m.LINKS_REDES.instagram === "https://www.instagram.com/contabilempresarial/", "link do Instagram da empresa");
   ok(m.LINKS_REDES.tiktok === "https://www.tiktok.com/@contabil.empresarial", "link do TikTok da empresa");
+  ok(m.LINKS_REDES.linkedin === "https://www.linkedin.com/company/contabil-empresarial", "link do LinkedIn da empresa");
+  ok(m.redesComLink().length === 3, "as três redes têm botão");
   ok(Object.values(m.LINKS_REDES).every(u => u === "" || /^https:\/\/[^\s"'<>]+$/.test(u)), "todo link é https ou está vazio (rede ainda sem link)");
   ok(m.redesComLink().indexOf("instagram") >= 0 && m.redesComLink().indexOf("tiktok") >= 0, "redes com link entram nos botões");
   ok(m.redesComLink().every(k => m.LINKS_REDES[k]), "rede sem link não ganha botão");
