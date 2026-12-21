@@ -688,6 +688,9 @@ const MES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agos
 const LIMITES = [ {ate:"2026-12-15", horas:44}, {ate:"2027-12-15", horas:42}, {ate:"9999-12-31", horas:40} ];
 const limiteEm = iso => LIMITES.find(l => iso <= l.ate).horas;
 const JORNADA_DIARIA_MAX = 8;
+/* acordo de compensação de horas (CLT art. 59, §2º) ou liminar do STF: aceita mais de 8h por dia para compensar, até 10h */
+const comCompensacao = () => !!(S.regras && S.regras.compensacao);
+const jornadaMaxDia = () => comCompensacao() ? 10 : JORNADA_DIARIA_MAX;
 /* ---- jornada do dia: horário da empresa menos o intervalo (CLT art. 58, 59 e 71) ---- */
 function paraMin(t){ const m = /^(\d{1,2}):(\d{2})$/.exec(t || ""); return m ? (+m[1])*60 + (+m[2]) : NaN; }
 function hmin(m){ const H = Math.floor(m/60), M = Math.round(m%60); return `${H}h${M ? pad(M) : ""}`; }
@@ -708,7 +711,7 @@ function jornadaDia(h){
   else if (r.jornada > 240 && r.jornada <= 360 && r.intervalo < 15) r.erros.push(`jornada de ${hmin(r.jornada)} precisa de pelo menos 15 min de intervalo`);
   if (r.intervalo > 120) r.avisos.push(`intervalo de ${hmin(r.intervalo)} passa de 2h: só vale com acordo escrito ou convenção coletiva`);
   if (r.jornada > 600) r.erros.push(`jornada de ${hmin(r.jornada)} passa do máximo de 10h (8h + 2h extras)`);
-  else if (r.jornada > 480) r.avisos.push(`jornada de ${hmin(r.jornada)} passa de 8h: o que passar é hora extra ou precisa de acordo de compensação`);
+  else if (r.jornada > 480 && !comCompensacao()) r.avisos.push(`jornada de ${hmin(r.jornada)} passa de 8h: o que passar é hora extra, ou marque abaixo que há acordo de compensação (ou liminar)`);
   r.ok = !r.erros.length;
   return r;
 }
@@ -760,7 +763,7 @@ const EXEMPLO = () => ({
   equipe: EQUIPE_EX.map(e => ({...e})),
   fotos:{},
   feriadoAbre:{}, feriadosExtras:[],
-  regras:{folgas:2, maxSeguidos:6, domingoCada:3, domingoCadaArt386:2},
+  regras:{folgas:2, maxSeguidos:6, domingoCada:3, domingoCadaArt386:2, compensacao:false},
   ajustes:{}, viuAjuda:false
 });
 let S;
@@ -920,7 +923,8 @@ function analisar(res){
   let custoTotal = 0, feriadoExtra = 0;
   emps.forEach((e,i) => {
     const hDia = (+e.carga) / diasTrab, nome = `<b>${esc(e.nome)}</b>`;
-    if (hDia > JORNADA_DIARIA_MAX + 1e-9) leis.push({txt:`${nome} faria ${hm(hDia)} por dia (${e.carga}h em ${diasTrab} dias). O limite é ${JORNADA_DIARIA_MAX}h por dia.`, dica:`baixe as horas semanais de ${esc(e.nome)} para até ${JORNADA_DIARIA_MAX*diasTrab}h no passo Equipe.`});
+    const maxDia = jornadaMaxDia();
+    if (hDia > maxDia + 1e-9) leis.push({txt:`${nome} faria ${hmin(hDia*60)} por dia, em média (${e.carga}h em ${diasTrab} dias). O limite é ${maxDia}h por dia${comCompensacao() ? " mesmo com acordo de compensação" : ""}.`, dica: comCompensacao() ? `baixe as horas semanais de ${esc(e.nome)} para até ${maxDia*diasTrab}h no passo Equipe.` : `baixe as horas semanais de ${esc(e.nome)} para até ${JORNADA_DIARIA_MAX*diasTrab}h no passo Equipe, ou marque no passo Horários que há acordo de compensação de horas (ou liminar do STF).`});
     let seq = 0, domSeg = 0, avisou = false;
     const lim = e.art386 ? +R.domingoCadaArt386 : +R.domingoCada;
     dias.forEach((d,j) => {
@@ -930,7 +934,7 @@ function analisar(res){
         if (d.aberto && plano[i][j] === "T"){ domSeg++; if (domSeg >= lim && d.noMes){ erroCel.add(i+"|"+j); leis.push({txt:`${nome} trabalharia ${domSeg} domingos seguidos (até ${dm(d.iso)}).`, dica:`dê folga a ${esc(e.nome)} no domingo ${dm(d.iso)}. A folga precisa cair no domingo ao menos a cada ${lim} semanas.`}); } }
         else domSeg = 0;
       }
-      if (d.noMes && d.fer && d.aberto && plano[i][j] === "T"){ feriadoExtra += (+e.salario/30) * (1 + REGIMES[E.regime].encargos(E)); feriados.push({txt:`${nome} trabalha no feriado de ${dm(d.iso)} (${esc(d.fer.nome)}).`, dica:`pague o dia em dobro ou dê uma folga compensatória. Abrir no feriado precisa de autorização na convenção coletiva.`}); }
+      if (d.noMes && d.fer && d.aberto && plano[i][j] === "T"){ feriadoExtra += (+e.salario/30) * (1 + REGIMES[E.regime].encargos(E)); feriados.push({txt:`${nome} trabalha no feriado de ${dm(d.iso)} (${esc(d.fer.nome)}).`, dica:`pague o dia em dobro ou dê uma folga compensatória.`}); }
     });
     for (let w=0; w<dias.length/7; w++){
       const sem = dias.slice(w*7, w*7+7); if (!sem.some(d => d.noMes)) continue;
@@ -1875,6 +1879,7 @@ function viewHorarios(){
   return `<div class="row">
   <section class="card">
     <div class="card-head"><h2>Quando a empresa abre e quantas pessoas precisam estar lá</h2><p>Informe o horário, o intervalo de almoço (intrajornada) e o mínimo de pessoas de cada setor em cada dia. A jornada é o horário da empresa menos o intervalo. Pela CLT, quem trabalha mais de 6h precisa de 1h a 2h de intervalo, e de 4h a 6h, de 15 min.</p></div>
+    ${`<label class="check" style="margin-top:14px">${chk("regras.compensacao",S.regras.compensacao)}<span>Há acordo de compensação de horas (ou a empresa segue a liminar do STF)<small>Permite passar de 8h por dia para compensar outro dia, até 10h, sem passar do limite da semana. Ex.: segunda a quinta 8h30 e sexta 8h = 42h.</small></span></label>`}
     <div class="days-list">${S.horario.map((h,wd) => `
       <div class="dayrow ${h.aberto?"":"off"}">
         <span class="dname">${DIA[wd]}</span>
@@ -1887,7 +1892,7 @@ function viewHorarios(){
       </div>`).join("")}</div>
   </section>
   <section class="card">
-    <div class="card-head"><h2>Feriados</h2><p>Marque os feriados em que a empresa abre. Quem trabalhar no feriado recebe em dobro ou ganha outra folga. No comércio, abrir em feriado precisa estar autorizado na convenção coletiva.</p></div>
+    <div class="card-head"><h2>Feriados</h2><p>Marque os feriados em que a empresa abre. Quem trabalhar no feriado recebe em dobro ou ganha outra folga. Confira se a convenção coletiva da sua categoria tem alguma regra para feriados.</p></div>
     <div class="scroll"><table class="f"><tr><th>Data</th><th>Feriado</th><th>A empresa abre?</th><th></th></tr>
     ${fer.map(f => `<tr><td class="num">${DIA3[(new Date(f.data+"T12:00").getDay()+6)%7]} ${dm(f.data)}/${f.data.slice(0,4)}</td><td>${esc(f.nome)}${f.nac?"":` <span class="muted">(local)</span>`}</td><td><label class="toggle">${chk(`feriadoAbre.${f.data}`,!!S.feriadoAbre[f.data])} ${S.feriadoAbre[f.data]?"Abre":"Fechada"}</label></td><td>${f.nac?"":`<button class="btn-link" data-act="delfer" data-i="${f.i}">Remover</button>`}</td></tr>`).join("")}
     </table></div>
@@ -2037,6 +2042,7 @@ function viewRegras(){
       <label class="field">Máximo de dias seguidos de trabalho ${inp("regras.maxSeguidos",R.maxSeguidos,"number",'min="1" max="6"')}</label>
       <label class="field">Folga no domingo pelo menos a cada (semanas) ${inp("regras.domingoCada",R.domingoCada,"number",'min="1" max="3"')}</label>
       <label class="field">Domingo a cada 15 dias: a cada (semanas) ${inp("regras.domingoCadaArt386",R.domingoCadaArt386,"number",'min="1" max="2"')}</label>
+      <label class="check" style="margin-top:14px">${chk("regras.compensacao",R.compensacao)}<span>Há acordo de compensação de horas (ou a empresa segue a liminar do STF)<small>Permite passar de 8h por dia para compensar outro dia, até 10h, sem passar do limite da semana. Ex.: segunda a quinta 8h30 e sexta 8h = 42h.</small></span></label>
     </div>
     <h3 style="margin:20px 0 8px">Limite de horas por semana</h3>
     <table class="f"><tr><th>Período</th><th>Limite</th></tr><tr><td>até 15/12/2026</td><td>44h</td></tr><tr><td>de 16/12/2026 a 15/12/2027</td><td>42h</td></tr><tr><td>a partir de 16/12/2027</td><td>40h</td></tr></table>
@@ -2046,9 +2052,9 @@ function viewRegras(){
       <li>2 dias de folga por semana, um deles de preferência no domingo, a partir de 16/12/2026: Constituição, art. 7º, XV, com a EC 141/2026.</li>
       <li>8h por dia; 42h por semana a partir de 16/12/2026 e 40h a partir de 16/12/2027: art. 7º, XIII, e art. 6º da EC 141/2026.</li>
       <li>Folga depois do 7º dia seguido sai em dobro: Lei 605/1949 e OJ 410 do TST.</li>
-      <li>Domingo de folga ao menos a cada 3 semanas no comércio: Lei 10.101/2000, art. 6º, e Portaria MTE 2.041/2026.</li>
+      <li>Folga semanal de preferência no domingo: Constituição, art. 7º, XV, e CLT, art. 67. A frequência do domingo de folga pode ser ajustada conforme a convenção coletiva.</li>
       <li>Domingo a cada 15 dias para mulheres: CLT, art. 386.</li>
-      <li>Feriado no comércio só com convenção coletiva: Lei 10.101/2000, art. 6º-A, e Portaria MTE 1.316/2026.</li>
+      <li>Mais de 8h por dia só com acordo de compensação de horas, até 10h: CLT, art. 59, §2º. A opção "acordo de compensação (ou liminar do STF)" libera isso.</li>
     </ul>
   </section>${nextbar(null,"escala","Voltar para a escala")}</div>`;
 }
