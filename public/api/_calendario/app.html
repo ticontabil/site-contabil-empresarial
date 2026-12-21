@@ -898,8 +898,8 @@
   .cuid-hoje{display:inline-block;margin-left:.4rem;font-size:.62rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:.08rem .45rem;border-radius:999px;background:var(--acc-fundo);color:var(--acc-t);vertical-align:middle}
   .rd-grupo{flex:none;display:flex;align-items:center;align-self:flex-start;gap:.4rem;margin-left:auto;padding-top:.15rem}
   .rd-bt{display:inline-flex;align-items:center;gap:.45rem;border:1px solid var(--borda-vidro);background:var(--glass-tile);color:var(--mudo);border-radius:999px;padding:.25rem .8rem .25rem .3rem;font-size:.8rem;font-weight:700;min-height:2.3rem;cursor:pointer}
+  a.rd-bt{text-decoration:none}
   .rd-bt:hover{background:var(--glass-tile-h);color:var(--txt)}
-  .rd-bt[aria-pressed=true]{color:var(--txt);box-shadow:inset 0 0 0 1.5px var(--cor)}
   .rd-bt svg{width:1.55rem;height:1.55rem;display:block;flex:none}
   @media (max-width:760px){
     #cuidados{padding:.5rem .9rem 0}
@@ -1163,13 +1163,13 @@ function cuidadoDoDia(iso){
 /** a dica seguinte no carrossel; depois da última volta para a primeira */
 function cuidadoSeguinte(i){ return (i + 1) % CUIDADOS.length; }
 function verCuidados(papel){ return papel === "equipe"; }
-/** clique no botão de uma rede: mostra só ela; se ela já era a única, volta a mostrar todas (devolve um objeto novo) */
-function redesAposClique(rede, r){
-  var nomes = Object.keys(rede), ligadas = nomes.filter(function(k){ return rede[k]; }), novo = {};
-  var voltaTodas = ligadas.length === 1 && ligadas[0] === r;
-  nomes.forEach(function(k){ novo[k] = voltaTodas || k === r; });
-  return novo;
-}
+/** perfis da empresa: a logo abre o perfil em outra aba. Rede com endereço vazio ("") ainda não tem botão: é só preencher aqui */
+var LINKS_REDES = {
+  instagram:"https://www.instagram.com/contabilempresarial/",
+  tiktok:"https://www.tiktok.com/@contabil.empresarial",
+  linkedin:""
+};
+function redesComLink(){ return Object.keys(LINKS_REDES).filter(function(k){ return LINKS_REDES[k]; }); }
 /*CUIDADOS-FIM*/
 
 function guardado(k, padrao){ try { return localStorage.getItem(k) || padrao; } catch (e) { return padrao; } }
@@ -1704,12 +1704,10 @@ function desenharCuidados(semFiltro){
     partes.push(card);
   }
   if (mostraRedes) {
-    var g = h("div",{class:"rd-grupo",role:"group","aria-label":"Mostrar só uma rede social"});
-    var lig = redesLigadas(), so = lig.length === 1 ? lig[0] : "";
-    Object.keys(REDES).forEach(function(r){
-      var b = h("button",{class:"rd-bt",type:"button",style:"--cor:" + REDES[r].cor,"aria-pressed":so === r ? "true" : "false",
-        "aria-label":REDES[r].nome + (so === r ? ": mostrando só esta rede. Toque para mostrar todas" : ": mostrar só esta rede"),title:so === r ? "Mostrar todas as redes" : "Mostrar só o " + REDES[r].nome,
-        onclick:function(){ S.rede = redesAposClique(S.rede, r); desenhar(); }});
+    var g = h("div",{class:"rd-grupo",role:"group","aria-label":"Redes sociais da Contábil Empresarial"});
+    redesComLink().forEach(function(r){
+      var b = h("a",{class:"rd-bt",href:LINKS_REDES[r],target:"_blank",rel:"noopener noreferrer",style:"--cor:" + REDES[r].cor,
+        "aria-label":"Abrir o " + REDES[r].nome + " da Contábil Empresarial (abre em outra aba)",title:"Abrir o " + REDES[r].nome + " da empresa"});
       b.append(svgFixo(LOGO_REDE[r]), h("span",{text:REDES[r].nome}));
       g.append(b);
     });

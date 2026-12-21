@@ -12,7 +12,7 @@ const ini = html.indexOf("/*CUIDADOS-INICIO*/"), fim = html.indexOf("/*CUIDADOS-
 ok(ini > 0 && fim > ini, "bloco de cuidados com marcadores no app.html");
 if (ini > 0 && fim > ini) {
   const bloco = html.slice(ini, fim);
-  const m = new Function(bloco + "\nreturn { CUIDADOS, CATEGORIAS, SELOS, PROPORCOES, RESOLUCOES, rotuloCuidado, cuidadoDoDia, cuidadoSeguinte, verCuidados, redesAposClique };")();
+  const m = new Function(bloco + "\nreturn { CUIDADOS, CATEGORIAS, SELOS, PROPORCOES, RESOLUCOES, rotuloCuidado, cuidadoDoDia, cuidadoSeguinte, verCuidados, LINKS_REDES, redesComLink };")();
 
   const N = m.CUIDADOS.length;
   ok(Array.isArray(m.CUIDADOS) && N >= 5, "lista de dicas (qualquer quantidade, no mínimo as cinco primeiras): " + N);
@@ -66,17 +66,12 @@ ok(m.CUIDADOS.every(c => /microfone/.test(c.id) ? /microfone/i.test(c.texto) : t
   ok(m.verCuidados("equipe") === true, "a Yasmin (equipe) vê o card");
   ok(m.verCuidados("master") === false, "o Hiago (master) não vê o card");
 
-  // clique nos botões das redes
-  const todas = { instagram: true, tiktok: true, linkedin: true };
-  let r = m.redesAposClique(todas, "tiktok");
-  ok(!r.instagram && r.tiktok && !r.linkedin, "clicar numa rede mostra só ela");
-  r = m.redesAposClique(r, "tiktok");
-  ok(r.instagram && r.tiktok && r.linkedin, "clicar de novo na rede única volta a mostrar todas");
-  r = m.redesAposClique(m.redesAposClique(todas, "tiktok"), "linkedin");
-  ok(!r.instagram && !r.tiktok && r.linkedin, "clicar em outra rede troca para ela");
-  r = m.redesAposClique({ instagram: true, tiktok: true, linkedin: false }, "instagram");
-  ok(r.instagram && !r.tiktok && !r.linkedin, "com duas redes ligadas, clicar numa deixa só ela");
-  ok(todas.instagram && todas.tiktok && todas.linkedin, "não altera o objeto original");
+  // logos das redes: abrem o perfil da empresa (não filtram o calendário)
+  ok(m.LINKS_REDES.instagram === "https://www.instagram.com/contabilempresarial/", "link do Instagram da empresa");
+  ok(m.LINKS_REDES.tiktok === "https://www.tiktok.com/@contabil.empresarial", "link do TikTok da empresa");
+  ok(Object.values(m.LINKS_REDES).every(u => u === "" || /^https:\/\/[^\s"'<>]+$/.test(u)), "todo link é https ou está vazio (rede ainda sem link)");
+  ok(m.redesComLink().indexOf("instagram") >= 0 && m.redesComLink().indexOf("tiktok") >= 0, "redes com link entram nos botões");
+  ok(m.redesComLink().every(k => m.LINKS_REDES[k]), "rede sem link não ganha botão");
 }
 
 // estrutura da tela
@@ -93,6 +88,9 @@ ok(/"Ver todas"/.test(html), "'Ver todas' continua");
 ok(/setInterval\([\s\S]{0,400}semMovimento\.matches/.test(html.slice(html.indexOf("function girarCuidados"), html.indexOf("function desenharCuidados"))), "o carrossel para com 'reduzir movimento'");
 ok(/CUID\.sobre/.test(html) && /pausaAte/.test(html), "o carrossel para com mouse em cima e depois de toque");
 ok(/class:"cuid-ponto"/.test(html), "bolinhas para escolher a dica");
+const fnR = html.slice(html.indexOf("if (mostraRedes) {"), html.indexOf("aplicarCuidado(false);\n  if (mostraCard)"));
+ok(/h\("a",\{class:"rd-bt"/.test(fnR) && /target:"_blank"/.test(fnR) && /rel:"noopener noreferrer"/.test(fnR), "logos são links que abrem em outra aba, com rel seguro");
+ok(!/redesAposClique|S\.rede\s*=/.test(fnR), "clicar na logo não mexe no filtro do calendário");
 ok(/cuid-selo/.test(html) && /cuid-des/.test(html), "selo e desenho aparecem no card");
 ok(/function desenhoCuidado/.test(html), "função que monta o desenho");
 
