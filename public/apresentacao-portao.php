@@ -186,6 +186,7 @@ exit;
 // ---------- página da senha ----------
 function mostrarPortao(string $erro): void {
   $erroHtml = $erro !== '' ? '<p class="erro" role="alert">' . htmlspecialchars($erro, ENT_QUOTES, 'UTF-8') . '</p>' : '';
+  $natal = stripos((string) ($_SERVER['HTTP_HOST'] ?? ''), 'escala.') === 0 ? 'natal' : 'logo';
   echo <<<HTML
 <!doctype html>
 <html lang="pt-BR">
@@ -212,12 +213,22 @@ function mostrarPortao(string $erro): void {
   button{font:700 17px inherit;padding:18px;border-radius:999px;border:0;background:#fb5d02;color:#fff;cursor:pointer}
   .erro{color:#ff6b5a;font-size:15px;font-weight:600}
   small{color:#6a6a6a;font-size:13px;line-height:1.5}
+  /* NATAL (dez/2026): gorro na logo, só em escala.contabilempresarial.com.br (igual a src/styles/natal.css). Para tirar: apagar este bloco e a classe natal */
+  .natal{position:relative;display:block;line-height:0;margin-top:64px}
+  .natal::before{content:"";position:absolute;z-index:2;pointer-events:none;left:57.9%;bottom:81.5%;translate:-50% 0;aspect-ratio:300/230;height:111%;
+    background:url("/natal/gorro.webp") center/contain no-repeat;transform-origin:40% 88%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35));
+    opacity:0;animation:natal-cai 1s cubic-bezier(.3,0,.3,1) .4s forwards,natal-balanca 7s ease-in-out 3s infinite}
+  .natal:hover::before{animation:natal-pulo .6s cubic-bezier(.34,1.56,.64,1);opacity:1}
+  @keyframes natal-cai{0%{opacity:0;transform:translateY(-70%) rotate(-18deg)}35%{opacity:1}60%{transform:translateY(4%) rotate(3deg) scale(1.04,.94)}78%{transform:translateY(-6%) rotate(-2deg) scale(.98,1.03)}100%{opacity:1;transform:none}}
+  @keyframes natal-balanca{0%,82%,100%{transform:none}87%{transform:rotate(-5deg)}92%{transform:rotate(3deg)}96%{transform:rotate(-1deg)}}
+  @keyframes natal-pulo{0%{transform:none}40%{transform:translateY(-14%) rotate(-7deg)}100%{transform:none}}
+  @media (prefers-reduced-motion:reduce){.natal::before{animation:none!important;opacity:1}}
 </style>
 </head>
 <body>
 <div class="luz"></div>
 <main>
-  <img src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229">
+  <span class="{$natal}"><img src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229"></span>
   <h1>Acesso restrito</h1>
   {$erroHtml}
   <form method="post" autocomplete="off">
