@@ -41,6 +41,11 @@ ok($long['combinados'] === ['Enviar extratos até dia 5'] && $long['dataReuniao'
 $xss = ocSalvar(['nome' => '<b>&"x"</b>', 'regime' => 'mei', 'funcionarios' => false], 'Marina');
 ok($xss['nome'] === '<b>&"x"</b>', 'a camada guarda o texto como veio (a tela é que usa textContent)');
 
+$v = ocSalvar(['nome' => 'Vai Contratar', 'regime' => 'mei', 'funcionarios' => false, 'vaiContratar' => true, 'atividade' => 'servico'], 'Marina');
+ok($v['vaiContratar'] === true && $v['atividade'] === 'servico', 'guarda vai contratar e o que a empresa faz');
+$v = ocSalvar(['id' => $v['id'], 'versao' => 1, 'nome' => 'Vai Contratar', 'regime' => 'mei', 'funcionarios' => true, 'vaiContratar' => true, 'atividade' => 'fazenda'], 'Marina');
+ok(!isset($v['vaiContratar']) && !isset($v['atividade']), 'com funcionários, vai contratar sai; atividade fora da lista é descartada');
+
 // ---- estados
 $a = ocSalvar(['nome' => 'Loja Estado', 'regime' => 'presumido', 'funcionarios' => true, 'contato' => ['nome' => 'Joana', 'papel' => 'sócia'], 'logo' => ['arquivo' => 'c7-1.png', 'fundo' => 'claro']], 'Marina')['id'];
 ok(!isset(ocVer($a)['ficha']['logo']), 'ficha nova não aceita arquivo de logo (ainda não houve envio)');

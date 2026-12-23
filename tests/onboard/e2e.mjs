@@ -68,6 +68,10 @@ try {
     await p.waitForSelector("#central:not([hidden])");
   };
   await entrar();
+  // o caminho de quem usa: Salvar volta para a lista; na lista, o cartão abre a ficha e o botão da frente apresenta
+  const salvar = async (duplo = false) => { await (duplo ? p.dblclick("[data-salvar]") : p.click("[data-salvar]")); await p.waitForSelector("[data-central-aviso]:has-text('Ficha salva')"); };
+  const abrir = async (nome) => { await p.locator(".cl-card", { hasText: nome }).click(); await p.waitForSelector("[data-historico] li"); };
+  const apresentar = async (nome) => { await p.locator(".cl-lista li", { hasText: nome }).locator(".cl-apresentar").click(); await p.waitForSelector("html.apresentando"); };
 
   // ---- parte 1: lista, ficha, histórico, inativar
   ok(await p.locator("[data-novo]").isVisible(), "botão Novo cliente aparece");
@@ -79,31 +83,30 @@ try {
   await p.fill("input[name=nome]", "Padaria Teste");
   await p.check("input[name=regime][value=simples]");
   await p.check("input[name=funcionarios][value=sim]");
-  await p.click("[data-salvar]");
-  await p.waitForSelector("[data-aviso]:has-text('Ficha salva')");
+  await p.check("input[name=atividade][value=comercio]");
+  await salvar();
+  ok(await p.locator('[data-view="lista"]').isVisible() && !(await p.locator("html.apresentando").count()), "Salvar guarda e volta para a lista, sem apresentar");
+  ok(await p.locator("[data-ficha] button", { hasText: "Apresentar" }).count() === 0, "dentro da ficha não há Apresentar");
   ok(await p.locator("input[name=bloco]").count() > 0 && await p.locator("input[name=bloco]:not(:checked)").count() === 0, "ficha nova nasce com todos os blocos ligados (nada em blocosOff)");
-  await p.click("[data-voltar]");
   await p.waitForSelector(".cl-card");
   const card = p.locator(".cl-card", { hasText: "Padaria Teste" });
   ok(await card.count() === 1, "cliente aparece na lista");
   ok(/falta a logo/i.test(await card.innerText()), "cliente sem logo mostra 'falta a logo'");
 
   await foto(p, "central-lista");
-  await card.click();
-  await p.waitForSelector("[data-historico] li");
+  await abrir("Padaria Teste");
   ok(/ficha criada por Marina/i.test(await p.locator("[data-historico]").innerText()), "histórico: ficha criada por Marina");
   await p.check("input[name=regime][value=presumido]");
-  await p.click("[data-salvar]");
-  await p.waitForSelector("[data-historico] li:has-text('regime')");
+  await salvar(); await abrir("Padaria Teste");
   ok(/regime: simples → presumido/i.test(await p.locator("[data-historico]").innerText()), "histórico mostra a mudança de regime");
   // clique duplo em Salvar: o segundo clique espera o primeiro, sem falso conflito
   ok(await p.locator("input[name=cnpj]").count() === 0, "a ficha não pede CNPJ");
   await p.fill("input[name=diaEnvio]", "7");
-  await p.dblclick("[data-salvar]");
-  await p.waitForSelector("[data-aviso]:has-text('Ficha salva')");
+  await salvar(true);
   await p.waitForTimeout(400);
-  ok(!(await p.locator("[data-erro]").isVisible()), "clique duplo em Salvar não mostra falso conflito");
+  ok((await p.locator("[data-erro]").textContent()) === "", "clique duplo em Salvar não mostra falso conflito");
   ok(await p.locator("[data-historico] li:has-text('dia de envio: — → 7')").count() === 1, "clique duplo em Salvar grava uma vez só");
+  await abrir("Padaria Teste");
 
   if (fotos) { await p.setViewportSize({ width: 1366, height: 1750 }); await p.waitForTimeout(300); await foto(p, "central-ficha-inteira"); await p.setViewportSize({ width: 1366, height: 768 }); }
   await foto(p, "central-ficha");
@@ -127,11 +130,9 @@ try {
   await p.fill("input[name=nome]", NOME_RUIM);
   await p.check("input[name=regime][value=mei]");
   await p.check("input[name=funcionarios][value=nao]");
+  await p.check("input[name=atividade][value=comercio]");
   await p.check("input[name=logoTipo][value=nome]");
-  await p.click("[data-salvar]");
-  await p.waitForSelector("[data-aviso]:has-text('Ficha salva')");
-  await p.click("[data-voltar]");
-  await p.waitForSelector(".cl-card");
+  await salvar();
   ok(await p.locator(".cl-card img").count() === 0, "nome com <img> não vira imagem na lista");
   ok((await p.locator(".cl-card").first().innerText()).includes("<img src=x"), "o nome aparece como texto");
   ok(await p.evaluate(() => window.__x === undefined), "nada foi executado");
@@ -146,10 +147,7 @@ try {
   const baseDeTelas = await p.evaluate(() => document.querySelectorAll("#palco .slide:not([data-bloco])").length);
 
   // sem ?rascunho=1 e com todos os blocos ainda não aprovados: só as telas de sempre
-  await p.locator(".cl-card", { hasText: "<img src=x" }).click();
-  await p.waitForSelector("[data-historico] li");
-  await p.click("[data-apresentar]");
-  await p.waitForSelector("html.apresentando");
+  await apresentar("<img src=x");
   ok(await numeroDeTelas() === baseDeTelas - 1, `sem rascunho e sem funcionários: as ${baseDeTelas} telas de sempre menos o Departamento Pessoal`);
   ok((await p.locator("#palco .dep.contabil .rotulo").textContent()) === "(DEPARTAMENTO 03)", "sem o Departamento Pessoal, a numeração não pula");
   await p.keyboard.press("c");
@@ -164,20 +162,18 @@ try {
   await p.waitForSelector(".cl-card");
   await p.selectOption("[data-quem]", "Marina");
   ok(await p.locator("[data-rascunho]").isChecked(), "?rascunho=1 liga os textos em revisão");
-  await p.locator(".cl-card", { hasText: "<img src=x" }).click();
-  await p.waitForSelector("[data-historico] li");
-  await p.click("[data-apresentar]");
-  await p.waitForSelector("html.apresentando");
+  await apresentar("<img src=x");
   const nMei = await numeroDeTelas();
   ok(nMei > baseDeTelas, "com rascunho entram as telas novas");
   await capturarTelas(p, "mei", nMei);
-  ok(await p.locator('#palco .slide.no-roteiro[data-func="sim"], #palco .slide.no-roteiro [data-func="sim"]').count() === 0, "MEI sem funcionários: nada de folha/DP nas telas novas");
+  ok(await p.locator('#palco .slide.no-roteiro[data-contrata="sim"], #palco .slide.no-roteiro [data-func="sim"], #palco .slide.no-roteiro [data-contrata="sim"]').count() === 0, "MEI sem funcionários: nada de folha/DP nas telas novas");
   const comQuem = await p.locator('#palco [data-tela="com-quem-falo"]').textContent();
   ok(!/Departamento Pessoal|Funcion/i.test(comQuem) && /Fiscal/.test(comQuem), "Com quem eu falo do MEI não lista o Departamento Pessoal");
   ok(await p.locator('#palco .slide.no-roteiro[data-tela^="regime-em-1-minuto"]').count() === 1, "só a tela do regime do cliente");
   ok(/Ludmila/.test(comQuem), "a gestora do Fiscal aparece em Com quem eu falo");
   await p.keyboard.press("End");
   await voltarDaApresentacao();
+  await abrir("<img src=x");
   await p.waitForSelector("[data-historico] li:has-text('apresentada por Marina')");
   ok(true, "chegar na última tela grava 'apresentada' no histórico");
 
@@ -187,6 +183,7 @@ try {
   await p.fill("input[name=nome]", "Loja Teste");
   await p.check("input[name=regime][value=presumido]");
   await p.check("input[name=funcionarios][value=sim]");
+  await p.check("input[name=atividade][value=comercio]");
   await p.check("input[name=estoque]");
   await p.fill("textarea[name=combinados]", "Enviar extratos até o dia 5\nAvisar contratações antes do primeiro dia");
   // quem atende: o padrão é a gestora; dá para trocar por alguém dos cinco departamentos (pasta /equipe/)
@@ -216,8 +213,7 @@ try {
   await p.fill("input[name=dataReuniao]", ""); await p.fill("input[name=proximoAcompanhamento]", "");
   ok(await p.locator("[name=ramo]").count() === 0, "a ficha não pede ramo");
   const prometidas = Number(/terá (\d+) telas/.exec(await p.locator("[data-contagem]").textContent())?.[1]);
-  await p.click("[data-apresentar]"); // cliente novo: Apresentar já salva a ficha
-  await p.waitForSelector("html.apresentando");
+  await salvar(); await apresentar("Loja Teste");
   const setor = p.locator('#palco [data-quem-atende="fiscal"]');
   ok(/Fulana Teste/.test(await setor.textContent()) && !/Ludmila|Gestora/.test(await setor.textContent()), "a tela do Fiscal mostra quem vai no lugar da gestora, sem o título de gestora");
   ok(/Analista de teste/.test(await setor.textContent()), "a tela do setor mostra o cargo de quem substitui");
@@ -247,7 +243,7 @@ try {
   ok(await p.locator('.slide.ativa[data-tela="lucro-exemplo"]').count() === 1, "o lucro vem logo depois de dinheiro da empresa");
   await p.keyboard.press("Home");
   ok(nPres > nMei, `Presumido com funcionários tem mais telas (${nPres}) que o MEI sem (${nMei})`);
-  ok(await p.locator('#palco .slide.no-roteiro[data-func="sim"]').count() > 0, "funcionários: a tela de contratação entra");
+  ok(await p.locator('#palco .slide.no-roteiro[data-contrata="sim"]').count() > 0, "funcionários: a tela de contratação entra");
   const comQuemPres = await p.locator('#palco [data-tela="com-quem-falo"]').textContent();
   ok(/Departamento Pessoal/.test(comQuemPres) && /Naiara/.test(comQuemPres), "Com quem eu falo traz o DP e a Naiara");
   ok(/Ludmila/.test(comQuemPres) && !/Fulana Teste/.test(comQuemPres), "Com quem eu falo mantém a gestora, mesmo com outra pessoa na reunião");
@@ -298,28 +294,64 @@ try {
   await p.fill("input[name=nome]", "Mini Teste");
   await p.check("input[name=regime][value=real]");
   await p.check("input[name=funcionarios][value=nao]");
-  await p.click("[data-salvar]");
-  await p.waitForSelector("[data-aviso]:has-text('Ficha salva')");
-  await p.click("[data-apresentar]");
-  await p.waitForSelector("html.apresentando");
+  await p.check("input[name=atividade][value=comercio]");
+  await salvar(); await apresentar("Mini Teste");
   const nMini = await numeroDeTelas();
   const textoPalco = await p.locator("#palco .slide:not([data-bloco]), #palco .slide.no-roteiro").evaluateAll((l) => l.map((e) => e.textContent).join(" "));
   ok(nMini > baseDeTelas && !/undefined|null|NaN/.test(textoPalco), "ficha mínima: nenhuma tela mostra undefined/null/NaN");
   ok(await p.locator(".capa .cliente-nome").evaluate((e) => e.hidden), "sem logo nem nome escolhido a capa mostra a logo da Contábil, sem cartão vazio");
-  await voltarDaApresentacao();
+  await voltarDaApresentacao(); await abrir("Mini Teste");
   await p.evaluate(() => { window.__imprimiu = false; });
   await p.click("[data-pdf]");
   await p.waitForFunction(() => window.__imprimiu === true);
   ok(!/undefined|null|NaN/.test(await p.locator("#resumo").textContent()) && (await p.locator("#resumo").textContent()).includes("Mini Teste"), "ficha mínima: o resumo não mostra undefined/null/NaN");
 
+  // ---- parte 5: do cadastro ao Apresentar da lista (o caminho de todo dia), com a logo guardada na ficha
+  await p.click("[data-voltar]");
+  await p.click("[data-novo]");
+  await p.fill("input[name=nome]", "Oficina Teste");
+  await p.check("input[name=regime][value=mei]");
+  await p.check("input[name=funcionarios][value=vai]");
+  await p.click("[data-salvar]");
+  ok(/mais faz/.test(await p.locator("[data-erro]").innerText()), "sem dizer o que a empresa faz, a ficha pede a resposta");
+  await p.check("input[name=atividade][value=industria]");
+  ok(await p.locator("input[name=estoque]").isChecked(), "indústria já marca Tem estoque");
+  await p.check("input[name=atividade][value=servico]");
+  ok(!(await p.locator("input[name=estoque]").isChecked()), "serviço desmarca, se ninguém mexeu na caixa");
+  ok(await p.locator("[data-rascunho-ficha]").isChecked() && /Pelas respostas, entram: .*Departamento Pessoal.*Seu regime: MEI.*Antes de contratar/.test(await p.locator("[data-contagem]").textContent()), "a ficha diz quais telas entram pelas respostas");
+  await p.uncheck("[data-rascunho-ficha]");
+  ok(/em revisão e não vão aparecer/.test(await p.locator("[data-contagem]").textContent()) && !(await p.locator("[data-rascunho]").isChecked()), "desligar os textos em revisão na ficha vale para a lista também, e a ficha avisa");
+  await p.check("[data-rascunho-ficha]");
+  await p.check("input[name=logoTipo][value=arquivo]"); await p.check("input[name=logoFundo][value=escuro]");
+  await p.setInputFiles("[data-logo-arquivo-input]", { name: "logo.png", mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64") });
+  await p.waitForSelector("[data-aviso]:has-text('Logo salva')");
+  ok(await p.locator("input[name=logoFundo][value=escuro]").isChecked() && await p.locator("input[name=funcionarios][value=vai]").isChecked(), "cliente novo: enviar a logo já salva a ficha, com o fundo escolhido");
+  await p.click("[data-voltar]");
+  const naLista = p.locator(".cl-lista li", { hasText: "Oficina Teste" });
+  await foto(p, "lista-apresentar");
+  const [cx, bx] = [await naLista.locator(".cl-card").boundingBox(), await naLista.locator(".cl-apresentar").boundingBox()];
+  ok(bx.x >= cx.x + cx.width && Math.abs(bx.y + bx.height / 2 - cx.y - cx.height / 2) < 4, "o Apresentar fica na frente do cliente, na mesma linha");
+  await apresentar("Oficina Teste");
+  ok(await p.locator('.capa .cliente img[src^="/onboard-logo/c"]').count() === 1, "Apresentar direto da lista já traz a logo do cliente");
+  ok(await p.waitForFunction(() => { const i = document.querySelector(".capa .cliente img"); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 3000 }).then(() => true, () => false), "a imagem da logo carrega de verdade na capa");
+  const nOficina = await numeroDeTelas();
+  await capturarTelas(p, "oficina", nOficina);
+  const tela = (t) => p.locator(`#palco [data-tela="${t}"].no-roteiro`).textContent();
+  ok(await p.locator('#palco [data-tela="contratacao"].no-roteiro').count() === 1 && !/folha/i.test(await tela("quem-faz-o-que")), "vai contratar: entra Antes de contratar, sem as linhas de folha");
+  ok(/R\$ 6\.000/.test(await tela("lucro-exemplo")) && /Materiais e terceiros/.test(await tela("lucro-exemplo")) && !/50\.000|Mercadorias/.test(await tela("lucro-exemplo")), "MEI de serviço: exemplo de lucro do tamanho dele");
+  ok(/R\$ 6 mil/.test(await tela("dinheiro-da-empresa")) && !/50 mil/.test(await tela("dinheiro-da-empresa")), "MEI: a frase de abertura também muda");
+  ok(/cada serviço/.test(await tela("notas-e-vendas")) && !/cada venda/.test(await tela("notas-e-vendas")), "serviço: nota de cada serviço");
+  ok((await p.locator('#palco .slide.no-roteiro[data-bloco="teste-rapido"]').count()) === 3, "teste rápido continua com três perguntas");
+  const encOficina = await encosta(p); ok(encOficina.length === 0, "nada encosta no nome do capítulo " + encOficina.join(", "));
+  await voltarDaApresentacao();
+  ok(await p.locator('[data-view="lista"]').isVisible(), "ao sair da apresentação, volta para a lista");
+  await abrir("Mini Teste");
+
   // muitos combinados e pendências longos: nada pode sair da tela da TV nem da folha A4 (nem o rodapé com os canais)
   const longo = (n, t) => Array.from({ length: n }, (_, i) => `${t} ${i + 1}: ` + "combinado com bastante texto para ocupar linhas ".repeat(2)).join("\n");
   await p.fill("textarea[name=combinados]", longo(8, "Combinado"));
   await p.fill("textarea[name=pendencias]", longo(4, "Pendência"));
-  await p.click("[data-salvar]");
-  await p.waitForSelector("[data-aviso]:has-text('Ficha salva')");
-  await p.click("[data-apresentar]");
-  await p.waitForSelector("html.apresentando");
+  await salvar(); await apresentar("Mini Teste");
   await p.keyboard.press("End"); await p.keyboard.press("ArrowLeft");
   await p.waitForSelector('.slide.ativa[data-tela="combinados"]');
   await p.waitForTimeout(1200);
@@ -327,7 +359,7 @@ try {
   ok(tv <= 1080, `TV: combinados longos cabem na tela de 1080 px (mais baixo: ${tv}px)`);
   const longos = await encosta(p);
   ok(longos.length === 0, "combinados longos não encostam no nome do capítulo " + longos.join(", "));
-  await voltarDaApresentacao();
+  await voltarDaApresentacao(); await abrir("Mini Teste");
   await p.evaluate(() => { window.__imprimiu = false; });
   await p.click("[data-pdf]");
   await p.waitForFunction(() => window.__imprimiu === true);
@@ -341,8 +373,7 @@ try {
   await p.setInputFiles("[data-logo-arquivo-input]", png);
   await p.waitForSelector("[data-aviso]:has-text('Logo salva')");
   ok((await p.inputValue("textarea[name=combinados]")) === "Digitado e ainda sem salvar", "enviar a logo mantém o que foi digitado e ainda não foi salvo");
-  await p.click("[data-salvar]");
-  await p.waitForSelector("[data-aviso]:has-text('Ficha salva')");
+  await salvar(); await abrir("Mini Teste");
 
   // duas pessoas na mesma ficha: a segunda gravação recebe aviso e não apaga a primeira
   const p3 = await ctx.newPage();
@@ -351,8 +382,7 @@ try {
   await p3.locator(".cl-card", { hasText: "Mini Teste" }).click();
   await p3.waitForSelector("[data-historico] li");
   await p.fill("input[name=nome]", "Mini Teste Um");
-  await p.click("[data-salvar]");
-  await p.waitForSelector("[data-aviso]:has-text('Ficha salva')");
+  await salvar();
   await p3.selectOption("[data-quem]", "Hiago");
   await p3.fill("input[name=nome]", "Mini Teste Dois");
   await p3.click("[data-salvar]");
@@ -364,10 +394,11 @@ try {
   await p3.close();
 
   // API cai no meio do trabalho: nada é dado como salvo
+  await abrir("Mini Teste Um");
   await p.route("**/api/onboard-clientes.php*", (r) => r.abort());
   await p.click("[data-salvar]");
   await p.waitForSelector("[data-erro]:has-text('Sem conexão')");
-  ok(true, "sem API no meio, gravar avisa 'Sem conexão' e não diz que salvou");
+  ok(true, "sem API no meio, gravar avisa 'Sem conexão', continua na ficha e não diz que salvou");
   await p.unroute("**/api/onboard-clientes.php*");
 
   // anonimizado: some da lista e não tem como apresentar
@@ -376,9 +407,10 @@ try {
   await p.waitForSelector(".cl-card:has-text('Mini Teste Um')", { state: "detached" });
   ok(await p.locator(".cl-card", { hasText: "Mini Teste Um" }).count() === 0, "anonimizado some da lista");
   await p.check("[data-inativos]");
+  ok(await p.locator(".cl-lista li", { hasText: "Mini Teste Um" }).locator(".cl-apresentar").count() === 0, "anonimizado: sem Apresentar na lista");
   await p.locator(".cl-card", { hasText: "Mini Teste Um" }).click();
   await p.waitForSelector("[data-historico] li");
-  ok(await p.locator("[data-apresentar]").isHidden() && await p.locator("[data-jpg]").isHidden() && await p.locator("[data-salvar]").isDisabled(), "anonimizado: sem Apresentar, sem baixar e sem salvar");
+  ok(await p.locator("[data-jpg]").isHidden() && await p.locator("[data-salvar]").isDisabled(), "anonimizado: sem baixar e sem salvar");
   await p.click("[data-voltar]");
   await p.uncheck("[data-inativos]");
 

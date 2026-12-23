@@ -15,6 +15,7 @@ const OC_REGIMES = ['mei', 'simples', 'presumido', 'real'];
 const OC_FUNDOS = ['claro', 'escuro', 'nenhum'];
 const OC_ESTADOS = ['ativo', 'inativo', 'anonimizado'];
 const OC_DEPARTAMENTOS = ['legalizacao', 'fiscal', 'pessoal', 'contabil', 'atendimento'];
+const OC_ATIVIDADES = ['servico', 'comercio', 'industria'];
 const OC_ACOES = ['apresentada', 'resumo-pdf', 'resumo-jpg', 'logo'];
 
 class OcConflito extends RuntimeException {
@@ -84,6 +85,8 @@ function ocLimpar(array $f, ?int $idCliente = null): array {
   $o['regime'] = $f['regime'];
   if (!array_key_exists('funcionarios', $f)) throw new InvalidArgumentException('Informe se a empresa tem funcionários.');
   $o['funcionarios'] = (bool) $f['funcionarios'];
+  if (!$o['funcionarios'] && ($f['vaiContratar'] ?? false) === true) $o['vaiContratar'] = true;
+  if (in_array($f['atividade'] ?? null, OC_ATIVIDADES, true)) $o['atividade'] = $f['atividade'];
   foreach (['internet', 'estoque'] as $k) if (array_key_exists($k, $f)) $o[$k] = (bool) $f[$k];
   if (is_array($f['atendimento'] ?? null)) {
     foreach (OC_DEPARTAMENTOS as $d) {
@@ -141,7 +144,7 @@ function ocRotulo($v): string {
 }
 
 /** nome de cada campo no histórico, como aparece na ficha (e não o nome técnico) */
-const OC_ROTULOS = ['funcionarios' => 'tem funcionários', 'internet' => 'vende pela internet', 'estoque' => 'tem estoque', 'atendimento' => 'quem participa', 'cargos' => 'cargo na reunião',
+const OC_ROTULOS = ['funcionarios' => 'tem funcionários', 'vaiContratar' => 'vai contratar', 'atividade' => 'o que a empresa faz', 'internet' => 'vende pela internet', 'estoque' => 'tem estoque', 'atendimento' => 'quem participa', 'cargos' => 'cargo na reunião',
   'diaEnvio' => 'dia de envio', 'dataReuniao' => 'data da reunião', 'proximoAcompanhamento' => 'próximo acompanhamento', 'pendencias' => 'pendências', 'blocosOff' => 'telas da reunião'];
 
 function ocDiferenca(array $antes, array $depois): string {

@@ -49,6 +49,7 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
         </div>
         <p class="ct-vazio" data-sem-clientes hidden>Nenhum cliente por aqui. Clique em “Novo cliente” para começar.</p>
         <ul class="cl-lista" data-lista></ul>
+        <p class="ct-dica-tv">Na TV: as setas passam as telas, <strong>C</strong> abre os capítulos para pular e <strong>L</strong> volta para esta lista.</p>
       </section>
 
       <section data-view="ficha" hidden>
@@ -74,7 +75,15 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
               <div class="ft-campo">Tem funcionários?
                 <div class="ft-pilulas" role="radiogroup" aria-label="Tem funcionários">
                   <label><input type="radio" name="funcionarios" value="sim" /><span>Sim</span></label>
+                  <label><input type="radio" name="funcionarios" value="vai" /><span>Ainda não, mas vai contratar</span></label>
                   <label><input type="radio" name="funcionarios" value="nao" /><span>Não</span></label>
+                </div>
+              </div>
+              <div class="ft-campo">O que a empresa mais faz?
+                <div class="ft-pilulas" role="radiogroup" aria-label="O que a empresa mais faz">
+                  <label><input type="radio" name="atividade" value="servico" /><span>Serviço</span></label>
+                  <label><input type="radio" name="atividade" value="comercio" /><span>Comércio</span></label>
+                  <label><input type="radio" name="atividade" value="industria" /><span>Indústria</span></label>
                 </div>
               </div>
               <label class="ft-marcar"><input type="checkbox" name="internet" /> Vende pela internet</label>
@@ -93,7 +102,7 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
                   Escolher arquivo
                   <input type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" data-logo-arquivo-input />
                 </label>
-                <p class="ft-dica" data-logo-dica>Salve a ficha antes de enviar a logo (PNG, JPG ou WEBP, até 2,5 MB).</p>
+                <p class="ft-dica" data-logo-dica>PNG, JPG ou WEBP, até 2,5 MB. A ficha é salva junto.</p>
               </div>
               <div class="ft-pilulas pequeno" role="radiogroup" aria-label="Fundo atrás da logo">
                 <label><input type="radio" name="logoFundo" value="claro" checked /><span>Fundo claro</span></label>
@@ -143,20 +152,20 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
 
             <fieldset class="ft-bloco">
               <legend>Mostrar nesta reunião</legend>
-              <p class="ft-dica">Desmarque o que não faz sentido para este cliente. Textos “em revisão” só aparecem na TV quando você ligar a opção na lista.</p>
+              <p class="ft-dica">Desmarque o que não faz sentido para este cliente. Textos “em revisão” só aparecem na TV com a opção abaixo ligada.</p>
               <div class="ft-blocos" data-blocos></div>
+              <label class="ft-marcar ft-rascunho" hidden data-rascunho-ficha-label><input type="checkbox" data-rascunho-ficha /> Mostrar textos em revisão</label>
               <p class="ft-contagem" data-contagem role="status"></p>
             </fieldset>
 
             <p class="ft-aviso" data-aviso role="status" hidden></p>
             <p class="ft-erro" data-erro role="alert" hidden></p>
             <div class="ft-acoes">
-              <button type="button" class="ct-botao" data-salvar>Salvar</button>
-              <button type="button" class="ct-botao laranja" data-apresentar>Apresentar</button>
+              <button type="button" class="ct-botao laranja" data-salvar>Salvar</button>
               <button type="button" class="ct-botao claro" data-pdf>Baixar PDF</button>
               <button type="button" class="ct-botao claro" data-jpg>Baixar JPG</button>
             </div>
-            <p class="ft-dica">Na TV: as setas passam as telas, <strong>C</strong> abre os capítulos para pular e <strong>L</strong> volta para esta ficha.</p>
+            <p class="ft-dica">Depois de salvar, você volta para a lista: é lá que fica o botão <strong>Apresentar</strong>, na frente de cada cliente.</p>
             <div class="ft-acoes menor" data-estados>
               <button type="button" class="ct-link" data-estado="inativo">Inativar cliente</button>
               <button type="button" class="ct-link" data-estado="ativo" hidden>Reativar cliente</button>
@@ -274,7 +283,7 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
 
       <!-- 4 a 8 · departamentos e atendimento -->
       {departamentos.map((d) => (
-        <section class:list={["slide", "dep", d.chave]} aria-label={d.nome} data-func={d.chave === "pessoal" ? "sim" : undefined}>
+        <section class:list={["slide", "dep", d.chave]} aria-label={d.nome} data-contrata={d.chave === "pessoal" ? "sim" : undefined}>
           <div class="dep-fundo" aria-hidden="true"><Foto arquivo={d.fundo} descricao="" alt="" larguras={[1280, 1920]} tamanho="(min-width: 2400px) 1920px, 1280px" /></div>
           <p class="rotulo topo e" style="--d:.1s">{d.rotulo}</p>
           <div class="dep-texto">
@@ -333,10 +342,11 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
       </section>
 
       {listas.map((l) => (
-        <section class="slide novo" aria-label={l.titulo} data-tela={l.id} data-bloco={l.id} data-func={l.id === "contratacao" ? "sim" : undefined}>
+        <section class="slide novo" aria-label={l.titulo} data-tela={l.id} data-bloco={l.id} data-contrata={l.id === "contratacao" ? "sim" : undefined}>
           <p class="rotulo topo e" style="--d:.1s">{l.rotulo}</p>
           <h2 class="nv-titulo e" style="--d:.2s">{l.titulo}</h2>
-          {l.chamada && <p class="nv-chamada e" style="--d:.3s">{l.chamada}</p>}
+          {l.chamada && <p class="nv-chamada e" style="--d:.3s" data-regimes={l.chamadaMei ? "simples presumido real" : undefined}>{l.chamada}</p>}
+          {l.chamadaMei && <p class="nv-chamada e" style="--d:.3s" data-regimes="mei">{l.chamadaMei}</p>}
           <ul class="nv-lista e" style="--d:.4s">{l.itens.map((i) => <li {...atributos(i)}>{i.texto}</li>)}</ul>
         </section>
       ))}
@@ -347,8 +357,8 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
         <p class="nv-aviso e" style="--d:.3s">{lucro.aviso}</p>
         <table class="nv-tabela e" style="--d:.4s">
           <tbody>
-            {lucro.linhas.map((l) => <tr data-func={l.func ? "sim" : undefined}><th>{l.nome}</th><td>{l.valor}</td></tr>)}
-            {lucro.resultado.map((l) => <tr class="total" data-func={l.func ? "sim" : "nao"}><th>{l.nome}</th><td>{l.valor}</td></tr>)}
+            {lucro.linhas.map((l) => <tr {...atributos(l)}><th>{l.nome}</th><td>{l.valor}</td></tr>)}
+            {lucro.resultado.map((l) => <tr class="total" {...atributos(l)}><th>{l.nome}</th><td>{l.valor}</td></tr>)}
           </tbody>
         </table>
         <p class="nv-rodape e" style="--d:.55s">{lucro.rodape}</p>
@@ -359,7 +369,7 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
         <h2 class="nv-titulo e" style="--d:.2s">{comQuemFalo.titulo}</h2>
         <ul class="cq-linhas">
           {comQuemFalo.linhas.map((l, i) => (
-            <li class="e" style={`--d:${0.3 + i * 0.08}s`} data-func={l.func ? "sim" : undefined} data-dep={l.dep}>
+            <li class="e" style={`--d:${0.3 + i * 0.08}s`} {...atributos(l)} data-dep={l.dep}>
               <span class="cq-assunto">{l.assunto}</span>
               <span class="cq-dep">{l.nome}</span>
               <span class="cq-pessoa" data-pessoa-de={l.dep}></span>
@@ -373,14 +383,14 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
         <h2 class="nv-titulo e" style="--d:.2s">{naoEContabilidade.titulo}</h2>
         <ul class="nc-linhas">
           {naoEContabilidade.exemplos.map((x, i) => (
-            <li class="e" style={`--d:${0.3 + i * 0.1}s`} data-func={x.func ? "sim" : undefined}><span class="nc-pergunta">“{x.pergunta}”</span><span class="nc-quem">{x.quem}</span></li>
+            <li class="e" style={`--d:${0.3 + i * 0.1}s`} {...atributos(x)}><span class="nc-pergunta">“{x.pergunta}”</span><span class="nc-quem">{x.quem}</span></li>
           ))}
         </ul>
         <p class="nv-rodape e" style="--d:.7s">{naoEContabilidade.rodape}</p>
       </section>
 
       {testeRapido.perguntas.map((q, i) => (
-        <section class="slide novo teste" aria-label={`Teste rápido ${i + 1}`} data-tela={`teste-rapido-${i + 1}`} data-bloco="teste-rapido" data-func={q.func === undefined ? undefined : q.func ? "sim" : "nao"}>
+        <section class="slide novo teste" aria-label={`Teste rápido ${i + 1}`} data-tela={`teste-rapido-${i + 1}`} data-bloco="teste-rapido" {...atributos(q)}>
           <p class="rotulo topo e" style="--d:.1s">{testeRapido.rotulo}</p>
           <h2 class="nv-titulo teste-pergunta e" style="--d:.25s">{q.pergunta}</h2>
           <p class="teste-resposta" data-resposta>{q.resposta}</p>

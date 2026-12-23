@@ -28,8 +28,8 @@ test("os capítulos vêm na ordem e nenhum aparece picado", () => {
   assert.deepEqual(["Quem somos", ...seq], [...capitulos]);
 });
 
-test("o Departamento Pessoal só aparece para quem tem funcionários", () => {
-  assert.deepEqual(secoes.filter((s) => !attr(s, "data-bloco") && attr(s, "data-func")).map((s) => attr(s, "aria-label")), ["Departamento Pessoal"]);
+test("o Departamento Pessoal só aparece para quem tem ou vai ter funcionários", () => {
+  assert.deepEqual(secoes.filter((s) => !attr(s, "data-bloco") && attr(s, "data-contrata")).map((s) => attr(s, "aria-label")), ["Departamento Pessoal"]);
 });
 
 test("data-tela é único nas telas novas", () => {
@@ -42,14 +42,14 @@ test("data-regimes só usa regimes que existem", () => {
   for (const m of html.matchAll(/data-regimes="([^"]*)"/g)) for (const r of m[1].split(" ")) assert.ok((REGIMES as readonly string[]).includes(r), r);
 });
 
-test("a tela de contratação só aparece para quem tem funcionários", () => {
+test("a tela de contratação aparece para quem tem ou vai ter funcionários", () => {
   const s = secoes.find((x) => attr(x, "data-bloco") === "contratacao");
-  assert.equal(attr(s ?? "", "data-func"), "sim");
+  assert.equal(attr(s ?? "", "data-contrata"), "sim");
 });
 
 test("teste rápido: três perguntas para cada cliente, com ou sem funcionários", () => {
   const teste = secoes.filter((s) => attr(s, "data-bloco") === "teste-rapido");
-  for (const f of ["sim", "nao"]) assert.equal(teste.filter((s) => [undefined, f].includes(attr(s, "data-func"))).length, 3, f);
+  for (const f of ["sim", "nao"]) assert.equal(teste.filter((s) => [undefined, f].includes(attr(s, "data-contrata"))).length, 3, f);
 });
 
 test("textos novos não têm promessa proibida", () => {

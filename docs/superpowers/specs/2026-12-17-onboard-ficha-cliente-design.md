@@ -62,7 +62,7 @@ Ordem: próximas reuniões primeiro, depois as mais recentes. Busca por nome.
 
 ### 3.3 Ficha do cliente (o que a Marina preenche)
 Obrigatórios: **nome da empresa**, **regime** (MEI · Simples Nacional · Lucro Presumido · Lucro Real),
-**tem funcionários?** (sim/não).
+**tem funcionários?** (sim / ainda não, mas vai contratar / não) e **o que a empresa mais faz** (serviço, comércio ou indústria).
 Opcionais:
 - Logo (como hoje: PNG/JPG/WEBP até 2,5 MB, fundo claro/escuro/sem) ou só o nome.
 - ~~CNPJ~~: retirado em 23/12/2026 (decisão do Hiago; não era usado em nenhuma tela).
@@ -82,7 +82,7 @@ Linha do tempo automática: ficha criada · editada (o quê) · apresentada (dat
 ficha-resumo baixada · inativada. Não se apaga; serve de registro (LGPD art. 37).
 
 ### 3.5 Apresentar
-Botão **Apresentar** abre a apresentação daquele cliente na tela cheia (mesma tecnologia de hoje: setas,
+Salvar a ficha volta para a lista de clientes; o botão **Apresentar** fica só na lista, na frente de cada cliente, e abre a apresentação daquele cliente na tela cheia (mesma tecnologia de hoje: setas,
 espaço, PageUp/PageDown, passador, toque). Ao chegar ao fim, grava "apresentada" no histórico.
 Tela final "Combinados": mostra o que a Marina preencheu; ela pode completar na hora (campo editável fora
 da tela da TV, pelo notebook, ou depois pela ficha).
@@ -132,10 +132,10 @@ Legenda: **Base** = sempre · **R** = muda com o regime · **F** = só se tem fu
 
 | Capítulo | Telas |
 |---|---|
-| Quem somos | capa, boas-vindas, escritório, departamentos (o Departamento Pessoal só com funcionários), Atendimento |
+| Quem somos | capa, boas-vindas, escritório, departamentos (o Departamento Pessoal só para quem tem ou vai ter funcionários), Atendimento |
 | Sua empresa | quem faz o quê, regime, dinheiro da empresa, lucro |
 | Seu mês | vendas e notas, o que enviar + o que acontece (uma tela só: junta as partes 7 e 8), ferramentas |
-| Cuidados | contratação (só com funcionários), antes de decidir, golpes, isso não é com a contabilidade |
+| Cuidados | contratação (só para quem tem ou vai ter funcionários), antes de decidir, golpes, isso não é com a contabilidade |
 | Combinados | com quem eu falo, teste rápido (3 perguntas), combinados, obrigado |
 
 Com todos os blocos ligados: 25 telas com funcionários, 23 sem. A ficha mostra o número antes de apresentar.

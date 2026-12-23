@@ -3,7 +3,7 @@
 
 import { visivel, SEM_PESSOA } from "../lib/onboard-regras.ts";
 import type { Ficha, Departamento } from "../lib/onboard-regras.ts";
-import { regraDe, telasDaFicha } from "../lib/onboard-telas.ts";
+import { COM_REGRA, regraDe, telasDaFicha } from "../lib/onboard-telas.ts";
 import type { BlocoInfo } from "../lib/onboard-telas.ts";
 import { carregarColaboradores, cargoPadrao, fotoDe, fotoGrandeDe } from "../lib/onboard-equipe.ts";
 import type { Colaborador } from "../lib/onboard-equipe.ts";
@@ -289,7 +289,7 @@ encaixarAbertura();
 addEventListener("resize", () => { encaixar(); encaixarAbertura(); });
 
 // ---------- apresentação montada pela ficha ----------
-// Todas as telas existem no HTML; cada uma diz quando aparece (data-regimes, data-func, data-campo, data-bloco).
+// Todas as telas existem no HTML; cada uma diz quando aparece (data-regimes, data-func, data-contrata, data-atividades, data-campo, data-bloco).
 // A cada "Apresentar" as telas novas voltam do modelo guardado, as que não valem para o cliente saem e as linhas que
 // não se aplicam são removidas do DOM (nada fica escondido por CSS). Texto do cliente entra sempre com textContent.
 const CHAVE_ATUAL = "contabil-onboard-atual"; // ficha em apresentação nesta aba (sessionStorage), para o F5 voltar à mesma tela
@@ -400,7 +400,7 @@ function montar(f: Ficha, rascunho: boolean): HTMLElement[] {
   const lista = telasDaFicha(Array.from(palco.querySelectorAll<HTMLElement>(".slide")), f, blocos, { rascunho, aprovados });
   for (const s of lista) {
     if (!s.dataset.bloco) { preencherQuemAtende(s, f); continue; } // telas de sempre
-    s.querySelectorAll<HTMLElement>("[data-func], [data-regimes], [data-campo]").forEach((i) => { if (!visivel(regraDe(i), f)) i.remove(); });
+    s.querySelectorAll<HTMLElement>(COM_REGRA).forEach((i) => { if (!visivel(regraDe(i), f)) i.remove(); });
     preencherQuemAtende(s, f);
     const ate = s.querySelector<HTMLElement>("[data-envie-ate]");
     if (ate) { ate.textContent = f.diaEnvio ? `Todo mês, até o dia ${f.diaEnvio}` : ""; ate.hidden = !f.diaEnvio; } // a mesma frase da ficha-resumo

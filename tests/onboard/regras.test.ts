@@ -1,7 +1,7 @@
 // Regras de exibição e validação da ficha do /onboard: node --test tests/onboard/regras.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { visivel, validarFicha, maisDias, REGIMES, FUNDOS, ESTADOS } from "../../src/lib/onboard-regras.ts";
+import { visivel, validarFicha, maisDias, ATIVIDADES, REGIMES, FUNDOS, ESTADOS } from "../../src/lib/onboard-regras.ts";
 import type { Ficha } from "../../src/lib/onboard-regras.ts";
 
 const mei: Ficha = { nome: "Padaria Teste", regime: "mei", funcionarios: false };
@@ -22,6 +22,38 @@ test("func: true só com funcionários, false só sem funcionários", () => {
   assert.equal(visivel({ func: true }, simples), true);
   assert.equal(visivel({ func: false }, simples), false);
   assert.equal(visivel({ func: false }, mei), true);
+});
+
+test("contrata: vale para quem tem e para quem vai contratar; a folha continua só para quem tem", () => {
+  const vai: Ficha = { ...mei, vaiContratar: true };
+  assert.deepEqual([mei, vai, simples].map((f) => visivel({ contrata: true }, f)), [false, true, true]);
+  assert.deepEqual([mei, vai, simples].map((f) => visivel({ contrata: false }, f)), [true, false, false]);
+  assert.deepEqual([mei, vai, simples].map((f) => visivel({ func: true }, f)), [false, false, true]);
+});
+
+test("atividades: ficha antiga, sem a resposta, vale como comércio", () => {
+  assert.equal(visivel({ atividades: ["comercio"] }, mei), true);
+  assert.equal(visivel({ atividades: ["servico"] }, mei), false);
+  assert.equal(visivel({ atividades: ["servico"] }, { ...mei, atividade: "servico" }), true);
+});
+
+test("validarFicha: vai contratar só existe sem funcionários, e atividade fora da lista é descartada", () => {
+  const ok = (x: object) => { const r = validarFicha({ nome: "X", regime: "mei", ...x }); assert.ok(r.ok); return r.ficha; };
+  assert.equal(ok({ funcionarios: false, vaiContratar: true, atividade: "industria" }).vaiContratar, true);
+  assert.equal(ok({ funcionarios: false, atividade: "industria" }).atividade, "industria");
+  assert.ok(!("vaiContratar" in ok({ funcionarios: true, vaiContratar: true })));
+  assert.ok(!("atividade" in ok({ funcionarios: true, atividade: "fazenda" })));
+});
+
+test("o exemplo de lucro fecha a conta para todo tipo de cliente", async () => {
+  const { lucro } = await import("../../src/data/onboard-blocos.ts");
+  const num = (t: string) => Number(t.replace(/[^\d−]/g, "").replace("−", "-"));
+  for (const regime of REGIMES) for (const funcionarios of [true, false]) for (const atividade of ATIVIDADES) {
+    const f: Ficha = { nome: "X", regime, funcionarios, atividade };
+    const l = lucro.linhas.filter((x) => visivel(x, f)), r = lucro.resultado.filter((x) => visivel(x, f));
+    assert.equal(r.length, 1); assert.equal(l.filter((x) => /Mercadorias|Matéria|Materiais/.test(x.nome)).length, 1);
+    assert.equal(l.reduce((s, x) => s + num(x.valor), 0), num(r[0].valor), `${regime} ${funcionarios} ${atividade}`);
+  }
 });
 
 test("campo: só aparece quando a caixa da ficha está marcada", () => {
@@ -197,6 +229,7 @@ const listaPhp = (nome: string): string[] => {
 };
 test("listas do PHP e do TS são iguais (regimes, fundos, estados, departamentos)", () => {
   assert.deepEqual(listaPhp("OC_REGIMES"), [...REGIMES]);
+  assert.deepEqual(listaPhp("OC_ATIVIDADES"), [...ATIVIDADES]);
   assert.deepEqual(listaPhp("OC_FUNDOS"), [...FUNDOS]);
   assert.deepEqual(listaPhp("OC_ESTADOS"), [...ESTADOS]);
   assert.deepEqual(listaPhp("OC_DEPARTAMENTOS"), [...DEPARTAMENTOS]);

@@ -7,11 +7,14 @@ export const FUNDOS = ["claro", "escuro", "nenhum"] as const;
 export const ESTADOS = ["ativo", "inativo", "anonimizado"] as const;
 export const DEPARTAMENTOS = ["legalizacao", "fiscal", "pessoal", "contabil", "atendimento"] as const;
 
+export const ATIVIDADES = ["servico", "comercio", "industria"] as const;
+
 export const MAX_CARGO = 36; // uma linha embaixo da foto, na TV
 
 export type Regime = (typeof REGIMES)[number];
 export type Fundo = (typeof FUNDOS)[number];
 export type Departamento = (typeof DEPARTAMENTOS)[number];
+export type Atividade = (typeof ATIVIDADES)[number];
 
 export type Ficha = {
   id?: number;
@@ -19,6 +22,9 @@ export type Ficha = {
   nome: string;
   regime: Regime;
   funcionarios: boolean;
+  /** ainda não tem funcionários, mas pretende contratar: vê a tela "Antes de contratar" e o Departamento Pessoal, sem as linhas de folha */
+  vaiContratar?: boolean;
+  atividade?: Atividade; // o que a empresa mais faz (ficha antiga não tem: vale como comércio, o texto de antes)
   internet?: boolean;
   estoque?: boolean;
   /** quem vai à reunião no lugar da gestora de cada setor (sem nada = a gestora). Só muda a tela do setor: o contato do cliente continua sendo a gestora */
@@ -43,6 +49,8 @@ export const SEM_PESSOA = "Canais oficiais";
 export type Regra = {
   regimes?: Regime[];
   func?: boolean; // true: só com funcionários · false: só sem funcionários
+  contrata?: boolean; // true: tem ou pretende ter funcionários · false: nem tem nem pretende
+  atividades?: Atividade[];
   campo?: "internet" | "estoque";
   bloco?: string; // id do bloco em src/data/onboard-blocos.ts
 };
@@ -52,6 +60,8 @@ export type OpcoesVisivel = { rascunho?: boolean; aprovados?: Record<string, boo
 export function visivel(r: Regra, f: Ficha, opt: OpcoesVisivel = {}): boolean {
   if (r.regimes && !r.regimes.includes(f.regime)) return false;
   if (r.func !== undefined && r.func !== f.funcionarios) return false;
+  if (r.contrata !== undefined && r.contrata !== (f.funcionarios || f.vaiContratar === true)) return false;
+  if (r.atividades && !r.atividades.includes(f.atividade ?? "comercio")) return false;
   if (r.campo && f[r.campo] !== true) return false;
   if (r.bloco) {
     if (f.blocosOff?.includes(r.bloco)) return false; // desligado na ficha vale até em rascunho
@@ -93,6 +103,8 @@ export function validarFicha(x: unknown): { ok: true; ficha: Ficha } | { ok: fal
     if (!REGIMES.includes(f.regime)) throw new Error("Escolha o regime tributário.");
     if (typeof f.funcionarios !== "boolean") throw new Error("Informe se a empresa tem funcionários.");
     const o: Ficha = { nome, regime: f.regime, funcionarios: f.funcionarios };
+    if (!o.funcionarios && f.vaiContratar === true) o.vaiContratar = true;
+    if (ATIVIDADES.includes(f.atividade)) o.atividade = f.atividade;
     for (const k of ["internet", "estoque"] as const) if (k in f) o[k] = !!f[k];
     if (f.atendimento && typeof f.atendimento === "object") {
       const a: Partial<Record<Departamento, string>> = {};
@@ -132,14 +144,14 @@ export function validarFicha(x: unknown): { ok: true; ficha: Ficha } | { ok: fal
 // (ou em rascunho), nunca de bloco desligado na ficha. Devolve só texto: quem desenha usa textContent.
 export const NOMES_REGIME: Record<Regime, string> = { mei: "MEI", simples: "Simples Nacional", presumido: "Lucro Presumido", real: "Lucro Real" };
 
-export type ResumoItem = { texto: string } & Pick<Regra, "regimes" | "func" | "campo">;
+export type ResumoItem = { texto: string } & Omit<Regra, "bloco">;
 export type ResumoConteudo = {
   nosso: ResumoItem[];
   voce: ResumoItem[];
   enviar: ResumoItem[];
   golpes: ResumoItem[];
-  direito: { pergunta: string; quem: string; func?: boolean }[];
-  comQuemFalo: { assunto: string; dep: string; nome: string; func?: boolean }[];
+  direito: ({ pergunta: string; quem: string } & Omit<Regra, "bloco">)[];
+  comQuemFalo: ({ assunto: string; dep: string; nome: string } & Omit<Regra, "bloco">)[];
   canais: string[];
   registro?: string;
 };
@@ -180,13 +192,13 @@ export function montarResumo(
     empresa: { nome: f.nome, regime: NOMES_REGIME[f.regime] },
     reuniao: dataBR(f.dataReuniao),
     comQuemFalo: bloco("com-quem-falo")
-      ? c.comQuemFalo.filter((l) => l.func === undefined || l.func === f.funcionarios).map((l) => ({ assunto: l.assunto, pessoa: gestora(l.dep) || SEM_PESSOA, departamento: l.nome }))
+      ? c.comQuemFalo.filter((l) => visivel(l, f)).map((l) => ({ assunto: l.assunto, pessoa: gestora(l.dep) || SEM_PESSOA, departamento: l.nome }))
       : [],
     nosso: itens("quem-faz-o-que", c.nosso),
     seu: itens("quem-faz-o-que", c.voce),
     envieAte: bloco("o-que-enviar") && f.diaEnvio ? `Todo mês, até o dia ${f.diaEnvio}` : "",
     enviar: itens("o-que-enviar", c.enviar),
-    direito: bloco("nao-e-contabilidade") ? c.direito.filter((d) => d.func === undefined || d.func === f.funcionarios).map((d) => `${d.pergunta} → ${d.quem}`) : [],
+    direito: bloco("nao-e-contabilidade") ? c.direito.filter((d) => visivel(d, f)).map((d) => `${d.pergunta} → ${d.quem}`) : [],
     golpes: itens("golpes", c.golpes),
     combinados: bloco("combinados") ? f.combinados ?? [] : [],
     pendencias: bloco("combinados") ? f.pendencias ?? [] : [],

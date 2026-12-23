@@ -6,14 +6,14 @@
 //   - Nenhum número de imposto, alíquota ou limite de faturamento nesta etapa (isso é a Etapa 3, com o Fiscal conferindo).
 //   - Sem percentual de economia de imposto e sem "o melhor", "líder", "incrível".
 //   - "Nós" = contabilidade; a tela de direito NÃO dá resposta jurídica, só diz para quem levar o assunto.
-//   - Cada tela tem no máximo ~6 linhas (leitura na TV). Itens com `func`/`regimes`/`campo` só aparecem quando a ficha pede
+//   - Cada tela tem no máximo ~6 linhas (leitura na TV). Itens com `func`/`contrata`/`atividades`/`regimes`/`campo` só aparecem quando a ficha pede
 //     (mesmas regras de src/lib/onboard-regras.ts).
 // ============================================================================
-import type { Regime } from "../lib/onboard-regras.ts";
+import type { Atividade, Regime } from "../lib/onboard-regras.ts";
 import { departamentos } from "./onboard.ts";
 
 /** Regras de exibição que um item, linha ou tela pode ter. */
-export type Regras = { regimes?: Regime[]; func?: boolean; campo?: "internet" | "estoque" };
+export type Regras = { regimes?: Regime[]; func?: boolean; contrata?: boolean; atividades?: Atividade[]; campo?: "internet" | "estoque" };
 export type Item = { texto: string } & Regras;
 
 /** Atributos data-* que o script lê para esconder o que não vale para o cliente (ver visivel() em onboard-regras.ts). */
@@ -21,6 +21,8 @@ export function atributos(r: Regras): Record<string, string> {
   const a: Record<string, string> = {};
   if (r.regimes) a["data-regimes"] = r.regimes.join(" ");
   if (r.func !== undefined) a["data-func"] = r.func ? "sim" : "nao";
+  if (r.contrata !== undefined) a["data-contrata"] = r.contrata ? "sim" : "nao";
+  if (r.atividades) a["data-atividades"] = r.atividades.join(" ");
   if (r.campo) a["data-campo"] = r.campo;
   return a;
 }
@@ -75,8 +77,9 @@ export const quemFazOQue = {
     itens: [
       { texto: "Pagar as guias no prazo" },
       { texto: "Enviar extratos e notas todo mês" },
-      { texto: "Emitir nota de cada venda" },
-      { texto: "Avisar antes de contratar", func: true },
+      { texto: "Emitir nota de cada venda", atividades: ["comercio", "industria"] },
+      { texto: "Emitir nota de cada serviço", atividades: ["servico"] },
+      { texto: "Avisar antes de contratar", contrata: true },
       { texto: "Não misturar conta pessoal" },
     ] as Item[],
   },
@@ -141,11 +144,12 @@ export const seuMes = {
 };
 
 // ---------- telas de lista ----------
-export type Lista = { id: string; rotulo: string; titulo: string; chamada?: string; itens: Item[] };
+export type Lista = { id: string; rotulo: string; titulo: string; chamada?: string; chamadaMei?: string; itens: Item[] };
 export const listas: Lista[] = [
   {
     id: "dinheiro-da-empresa", rotulo: "(DINHEIRO DA EMPRESA)", titulo: "Dinheiro da empresa não é dinheiro pessoal",
     chamada: "Vender R$ 50 mil não significa que você ganhou R$ 50 mil.",
+    chamadaMei: "Vender R$ 6 mil não significa que você ganhou R$ 6 mil.", // R$ 50 mil não combina com o tamanho de um MEI
     itens: [
       { texto: "Conta bancária da empresa separada da pessoal" },
       { texto: "Retirada tem nome: pró-labore ou distribuição de lucros", regimes: ["simples", "presumido", "real"] },
@@ -158,7 +162,8 @@ export const listas: Lista[] = [
     id: "notas-e-vendas", rotulo: "(VENDAS E NOTAS)", titulo: "Vendas, compras e notas fiscais",
     chamada: "Recebi R$ 5 mil no Pix. Foi venda, empréstimo ou transferência?",
     itens: [
-      { texto: "Emita nota fiscal de cada venda" },
+      { texto: "Emita nota fiscal de cada venda", atividades: ["comercio", "industria"] },
+      { texto: "Emita nota fiscal de cada serviço", atividades: ["servico"] },
       { texto: "Pix, cartão e dinheiro: toda entrada precisa ser explicada" },
       { texto: "Compras da empresa no CNPJ, não no CPF" },
       { texto: "Vendas pela internet também têm nota e registro", campo: "internet" },
@@ -170,12 +175,12 @@ export const listas: Lista[] = [
     id: "contratacao", rotulo: "(FUNCIONÁRIOS)", titulo: "Antes de contratar",
     chamada: "Quero contratar alguém para amanhã. O que faço hoje?",
     itens: [
-      { texto: "Fale com o Departamento Pessoal antes do 1º dia", func: true },
-      { texto: "Separe os documentos da admissão", func: true },
-      { texto: "Exame de admissão antes de começar", func: true },
-      { texto: "Controle de ponto, horas extras e faltas", func: true },
-      { texto: "Férias e 13º: guarde dinheiro todo mês", func: true },
-      { texto: "Pagamento por fora traz risco para você", func: true },
+      { texto: "Fale com o Departamento Pessoal antes do 1º dia", contrata: true },
+      { texto: "Separe os documentos da admissão", contrata: true },
+      { texto: "Exame de admissão antes de começar", contrata: true },
+      { texto: "Controle de ponto, horas extras e faltas", contrata: true },
+      { texto: "Férias e 13º: guarde dinheiro todo mês", contrata: true },
+      { texto: "Pagamento por fora traz risco para você", contrata: true },
     ],
   },
   {
@@ -183,6 +188,7 @@ export const listas: Lista[] = [
     itens: [
       { texto: "Comprar veículo ou imóvel" },
       { texto: "Contratar ou demitir", func: true },
+      { texto: "Contratar o primeiro funcionário", func: false, contrata: true },
       { texto: "Abrir filial ou mudar de endereço" },
       { texto: "Incluir outro sócio ou mudar de atividade" },
       { texto: "Fazer financiamento ou retirada grande" },
@@ -210,21 +216,34 @@ export const listas: Lista[] = [
 ];
 
 // ---------- lucro: exemplo simples (valores ilustrativos, não são do cliente) ----------
+type LinhaLucro = { nome: string; valor: string } & Regras;
+const MAIORES: Regime[] = ["simples", "presumido", "real"]; // o MEI tem um exemplo do tamanho dele
+/** as duas primeiras linhas: o nome do custo muda conforme o que a empresa faz */
+const exemploLucro = (regimes: Regime[], vendas: string, custo: string): LinhaLucro[] => [
+  { nome: "Vendas", valor: vendas, regimes },
+  { nome: "Mercadorias vendidas", valor: custo, regimes, atividades: ["comercio"] },
+  { nome: "Matéria-prima e produção", valor: custo, regimes, atividades: ["industria"] },
+  { nome: "Materiais e terceiros", valor: custo, regimes, atividades: ["servico"] },
+];
 export const lucro = {
   rotulo: "(LUCRO)",
   titulo: "Como saber se a empresa dá lucro",
   aviso: "Exemplo com valores ilustrativos",
   linhas: [
-    { nome: "Vendas", valor: "R$ 50.000" },
-    { nome: "Mercadorias vendidas", valor: "− R$ 25.000" },
-    { nome: "Funcionários", valor: "− R$ 8.000", func: true },
-    { nome: "Impostos", valor: "− R$ 4.000" },
-    { nome: "Outras despesas", valor: "− R$ 7.000" },
-  ] as { nome: string; valor: string; func?: boolean }[],
+    ...exemploLucro(MAIORES, "R$ 50.000", "− R$ 25.000"),
+    { nome: "Funcionários", valor: "− R$ 8.000", func: true, regimes: MAIORES },
+    { nome: "Impostos", valor: "− R$ 4.000", regimes: MAIORES },
+    { nome: "Outras despesas", valor: "− R$ 7.000", regimes: MAIORES },
+    ...exemploLucro(["mei"], "R$ 6.000", "− R$ 2.500"),
+    { nome: "Funcionário", valor: "− R$ 1.900", func: true, regimes: ["mei"] },
+    { nome: "Impostos e outras despesas", valor: "− R$ 600", regimes: ["mei"] },
+  ] as LinhaLucro[],
   resultado: [
-    { nome: "Lucro", valor: "R$ 6.000", func: true },
-    { nome: "Lucro", valor: "R$ 14.000", func: false },
-  ] as { nome: string; valor: string; func: boolean }[],
+    { nome: "Lucro", valor: "R$ 6.000", func: true, regimes: MAIORES },
+    { nome: "Lucro", valor: "R$ 14.000", func: false, regimes: MAIORES },
+    { nome: "Lucro", valor: "R$ 1.000", func: true, regimes: ["mei"] },
+    { nome: "Lucro", valor: "R$ 2.900", func: false, regimes: ["mei"] },
+  ] as LinhaLucro[],
   rodape: "Faturamento, lucro e saldo no banco são coisas diferentes.",
 };
 
@@ -234,12 +253,12 @@ export const comQuemFalo = {
   titulo: "Afinal, com quem eu falo?",
   linhas: [
     { assunto: "Impostos e notas fiscais", dep: "fiscal", nome: "Fiscal" },
-    { assunto: "Funcionários e salários", dep: "pessoal", nome: "Departamento Pessoal", func: true },
+    { assunto: "Funcionários e salários", dep: "pessoal", nome: "Departamento Pessoal", contrata: true },
     { assunto: "Lucro e movimentação bancária", dep: "contabil", nome: "Contábil" },
     { assunto: "Alvarás e alterações de cadastro", dep: "legalizacao", nome: "Legalização" },
     { assunto: "Boletos e honorários", dep: "financeiro", nome: "Financeiro" },
     { assunto: "Dúvidas gerais", dep: "atendimento", nome: "Atendimento" },
-  ] as { assunto: string; dep: string; nome: string; func?: boolean }[],
+  ] as ({ assunto: string; dep: string; nome: string } & Regras)[],
 };
 
 // ---------- isso não é com a contabilidade ----------
@@ -252,20 +271,20 @@ export const naoEContabilidade = {
     { pergunta: "Vou demitir por justa causa e posso ser processado.", quem: "Advogado trabalhista", func: true },
     { pergunta: "Preciso de um contrato com meu fornecedor.", quem: "Advogado" },
     { pergunta: "Quero registrar a minha marca.", quem: "Advogado ou agente de marcas" },
-  ] as { pergunta: string; quem: string; func?: boolean }[],
+  ] as ({ pergunta: string; quem: string } & Regras)[],
   rodape: "Aqui ajudamos a entender os números; a decisão jurídica é com o seu advogado.",
 };
 
 // ---------- teste rápido (resposta aparece no clique) ----------
 export const testeRapido = {
   rotulo: "(TESTE RÁPIDO)",
-  // três perguntas para cada cliente: a do meio muda conforme ele tem ou não funcionários
+  // três perguntas para cada cliente: a do meio muda conforme ele tem (ou pretende ter) funcionários ou não
   perguntas: [
     { pergunta: "Posso pagar minha conta pessoal pela empresa?", resposta: "Não. Misturar as contas confunde a contabilidade e traz risco. Retire o seu dinheiro de forma registrada." },
-    { pergunta: "Posso contratar primeiro e registrar depois?", resposta: "Não. O registro vem antes do primeiro dia de trabalho.", func: true },
-    { pergunta: "Se não vendi nada, ainda preciso enviar documentos?", resposta: "Sim. Avise que o mês foi sem movimento: isso também é uma informação para a contabilidade.", func: false },
+    { pergunta: "Posso contratar primeiro e registrar depois?", resposta: "Não. O registro vem antes do primeiro dia de trabalho.", contrata: true },
+    { pergunta: "Se não vendi nada, ainda preciso enviar documentos?", resposta: "Sim. Avise que o mês foi sem movimento: isso também é uma informação para a contabilidade.", contrata: false },
     { pergunta: "Não recebi a guia do imposto. E agora?", resposta: "Avise a contabilidade antes do vencimento. E nunca pague uma guia que chegou de desconhecidos." },
-  ] as { pergunta: string; resposta: string; func?: boolean }[],
+  ] as ({ pergunta: string; resposta: string } & Regras)[],
 };
 
 // ---------- combinados finais (preenchidos pela Marina na ficha; a tela lê do servidor) ----------
@@ -284,7 +303,7 @@ export const conteudoResumoBase = {
   enviar: seuMes.enviar.itens,
   golpes: listas.find((l) => l.id === "golpes")!.itens,
   direito: naoEContabilidade.exemplos,
-  comQuemFalo: comQuemFalo.linhas.map((l) => ({ assunto: l.assunto, dep: l.dep, nome: l.nome, func: l.func })),
+  comQuemFalo: comQuemFalo.linhas.map((l) => ({ ...l })),
 };
 
 /** Canais oficiais para o rodapé da ficha-resumo (nada pessoal): o telefone vem de site.ts, passado pela página. */

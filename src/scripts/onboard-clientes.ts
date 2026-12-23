@@ -40,6 +40,7 @@ function iniciarCentral(raiz: HTMLElement) {
   let usuarios: string[] = [];
   let clientes: Resumo[] = [];
   let ficha: (Ficha & { id?: number; versao?: number }) | null = null; // a que está aberta (null = nova)
+  let estoqueMexido = false;                                           // a pessoa já marcou ou desmarcou "Tem estoque"
   let arquivoLogo: string | undefined;                                 // arquivo da logo já guardado no servidor
 
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, classe?: string, texto?: string) => {
@@ -122,8 +123,23 @@ function iniciarCentral(raiz: HTMLElement) {
       b.append(topo, base);
       b.addEventListener("click", () => abrirFicha(c.id));
       li.append(b);
+      if (c.status === "ativo") { // com a ficha pronta, basta escolher o cliente e clicar aqui
+        const a = el("button", "ct-botao laranja cl-apresentar", "Apresentar"); a.type = "button"; a.setAttribute("aria-label", `Apresentar ${c.nome}`);
+        a.addEventListener("click", () => apresentarDaLista(c.id, a));
+        li.append(a);
+      }
       lista.append(li);
     }
+  }
+
+  async function apresentarDaLista(id: number, botao: HTMLButtonElement) {
+    if (!exigirQuem()) return;
+    botao.disabled = true;
+    const { status, j } = await api("ver", { extra: `&id=${id}` }).catch(SEM_REDE);
+    botao.disabled = false;
+    if (status !== 200 || !j.ok) { mostrar(avisoCentral, j.erro || "Não deu para abrir a ficha."); return; }
+    mostrar(avisoCentral, "");
+    document.dispatchEvent(new CustomEvent("onboard:apresentar", { detail: { ficha: j.ficha, rascunho: chkRascunho.checked, quem: quem() } }));
   }
 
   // ---------- ficha: ler e escrever o formulário ----------
@@ -144,26 +160,38 @@ function iniciarCentral(raiz: HTMLElement) {
       if (!b.aprovado) l.append(el("em", "ft-revisao", "em revisão"));
       caixa.append(l);
     }
-    if (blocos.some((b) => !b.aprovado)) q<HTMLElement>("[data-rascunho-label]").hidden = false;
+    if (blocos.some((b) => !b.aprovado)) q<HTMLElement>("[data-rascunho-label]").hidden = q<HTMLElement>("[data-rascunho-ficha-label]").hidden = false;
   }
 
   // ---------- quantas telas a reunião terá (a mesma conta da apresentação) ----------
   const contagem = q<HTMLElement>("[data-contagem]");
   const telas = Array.from(document.querySelectorAll<HTMLElement>("#palco .slide"));
   const aprovados = Object.fromEntries(blocos.map((b) => [b.id, b.aprovado]));
+  const chkRascunhoFicha = q<HTMLInputElement>("[data-rascunho-ficha]"); // a mesma opção da lista, repetida na ficha
   function contarTelas() {
+    chkRascunhoFicha.checked = chkRascunho.checked;
     const regime = radio("regime"), func = radio("funcionarios");
     if (!regime || !func) { contagem.textContent = "Escolha o regime e se tem funcionários para ver quantas telas a reunião terá."; return; }
     const f = {
-      nome: "", regime, funcionarios: func === "sim",
+      nome: "", regime, funcionarios: func === "sim", vaiContratar: func === "vai", atividade: radio("atividade") || undefined,
       blocosOff: Array.from(form.querySelectorAll<HTMLInputElement>("input[name=bloco]:not(:checked)")).map((i) => i.value),
     } as Ficha;
-    const n = (rascunho: boolean) => telasDaFicha(telas, f, blocos, { rascunho, aprovados }).length;
-    const agora = n(chkRascunho.checked), emRevisao = n(true) - agora;
-    contagem.textContent = `Esta reunião terá ${agora} telas.` + (emRevisao > 0 ? ` Outras ${emRevisao} estão em revisão: para mostrar, ligue “Mostrar textos em revisão” na lista de clientes.` : "");
+    const valem = (rascunho: boolean) => telasDaFicha(telas, f, blocos, { rascunho, aprovados });
+    const mostradas = valem(chkRascunho.checked), agora = mostradas.length, emRevisao = valem(true).length - agora;
+    // as telas que estão ali por causa das respostas (regime e funcionários), para a Marina ver o efeito na hora
+    const porResposta = mostradas.filter((s) => (s.dataset.regimes || s.dataset.contrata === "sim") && s.dataset.bloco !== "teste-rapido").map((s) => s.getAttribute("aria-label"));
+    contagem.textContent = `Esta reunião terá ${agora} telas.` + (emRevisao > 0 ? ` Outras ${emRevisao} estão em revisão e não vão aparecer: para mostrar, ligue a opção acima.` : "") + (porResposta.length ? ` Pelas respostas, entram: ${porResposta.join(", ")}.` : "");
   }
   form.addEventListener("change", contarTelas);
   chkRascunho.addEventListener("change", contarTelas);
+  chkRascunhoFicha.addEventListener("change", (ev) => { ev.stopPropagation(); chkRascunho.checked = chkRascunhoFicha.checked; contarTelas(); });
+
+  // comércio e indústria quase sempre têm estoque: já marca, a não ser que a pessoa tenha mexido na caixa
+  form.addEventListener("change", (ev) => {
+    const n = (ev.target as HTMLInputElement).name;
+    if (n === "estoque") estoqueMexido = true;
+    if (n === "atividade" && !estoqueMexido) (campo("estoque") as HTMLInputElement).checked = radio("atividade") !== "servico";
+  });
 
   // ---------- próximo acompanhamento: sugere 30 dias depois da reunião, sem mexer no que a pessoa escolheu ----------
   let sugerida = "";
@@ -283,7 +311,7 @@ function iniciarCentral(raiz: HTMLElement) {
     marcarRadio("logoFundo", "claro");
     arquivoLogo = undefined;
     ficha = null;
-    sugerida = "";
+    sugerida = ""; estoqueMexido = false;
     historico.replaceChildren();
     atualizarLogo();
     contarTelas();
@@ -294,7 +322,9 @@ function iniciarCentral(raiz: HTMLElement) {
     ficha = f;
     campo("nome").value = f.nome;
     marcarRadio("regime", f.regime);
-    marcarRadio("funcionarios", f.funcionarios ? "sim" : "nao");
+    marcarRadio("funcionarios", f.funcionarios ? "sim" : f.vaiContratar ? "vai" : "nao");
+    form.querySelectorAll<HTMLInputElement>("input[name=atividade]").forEach((i) => (i.checked = i.value === f.atividade)); // ficha antiga: nenhuma marcada
+    estoqueMexido = true; // vale o que foi salvo
     (campo("internet") as HTMLInputElement).checked = !!f.internet;
     (campo("estoque") as HTMLInputElement).checked = !!f.estoque;
     campo("dataReuniao").value = f.dataReuniao ?? "";
@@ -317,8 +347,8 @@ function iniciarCentral(raiz: HTMLElement) {
     q<HTMLElement>('[data-estado="inativo"]').hidden = f.status !== "ativo";
     q<HTMLElement>('[data-estado="ativo"]').hidden = f.status !== "inativo";
     q<HTMLElement>('[data-estado="anonimizado"]').hidden = f.status === "anonimizado";
-    form.querySelectorAll<HTMLElement>("input, select, textarea, [data-atend-botao], [data-salvar], [data-apresentar]").forEach((e) => ((e as HTMLInputElement).disabled = !ativo));
-    raiz.querySelectorAll<HTMLElement>("[data-apresentar], [data-pdf], [data-jpg]").forEach((b) => (b.hidden = !ativo)); // inativo ou anonimizado não se apresenta
+    form.querySelectorAll<HTMLElement>("input, select, textarea, [data-atend-botao], [data-salvar]").forEach((e) => ((e as HTMLInputElement).disabled = !ativo));
+    raiz.querySelectorAll<HTMLElement>("[data-pdf], [data-jpg]").forEach((b) => (b.hidden = !ativo)); // inativo ou anonimizado não gera ficha-resumo
     q<HTMLElement>("[data-ficha-titulo]").textContent = f.nome;
     if (f.status && f.status !== "ativo") mostrar(aviso, f.status === "inativo" ? "Este cliente está inativo: reative para editar ou apresentar." : "Cliente anonimizado: contato e logo foram apagados e a ficha não pode mais ser editada.");
   }
@@ -326,7 +356,8 @@ function iniciarCentral(raiz: HTMLElement) {
   function coletar(): { ficha: Record<string, unknown>; erro?: string } {
     const f: Record<string, unknown> = {
       nome: campo("nome").value, regime: radio("regime"),
-      funcionarios: radio("funcionarios") === "sim" ? true : radio("funcionarios") === "nao" ? false : undefined,
+      funcionarios: radio("funcionarios") === "sim" ? true : radio("funcionarios") ? false : undefined,
+      vaiContratar: radio("funcionarios") === "vai", atividade: radio("atividade") || undefined,
       internet: (campo("internet") as HTMLInputElement).checked, estoque: (campo("estoque") as HTMLInputElement).checked,
       dataReuniao: campo("dataReuniao").value || undefined, proximoAcompanhamento: campo("proximoAcompanhamento").value || undefined,
       diaEnvio: campo("diaEnvio").value || undefined,
@@ -344,6 +375,7 @@ function iniciarCentral(raiz: HTMLElement) {
     else if (tipo === "arquivo" && arquivoLogo) f.logo = { arquivo: arquivoLogo, fundo };
     const v = validarFicha(f);
     if (!v.ok) return { ficha: f, erro: v.erro };
+    if (!v.ficha.atividade) return { ficha: f, erro: "Escolha o que a empresa mais faz: serviço, comércio ou indústria." };
     // o que o servidor pede para editar: identificação e versão da ficha aberta
     return { ficha: { ...v.ficha, ...(ficha?.id ? { id: ficha.id, versao: ficha.versao } : {}) } };
   }
@@ -354,8 +386,8 @@ function iniciarCentral(raiz: HTMLElement) {
     const fundo = (radio("logoFundo") || "claro") as Fundo;
     q<HTMLElement>("[data-logo-arquivo]").hidden = tipo !== "arquivo";
     const salvo = !!ficha?.id;
-    (q<HTMLInputElement>("[data-logo-arquivo-input]")).disabled = !salvo || ficha?.status !== "ativo";
-    q<HTMLElement>("[data-logo-dica]").textContent = salvo ? "PNG, JPG ou WEBP, até 2,5 MB. Vale na hora e fica guardada com a ficha." : "Salve a ficha antes de enviar a logo (PNG, JPG ou WEBP, até 2,5 MB).";
+    (q<HTMLInputElement>("[data-logo-arquivo-input]")).disabled = salvo && ficha?.status !== "ativo";
+    q<HTMLElement>("[data-logo-dica]").textContent = salvo ? "PNG, JPG ou WEBP, até 2,5 MB. Vale na hora e fica guardada com a ficha." : "PNG, JPG ou WEBP, até 2,5 MB. A ficha é salva junto.";
     const prev = q<HTMLElement>("[data-cliente-previa]");
     const img = q<HTMLImageElement>("[data-previa-img]");
     const nome = q<HTMLElement>("[data-previa-nome]");
@@ -401,8 +433,8 @@ function iniciarCentral(raiz: HTMLElement) {
     limparFormulario();
     q<HTMLElement>("[data-ficha-titulo]").textContent = "Novo cliente";
     q<HTMLElement>('[data-estado="inativo"]').hidden = true; q<HTMLElement>('[data-estado="ativo"]').hidden = true; q<HTMLElement>('[data-estado="anonimizado"]').hidden = true;
-    form.querySelectorAll<HTMLElement>("input, select, textarea, [data-atend-botao], [data-salvar], [data-apresentar]").forEach((e) => ((e as HTMLInputElement).disabled = false));
-    raiz.querySelectorAll<HTMLElement>("[data-apresentar], [data-pdf], [data-jpg]").forEach((b) => (b.hidden = false));
+    form.querySelectorAll<HTMLElement>("input, select, textarea, [data-atend-botao], [data-salvar]").forEach((e) => ((e as HTMLInputElement).disabled = false));
+    raiz.querySelectorAll<HTMLElement>("[data-pdf], [data-jpg]").forEach((b) => (b.hidden = false));
     if (id) {
       const { status, j } = await api("ver", { extra: `&id=${id}` }).catch(SEM_REDE);
       if (status !== 200 || !j.ok) { mostrar(avisoCentral, j.erro || "Não deu para abrir a ficha."); await carregarLista(); return; }
@@ -426,7 +458,7 @@ function iniciarCentral(raiz: HTMLElement) {
   }
 
   // ---------- gravar ----------
-  // clique duplo (ou Salvar + Apresentar juntos): o segundo pedido espera o primeiro em vez de sair com a versão velha e dar falso conflito
+  // clique duplo (ou Salvar + Baixar juntos): o segundo pedido espera o primeiro em vez de sair com a versão velha e dar falso conflito
   let salvando: Promise<boolean> | null = null;
   function salvar(): Promise<boolean> {
     if (salvando) return salvando;
@@ -471,19 +503,29 @@ function iniciarCentral(raiz: HTMLElement) {
     if (!tinhaMudanca) marcarSalvo();
     desenharHistorico(j.historico);
   }
-  q("[data-salvar]").addEventListener("click", salvar);
-  form.addEventListener("submit", (ev) => { ev.preventDefault(); salvar(); });
+  /** botão Salvar: guardou, volta para a lista, que é onde se escolhe o cliente e se clica em Apresentar */
+  async function salvarEVoltar() {
+    if (!(await salvar())) return; // com erro, continua na ficha para corrigir
+    await carregarLista();
+    ver("lista");
+    mostrar(avisoCentral, "Ficha salva. Na hora da reunião, clique em Apresentar na frente do cliente.");
+  }
+  q("[data-salvar]").addEventListener("click", salvarEVoltar);
+  form.addEventListener("submit", (ev) => { ev.preventDefault(); salvarEVoltar(); });
 
   // logo: envia o arquivo e a ficha já volta com ela
   q<HTMLInputElement>("[data-logo-arquivo-input]").addEventListener("change", async (ev) => {
     const input = ev.target as HTMLInputElement;
     const f = input.files?.[0]; input.value = "";
-    if (!f || !ficha?.id) return;
+    if (!f) return;
     mostrar(erro, ""); mostrar(aviso, "");
     if (!exigirQuem()) return;
+    const fundo = radio("logoFundo") || "claro"; // salvar refaz o formulário: guarda a escolha antes
+    if (!ficha?.id && !(await salvar())) return; // cliente novo: enviar a logo já salva a ficha
+    if (!ficha?.id) return;
     const d = new FormData();
     d.append("id", String(ficha.id)); d.append("versao", String(ficha.versao)); d.append("quem", quem());
-    d.append("fundo", radio("logoFundo") || "claro"); d.append("arquivo", f);
+    d.append("fundo", fundo); d.append("arquivo", f);
     mostrar(aviso, "Enviando a logo…");
     try {
       const { status, j } = await api("logo", { form: d });
@@ -504,15 +546,11 @@ function iniciarCentral(raiz: HTMLElement) {
     ver("lista");
   }));
 
-  // apresentar e resumo: o roteiro e a ficha-resumo ouvem estes eventos (Tasks 7 e 8)
+  // ficha-resumo: quem monta o PDF e o JPG ouve este evento
   async function fichaSalva(): Promise<(Ficha & { id: number }) | null> {
-    if (!(await salvar())) return null; // cliente novo: Apresentar e Baixar já salvam a ficha
+    if (!(await salvar())) return null; // cliente novo: Baixar já salva a ficha
     return ficha as Ficha & { id: number };
   }
-  q("[data-apresentar]").addEventListener("click", async () => {
-    const f = await fichaSalva();
-    if (f) document.dispatchEvent(new CustomEvent("onboard:apresentar", { detail: { ficha: f, rascunho: chkRascunho.checked, quem: quem() } }));
-  });
   for (const [sel, formato] of [["[data-pdf]", "pdf"], ["[data-jpg]", "jpg"]] as const) {
     q(sel).addEventListener("click", async () => {
       const f = await fichaSalva();

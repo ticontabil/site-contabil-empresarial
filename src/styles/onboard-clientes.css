@@ -38,8 +38,13 @@ html.modo-central #abertura { display: none; }
 .ct-vazio { padding: 48px 0; text-align: center; color: var(--cinza); font-size: 17px; }
 
 /* cartões da lista */
-.cl-lista { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+.cl-lista { list-style: none; display: flex; flex-direction: column; gap: 12px; }
 .cl-card { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 14px; padding: 20px 22px; border-radius: 20px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .12); }
+/* o cliente à esquerda (abre a ficha) e o Apresentar na frente dele */
+.cl-lista li { display: flex; align-items: center; gap: 16px; }
+.cl-lista .cl-card { flex: 1; min-width: 0; }
+.cl-apresentar { flex: none; }
+.ct-dica-tv { margin-top: 20px; color: var(--cinza); font-size: 14px; }
 .cl-card:hover, .cl-card:focus-visible { border-color: var(--laranja); outline: none; }
 .cl-topo { display: flex; flex-direction: column; gap: 4px; }
 .cl-nome { font-size: 20px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
@@ -77,6 +82,7 @@ html.modo-central #abertura { display: none; }
 .ft-blocos { display: grid; gap: 10px; }
 .ft-capitulo { margin-top: 8px; color: #cfcfcf; font-size: 13px; font-weight: 700; }
 .ft-capitulo:first-child { margin-top: 0; }
+.ft-rascunho { margin-top: 14px; }
 .ft-contagem { color: #eee; font-size: 14px; font-weight: 600; line-height: 1.45; }
 .ft-aviso { color: #7ddc8f; font-size: 14px; font-weight: 600; }
 .ft-erro { color: #ff8a7a; font-size: 14px; font-weight: 600; }
