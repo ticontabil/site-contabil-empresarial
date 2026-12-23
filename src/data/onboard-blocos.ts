@@ -44,10 +44,14 @@ export const blocos: Record<string, { titulo: string; aprovado: boolean }> = {
   combinados: { titulo: "Combinados finais", aprovado: false },
 };
 
-/** Equipe que pode aparecer em "Com quem eu falo" (a Marina escolhe dentro desta lista). Fotos reais já usadas nos departamentos. */
-export const equipe: Record<string, { nome: string; foto: string; enquadrar: string; departamento: string }> = Object.fromEntries(
-  departamentos.map((d) => [d.gestora.nome, { nome: d.gestora.nome, foto: d.gestora.foto, enquadrar: d.gestora.enquadrar, departamento: d.chave }]),
-);
+/** Gestoras que a Marina pode escolher em "Quem atende" (e que aparecem em "Com quem eu falo"). Fotos reais já usadas no site. */
+export const equipe: Record<string, { nome: string; foto: string; enquadrar: string; departamento: string }> = {
+  ...Object.fromEntries(
+    departamentos.map((d) => [d.gestora.nome, { nome: d.gestora.nome, foto: d.gestora.foto, enquadrar: d.gestora.enquadrar, departamento: d.chave }]),
+  ),
+  // gestora do Departamento Geral: não é um dos 5 departamentos da apresentação, então nunca é a escolha automática; só entra se a ficha pedir
+  Vanessa: { nome: "Vanessa", foto: "gestores/vanessa.jpg", enquadrar: "50% 30%", departamento: "geral" },
+};
 
 // ---------- quem faz o quê ----------
 export const quemFazOQue = {

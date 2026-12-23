@@ -185,6 +185,7 @@ try {
   await p.waitForSelector("dialog.ft-seletor[open]");
   ok(await p.locator(".ft-seletor-pessoa", { hasText: "Fulana Teste" }).count() === 1 && await p.locator(".ft-seletor-pessoa", { hasText: "Beltrano Teste" }).count() === 1, "o seletor lista os colaboradores da pasta /equipe/");
   ok(await p.locator(".ft-seletor-pessoa", { hasText: "Arquivo Ruim" }).count() === 0, "colaborador com nome de arquivo fora do padrão não entra");
+  ok(await p.locator(".ft-seletor-pessoa", { hasText: /^Vanessa$/ }).count() === 1, "a Vanessa (Departamento Geral) está entre as gestoras do seletor");
   ok(await p.locator(".ft-seletor-grupo h3", { hasText: "Gestoras" }).count() === 1 && await p.locator(".ft-seletor-pessoa", { hasText: /^Ludmila$/ }).count() === 1, "a gestora aparece uma vez só, no grupo das gestoras");
   await p.fill(".ft-seletor input[type=search]", "fulan");
   ok(await p.locator(".ft-seletor-pessoa:not([hidden])").count() === 1, "a busca do seletor filtra pelo nome");
