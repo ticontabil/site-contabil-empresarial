@@ -4,6 +4,7 @@
 // Celular: as mesmas seções, uma embaixo da outra (rolagem vertical).
 // Pedidos do Hiago: materiais/site-novo-anotacoes.md. Fim da página: clone do hero da Aligno
 // (.reanimate/aligno-rodape/spec.md) com o nosso rodapé no lugar da imagem do painel.
+import AvisoFeriado from "./AvisoFeriado.astro";
 import RodapeNovo from "./RodapeNovo.astro";
 import Foto from "../apresentacao/Foto.astro";
 import Txt from "../apresentacao/Txt.astro";
@@ -163,6 +164,7 @@ const produtos = telas.parceiros.tela.grupos.flatMap((g) => g.parceiros);
       </div>
     </div>
     <div class="sn-degrade" aria-hidden="true"></div>
+    <AvisoFeriado />
     <div class="sn-hero-texto">
       <p class="sn-rotulo rv">(CONTABILIDADE DESDE 1984)</p>
       <!-- slogan novo no lugar de "Tradição que se traduz em resultados." (pedido do Hiago, 26/11/2026) -->

@@ -24,6 +24,13 @@ RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
 RewriteCond %{HTTP_HOST} ^((?:(?:calendario|pedidos|painel|apresentacao|escala|onboard|confra|papainoel|noticias|privacidade|vagas)\.)?contabilempresarial\.com\.br)\.(?::\d+)?$ [NC]
 RewriteRule ^(.*)$ https://%1/$1 [R=301,L,NE]
 
+# ---- Papai Noel fora do ar (23/12/2026, pedido do Hiago: os ganhadores não são mais divulgados no site) ----
+# A página, a pasta de fotos e dados (enviada à mão ao servidor) e o subdomínio levam para o início.
+RewriteCond %{HTTP_HOST} ^papainoel\.contabilempresarial\.com\.br$ [NC]
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteRule ^ https://contabilempresarial.com.br/ [R=302,L]
+RewriteRule ^papai-noel(?:\.html)?(?:/.*)?$ https://contabilempresarial.com.br/ [NC,R=302,L]
+
 # ---- Pastas vazias que listavam o conteúdo (17/12/2026): desativadas ----
 RewriteRule ^(aquisicao|link|links|malotes|ouvidoria|reinf|requisicao|evolution)(/.*)?$ - [G,L]
 
@@ -57,8 +64,6 @@ RewriteCond %{HTTP_HOST} ^onboard\.contabilempresarial\.com\.br$ [NC]
 RewriteRule ^$ onboard-portao.php [L,QSA]
 RewriteCond %{HTTP_HOST} ^confra\.contabilempresarial\.com\.br$ [NC]
 RewriteRule ^$ confra-portao.php?arquivo=confra [L,QSA]
-RewriteCond %{HTTP_HOST} ^papainoel\.contabilempresarial\.com\.br$ [NC]
-RewriteRule ^$ papai-noel.html [L]
 # páginas públicas (etapa 2): a notícia fica dentro de notícias (?id=...) e cada vaga dentro de vagas (/nome-da-vaga)
 RewriteCond %{HTTP_HOST} ^noticias\.contabilempresarial\.com\.br$ [NC]
 RewriteCond %{QUERY_STRING} (^|&)id=
@@ -84,7 +89,6 @@ RewriteRule ^comercial(?:\.html)?/?$ https://apresentacao.contabilempresarial.co
 RewriteRule ^comercial/(configurar|apresentador)(?:\.html)?/?$ https://apresentacao.contabilempresarial.com.br/$1 [R=301,L]
 RewriteRule ^onboard(?:\.html)?/?$ https://onboard.contabilempresarial.com.br/ [R=301,L]
 RewriteRule ^confra(?:\.html)?/?$ https://confra.contabilempresarial.com.br/ [R=301,L]
-RewriteRule ^papai-noel(?:\.html)?/?$ https://papainoel.contabilempresarial.com.br/ [R=301,L]
 RewriteRule ^noticias(?:\.html)?/?$ https://noticias.contabilempresarial.com.br/ [R=301,L]
 RewriteRule ^noticia(?:\.html)?/?$ https://noticias.contabilempresarial.com.br/ [R=301,L]
 RewriteRule ^privacidade(?:\.html)?/?$ https://privacidade.contabilempresarial.com.br/ [R=301,L]
@@ -129,12 +133,6 @@ RewriteRule ^calendario-config\.php$ - [F,L]
 RewriteRule ^calendario/?$ calendario-portao.php [L,QSA]
 # ---- /pedidos (15/12/2026): pedidos de serviço ao marketing (OS). Página aberta (link interno, fora do Google); a lista fica no /calendario ----
 RewriteRule ^pedidos/?$ pedidos.php [L,QSA]
-# ---- /papai-noel (11/12/2026): a página é papai-noel.html e as fotos ficam na PASTA papai-noel/ (subida só no dia da revelação).
-# Com a pasta no servidor, sem isto o Apache trocaria /papai-noel por /papai-noel/ e a página não abriria (mesmo caso do /comercial)
-<If "%{REQUEST_URI} =~ m#^/papai-noel/?$#">
-  DirectorySlash Off
-</If>
-RewriteRule ^papai-noel/?$ papai-noel.html [L]
 # ---- Fotos da confraternização (08/12/2026): /confra e as fotos em /fotos-confra/ ----
 # Senha PRÓPRIA (vai para todo mundo da empresa), separada da senha das apresentações e do /escala.
 RewriteRule ^confra-portao\.php$ - [L]
