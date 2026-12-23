@@ -12,7 +12,7 @@ RewriteCond %{REQUEST_URI} !^/(aquisicao|auditoriafiscal|chamados|chat|evolution
 RewriteCond %{HTTPS} !=on [OR]
 RewriteCond %{HTTP_HOST} ^www\. [NC]
 # os subdomínios das páginas internas continuam neles (só tira o www); o resto vai para o domínio principal, como antes
-RewriteCond %{HTTP_HOST} ^(?:www\.)?((?:(?:calendario|pedidos|painel|apresentacao|escala|onboard|confra|papainoel|noticias|privacidade|vagas)\.)?contabilempresarial\.com\.br)\.?(?::\d+)?$ [NC]
+RewriteCond %{HTTP_HOST} ^(?:www\.)?((?:(?:calendario|pedidos|painel|apresentacao|escala|onboard|onboard2\.0|confra|papainoel|noticias|privacidade|vagas)\.)?contabilempresarial\.com\.br)\.?(?::\d+)?$ [NC]
 RewriteRule ^(.*)$ https://%1/$1 [R=301,L,NE]
 RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
 RewriteCond %{REQUEST_URI} !^/(aquisicao|auditoriafiscal|chamados|chat|evolution|legalizacaocontabil|link|links|malotes|marketingcontabil|ouvidoria|portal|reinf|requisicao|status|vagas|\.well-known)(/|$)
@@ -21,7 +21,7 @@ RewriteCond %{HTTP_HOST} ^www\. [NC]
 RewriteRule ^(.*)$ https://contabilempresarial.com.br/$1 [R=301,L,NE]
 # endereço com ponto no fim (calendario.contabilempresarial.com.br.): tira o ponto
 RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
-RewriteCond %{HTTP_HOST} ^((?:(?:calendario|pedidos|painel|apresentacao|escala|onboard|confra|papainoel|noticias|privacidade|vagas)\.)?contabilempresarial\.com\.br)\.(?::\d+)?$ [NC]
+RewriteCond %{HTTP_HOST} ^((?:(?:calendario|pedidos|painel|apresentacao|escala|onboard|onboard2\.0|confra|papainoel|noticias|privacidade|vagas)\.)?contabilempresarial\.com\.br)\.(?::\d+)?$ [NC]
 RewriteRule ^(.*)$ https://%1/$1 [R=301,L,NE]
 
 # ---- Papai Noel fora do ar (23/12/2026, pedido do Hiago: os ganhadores não são mais divulgados no site) ----
@@ -62,6 +62,9 @@ RewriteCond %{HTTP_HOST} ^escala\.contabilempresarial\.com\.br$ [NC]
 RewriteRule ^$ apresentacao-portao.php?arquivo=escala [L,QSA]
 RewriteCond %{HTTP_HOST} ^onboard\.contabilempresarial\.com\.br$ [NC]
 RewriteRule ^$ onboard-portao.php [L,QSA]
+# versão nova do onboard (em teste), no endereço onboard2.0 (23/12/2026); o /onboard-teste continua abrindo a mesma página
+RewriteCond %{HTTP_HOST} ^onboard2\.0\.contabilempresarial\.com\.br$ [NC]
+RewriteRule ^$ onboard-teste-portao.php [L,QSA]
 # confra retirada do ar em 23/12/2026 (a pedido do Hiago): o subdomínio responde "removido" (410)
 RewriteCond %{HTTP_HOST} ^confra\.contabilempresarial\.com\.br$ [NC]
 RewriteRule ^ - [G,L]
@@ -146,7 +149,7 @@ RewriteRule ^novo(?:\.html)?/?$ https://contabilempresarial.com.br/ [R=301,L]
 RewriteRule ^novo/(.+?)(?:\.html)?/?$ https://contabilempresarial.com.br/$1 [R=301,L,QSA]
 
 # nos outros subdomínios, as demais páginas do site ficam no domínio principal (que manda para o subdomínio de cada uma, se tiver)
-RewriteCond %{HTTP_HOST} ^(calendario|pedidos|painel|apresentacao|escala|onboard|confra|papainoel|noticias|privacidade|vagas)\.contabilempresarial\.com\.br$ [NC]
+RewriteCond %{HTTP_HOST} ^(calendario|pedidos|painel|apresentacao|escala|onboard|onboard2\.0|confra|papainoel|noticias|privacidade|vagas)\.contabilempresarial\.com\.br$ [NC]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME}.html -f
 RewriteRule ^(.+?)/?$ https://contabilempresarial.com.br/$1 [R=301,L]
@@ -161,7 +164,7 @@ ErrorDocument 404 /404.html
 # /onboard (boas-vindas aos clientes na sala de reunião): senha própria ONBOARD_PIN (10/12/2026), pelo onboard-portao.php;
 # também fora do Google (noindex na página, Disallow no robots.txt e fora do sitemap)
 <IfModule mod_headers.c>
-<If "%{REQUEST_URI} =~ m#^/(onboard|papai-noel|calendario|pedidos)# || %{HTTP_HOST} =~ m#^(calendario|pedidos|painel|apresentacao|escala|onboard|confra|papainoel)\.#i">
+<If "%{REQUEST_URI} =~ m#^/(onboard|papai-noel|calendario|pedidos)# || %{HTTP_HOST} =~ m#^(calendario|pedidos|painel|apresentacao|escala|onboard|onboard2\.0|confra|papainoel)\.#i">
 Header always set X-Robots-Tag "noindex, nofollow, noarchive"
 </If>
 </IfModule>
