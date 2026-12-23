@@ -198,6 +198,7 @@ $dados = ['servicos' => OS_SERVICOS, 'projetos' => OS_PROJETOS, 'chave' => $chav
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+  <script src="/natal/gorro-fim.js"></script>
 </head>
 <body>
 <div class="pagina">

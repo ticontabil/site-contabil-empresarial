@@ -121,6 +121,7 @@ const blocos = [org, siteSchema, ...(faqSchema ? [faqSchema] : []), ...schema];
       // versão branca escolhida nesta aba (cada visita nova abre na preta)
       try { if (sessionStorage.getItem("sn-tema") === "branco") document.documentElement.classList.add("sn-branco"); } catch (e) {}
     </script>
+    <script is:inline src="/natal/gorro-fim.js"></script>
   </head>
   <body class="sn">
     <slot />

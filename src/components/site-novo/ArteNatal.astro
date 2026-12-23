@@ -1,0 +1,68 @@
+---
+// Capa de Natal na primeira tela: recriação, em código, da arte "ARTE PARA FERIADO DE NATAL 04.psd" do Hiago (23/12/2026), na horizontal.
+// Imagens tiradas do PSD em public/natal/arte (foto, letreiro dourado, estrelas e logo dourada); o texto é texto de verdade.
+// Aparece sozinha de 24/12 às 18:00 até 26/12 às 00:00 (horário de Brasília) e depois some, voltando a capa normal.
+// Para ver antes da data: abrir o site com ?previa=natal-arte no fim do endereço.
+// Depois do Natal, pode apagar este arquivo, o uso em PaginaInicial.astro e a pasta public/natal/arte.
+---
+<div id="arte-natal" class="an2" role="region" aria-label="Feliz Natal" hidden>
+  <div class="an2-foto" aria-hidden="true"></div>
+  <div class="an2-vinheta" aria-hidden="true"></div>
+  <img class="an2-estrela e1" src="/natal/arte/estrelas.webp" alt="" aria-hidden="true" width="258" height="247" />
+  <div class="an2-texto">
+    <img class="an2-letreiro" src="/natal/arte/feliz-natal.webp" alt="Feliz Natal" width="765" height="716" />
+    <p class="an2-frase">Neste Natal, celebramos as parcerias que fazem a nossa história.</p>
+      <img class="an2-logo" src="/natal/arte/logo-dourada.webp" alt="Contábil Empresarial, desde 1984" width="900" height="346" />
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    var a = document.getElementById("arte-natal");
+    if (!a) return;
+    var ini = Date.parse("2026-12-24T18:00:00-03:00"), fim = Date.parse("2026-12-26T00:00:00-03:00");
+    var previa = /[?&]previa=natal-arte(&|$)/.test(location.search);
+    function atualizar() {
+      var agora = Date.now();
+      if (agora >= fim) { a.remove(); return; }
+      a.hidden = !(previa || agora >= ini);
+      if (previa) return;
+      var prox = agora < ini ? ini : fim;
+      if (prox - agora < 2147483000) setTimeout(atualizar, prox - agora);
+    }
+    atualizar();
+  })();
+</script>
+
+<style is:global>
+  .sn-hero .an2 { position: absolute; inset: 0; z-index: 7; overflow: hidden; background: radial-gradient(120% 90% at 70% 45%, #2a160a 0%, #120a05 55%, #080402 100%); color: #e6b06a; }
+  .sn-hero .an2[hidden] { display: none; }
+
+  /* foto: quadrado do lado direito, com a borda esquerda sumindo no escuro */
+  .an2-foto { position: absolute; top: 0; right: 0; height: 100%; aspect-ratio: 1; max-width: 100%; background: url("/natal/arte/foto-quadrada.webp") center / cover no-repeat;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 42%); mask-image: linear-gradient(90deg, transparent 0, #000 42%); animation: an2-zoom 22s ease-in-out infinite alternate; transform-origin: 62% 52%; }
+  .an2-vinheta { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(90% 90% at 65% 50%, transparent 55%, rgba(0, 0, 0, 0.6) 100%), linear-gradient(0deg, rgba(8, 4, 2, 0.75), transparent 30%); }
+
+  .an2-texto { position: absolute; left: var(--pad); top: 50%; width: min(46vw, 760px); translate: 0 -50%; display: flex; flex-direction: column; align-items: center; text-align: center; gap: clamp(8px, 2vh, 22px); }
+  .an2-letreiro { display: block; width: min(100%, 50vh); height: auto; filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.6)); animation: an2-entra 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s both; }
+  .an2-frase { margin: 0; font-size: clamp(16px, 0.9vw + 8px, 26px); line-height: 1.4; font-weight: 500; color: #e0a65e; text-wrap: balance; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.7); animation: an2-entra 1.2s ease-out 0.9s both; }
+  .an2-logo { display: block; width: clamp(120px, 12vw, 210px); height: auto; margin-top: clamp(6px, 2vh, 24px); filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.6)); animation: an2-entra 1.2s ease-out 1.3s both; }
+  .an2-estrela { position: absolute; width: clamp(70px, 9vh, 120px); height: auto; pointer-events: none; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5)); animation: an2-brilha 4.5s ease-in-out infinite; }
+  .an2-estrela.e1 { left: calc(var(--pad) + min(46vw, 760px) * 0.70); top: 22%; }
+
+  @keyframes an2-entra { from { opacity: 0; transform: translateY(18px) scale(0.97); } to { opacity: 1; transform: none; } }
+  @keyframes an2-zoom { from { transform: scale(1); } to { transform: scale(1.06); } }
+  @keyframes an2-brilha { 0%, 100% { opacity: 0.85; transform: rotate(0) scale(1); } 50% { opacity: 1; transform: rotate(6deg) scale(1.08); } }
+
+  /* celular / tela em pé: a foto vertical ocupa tudo e o texto vai por cima, no meio e embaixo */
+  @media (max-aspect-ratio: 1/1) {
+    .an2-foto { width: 100%; aspect-ratio: auto; left: 0; -webkit-mask-image: none; mask-image: none; background-image: url("/natal/arte/foto-vertical.webp"); background-position: 55% 30%; transform-origin: 55% 35%; }
+    .an2-vinheta { background: linear-gradient(0deg, rgba(8, 4, 2, 0.92) 0%, rgba(8, 4, 2, 0.35) 45%, rgba(8, 4, 2, 0.1) 70%, rgba(8, 4, 2, 0.45) 100%); }
+    .an2-texto { left: 6vw; right: 6vw; width: auto; top: auto; bottom: clamp(70px, 10vh, 110px); translate: none; }
+    .an2-letreiro { width: min(78vw, 40vh); }
+    .an2-frase { font-size: clamp(15px, 4.2vw, 20px); max-width: 30ch; }
+    .an2-logo { width: min(44vw, 170px); }
+    .an2-estrela.e1 { left: auto; right: 8vw; top: auto; bottom: clamp(300px, 44vh, 420px); width: clamp(48px, 13vw, 70px); }
+  }
+  @media (prefers-reduced-motion: reduce) { .an2-foto, .an2-estrela, .an2-letreiro, .an2-frase, .an2-logo { animation: none !important; } }
+</style>

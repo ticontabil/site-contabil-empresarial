@@ -1,19 +1,33 @@
 ---
 // Comunicado do horário no feriado de Natal, na primeira tela (texto exato enviado pelo Hiago em 23/12/2026).
-// Fica no ar até 27/12 às 23:59 (horário de Brasília) e some sozinho; dá para fechar no ×.
+// Horários combinados em 23/12/2026 (ver o script abaixo); dá para fechar no ×.
 ---
 <aside id="aviso-feriado" class="af" aria-labelledby="af-titulo">
   <button type="button" class="af-fechar" aria-label="Fechar o comunicado">×</button>
   <h2 id="af-titulo"><span>comunicado do</span> <strong>feriado de Natal.</strong></h2>
-  <p>A Contábil Empresarial encerrará o atendimento no dia 24 (quinta-feira), às 12h30.</p>
+  <p class="af-encerra">A Contábil Empresarial encerrará o atendimento no dia 24 (quinta-feira), às 12h30.</p>
   <p>Retornaremos às atividades no dia 28 (segunda-feira).</p>
   <p class="af-fim">Agradecemos a parceria ao longo deste ano, e desejamos a você, e à sua empresa um Feliz Natal!</p>
 </aside>
 <script is:inline>
+  // Horários (Brasília): inteiro até 24/12 às 18:00; durante a arte de Natal (24/12 18:00 a 26/12 00:00) fica fora;
+  // de 26/12 a 28/12 só o aviso da volta; some no dia 28 às 00:00.
   (function () {
     var a = document.getElementById("aviso-feriado");
-    if (Date.now() >= Date.parse("2026-12-28T00:00:00-03:00")) { a.remove(); return; }
+    if (!a) return;
+    var t18 = Date.parse("2026-12-24T18:00:00-03:00"), t26 = Date.parse("2026-12-26T00:00:00-03:00"), t28 = Date.parse("2026-12-28T00:00:00-03:00");
+    var previa = /[?&]previa=natal-arte(&|$)/.test(location.search);
+    function atualizar() {
+      var agora = Date.now();
+      if (agora >= t28) { a.remove(); return; }
+      a.classList.toggle("af-so-volta", agora >= t26);
+      a.hidden = previa || (agora >= t18 && agora < t26);
+      if (previa) return;
+      var prox = agora < t18 ? t18 : agora < t26 ? t26 : t28;
+      if (prox - agora < 2147483000) setTimeout(atualizar, prox - agora);
+    }
     a.querySelector(".af-fechar").addEventListener("click", function () { a.remove(); });
+    atualizar();
   })();
 </script>
 
@@ -25,6 +39,8 @@
   .sn-hero .af h2 strong { display: block; font-weight: 700; color: #ff5e00; }
   .sn-hero .af p { margin: 0 0 10px; font-size: clamp(14px, 0.3vw + 11px, 16px); line-height: 1.5; font-weight: 500; }
   .sn-hero .af .af-fim { margin: 14px 0 0; font-weight: 400; color: #bdbdbd; }
+  .sn-hero .af[hidden] { display: none; }
+  .sn-hero .af.af-so-volta .af-encerra, .sn-hero .af.af-so-volta .af-fim { display: none; }
   .sn-hero .af-fechar { position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.1); color: inherit; font-size: 22px; line-height: 1; cursor: pointer; }
   .sn-branco .sn-hero .af { background: rgba(255, 255, 255, 0.94); border-color: rgba(0, 0, 0, 0.12); color: #111; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18); }
   .sn-branco .sn-hero .af .af-fim { color: #4a4a4a; }

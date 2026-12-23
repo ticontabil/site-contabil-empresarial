@@ -224,6 +224,7 @@ function mostrarPortao(string $erro): void {
   @keyframes natal-pulo{0%{transform:none}40%{transform:translateY(-14%) rotate(-7deg)}100%{transform:none}}
   @media (prefers-reduced-motion:reduce){.natal::before{animation:none!important;opacity:1}}
 </style>
+  <script src="/natal/gorro-fim.js"></script>
 </head>
 <body>
 <div class="luz"></div>
