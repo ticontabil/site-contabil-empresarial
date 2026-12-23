@@ -34,7 +34,6 @@ const MAX_PDF = 5 * 1024 * 1024;
 // tests/vagas/candidatura.test.ts confere as duas listas: se abrir uma vaga lá e esquecer aqui, o teste falha.
 const VAGAS = [
   'consultor-comercial-goiania' => 'Consultor Comercial',
-  'supervisor-de-atendimento' => 'Supervisor de Atendimento',
 ];
 
 function falhar(string $msg, int $status = 400): void { responderJson(['ok' => false, 'erro' => $msg], $status); exit; }

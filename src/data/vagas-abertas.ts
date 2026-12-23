@@ -127,7 +127,7 @@ export const vagasAbertas: VagaAberta[] = [
     papel: "Mostrar quem somos por trás das câmeras e fortalecer nossa marca. Envie seu currículo com o link do seu portfólio. Quer fazer parte?",
   },
   {
-    ativa: true,
+    ativa: false, // retirada em 23/12/2026, a pedido do Hiago
     slug: "supervisor-de-atendimento",
     titulo: "Supervisor de Atendimento",
     area: "Liderança da Equipe de Atendimento e Relacionamento com Clientes",
