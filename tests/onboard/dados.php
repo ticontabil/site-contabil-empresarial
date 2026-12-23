@@ -61,6 +61,16 @@ ok($res['logoRemovida'] === "c$a-1.png", 'anonimizar informa o arquivo da logo p
 ok(count(ocVer($a)['historico']) >= 4, 'histórico continua depois de anonimizar');
 ok(lanca(fn() => ocEstado($a, 'ativo', 'Marina'), RuntimeException::class) !== null, 'anonimizado não volta a ativo');
 
+// CNPJ saiu da ficha: ficha antiga não devolve o número, e salvar apaga sem escrever o número no histórico
+$velho = ocSalvar(['nome' => 'Loja Antiga', 'regime' => 'simples', 'funcionarios' => false, 'cnpj' => '00.000.000/0001-00'], 'Marina');
+ok(!isset($velho['cnpj']), 'CNPJ enviado é descartado');
+ocBanco()->prepare('UPDATE clientes SET dados = ? WHERE id = ?')->execute([json_encode(['nome' => 'Loja Antiga', 'regime' => 'simples', 'funcionarios' => false, 'cnpj' => '00.000.000/0001-00']), $velho['id']]);
+ok(!isset(ocVer($velho['id'])['ficha']['cnpj']), 'CNPJ guardado antes não aparece mais');
+ocSalvar(['id' => $velho['id'], 'versao' => $velho['versao'], 'nome' => 'Loja Antiga', 'regime' => 'simples', 'funcionarios' => true], 'Marina');
+$linhaVelha = ocLinha($velho['id']);
+ok(strpos($linhaVelha['dados'], 'cnpj') === false && strpos(json_encode(ocVer($velho['id'])['historico'], JSON_UNESCAPED_UNICODE), '00.000') === false, 'salvar apaga o CNPJ antigo sem deixar no histórico');
+ocBanco()->prepare('DELETE FROM clientes WHERE id = ?')->execute([$velho['id']]);
+
 // anonimizar guarda só empresa e datas: combinados, pendências, atendimento e dia de envio podem citar pessoas
 $b = ocSalvar(['nome' => 'Loja Anon', 'regime' => 'simples', 'funcionarios' => false, 'combinados' => ['Ligar para o João sobre o RG'], 'pendencias' => ['Trazer documento da Joana'], 'atendimento' => ['fiscal' => 'Ludmila'], 'diaEnvio' => 5, 'dataReuniao' => '2026-12-20', 'blocosOff' => ['golpes']], 'Marina')['id'];
 ocEstado($b, 'anonimizado', 'Hiago');

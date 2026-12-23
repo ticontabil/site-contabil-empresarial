@@ -3,7 +3,7 @@
 
 import { visivel, SEM_PESSOA } from "../lib/onboard-regras.ts";
 import type { Ficha, Regra, Regime, Departamento } from "../lib/onboard-regras.ts";
-import { carregarColaboradores, fotoDe } from "../lib/onboard-equipe.ts";
+import { carregarColaboradores, fotoDe, fotoGrandeDe } from "../lib/onboard-equipe.ts";
 import type { Colaborador } from "../lib/onboard-equipe.ts";
 
 const CHAVE = "contabil-onboard-teste-logo"; // { src: dataURL, fundo } ou, para cliente sem logo, { nome, fundo }
@@ -296,7 +296,8 @@ const centralEl = document.getElementById("central");
 const aprovados: Record<string, boolean> = Object.fromEntries((JSON.parse(centralEl?.dataset.blocos || "[]") as { id: string; aprovado: boolean }[]).map((b) => [b.id, b.aprovado]));
 const equipe: { nome: string; departamento: string }[] = JSON.parse(centralEl?.dataset.equipe || "[]");
 let colaboradores: Colaborador[] = []; // pasta compartilhada /equipe/ (quem a ficha escolheu fora das gestoras)
-void carregarColaboradores().then((c) => (colaboradores = c));
+// a lista pode chegar depois da apresentação começar (F5 no meio): aí as fotos de quem foi escolhido entram na hora
+void carregarColaboradores().then((c) => { colaboradores = c; if (fichaAtual) for (const s of slides) preencherQuemAtende(s, fichaAtual); });
 const modelos = new Map<string, HTMLElement>();
 palco.querySelectorAll<HTMLElement>(".slide[data-bloco]").forEach((s) => modelos.set(s.dataset.tela!, s.cloneNode(true) as HTMLElement));
 type FichaAtual = Ficha & { id: number };
@@ -346,10 +347,44 @@ function preencherPessoa(slot: HTMLElement, f: Ficha) {
     caixa.className = "cq-foto";
     const img = document.createElement("img");
     img.src = fotoDe(colab); img.alt = ""; img.width = 72; img.height = 90; img.loading = "eager";
+    img.onerror = () => caixa.remove(); // foto que saiu do servidor: fica só o nome
     caixa.append(img);
     slot.append(caixa);
   }
   slot.append(document.createTextNode(nome));
+}
+
+// tela de cada setor: a gestora é o padrão; se a ficha escolheu outra pessoa, entram a foto e o nome dela
+const gestoras = new Map<HTMLElement, Node[]>();
+palco.querySelectorAll<HTMLElement>("[data-quem-atende]").forEach((g) => gestoras.set(g, Array.from(g.childNodes).map((n) => n.cloneNode(true))));
+function preencherSetor(g: HTMLElement, f: Ficha | null) {
+  const dep = g.dataset.quemAtende as Departamento;
+  g.replaceChildren(...gestoras.get(g)!.map((n) => n.cloneNode(true)));
+  const nome = f?.atendimento?.[dep];
+  if (!nome || nome === equipe.find((p) => p.departamento === dep)?.nome) return;
+  const caixa = g.querySelector<HTMLElement>(".gestora-foto")!;
+  const colab = colaboradores.find((c) => c.nome === nome);
+  // gestora de outro setor já tem foto na página; os demais vêm da pasta /equipe/
+  const deOutro = Array.from(gestoras.values()).find((ns) => ns.some((n) => (n as HTMLElement).querySelector?.("strong")?.textContent === nome));
+  const pronta = deOutro?.map((n) => (n as HTMLElement).matches?.(".gestora-foto") ? (n as HTMLElement) : null).find(Boolean);
+  if (pronta) caixa.replaceWith(pronta.cloneNode(true));
+  else if (colab) {
+    const img = document.createElement("img");
+    img.alt = `${nome}, quem atende a empresa`; img.width = 450; img.height = 540; img.decoding = "async";
+    img.onerror = () => { img.onerror = () => caixa.remove(); img.src = fotoDe(colab); }; // sem a grande, usa a pequena; sem nenhuma, só o nome
+    img.src = fotoGrandeDe(colab);
+    caixa.style.setProperty("--enquadrar", "50% 50%"); // a foto já vem recortada no rosto
+    caixa.replaceChildren(img);
+  } else caixa.remove();
+  g.querySelector("figcaption span")!.textContent = "Quem atende a sua empresa";
+  const forte = g.querySelector<HTMLElement>("figcaption strong")!;
+  forte.textContent = nome;
+  forte.classList.toggle("longo", nome.length > 16); // nome comprido numa linha só, longe da logo do canto
+}
+/** tudo que mostra pessoas numa tela: a moldura do setor e as linhas de "Com quem eu falo" */
+function preencherQuemAtende(s: HTMLElement, f: Ficha) {
+  s.querySelectorAll<HTMLElement>("[data-quem-atende]").forEach((g) => preencherSetor(g, f));
+  s.querySelectorAll<HTMLElement>("[data-pessoa-de]").forEach((slot) => preencherPessoa(slot, f));
 }
 
 function preencherCombinados(s: HTMLElement, f: Ficha) {
@@ -370,10 +405,12 @@ function montar(f: Ficha, rascunho: boolean): HTMLElement[] {
   const opcoes = { rascunho, aprovados };
   const lista: HTMLElement[] = [];
   palco.querySelectorAll<HTMLElement>(".slide").forEach((s) => {
-    if (!s.dataset.bloco) { lista.push(s); return; } // telas-base: valem para todos os clientes
+    if (!s.dataset.bloco) { preencherQuemAtende(s, f); lista.push(s); return; } // telas-base: valem para todos os clientes
     if (!visivel(regraDe(s), f, opcoes)) return;
     s.querySelectorAll<HTMLElement>("[data-func], [data-regimes], [data-campo]").forEach((i) => { if (!visivel(regraDe(i), f)) i.remove(); });
-    s.querySelectorAll<HTMLElement>("[data-pessoa-de]").forEach((slot) => preencherPessoa(slot, f));
+    preencherQuemAtende(s, f);
+    const ate = s.querySelector<HTMLElement>("[data-envie-ate]");
+    if (ate) { ate.textContent = f.diaEnvio ? `Todo mês, até o dia ${f.diaEnvio}` : ""; ate.hidden = !f.diaEnvio; } // a mesma frase da ficha-resumo
     if (s.dataset.tela === "combinados") preencherCombinados(s, f);
     s.classList.add("no-roteiro");
     lista.push(s);
@@ -468,7 +505,7 @@ function iniciar(n = 0) {
   ir(n);
 }
 
-form.addEventListener("submit", (ev) => { ev.preventDefault(); slides = base; fichaAtual = null; iniciar(0); }); // apresentação básica: as telas de sempre
+form.addEventListener("submit", (ev) => { ev.preventDefault(); slides = base; fichaAtual = null; gestoras.forEach((_, g) => preencherSetor(g, null)); iniciar(0); }); // apresentação básica: as telas de sempre
 
 // ---------- mini tutorial (primeira vez em cada aparelho; guarda só um aviso no próprio aparelho, sem cookie) ----------
 const CHAVE_TUT = "contabil-onboard-tutorial";

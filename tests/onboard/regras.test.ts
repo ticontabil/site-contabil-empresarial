@@ -82,7 +82,7 @@ test("validarFicha limpa listas e campos opcionais", () => {
     assert.deepEqual(r.ficha.combinados, ["Enviar extratos", "B"]);
     assert.deepEqual(r.ficha.blocosOff, ["golpes"]);
     assert.equal(r.ficha.diaEnvio, 5);
-    assert.equal(r.ficha.cnpj, "12.345.678/0001-90");
+    assert.ok(!("cnpj" in r.ficha), "o CNPJ saiu da ficha: se vier, é descartado");
     assert.deepEqual(r.ficha.logo, { arquivo: "c1-123.png", fundo: "escuro" });
   }
 });
@@ -140,7 +140,7 @@ test("resumo: quem a ficha escolhe para atender vale mais que a gestora padrão"
 test("resumo: ficha mínima não gera 'undefined' nem campos soltos", () => {
   const r = montarResumo(mei, ctx);
   assert.equal(r.reuniao, "");
-  assert.equal(r.empresa.cnpj, undefined);
+  assert.deepEqual(Object.keys(r.empresa), ["nome", "regime"]);
   assert.equal(r.envieAte, "");
   assert.deepEqual(r.combinados, []);
   assert.deepEqual(r.pendencias, []);

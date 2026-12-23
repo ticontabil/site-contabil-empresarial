@@ -230,6 +230,7 @@ html.tem-logo .capa-contabil, html.tem-logo .capa-mais { display: none; }
 .gestora figcaption { margin-top: 22px; text-align: center; }
 .gestora figcaption span { display: block; color: var(--cinza); font-size: 22px; font-weight: 600; letter-spacing: .04em; }
 .gestora figcaption strong { display: block; margin-top: 4px; font-size: 40px; }
+.gestora figcaption strong.longo { font-size: 34px; letter-spacing: -.01em; }
 
 /* departamentos no fundo laranja, como no Figma (09/12/2026) */
 .dep { background: var(--laranja); }
@@ -303,10 +304,10 @@ html:not(.tem-logo) .fim h2 { margin-top: 90px; font-size: 110px; }
 
 /* com quem eu falo: uma linha por assunto → departamento → pessoa (termina antes da logo do canto) */
 .cq-linhas { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
-.cq-linhas li { display: grid; grid-template-columns: 1fr 520px 300px; align-items: center; gap: 24px; padding: 6px 30px; border-radius: 22px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); min-height: 88px; }
+.cq-linhas li { display: grid; grid-template-columns: 1fr 330px 520px; align-items: center; gap: 20px; padding: 6px 24px; border-radius: 22px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); min-height: 88px; }
 .cq-assunto { font-size: 44px; font-weight: 600; line-height: 1.15; }
 .cq-dep { font-size: 44px; font-weight: 700; color: var(--laranja); line-height: 1.1; }
-.cq-pessoa { display: flex; align-items: center; justify-content: flex-end; gap: 16px; font-size: 44px; font-weight: 700; text-align: right; line-height: 1.1; }
+.cq-pessoa { display: flex; align-items: center; gap: 16px; font-size: 44px; font-weight: 700; line-height: 1.1; } /* fotos numa coluna só; cabe nome e sobrenome */
 .cq-pessoa .cq-foto { width: 72px; height: 72px; border-radius: 50%; overflow: hidden; background: #151515; flex: none; }
 .cq-pessoa .cq-foto img, .cq-pessoa .cq-foto picture { width: 100%; height: 100%; object-fit: cover; object-position: var(--enquadrar, 50% 25%); }
 .cq-pessoa .cq-foto picture { display: block; }

@@ -63,9 +63,6 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
               <label class="ft-campo">Nome da empresa
                 <input type="text" name="nome" maxlength="60" required />
               </label>
-              <label class="ft-campo">CNPJ (opcional)
-                <input type="text" name="cnpj" maxlength="18" inputmode="numeric" placeholder="00.000.000/0000-00" />
-              </label>
               <div class="ft-campo">Regime tributário
                 <div class="ft-pilulas" role="radiogroup" aria-label="Regime tributário">
                   <label><input type="radio" name="regime" value="mei" /><span>MEI</span></label>
@@ -135,8 +132,8 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
           <div class="ft-coluna">
             <fieldset class="ft-bloco">
               <legend>Quem atende esta empresa</legend>
-              <p class="ft-dica">Se ficar em branco, aparece a gestora do departamento.</p>
-              <div data-atendimento></div>
+              <p class="ft-dica">Sem troca, aparece a gestora. Quem você escolher entra na tela do setor e em “Com quem eu falo”.</p>
+              <div class="ft-atendimento" data-atendimento></div>
             </fieldset>
 
             <fieldset class="ft-bloco">
@@ -295,7 +292,7 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
               <ul>{d.lista.map((item, i) => <li class="e" style={`--d:${0.65 + i * 0.1}s`}>{item}</li>)}</ul>
             </div>
           </div>
-          <figure class="gestora e" style="--d:.4s">
+          <figure class="gestora e" style="--d:.4s" data-quem-atende={d.chave}>
             <div class="gestora-foto" style={`--enquadrar:${d.gestora.enquadrar}`}>
               <Foto arquivo={d.gestora.foto} descricao={`${d.gestora.nome}, gestora responsável`} larguras={[450, 900]} tamanho={TAM_GESTORA} />
             </div>
@@ -332,6 +329,7 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
           <p class="rotulo topo e" style="--d:.1s">{l.rotulo}</p>
           <h2 class="nv-titulo e" style="--d:.2s">{l.titulo}</h2>
           {l.chamada && <p class="nv-chamada e" style="--d:.3s">{l.chamada}</p>}
+          {l.id === "o-que-enviar" && <p class="nv-chamada e" style="--d:.3s" data-envie-ate hidden></p>}
           <ul class="nv-lista e" style="--d:.4s">{l.itens.map((i) => <li {...atributos(i)}>{i.texto}</li>)}</ul>
         </section>
       ))}

@@ -8,8 +8,9 @@ if (preg_match('#^/onboard-teste/?$#', $uri)) { require $root . '/onboard-teste-
 // pasta compartilhada /equipe/: nos testes vem de uma pasta com gente inventada (ONBOARD_EQUIPE), nunca da pasta real
 if (strpos($uri, '/equipe/') === 0) {
   $d = getenv('ONBOARD_EQUIPE');
-  $f = $d ? $d . '/' . basename($uri) : '';
-  if ($f !== '' && is_file($f)) { header('Content-Type: ' . (substr($f, -5) === '.json' ? 'application/json' : 'image/webp')); readfile($f); return true; }
+  if (!$d) return false; // servidor aberto à mão, sem a variável: vale a pasta gerada em dist/
+  $f = $d . '/' . basename($uri);
+  if (is_file($f)) { header('Content-Type: ' . (substr($f, -5) === '.json' ? 'application/json' : 'image/webp')); readfile($f); return true; }
   http_response_code(404); exit('404');
 }
 return false;

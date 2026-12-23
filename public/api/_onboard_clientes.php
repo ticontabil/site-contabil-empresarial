@@ -85,8 +85,6 @@ function ocLimpar(array $f, ?int $idCliente = null): array {
   $o['regime'] = $f['regime'];
   if (!array_key_exists('funcionarios', $f)) throw new InvalidArgumentException('Informe se a empresa tem funcionários.');
   $o['funcionarios'] = (bool) $f['funcionarios'];
-  $cnpj = preg_replace('/[^0-9.\/\-]/', '', is_scalar($f['cnpj'] ?? null) ? (string) $f['cnpj'] : '') ?? '';
-  if ($cnpj !== '') $o['cnpj'] = substr($cnpj, 0, 18);
   if (($f['ramo'] ?? '') !== '') {
     if (!in_array($f['ramo'], OC_RAMOS, true)) throw new InvalidArgumentException('Ramo inválido.');
     $o['ramo'] = $f['ramo'];
@@ -133,7 +131,7 @@ function ocMontar(array $linha): array {
   $d = json_decode($linha['dados'], true);
   $d = is_array($d) ? $d : [];
   $apresentada = $d['apresentadaEm'] ?? null;
-  unset($d['apresentadaEm']);
+  unset($d['apresentadaEm'], $d['cnpj']); // o CNPJ saiu da ficha em 23/12/2026: o que foi guardado antes não aparece mais
   return ['id' => (int) $linha['id'], 'versao' => (int) $linha['versao'], 'status' => $linha['status']] + $d + ['apresentadaEm' => $apresentada];
 }
 
@@ -144,12 +142,17 @@ function ocRotulo($v): string {
   return (string) $v;
 }
 
+/** nome de cada campo no histórico, como aparece na ficha (e não o nome técnico) */
+const OC_ROTULOS = ['funcionarios' => 'tem funcionários', 'internet' => 'vende pela internet', 'estoque' => 'tem estoque', 'atendimento' => 'quem atende',
+  'diaEnvio' => 'dia de envio', 'dataReuniao' => 'data da reunião', 'proximoAcompanhamento' => 'próximo acompanhamento', 'pendencias' => 'pendências', 'blocosOff' => 'telas da reunião'];
+
 function ocDiferenca(array $antes, array $depois): string {
   $partes = [];
   foreach (array_unique(array_merge(array_keys($antes), array_keys($depois))) as $k) {
     $a = $antes[$k] ?? null; $b = $depois[$k] ?? null;
     if ($a === $b) continue;
-    $partes[] = (is_array($a) || is_array($b)) ? "$k alterado" : "$k: " . ocRotulo($a) . ' → ' . ocRotulo($b);
+    $r = OC_ROTULOS[$k] ?? $k;
+    $partes[] = (is_array($a) || is_array($b)) ? "$r: alterado" : "$r: " . ocRotulo($a) . ' → ' . ocRotulo($b);
   }
   return implode('; ', $partes);
 }
@@ -184,6 +187,7 @@ function ocSalvar(array $ficha, string $quem): array {
       throw $e;
     }
     $antes = json_decode($linha['dados'], true) ?: [];
+    unset($antes['cnpj']); // ficha antiga: o CNPJ some ao salvar, sem deixar o número escrito no histórico
     if (isset($antes['apresentadaEm'])) $dados['apresentadaEm'] = $antes['apresentadaEm'];
     $mudou = ocDiferenca($antes, $dados);
     $db->prepare('UPDATE clientes SET versao = versao + 1, nome = ?, regime = ?, dados = ?, atualizado_em = ? WHERE id = ?')
@@ -254,7 +258,7 @@ function ocEstado(int $id, string $novo, string $quem): array {
     if ($novo === 'anonimizado') {
       $logo = isset($dados['logo']['arquivo']) ? $dados['logo']['arquivo'] : null;
       // só empresa e datas ficam: o resto pode citar pessoas ("ligar para o João sobre o RG")
-      $dados = array_intersect_key($dados, array_flip(['nome', 'regime', 'cnpj', 'ramo', 'funcionarios', 'internet', 'estoque', 'dataReuniao', 'proximoAcompanhamento', 'apresentadaEm']));
+      $dados = array_intersect_key($dados, array_flip(['nome', 'regime', 'ramo', 'funcionarios', 'internet', 'estoque', 'dataReuniao', 'proximoAcompanhamento', 'apresentadaEm']));
     }
     if ($novo !== $linha['status']) {
       ocBanco()->prepare('UPDATE clientes SET versao = versao + 1, status = ?, dados = ?, atualizado_em = ? WHERE id = ?')

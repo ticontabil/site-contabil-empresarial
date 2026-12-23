@@ -122,7 +122,12 @@ html.modo-central #abertura { display: none; }
   html.imprimindo-resumo #resumo { position: static; left: auto; width: 210mm; height: 297mm; margin: 0; padding: 12mm 13mm 8mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
+/* campos de data e caixas de marcar no tom escuro (o ícone do calendário sumia no fundo preto) */
+#central { color-scheme: dark; }
+
 /* quem atende: botão com a foto de quem foi escolhido e janela com todos os colaboradores (pasta /equipe/) */
+.ft-atendimento { display: flex; flex-direction: column; gap: 14px; }
+.ft-pessoa:disabled { opacity: .5; cursor: not-allowed; border-color: #333; }
 .ft-pessoa { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 14px 8px 8px; border-radius: 14px; border: 1.5px solid #333; background: #0d0d0d; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; text-align: left; }
 .ft-pessoa:hover, .ft-pessoa:focus-visible { border-color: var(--laranja); outline: none; }
 .ft-pessoa.padrao .ft-pessoa-nome { color: #9a9a9a; font-weight: 500; }

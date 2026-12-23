@@ -3,7 +3,7 @@
 // é pedido em "Quem é você?" e vai junto em cada gravação, para o histórico.
 import { validarFicha, DEPARTAMENTOS } from "../lib/onboard-regras.ts";
 import type { Ficha, Fundo } from "../lib/onboard-regras.ts";
-import { carregarColaboradores, fotoDe } from "../lib/onboard-equipe.ts";
+import { carregarColaboradores, fotoDe, mesmoNome } from "../lib/onboard-equipe.ts";
 import type { Colaborador } from "../lib/onboard-equipe.ts";
 
 type Resumo = { id: number; nome: string; regime: string; status: string; dataReuniao: string | null; apresentadaEm: string | null; temLogo: boolean; pronta: boolean };
@@ -62,6 +62,7 @@ function iniciarCentral(raiz: HTMLElement) {
     const j = await r.json().catch(() => ({}));
     return { status: r.status, j };
   }
+  const SEM_REDE = () => ({ status: 0, j: { erro: "Sem conexão com o servidor. Tente de novo." } as Record<string, any> });
   const quem = () => selQuem.value;
   function exigirQuem(): boolean {
     if (quem()) return true;
@@ -96,6 +97,7 @@ function iniciarCentral(raiz: HTMLElement) {
   function situacao(c: Resumo): { texto: string; tom: string } {
     if (c.status === "inativo") return { texto: "inativo", tom: "cinza" };
     if (c.status === "anonimizado") return { texto: "anonimizado", tom: "cinza" };
+    if (c.apresentadaEm) return { texto: "apresentada", tom: "ok" };
     if (!c.temLogo) return { texto: "falta a logo", tom: "alerta" };
     if (!c.dataReuniao) return { texto: "falta a data da reunião", tom: "alerta" };
     return { texto: "pronta", tom: "ok" };
@@ -149,7 +151,7 @@ function iniciarCentral(raiz: HTMLElement) {
   /** foto pequena de quem foi escolhido: gestora (já está na página) ou colaborador (pasta /equipe/) */
   function fotoPequena(nome: string): HTMLElement | null {
     const colab = colaboradores.find((c) => c.nome === nome);
-    if (colab) { const i = el("img"); i.src = fotoDe(colab); i.alt = ""; i.width = 44; i.height = 55; i.loading = "lazy"; return i; }
+    if (colab) { const i = el("img"); i.src = fotoDe(colab); i.alt = ""; i.width = 44; i.height = 55; i.loading = "lazy"; i.onerror = () => i.parentElement?.remove(); return i; }
     const foto = document.querySelector<HTMLElement>(`#pessoas [data-pessoa="${CSS.escape(nome)}"] picture, #pessoas [data-pessoa="${CSS.escape(nome)}"] img`);
     return foto ? (foto.cloneNode(true) as HTMLElement) : null;
   }
@@ -164,6 +166,7 @@ function iniciarCentral(raiz: HTMLElement) {
     if (foto) { const c = el("span", "ft-pessoa-foto"); c.append(foto); b.append(c); }
     b.append(el("span", "ft-pessoa-nome", nome || (gestora ? `${gestora} · gestora` : "Gestora do departamento")), el("span", "ft-pessoa-trocar", "Trocar"));
     b.classList.toggle("padrao", !nome);
+    b.setAttribute("aria-label", `${NOMES_DEP[dep]}: ${mostra || "gestora do departamento"}. Trocar`); // o leitor de tela diz de qual setor é o botão
   }
 
   function definirAtendimento(dep: string, nome: string) {
@@ -175,6 +178,7 @@ function iniciarCentral(raiz: HTMLElement) {
   function abrirSeletor(dep: string) {
     seletor?.remove();
     const d = el("dialog", "ft-seletor");
+    d.setAttribute("aria-label", `Quem atende em ${NOMES_DEP[dep]}`);
     seletor = d;
     const escolher = (nome: string) => { definirAtendimento(dep, nome); d.close(); };
     const topo = el("div", "ft-seletor-topo");
@@ -186,7 +190,7 @@ function iniciarCentral(raiz: HTMLElement) {
 
     const grupos: { titulo: string; nomes: string[] }[] = [{ titulo: "Gestoras", nomes: equipe.map((p) => p.nome) }];
     for (const c of colaboradores) {
-      if (equipe.some((p) => p.nome === c.nome)) continue; // gestora já está no primeiro grupo
+      if (equipe.some((p) => mesmoNome(p.nome, c.nome))) continue; // gestora já está no primeiro grupo
       let g = grupos.find((x) => x.titulo === c.setor);
       if (!g) { g = { titulo: c.setor, nomes: [] }; grupos.push(g); }
       g.nomes.push(c.nome);
@@ -254,7 +258,6 @@ function iniciarCentral(raiz: HTMLElement) {
   function preencher(f: Ficha & { id?: number; versao?: number }, hist: Evento[]) {
     ficha = f;
     campo("nome").value = f.nome;
-    campo("cnpj").value = f.cnpj ?? "";
     marcarRadio("regime", f.regime);
     marcarRadio("funcionarios", f.funcionarios ? "sim" : "nao");
     campo("ramo").value = f.ramo ?? "";
@@ -278,7 +281,7 @@ function iniciarCentral(raiz: HTMLElement) {
     q<HTMLElement>('[data-estado="inativo"]').hidden = f.status !== "ativo";
     q<HTMLElement>('[data-estado="ativo"]').hidden = f.status !== "inativo";
     q<HTMLElement>('[data-estado="anonimizado"]').hidden = f.status === "anonimizado";
-    form.querySelectorAll<HTMLElement>("input, select, textarea, [data-salvar], [data-apresentar]").forEach((e) => ((e as HTMLInputElement).disabled = !ativo));
+    form.querySelectorAll<HTMLElement>("input, select, textarea, [data-atend-botao], [data-salvar], [data-apresentar]").forEach((e) => ((e as HTMLInputElement).disabled = !ativo));
     raiz.querySelectorAll<HTMLElement>("[data-apresentar], [data-pdf], [data-jpg]").forEach((b) => (b.hidden = !ativo)); // inativo ou anonimizado não se apresenta
     q<HTMLElement>("[data-ficha-titulo]").textContent = f.nome;
     if (f.status && f.status !== "ativo") mostrar(aviso, f.status === "inativo" ? "Este cliente está inativo: reative para editar ou apresentar." : "Cliente anonimizado: contato e logo foram apagados e a ficha não pode mais ser editada.");
@@ -286,7 +289,7 @@ function iniciarCentral(raiz: HTMLElement) {
 
   function coletar(): { ficha: Record<string, unknown>; erro?: string } {
     const f: Record<string, unknown> = {
-      nome: campo("nome").value, cnpj: campo("cnpj").value, regime: radio("regime"),
+      nome: campo("nome").value, regime: radio("regime"),
       funcionarios: radio("funcionarios") === "sim" ? true : radio("funcionarios") === "nao" ? false : undefined,
       ramo: campo("ramo").value || undefined,
       internet: (campo("internet") as HTMLInputElement).checked, estoque: (campo("estoque") as HTMLInputElement).checked,
@@ -361,20 +364,28 @@ function iniciarCentral(raiz: HTMLElement) {
     limparFormulario();
     q<HTMLElement>("[data-ficha-titulo]").textContent = "Novo cliente";
     q<HTMLElement>('[data-estado="inativo"]').hidden = true; q<HTMLElement>('[data-estado="ativo"]').hidden = true; q<HTMLElement>('[data-estado="anonimizado"]').hidden = true;
-    form.querySelectorAll<HTMLElement>("input, select, textarea, [data-salvar], [data-apresentar]").forEach((e) => ((e as HTMLInputElement).disabled = false));
+    form.querySelectorAll<HTMLElement>("input, select, textarea, [data-atend-botao], [data-salvar], [data-apresentar]").forEach((e) => ((e as HTMLInputElement).disabled = false));
     raiz.querySelectorAll<HTMLElement>("[data-apresentar], [data-pdf], [data-jpg]").forEach((b) => (b.hidden = false));
     if (id) {
-      const { status, j } = await api("ver", { extra: `&id=${id}` });
+      const { status, j } = await api("ver", { extra: `&id=${id}` }).catch(SEM_REDE);
       if (status !== 200 || !j.ok) { mostrar(avisoCentral, j.erro || "Não deu para abrir a ficha."); await carregarLista(); return; }
       preencher(j.ficha, j.historico);
     } else atualizarLogo();
     ver("ficha");
+    marcarSalvo();
   }
+
+  // ---------- mudanças não salvas: sair da ficha sem salvar pede confirmação ----------
+  let salvoComo = "", salvoSemLogo = "";
+  const retrato = (semLogo = false) => JSON.stringify(Array.from(new FormData(form).entries()).filter(([k, v]) => typeof v === "string" && !(semLogo && k.startsWith("logo"))));
+  const marcarSalvo = () => { salvoComo = retrato(); salvoSemLogo = retrato(true); };
+  const temMudanca = () => !viewFicha.hidden && (ficha?.status ?? "ativo") === "ativo" && retrato() !== salvoComo;
+  addEventListener("beforeunload", (ev) => { if (temMudanca() && !html.classList.contains("apresentando")) ev.preventDefault(); });
 
   async function recarregarFicha() {
     if (!ficha?.id) return;
-    const { status, j } = await api("ver", { extra: `&id=${ficha.id}` });
-    if (status === 200 && j.ok) preencher(j.ficha, j.historico);
+    const { status, j } = await api("ver", { extra: `&id=${ficha.id}` }).catch(SEM_REDE);
+    if (status === 200 && j.ok) { preencher(j.ficha, j.historico); marcarSalvo(); }
   }
 
   // ---------- gravar ----------
@@ -392,8 +403,8 @@ function iniciarCentral(raiz: HTMLElement) {
     if (!exigirQuem()) return false;
     const c = coletar();
     if (c.erro) { mostrar(erro, c.erro); return false; }
-    const { status, j } = await api("salvar", { json: { quem: quem(), ficha: c.ficha } }).catch(() => ({ status: 0, j: {} as Record<string, string> }));
-    if (status === 200 && j.ok) { await aposSalvar(j.ficha.id); mostrar(aviso, "Ficha salva."); return true; }
+    const { status, j } = await api("salvar", { json: { quem: quem(), ficha: c.ficha } }).catch(SEM_REDE);
+    if (status === 200 && j.ok) { await aposSalvar(j.ficha); mostrar(aviso, "Ficha salva."); return true; }
     if (status === 409 && j.atual) {
       mostrar(erro, "Outra pessoa salvou esta ficha antes de você.");
       const b = el("button", "ct-link", "Recarregar a versão atual"); b.type = "button";
@@ -404,20 +415,23 @@ function iniciarCentral(raiz: HTMLElement) {
     mostrar(erro, status === 0 ? "Sem conexão com o servidor. Nada foi salvo." : j.erro || "Não deu para salvar.");
     return false;
   }
-  async function aposSalvar(id: number) {
-    const { j } = await api("ver", { extra: `&id=${id}` });
-    if (j.ok) preencher(j.ficha, j.historico);
+  async function aposSalvar(gravada: Ficha & { id: number; versao: number }) {
+    const { j } = await api("ver", { extra: `&id=${gravada.id}` }).catch(SEM_REDE);
+    preencher(j.ok ? j.ficha : gravada, j.ok ? j.historico : []); // a internet caiu logo depois de salvar: vale o que o servidor já devolveu
+    marcarSalvo();
   }
   /** depois de enviar a logo: atualiza só versão, logo e histórico; o que foi digitado e não salvo continua na tela */
   async function aposLogo(id: number) {
-    const { j } = await api("ver", { extra: `&id=${id}` });
+    const { j } = await api("ver", { extra: `&id=${id}` }).catch(SEM_REDE);
     if (!j.ok) return;
+    const tinhaMudanca = retrato(true) !== salvoSemLogo; // a logo em si acabou de ser salva: não conta
     const f = j.ficha as Ficha & { id?: number; versao?: number };
     ficha = f;
     arquivoLogo = f.logo && "arquivo" in f.logo ? f.logo.arquivo : undefined;
     marcarRadio("logoTipo", f.logo ? ("arquivo" in f.logo ? "arquivo" : "nome") : "nenhuma");
     marcarRadio("logoFundo", f.logo?.fundo ?? "claro");
     atualizarLogo();
+    if (!tinhaMudanca) marcarSalvo();
     desenharHistorico(j.historico);
   }
   q("[data-salvar]").addEventListener("click", salvar);
@@ -446,7 +460,7 @@ function iniciarCentral(raiz: HTMLElement) {
     if (!ficha?.id || !exigirQuem()) return;
     const novo = b.dataset.estado!;
     if (novo === "anonimizado" && !confirm("Anonimizar apaga o contato e a logo deste cliente e não pode ser desfeito. Continuar?")) return;
-    const { status, j } = await api("estado", { json: { id: ficha.id, estado: novo, quem: quem() } });
+    const { status, j } = await api("estado", { json: { id: ficha.id, estado: novo, quem: quem() } }).catch(SEM_REDE);
     if (status !== 200 || !j.ok) { mostrar(erro, j.erro || "Não deu para mudar o estado."); return; }
     if (novo === "ativo") { await recarregarFicha(); mostrar(aviso, "Cliente reativado."); return; }
     await carregarLista();
@@ -455,8 +469,7 @@ function iniciarCentral(raiz: HTMLElement) {
 
   // apresentar e resumo: o roteiro e a ficha-resumo ouvem estes eventos (Tasks 7 e 8)
   async function fichaSalva(): Promise<(Ficha & { id: number }) | null> {
-    if (!ficha?.id) { mostrar(erro, "Salve a ficha antes."); return null; }
-    if (!(await salvar())) return null;
+    if (!(await salvar())) return null; // cliente novo: Apresentar e Baixar já salvam a ficha
     return ficha as Ficha & { id: number };
   }
   q("[data-apresentar]").addEventListener("click", async () => {
@@ -472,7 +485,10 @@ function iniciarCentral(raiz: HTMLElement) {
 
   // ---------- topo da lista ----------
   q("[data-novo]").addEventListener("click", () => abrirFicha());
-  q("[data-voltar]").addEventListener("click", async () => { await carregarLista(); ver("lista"); mostrar(avisoCentral, ""); });
+  q("[data-voltar]").addEventListener("click", async () => {
+    if (temMudanca() && !confirm("Esta ficha tem mudanças que não foram salvas. Sair sem salvar?")) return;
+    await carregarLista(); ver("lista"); mostrar(avisoCentral, "");
+  });
   busca.addEventListener("input", desenharLista);
   chkInativos.addEventListener("change", carregarLista);
   selQuem.addEventListener("change", () => { try { localStorage.setItem(CHAVE_QUEM, selQuem.value); } catch {} if (selQuem.value) { mostrar(avisoCentral, ""); mostrar(erro, ""); } });

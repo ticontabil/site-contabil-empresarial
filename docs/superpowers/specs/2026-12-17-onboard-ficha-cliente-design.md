@@ -64,7 +64,7 @@ Obrigatórios: **nome da empresa**, **regime** (MEI · Simples Nacional · Lucro
 **tem funcionários?** (sim/não).
 Opcionais:
 - Logo (como hoje: PNG/JPG/WEBP até 2,5 MB, fundo claro/escuro/sem) ou só o nome.
-- CNPJ (aparece na capa e na ficha-resumo).
+- ~~CNPJ~~: retirado em 23/12/2026 (decisão do Hiago; não era usado em nenhuma tela).
 - Ramo: comércio · serviço · indústria · misto (muda exemplos de nota fiscal e estoque).
 - Vende pela internet? · Tem estoque? (ligam linhas nas telas de notas/estoque).
 - Quem atende cada departamento para este cliente (padrão = gestora do departamento, como hoje; pode trocar
@@ -88,7 +88,7 @@ da tela da TV, pelo notebook, ou depois pela ficha).
 ### 3.6 Ficha-resumo (PDF e JPG)
 Uma página A4, para o cliente guardar:
 ```
-[logo]  Padaria X · CNPJ … · Simples Nacional            Reunião de boas-vindas 18/12/2026
+[logo]  Padaria X · Simples Nacional            Reunião de boas-vindas 18/12/2026
 COM QUEM EU FALO            Impostos e notas → Fiscal · Ludmila · (canal oficial)
                             Funcionários → DP · Naiara …
 O QUE É NOSSO / O QUE É SEU  (6 a 8 linhas de cada lado, conforme regime e funcionários)
@@ -109,7 +109,7 @@ Legenda: **Base** = sempre · **R** = muda com o regime · **F** = só se tem fu
 | # | Parte do esboço | Onde entra | Observação |
 |---|---|---|---|
 | 1 | Conhecendo a parceria | Base (telas de hoje) + **"Quem faz o quê"** nova | Inclui "serviços incluídos × cobrados à parte": **texto vem do contrato/tabela da casa**, não de mim |
-| 2 | Entendendo sua empresa | Capa com CNPJ e regime (R) + 1 tela "Seu regime em 1 minuto" (R) | Limites e regras gerais só depois de o Fiscal conferir; números do cliente = E3 |
+| 2 | Entendendo sua empresa | Capa (R) + 1 tela "Seu regime em 1 minuto" (R) | Limites e regras gerais só depois de o Fiscal conferir; números do cliente = E3 |
 | 3 | Dinheiro da empresa ≠ pessoal | Base, 2 telas | Pró-labore e distribuição de lucros mudam com regime (R); MEI não tem pró-labore |
 | 4 | Vendas, compras e notas | Base, 1–2 telas | Linhas de estoque/internet pelos campos da ficha; nota de serviço muda em 2027 (seção 8) |
 | 5 | Contratação de funcionários | F, 2 telas | Exemplo do Márcio "contratar amanhã" como chamada |

@@ -20,6 +20,12 @@ export function colaboradoresValidos(dados: unknown): Colaborador[] {
 }
 
 export const fotoDe = (c: Pick<Colaborador, "foto">) => `${PASTA_EQUIPE}fotos/${c.foto}`;
+/** a mesma foto em 900×1080, para a moldura da tela do setor na TV */
+export const fotoGrandeDe = (c: Pick<Colaborador, "foto">) => `${PASTA_EQUIPE}grandes/${c.foto}`;
+
+const semAcento = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+/** "Ana Julia" e "Ana Júlia" são a mesma pessoa: compara sem acento e sem maiúsculas */
+export const mesmoNome = (a: string, b: string) => semAcento(a) === semAcento(b);
 
 let pedido: Promise<Colaborador[]> | null = null;
 /** baixa a lista uma vez só por página; erro ou pasta ausente = lista vazia */

@@ -97,15 +97,22 @@ try {
   await p.waitForSelector("[data-historico] li:has-text('regime')");
   ok(/regime: simples → presumido/i.test(await p.locator("[data-historico]").innerText()), "histórico mostra a mudança de regime");
   // clique duplo em Salvar: o segundo clique espera o primeiro, sem falso conflito
-  await p.fill("input[name=cnpj]", "00.000.000/0001-00");
+  ok(await p.locator("input[name=cnpj]").count() === 0, "a ficha não pede CNPJ");
+  await p.fill("input[name=diaEnvio]", "7");
   await p.dblclick("[data-salvar]");
   await p.waitForSelector("[data-aviso]:has-text('Ficha salva')");
   await p.waitForTimeout(400);
   ok(!(await p.locator("[data-erro]").isVisible()), "clique duplo em Salvar não mostra falso conflito");
-  ok(await p.locator("[data-historico] li:has-text('cnpj')").count() === 1, "clique duplo em Salvar grava uma vez só");
+  ok(await p.locator("[data-historico] li:has-text('dia de envio: — → 7')").count() === 1, "clique duplo em Salvar grava uma vez só");
 
   if (fotos) { await p.setViewportSize({ width: 1366, height: 1750 }); await p.waitForTimeout(300); await foto(p, "central-ficha-inteira"); await p.setViewportSize({ width: 1366, height: 768 }); }
   await foto(p, "central-ficha");
+  // sair sem salvar pede confirmação (cancelar continua na ficha)
+  await p.fill("input[name=diaEnvio]", "9");
+  let pergunta = ""; p.once("dialog", (d) => { pergunta = d.message(); d.dismiss(); });
+  await p.click("[data-voltar]");
+  ok(/não foram salvas/.test(pergunta) && await p.locator("[data-ficha]").isVisible(), "mudança não salva: Voltar pergunta antes de sair");
+  await p.fill("input[name=diaEnvio]", "7");
   await p.click("[data-estado=inativo]");
   await p.waitForSelector(".cl-card", { state: "detached" });
   ok(await p.locator(".cl-card").count() === 0, "inativar tira da lista");
@@ -192,10 +199,14 @@ try {
   await p.click(".ft-seletor-pessoa:not([hidden])");
   ok(await p.waitForSelector("dialog.ft-seletor", { state: "detached", timeout: 2000 }).then(() => true, () => false), "escolher uma pessoa fecha o seletor");
   ok((await p.locator('[data-atend-botao="fiscal"]').textContent()).includes("Fulana Teste"), "o botão mostra a pessoa escolhida");
-  await p.click("[data-salvar]");
-  await p.waitForSelector("[data-aviso]:has-text('Ficha salva')");
-  await p.click("[data-apresentar]");
+  await p.fill("input[name=diaEnvio]", "5");
+  await p.click("[data-apresentar]"); // cliente novo: Apresentar já salva a ficha
   await p.waitForSelector("html.apresentando");
+  const setor = p.locator('#palco [data-quem-atende="fiscal"]');
+  ok(/Fulana Teste/.test(await setor.textContent()) && !/Ludmila|Gestora/.test(await setor.textContent()), "a tela do Fiscal mostra quem a ficha escolheu, no lugar da gestora");
+  ok(await setor.locator('img[src="/equipe/grandes/fulana-teste.webp"], img[src="/equipe/fotos/fulana-teste.webp"]').count() === 1, "a tela do setor usa a foto da pessoa escolhida");
+  ok(/Naiara/.test(await p.locator('#palco [data-quem-atende="pessoal"]').textContent()), "setor sem troca continua com a gestora");
+  ok(/até o dia 5/.test(await p.locator('#palco [data-tela="o-que-enviar"]').textContent()), "O que enviar mostra o dia combinado da ficha");
   const nPres = await numeroDeTelas();
   ok(nPres > nMei, `Presumido com funcionários tem mais telas (${nPres}) que o MEI sem (${nMei})`);
   ok(await p.locator('#palco .slide.no-roteiro[data-func="sim"]').count() > 0, "funcionários: a tela de contratação entra");
@@ -213,6 +224,7 @@ try {
   await p.reload();
   await p.waitForSelector("html.apresentando");
   ok((await p.locator("#anuncio").textContent()) === antes, "F5 volta para a mesma tela da mesma ficha");
+  ok(await p.waitForSelector('#palco [data-tela="com-quem-falo"] img[src="/equipe/fotos/fulana-teste.webp"]', { state: "attached", timeout: 3000 }).then(() => true, () => false), "F5: a foto da pessoa escolhida volta mesmo se a lista chegar depois");
   await p.waitForTimeout(2500);
   ok(!(await p.locator("#palco").textContent()).includes("Empresa Errada"), "F5: a logo única antiga, que chega depois, não troca a logo do cliente");
   await p.unroute("**/onboard-logo.php*");

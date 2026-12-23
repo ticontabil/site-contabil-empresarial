@@ -16,7 +16,6 @@ export type Ficha = {
   id?: number;
   versao?: number;
   nome: string;
-  cnpj?: string;
   regime: Regime;
   funcionarios: boolean;
   ramo?: (typeof RAMOS)[number];
@@ -86,8 +85,6 @@ export function validarFicha(x: unknown): { ok: true; ficha: Ficha } | { ok: fal
     if (!REGIMES.includes(f.regime)) throw new Error("Escolha o regime tributário.");
     if (typeof f.funcionarios !== "boolean") throw new Error("Informe se a empresa tem funcionários.");
     const o: Ficha = { nome, regime: f.regime, funcionarios: f.funcionarios };
-    const cnpj = (typeof f.cnpj === "string" ? f.cnpj : "").replace(/[^0-9./-]/g, "").slice(0, 18);
-    if (cnpj) o.cnpj = cnpj;
     if (f.ramo !== undefined && f.ramo !== "") {
       if (!RAMOS.includes(f.ramo)) throw new Error("Ramo inválido.");
       o.ramo = f.ramo;
@@ -142,7 +139,7 @@ export type ResumoConteudo = {
 export type ResumoBloco = { id: string; aprovado: boolean };
 export type ResumoModelo = {
   titulo: string;
-  empresa: { nome: string; cnpj?: string; regime: string };
+  empresa: { nome: string; regime: string };
   reuniao: string;
   contato?: string;
   comQuemFalo: { assunto: string; pessoa: string; departamento: string }[];
@@ -188,7 +185,6 @@ export function montarResumo(
     pendencias: bloco("combinados") ? f.pendencias ?? [] : [],
     canais: c.canais,
   };
-  if (f.cnpj) m.empresa.cnpj = f.cnpj;
   if (f.contato?.nome) m.contato = f.contato.papel ? `${f.contato.nome} (${f.contato.papel})` : f.contato.nome;
   if (bloco("combinados") && f.proximoAcompanhamento) m.proximoAcompanhamento = dataBR(f.proximoAcompanhamento);
   if (c.registro) m.registro = c.registro;

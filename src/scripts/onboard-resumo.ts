@@ -36,7 +36,7 @@ export function desenhar(m: ResumoModelo, f: Ficha) {
   }
   const dados = el("div");
   dados.append(el("h1", "", m.empresa.nome));
-  dados.append(el("p", "rs-sub", [m.empresa.cnpj ? `CNPJ ${m.empresa.cnpj}` : "", m.empresa.regime].filter(Boolean).join(" · ")));
+  dados.append(el("p", "rs-sub", m.empresa.regime));
   quem.append(dados);
   const reuniao = el("div", "rs-reuniao");
   reuniao.append(el("strong", "", m.titulo));
