@@ -62,8 +62,9 @@ RewriteCond %{HTTP_HOST} ^escala\.contabilempresarial\.com\.br$ [NC]
 RewriteRule ^$ apresentacao-portao.php?arquivo=escala [L,QSA]
 RewriteCond %{HTTP_HOST} ^onboard\.contabilempresarial\.com\.br$ [NC]
 RewriteRule ^$ onboard-portao.php [L,QSA]
+# confra retirada do ar em 23/12/2026 (a pedido do Hiago): o subdomínio responde "removido" (410)
 RewriteCond %{HTTP_HOST} ^confra\.contabilempresarial\.com\.br$ [NC]
-RewriteRule ^$ confra-portao.php?arquivo=confra [L,QSA]
+RewriteRule ^ - [G,L]
 # páginas públicas (etapa 2): a notícia fica dentro de notícias (?id=...) e cada vaga dentro de vagas (/nome-da-vaga)
 RewriteCond %{HTTP_HOST} ^noticias\.contabilempresarial\.com\.br$ [NC]
 RewriteCond %{QUERY_STRING} (^|&)id=
@@ -88,7 +89,7 @@ RewriteRule ^escala(?:\.html)?/?$ https://escala.contabilempresarial.com.br/ [R=
 RewriteRule ^comercial(?:\.html)?/?$ https://apresentacao.contabilempresarial.com.br/ [R=301,L]
 RewriteRule ^comercial/(configurar|apresentador)(?:\.html)?/?$ https://apresentacao.contabilempresarial.com.br/$1 [R=301,L]
 RewriteRule ^onboard(?:\.html)?/?$ https://onboard.contabilempresarial.com.br/ [R=301,L]
-RewriteRule ^confra(?:\.html)?/?$ https://confra.contabilempresarial.com.br/ [R=301,L]
+RewriteRule ^confra(?:\.html)?/?$ - [G,L]
 RewriteRule ^noticias(?:\.html)?/?$ https://noticias.contabilempresarial.com.br/ [R=301,L]
 RewriteRule ^noticia(?:\.html)?/?$ https://noticias.contabilempresarial.com.br/ [R=301,L]
 RewriteRule ^privacidade(?:\.html)?/?$ https://privacidade.contabilempresarial.com.br/ [R=301,L]
@@ -133,12 +134,9 @@ RewriteRule ^calendario-config\.php$ - [F,L]
 RewriteRule ^calendario/?$ calendario-portao.php [L,QSA]
 # ---- /pedidos (15/12/2026): pedidos de serviço ao marketing (OS). Página aberta (link interno, fora do Google); a lista fica no /calendario ----
 RewriteRule ^pedidos/?$ pedidos.php [L,QSA]
-# ---- Fotos da confraternização (08/12/2026): /confra e as fotos em /fotos-confra/ ----
-# Senha PRÓPRIA (vai para todo mundo da empresa), separada da senha das apresentações e do /escala.
-RewriteRule ^confra-portao\.php$ - [L]
+# ---- Confra retirada do ar (23/12/2026): as fotos continuam na pasta do servidor, mas ninguém acessa ----
 RewriteRule ^confra-portao-config\.php$ - [F,L]
-RewriteRule ^(confra(?:\.html)?)/?$ confra-portao.php?arquivo=$1 [L,QSA,B]
-RewriteRule ^(fotos-confra/.*)$ confra-portao.php?arquivo=$1 [L,QSA,B]
+RewriteRule ^(?:confra-portao\.php|confra(?:\.html)?|fotos-confra(?:/.*)?)/?$ - [G,L]
 # /novo: o site novo virou o principal em 30/11/2026 (aprovado pelo Hiago). Os endereços antigos do /novo
 # levam para o mesmo conteúdo na raiz (301, para links salvos e para o Google).
 RewriteRule ^novo(?:\.html)?/?$ https://contabilempresarial.com.br/ [R=301,L]

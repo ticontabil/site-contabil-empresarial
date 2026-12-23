@@ -2,7 +2,7 @@
    Arte: "Foto de perfil - Contábil.psd" (gorro recortado em public/natal/gorro.webp). Posição tirada do PSD: o centro do
    gorro fica em 57,9% da largura da logo, a barra branca 18,5% abaixo do topo dela, e ele tem 111% da altura da logo.
    Onde a logo fica colada na borda da tela, --natal-espaco (o espaço livre acima dela) diminui o gorro só o necessário.
-   Para tirar depois do Natal: apagar este arquivo, os imports dele, o bloco "NATAL" de public/confra.html e public/natal. */
+   Para tirar depois do Natal: apagar este arquivo, os imports dele, o bloco "NATAL" de public/pedidos.php e public/apresentacao-portao.php e public/natal. */
 #sn-marca { --natal-espaco: clamp(16px, 3vh, 34px); }
 #marca { --natal-espaco: 52px; } /* apresentações: a logo fica a 52px do topo do palco */
 #sn-marca::before, .ct-logo::before, #marca::before, .natal::before { content: ""; position: absolute; z-index: 2; pointer-events: none;
