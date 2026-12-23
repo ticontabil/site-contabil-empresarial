@@ -7,6 +7,8 @@ export const FUNDOS = ["claro", "escuro", "nenhum"] as const;
 export const ESTADOS = ["ativo", "inativo", "anonimizado"] as const;
 export const DEPARTAMENTOS = ["legalizacao", "fiscal", "pessoal", "contabil", "atendimento"] as const;
 
+export const MAX_CARGO = 36; // uma linha embaixo da foto, na TV
+
 export type Regime = (typeof REGIMES)[number];
 export type Fundo = (typeof FUNDOS)[number];
 export type Departamento = (typeof DEPARTAMENTOS)[number];
@@ -19,7 +21,9 @@ export type Ficha = {
   funcionarios: boolean;
   internet?: boolean;
   estoque?: boolean;
-  atendimento?: Partial<Record<Departamento, string>>; // nome de pessoa da lista fixa da equipe
+  /** quem vai à reunião no lugar da gestora de cada setor (sem nada = a gestora). Só muda a tela do setor: o contato do cliente continua sendo a gestora */
+  atendimento?: Partial<Record<Departamento, string>>;
+  cargos?: Partial<Record<Departamento, string>>; // cargo de quem substitui, como aparece na TV ("Analista de marketing")
   contato?: { nome: string; papel: string };
   diaEnvio?: number;
   dataReuniao?: string; // AAAA-MM-DD
@@ -94,6 +98,9 @@ export function validarFicha(x: unknown): { ok: true; ficha: Ficha } | { ok: fal
       const a: Partial<Record<Departamento, string>> = {};
       for (const d of DEPARTAMENTOS) { const p = limparTexto(f.atendimento[d], 40); if (p) a[d] = p; }
       if (Object.keys(a).length) o.atendimento = a;
+      const c: Partial<Record<Departamento, string>> = {};
+      if (f.cargos && typeof f.cargos === "object") for (const d of DEPARTAMENTOS) { const t = limparTexto(f.cargos[d], MAX_CARGO); if (t && a[d]) c[d] = t; } // cargo só existe junto com a pessoa
+      if (Object.keys(c).length) o.cargos = c;
     }
     if (f.contato && typeof f.contato === "object") {
       const n = limparTexto(f.contato.nome, 60);
@@ -173,7 +180,7 @@ export function montarResumo(
     empresa: { nome: f.nome, regime: NOMES_REGIME[f.regime] },
     reuniao: dataBR(f.dataReuniao),
     comQuemFalo: bloco("com-quem-falo")
-      ? c.comQuemFalo.filter((l) => l.func === undefined || l.func === f.funcionarios).map((l) => ({ assunto: l.assunto, pessoa: f.atendimento?.[l.dep as Departamento] || gestora(l.dep) || SEM_PESSOA, departamento: l.nome }))
+      ? c.comQuemFalo.filter((l) => l.func === undefined || l.func === f.funcionarios).map((l) => ({ assunto: l.assunto, pessoa: gestora(l.dep) || SEM_PESSOA, departamento: l.nome }))
       : [],
     nosso: itens("quem-faz-o-que", c.nosso),
     seu: itens("quem-faz-o-que", c.voce),

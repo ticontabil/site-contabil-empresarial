@@ -243,6 +243,7 @@ html.tem-logo .capa-contabil, html.tem-logo .capa-mais { display: none; }
 .gestora figcaption { margin-top: 22px; text-align: center; }
 .gestora figcaption span { display: block; color: var(--cinza); font-size: 22px; font-weight: 600; letter-spacing: .04em; }
 .gestora figcaption strong { display: block; margin-top: 4px; font-size: 40px; }
+.gestora figcaption span { letter-spacing: .01em; white-space: nowrap; } /* o cargo mais comprido cabe numa linha */
 .gestora figcaption strong.longo { font-size: 34px; letter-spacing: -.01em; }
 
 /* departamentos no fundo laranja, como no Figma (09/12/2026) */

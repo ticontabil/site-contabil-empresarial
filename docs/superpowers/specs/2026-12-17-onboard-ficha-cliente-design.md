@@ -27,6 +27,7 @@ Objetivos
 Fora do escopo (agora)
 - Números de imposto calculados por cliente (exemplo "vendeu R$ 10 mil, separe X", simulação de custo de
   funcionário com encargos reais, demonstração de lucro com valores do cliente). Ficam para a Etapa 3 e
+- O cargo padrão vem de `cargos.csv` (Nome;Cargo), na pasta de fotos, fora do git; `scripts/equipe-fotos.py` o leva para `colaboradores.json`. Sem cargo escrito, a tela mostra só o setor.
   dependem do Fiscal (ver seção 8).
 - Integração com o sistema contábil/folha, portal do cliente ou chamados (só links).
 - Calendário de obrigações gerado por cliente com datas reais (Etapa 3).
@@ -67,8 +68,9 @@ Opcionais:
 - ~~CNPJ~~: retirado em 23/12/2026 (decisão do Hiago; não era usado em nenhuma tela).
 - ~~Ramo~~: retirado em 23/12/2026 (não mudava nenhuma tela; quem liga as linhas são "vende pela internet" e "tem estoque").
 - Vende pela internet? · Tem estoque? (ligam linhas nas telas de notas/estoque).
-- Quem atende cada departamento para este cliente (padrão = gestora do departamento, como hoje; pode trocar
-  por outra pessoa da equipe).
+- Quem participa da reunião por setor (padrão = gestora). Se ela não puder ir, troca-se por qualquer colaborador,
+  que aparece na tela do setor com o cargo dele, nunca como gestora. "Com quem eu falo" e a ficha-resumo continuam
+  com a gestora (23/12/2026, regra explicada pelo Hiago).
 - Contato do cliente: nome e papel de quem fala pela empresa (sem CPF, sem endereço; LGPD, seção 7).
 - Dia combinado de envio dos documentos.
 - Data da reunião.

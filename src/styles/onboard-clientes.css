@@ -129,6 +129,11 @@ html.modo-central #abertura { display: none; }
 #central { color-scheme: dark; }
 
 /* quem atende: botão com a foto de quem foi escolhido e janela com todos os colaboradores (pasta /equipe/) */
+.ft-seletor-texto { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ft-seletor-texto small { color: var(--cinza); font-size: 12px; font-weight: 500; line-height: 1.25; }
+.ft-cargo { display: flex; align-items: center; gap: 12px; color: var(--cinza); font-size: 13px; font-weight: 600; }
+.ft-cargo[hidden] { display: none; }
+.ft-cargo input { flex: 1; min-width: 0; }
 .ft-atendimento { display: flex; flex-direction: column; gap: 14px; }
 .ft-pessoa:disabled { opacity: .5; cursor: not-allowed; border-color: #333; }
 .ft-pessoa { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 14px 8px 8px; border-radius: 14px; border: 1.5px solid #333; background: #0d0d0d; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; text-align: left; }

@@ -1,11 +1,11 @@
 // /onboard — central dos clientes novos: lista, ficha e histórico. Fala com /api/onboard-clientes.php.
 // Todo texto que vem do servidor entra com textContent (nunca innerHTML). Quem apresenta, baixa o resumo ou edita
 // é pedido em "Quem é você?" e vai junto em cada gravação, para o histórico.
-import { validarFicha, maisDias, DEPARTAMENTOS } from "../lib/onboard-regras.ts";
+import { validarFicha, maisDias, DEPARTAMENTOS, MAX_CARGO } from "../lib/onboard-regras.ts";
 import { telasDaFicha } from "../lib/onboard-telas.ts";
 import type { BlocoInfo } from "../lib/onboard-telas.ts";
 import type { Ficha, Fundo } from "../lib/onboard-regras.ts";
-import { carregarColaboradores, fotoDe, mesmoNome } from "../lib/onboard-equipe.ts";
+import { carregarColaboradores, cargoPadrao, fotoDe, mesmoNome, NOMES_DEP } from "../lib/onboard-equipe.ts";
 import type { Colaborador } from "../lib/onboard-equipe.ts";
 
 type Resumo = { id: number; nome: string; regime: string; status: string; dataReuniao: string | null; apresentadaEm: string | null; temLogo: boolean; pronta: boolean };
@@ -22,7 +22,6 @@ function iniciarCentral(raiz: HTMLElement) {
   const blocos: BlocoInfo[] = JSON.parse(raiz.dataset.blocos || "[]");
   const equipe: { nome: string; departamento: string }[] = JSON.parse(raiz.dataset.equipe || "[]");
   const NOMES_REGIME: Record<string, string> = { mei: "MEI", simples: "Simples Nacional", presumido: "Lucro Presumido", real: "Lucro Real" };
-  const NOMES_DEP: Record<string, string> = { legalizacao: "Legalização", fiscal: "Fiscal", pessoal: "Departamento Pessoal", contabil: "Contábil", atendimento: "Atendimento" };
 
   const selQuem = q<HTMLSelectElement>("[data-quem]");
   const avisoCentral = q<HTMLElement>("[data-central-aviso]");
@@ -174,7 +173,7 @@ function iniciarCentral(raiz: HTMLElement) {
     c.value = sugerida = maisDias(campo("dataReuniao").value, 30);
   }
 
-  // ---------- quem atende: padrão = gestora do departamento; dá para trocar por qualquer colaborador (/equipe/) ----------
+  // ---------- quem participa: padrão = gestora do setor; se ela não puder ir, dá para pôr qualquer colaborador (/equipe/) ----------
   let colaboradores: Colaborador[] = [];
 
   /** foto pequena de quem foi escolhido: gestora (já está na página) ou colaborador (pasta /equipe/) */
@@ -195,11 +194,17 @@ function iniciarCentral(raiz: HTMLElement) {
     if (foto) { const c = el("span", "ft-pessoa-foto"); c.append(foto); b.append(c); }
     b.append(el("span", "ft-pessoa-nome", nome || (gestora ? `${gestora} · gestora` : "Gestora do departamento")), el("span", "ft-pessoa-trocar", "Trocar"));
     b.classList.toggle("padrao", !nome);
+    // cargo: só para quem vai no lugar da gestora; em branco, a TV mostra o setor da pessoa (o que está em cinza no campo)
+    const c = campo(`cargo-${dep}`) as HTMLInputElement;
+    c.parentElement!.hidden = !nome;
+    if (!nome) c.value = "";
+    c.placeholder = nome ? cargoPadrao(nome, equipe, colaboradores) : "";
     b.setAttribute("aria-label", `${NOMES_DEP[dep]}: ${mostra || "gestora do departamento"}. Trocar`); // o leitor de tela diz de qual setor é o botão
   }
 
   function definirAtendimento(dep: string, nome: string) {
-    campo(`atend-${dep}`).value = nome;
+    if (campo(`atend-${dep}`).value !== nome) campo(`cargo-${dep}`).value = ""; // trocou a pessoa: o cargo da anterior não vale
+    campo(`atend-${dep}`).value = nome === equipe.find((p) => p.departamento === dep)?.nome ? "" : nome; // escolheu a própria gestora = padrão
     pintarAtendimento(dep);
   }
 
@@ -207,12 +212,12 @@ function iniciarCentral(raiz: HTMLElement) {
   function abrirSeletor(dep: string) {
     seletor?.remove();
     const d = el("dialog", "ft-seletor");
-    d.setAttribute("aria-label", `Quem atende em ${NOMES_DEP[dep]}`);
+    d.setAttribute("aria-label", `Quem representa o setor ${NOMES_DEP[dep]}`);
     seletor = d;
     const escolher = (nome: string) => { definirAtendimento(dep, nome); d.close(); };
     const topo = el("div", "ft-seletor-topo");
     const fechar = el("button", "ct-link", "Fechar"); fechar.type = "button"; fechar.addEventListener("click", () => d.close());
-    topo.append(el("h2", "", `Quem atende em ${NOMES_DEP[dep]}`), fechar);
+    topo.append(el("h2", "", `Quem representa: ${NOMES_DEP[dep]}`), fechar);
     const busca = el("input"); busca.type = "search"; busca.placeholder = "Buscar pelo nome"; busca.autocomplete = "off"; busca.maxLength = 40;
     const padrao = el("button", "ct-botao claro", "Voltar para a gestora do departamento"); padrao.type = "button"; padrao.addEventListener("click", () => escolher(""));
     const corpo = el("div", "ft-seletor-corpo");
@@ -232,7 +237,10 @@ function iniciarCentral(raiz: HTMLElement) {
         const b = el("button", "ft-seletor-pessoa"); b.type = "button"; b.dataset.nome = semAcento(nome);
         const foto = fotoPequena(nome);
         if (foto) { const c = el("span", "ft-pessoa-foto"); c.append(foto); b.append(c); }
-        b.append(el("span", "", nome));
+        const texto = el("span", "ft-seletor-texto"); texto.append(el("span", "", nome));
+        const cargo = colaboradores.find((c) => mesmoNome(c.nome, nome))?.cargo;
+        if (cargo) texto.append(el("small", "", cargo));
+        b.append(texto);
         if (campo(`atend-${dep}`).value === nome) b.classList.add("atual");
         b.addEventListener("click", () => escolher(nome));
         grade.append(b);
@@ -265,7 +273,10 @@ function iniciarCentral(raiz: HTMLElement) {
       const h = el("input"); h.type = "hidden"; h.name = `atend-${dep}`; // vazio = gestora do departamento
       const b = el("button", "ft-pessoa"); b.type = "button"; b.dataset.atendBotao = dep;
       b.addEventListener("click", () => abrirSeletor(dep));
-      linha.append(h, b);
+      const rotulo = el("label", "ft-cargo", "Cargo que aparece na TV");
+      const cargo = el("input"); cargo.type = "text"; cargo.name = `cargo-${dep}`; cargo.maxLength = MAX_CARGO;
+      rotulo.append(cargo); rotulo.hidden = true;
+      linha.append(h, b, rotulo);
       caixa.append(linha);
       pintarAtendimento(dep);
     }
@@ -301,7 +312,7 @@ function iniciarCentral(raiz: HTMLElement) {
     campo("pendencias").value = (f.pendencias ?? []).join("\n");
     campo("proximoAcompanhamento").value = f.proximoAcompanhamento ?? "";
     sugerida = maisDias(f.dataReuniao ?? "", 30); // mudou a data da reunião? a sugestão acompanha, a escolha da pessoa não
-    for (const dep of DEPARTAMENTOS) definirAtendimento(dep, f.atendimento?.[dep] ?? "");
+    for (const dep of DEPARTAMENTOS) { definirAtendimento(dep, f.atendimento?.[dep] ?? ""); campo(`cargo-${dep}`).value = f.cargos?.[dep] ?? ""; }
     form.querySelectorAll<HTMLInputElement>("input[name=bloco]").forEach((i) => (i.checked = !f.blocosOff?.includes(i.value)));
     arquivoLogo = f.logo && "arquivo" in f.logo ? f.logo.arquivo : undefined;
     marcarRadio("logoTipo", f.logo ? ("arquivo" in f.logo ? "arquivo" : "nome") : "nenhuma");
@@ -333,6 +344,7 @@ function iniciarCentral(raiz: HTMLElement) {
     const atend: Record<string, string> = {};
     for (const dep of DEPARTAMENTOS) if (campo(`atend-${dep}`).value) atend[dep] = campo(`atend-${dep}`).value;
     if (Object.keys(atend).length) f.atendimento = atend;
+    f.cargos = Object.fromEntries(DEPARTAMENTOS.map((dep) => [dep, campo(`cargo-${dep}`).value]));
     const fundo = (radio("logoFundo") || "claro") as Fundo;
     const tipo = radio("logoTipo");
     if (tipo === "nome") f.logo = { nomeNoLugar: true, fundo };

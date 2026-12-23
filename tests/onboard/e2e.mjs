@@ -202,6 +202,9 @@ try {
   await p.click(".ft-seletor-pessoa:not([hidden])");
   ok(await p.waitForSelector("dialog.ft-seletor", { state: "detached", timeout: 2000 }).then(() => true, () => false), "escolher uma pessoa fecha o seletor");
   ok((await p.locator('[data-atend-botao="fiscal"]').textContent()).includes("Fulana Teste"), "o botão mostra a pessoa escolhida");
+  ok(await p.locator("input[name=cargo-fiscal]").isVisible() && !(await p.locator("input[name=cargo-contabil]").isVisible()), "o campo do cargo só aparece no setor em que a gestora foi trocada");
+  ok(/^Equipe · /.test(await p.locator("input[name=cargo-fiscal]").getAttribute("placeholder")), "sem cargo escrito, vale o setor da pessoa");
+  await p.fill("input[name=cargo-fiscal]", "Analista de teste");
   await p.fill("input[name=diaEnvio]", "5");
   await p.fill("input[name=dataReuniao]", "2027-01-10");
   ok((await p.inputValue("input[name=proximoAcompanhamento]")) === "2027-02-09", "próximo acompanhamento: sugere 30 dias depois da reunião");
@@ -215,7 +218,8 @@ try {
   await p.click("[data-apresentar]"); // cliente novo: Apresentar já salva a ficha
   await p.waitForSelector("html.apresentando");
   const setor = p.locator('#palco [data-quem-atende="fiscal"]');
-  ok(/Fulana Teste/.test(await setor.textContent()) && !/Ludmila|Gestora/.test(await setor.textContent()), "a tela do Fiscal mostra quem a ficha escolheu, no lugar da gestora");
+  ok(/Fulana Teste/.test(await setor.textContent()) && !/Ludmila|Gestora/.test(await setor.textContent()), "a tela do Fiscal mostra quem vai no lugar da gestora, sem o título de gestora");
+  ok(/Analista de teste/.test(await setor.textContent()), "a tela do setor mostra o cargo de quem substitui");
   ok(await setor.locator('img[src="/equipe/grandes/fulana-teste.webp"], img[src="/equipe/fotos/fulana-teste.webp"]').count() === 1, "a tela do setor usa a foto da pessoa escolhida");
   ok(/Naiara/.test(await p.locator('#palco [data-quem-atende="pessoal"]').textContent()), "setor sem troca continua com a gestora");
   ok(/até o dia 5/.test(await p.locator('#palco [data-tela="o-que-enviar"]').textContent()), "O que enviar mostra o dia combinado da ficha");
@@ -245,8 +249,7 @@ try {
   ok(await p.locator('#palco .slide.no-roteiro[data-func="sim"]').count() > 0, "funcionários: a tela de contratação entra");
   const comQuemPres = await p.locator('#palco [data-tela="com-quem-falo"]').textContent();
   ok(/Departamento Pessoal/.test(comQuemPres) && /Naiara/.test(comQuemPres), "Com quem eu falo traz o DP e a Naiara");
-  ok(/Fulana Teste/.test(comQuemPres) && !/Ludmila/.test(comQuemPres), "Com quem eu falo mostra a pessoa escolhida no Fiscal, no lugar da gestora");
-  ok(await p.locator('#palco [data-tela="com-quem-falo"] img[src="/equipe/fotos/fulana-teste.webp"]').count() === 1, "a foto da pessoa escolhida vem da pasta /equipe/");
+  ok(/Ludmila/.test(comQuemPres) && !/Fulana Teste/.test(comQuemPres), "Com quem eu falo mantém a gestora, mesmo com outra pessoa na reunião");
   ok(await p.locator('#palco [data-tela="notas-e-vendas"]').textContent().then((t) => /estoque/i.test(t) && !/internet/i.test(t)), "linhas de estoque entram; as de internet saem");
   await capturarTelas(p, "pres", nPres);
   // F5 no meio volta para a mesma tela
@@ -257,7 +260,7 @@ try {
   await p.reload();
   await p.waitForSelector("html.apresentando");
   ok((await p.locator("#anuncio").textContent()) === antes, "F5 volta para a mesma tela da mesma ficha");
-  ok(await p.waitForSelector('#palco [data-tela="com-quem-falo"] img[src="/equipe/fotos/fulana-teste.webp"]', { state: "attached", timeout: 3000 }).then(() => true, () => false), "F5: a foto da pessoa escolhida volta mesmo se a lista chegar depois");
+  ok(await p.waitForSelector('#palco [data-quem-atende="fiscal"] img[src^="/equipe/"]', { state: "attached", timeout: 3000 }).then(() => true, () => false), "F5: a foto da pessoa escolhida volta mesmo se a lista chegar depois");
   await p.waitForTimeout(2500);
   ok(!(await p.locator("#palco").textContent()).includes("Empresa Errada"), "F5: a logo única antiga, que chega depois, não troca a logo do cliente");
   await p.unroute("**/onboard-logo.php*");

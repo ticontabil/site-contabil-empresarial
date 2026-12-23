@@ -86,6 +86,13 @@ test("validarFicha limpa listas e campos opcionais", () => {
   }
 });
 
+test("cargo só fica junto com a pessoa, e cabe na tela", () => {
+  const r = validarFicha({ nome: "X", regime: "mei", funcionarios: false, atendimento: { contabil: "Fulana" }, cargos: { contabil: " Analista  de marketing ", fiscal: "Sobra" } });
+  assert.ok(r.ok && JSON.stringify(r.ficha.cargos) === '{"contabil":"Analista de marketing"}');
+  const longo = validarFicha({ nome: "X", regime: "mei", funcionarios: false, atendimento: { contabil: "Fulana" }, cargos: { contabil: "A".repeat(80) } });
+  assert.ok(longo.ok && longo.ficha.cargos?.contabil?.length === 36);
+});
+
 test("maisDias vira o mês e o ano, e devolve vazio para data que não vale", () => {
   assert.equal(maisDias("2026-12-18", 30), "2027-01-17");
   assert.equal(maisDias("2028-01-30", 30), "2028-02-29");
@@ -136,9 +143,9 @@ test("resumo: com funcionários e estoque entram as linhas de folha, o DP e o in
   assert.equal(r.comQuemFalo.find((l) => l.departamento === "Financeiro")?.pessoa, "Canais oficiais", "sem gestora definida mostra o canal oficial, nunca em branco nem 'undefined'");
 });
 
-test("resumo: quem a ficha escolhe para atender vale mais que a gestora padrão", () => {
+test("resumo: quem vai à reunião no lugar da gestora não vira o contato do cliente", () => {
   const r = montarResumo({ ...simples, atendimento: { fiscal: "Naiara" } }, ctx);
-  assert.equal(r.comQuemFalo.find((l) => l.departamento === "Fiscal")?.pessoa, "Naiara");
+  assert.equal(r.comQuemFalo.find((l) => l.departamento === "Fiscal")?.pessoa, "Ludmila");
 });
 
 test("resumo: ficha mínima não gera 'undefined' nem campos soltos", () => {

@@ -88,7 +88,10 @@ function ocLimpar(array $f, ?int $idCliente = null): array {
   if (is_array($f['atendimento'] ?? null)) {
     foreach (OC_DEPARTAMENTOS as $d) {
       $p = ocTexto($f['atendimento'][$d] ?? '', 40);
-      if ($p !== '') $o['atendimento'][$d] = $p;
+      if ($p === '') continue;
+      $o['atendimento'][$d] = $p;
+      $c = is_array($f['cargos'] ?? null) ? ocTexto($f['cargos'][$d] ?? '', 36) : ''; // cargo só existe junto com a pessoa
+      if ($c !== '') $o['cargos'][$d] = $c;
     }
   }
   if (is_array($f['contato'] ?? null)) {
@@ -138,7 +141,7 @@ function ocRotulo($v): string {
 }
 
 /** nome de cada campo no histórico, como aparece na ficha (e não o nome técnico) */
-const OC_ROTULOS = ['funcionarios' => 'tem funcionários', 'internet' => 'vende pela internet', 'estoque' => 'tem estoque', 'atendimento' => 'quem atende',
+const OC_ROTULOS = ['funcionarios' => 'tem funcionários', 'internet' => 'vende pela internet', 'estoque' => 'tem estoque', 'atendimento' => 'quem participa', 'cargos' => 'cargo na reunião',
   'diaEnvio' => 'dia de envio', 'dataReuniao' => 'data da reunião', 'proximoAcompanhamento' => 'próximo acompanhamento', 'pendencias' => 'pendências', 'blocosOff' => 'telas da reunião'];
 
 function ocDiferenca(array $antes, array $depois): string {

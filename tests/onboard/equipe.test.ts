@@ -22,7 +22,22 @@ test("descarta o que não é da lista: caminho, extensão errada, texto vazio ou
   assert.deepEqual(l.map((c) => c.nome), ["Certo"]);
 });
 
+test("cargo é opcional; comprido ou de outro tipo é ignorado, sem perder a pessoa", () => {
+  const base = { nome: "A", setor: "Fiscal", foto: "a.webp" };
+  assert.deepEqual(colaboradoresValidos([{ ...base, cargo: "Analista" }, { ...base, cargo: "x".repeat(37) }, { ...base, cargo: 3 }]).map((c) => c.cargo), ["Analista", undefined, undefined]);
+});
+
 test("resposta que não é lista vira lista vazia", () => {
   assert.deepEqual(colaboradoresValidos({ nome: "x" }), []);
   assert.deepEqual(colaboradoresValidos(undefined), []);
+});
+
+test("cargo padrão: gestora de outro setor, colaborador pelo setor, e desconhecido sem inventar", async () => {
+  const { cargoPadrao } = await import("../../src/lib/onboard-equipe.ts");
+  const gestoras = [{ nome: "Marina", departamento: "atendimento" }];
+  const colab = [{ nome: "Fulana Teste", setor: "Marketing", foto: "fulana-teste.webp" }];
+  assert.equal(cargoPadrao("Marina", gestoras, colab), "Gestora · Atendimento");
+  assert.equal(cargoPadrao("Fulana Teste", gestoras, colab), "Equipe · Marketing");
+  assert.equal(cargoPadrao("Fulana Teste", gestoras, [{ ...colab[0], cargo: "Analista de Teste" }]), "Analista de Teste", "o cargo da lista vale mais que o setor");
+  assert.equal(cargoPadrao("Outra Pessoa", gestoras, colab), "Equipe Contábil Empresarial");
 });

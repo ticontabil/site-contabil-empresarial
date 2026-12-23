@@ -61,6 +61,11 @@ ok($res['logoRemovida'] === "c$a-1.png", 'anonimizar informa o arquivo da logo p
 ok(count(ocVer($a)['historico']) >= 4, 'histórico continua depois de anonimizar');
 ok(lanca(fn() => ocEstado($a, 'ativo', 'Marina'), RuntimeException::class) !== null, 'anonimizado não volta a ativo');
 
+// quem vai no lugar da gestora leva o cargo; cargo sem pessoa é descartado
+$sub = ocSalvar(['nome' => 'Loja Substituta', 'regime' => 'simples', 'funcionarios' => false, 'atendimento' => ['contabil' => 'Fulana'], 'cargos' => ['contabil' => 'Analista de marketing', 'fiscal' => 'Sobra']], 'Marina');
+ok(($sub['cargos'] ?? null) === ['contabil' => 'Analista de marketing'], 'cargo guardado só junto com a pessoa');
+ocBanco()->prepare('DELETE FROM clientes WHERE id = ?')->execute([$sub['id']]);
+
 // CNPJ saiu da ficha: ficha antiga não devolve o número, e salvar apaga sem escrever o número no histórico
 $velho = ocSalvar(['nome' => 'Loja Antiga', 'regime' => 'simples', 'funcionarios' => false, 'cnpj' => '00.000.000/0001-00'], 'Marina');
 ok(!isset($velho['cnpj']), 'CNPJ enviado é descartado');
