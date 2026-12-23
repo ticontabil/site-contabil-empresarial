@@ -21,7 +21,7 @@ const equipeTmp = join(tmp, "equipe"); mkdirSync(join(equipeTmp, "fotos"), { rec
 writeFileSync(join(equipeTmp, "colaboradores.json"), JSON.stringify([{ nome: "Fulana Teste", setor: "Fiscal", foto: "fulana-teste.webp" }, { nome: "Beltrano Teste", setor: "Contábil", foto: "beltrano-teste.webp" }, { nome: "Ludmila", setor: "Fiscal", foto: "ludmila.webp" }, { nome: "Arquivo Ruim", setor: "Fiscal", foto: "../segredo.png" }]));
 const umPixel = Buffer.from("UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==", "base64");
 writeFileSync(join(equipeTmp, "fulana-teste.webp"), umPixel);
-const porta = 8900 + Math.floor(Math.random() * 90);
+const porta = 9100 + Math.floor(Math.random() * 90); // longe da 8931, usada no servidor local de conferência
 const servidor = spawn(php, ["-S", `127.0.0.1:${porta}`, "-t", join(raiz, "dist"), join(raiz, "tests/onboard/roteador.php")], { env: { ...process.env, ONBOARD_TESTE: tmp, ONBOARD_EQUIPE: equipeTmp }, stdio: "ignore" });
 const base = `http://127.0.0.1:${porta}`;
 for (let i = 0; i < 50; i++) { try { await fetch(base + "/onboard-teste"); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
