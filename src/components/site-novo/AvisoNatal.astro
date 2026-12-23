@@ -5,17 +5,33 @@
 <aside id="aviso-natal" class="an" role="region" aria-label="Mensagem de Natal" hidden>
   <div class="an-caixa">
     <button type="button" class="an-fechar" aria-label="Fechar a mensagem">×</button>
-    <p>Feliz Natal! Que esta época renove a esperança e traga um ano novo de conquistas para você, sua família e sua empresa. São os votos de toda a equipe Contábil Empresarial.</p>
+    <img class="an-guirlanda" src="/natal/guirlanda.webp" alt="" width="1300" height="714" loading="lazy" />
+    <div class="an-texto">
+      <h2>Feliz<span>Natal!</span></h2>
+      <p>Que esta época renove a esperança e traga um ano novo de conquistas para você, sua família e sua empresa. São os votos de toda a equipe Contábil Empresarial.</p>
+      <p class="an-data">25 de dezembro · Natal</p>
+      <img class="an-logo" src="/logo.png" alt="Contábil Empresarial" width="568" height="229" loading="lazy" />
+    </div>
   </div>
 </aside>
 
 <style>
-  .an { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: rgba(0, 0, 0, 0.72); }
+  @font-face { font-family: "Natal Serifa"; src: url("/natal/cormorant.woff2") format("woff2"); font-display: swap; }
+  @font-face { font-family: "Natal Cursiva"; src: url("/natal/great-vibes.woff2") format("woff2"); font-display: swap; }
+  .an { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, 0.72); }
   .an[hidden] { display: none; }
-  .an-caixa { position: relative; max-width: 620px; max-height: 100%; overflow: auto; padding: 56px 32px 36px; border-radius: 18px; background: #111; color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5); text-align: center; }
-  .an p { margin: 0; font-size: clamp(19px, 3.2vw, 27px); line-height: 1.5; text-wrap: balance; }
-  .an-fechar { position: absolute; top: 10px; right: 12px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.1); color: #fff; font-size: 24px; line-height: 1; cursor: pointer; }
+  /* a largura acompanha a altura da tela, para o cartão caber inteiro; o resto é medido em cqw (proporção do cartão) */
+  .an-caixa { position: relative; container-type: inline-size; width: min(540px, calc(100vw - 32px), max(320px, 62vh)); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px);
+    overflow: auto; scrollbar-width: none; border-radius: 18px; background: radial-gradient(120% 90% at 50% 35%, #fffdf9, #f1e9df); color: #2f4a34;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5); text-align: center; }
+  .an-guirlanda { display: block; width: 100%; height: auto; }
+  .an-texto { padding: 0 8cqw 6cqw; }
+  .an h2 { margin: 3cqw 0 0; font-family: "Natal Serifa", Georgia, serif; font-weight: 400; font-size: 17cqw; line-height: 0.8; letter-spacing: -0.02em; color: #2f4a34; }
+  .an h2 span { display: block; font-size: 24cqw; }
+  .an p { margin: 5cqw 0 0; font-family: "Natal Serifa", Georgia, serif; font-size: max(17px, 4.3cqw); line-height: 1.35; text-wrap: balance; }
+  .an .an-data { margin-top: 3cqw; font-family: "Natal Cursiva", cursive; font-size: max(19px, 5.4cqw); color: #8a6a45; }
+  .an-logo { display: block; width: 30cqw; height: auto; margin: 3.5cqw auto 0; }
+  .an-fechar { position: absolute; z-index: 1; top: 10px; right: 10px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.92); color: #222; font-size: 24px; line-height: 1; cursor: pointer; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25); }
 </style>
 
 <script>
