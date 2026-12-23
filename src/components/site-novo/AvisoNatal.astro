@@ -1,0 +1,39 @@
+---
+// Mensagem de Natal na página inicial, agendada: aparece sozinha de 25/12 00:00 até 27/12 23:59 (horário de Brasília).
+// Para conferir antes da data: abrir o site com ?previa=natal no fim do endereço. Depois do Natal, pode apagar este arquivo e o uso em index.astro.
+---
+<aside id="aviso-natal" class="an" role="region" aria-label="Mensagem de Natal" hidden>
+  <div class="an-caixa">
+    <button type="button" class="an-fechar" aria-label="Fechar a mensagem">×</button>
+    <p>Feliz Natal! Que esta época renove a esperança e traga um ano novo de conquistas para você, sua família e sua empresa. São os votos de toda a equipe Contábil Empresarial.</p>
+  </div>
+</aside>
+
+<style>
+  .an { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: rgba(0, 0, 0, 0.72); }
+  .an[hidden] { display: none; }
+  .an-caixa { position: relative; max-width: 620px; max-height: 100%; overflow: auto; padding: 56px 32px 36px; border-radius: 18px; background: #111; color: #fff;
+    border-top: 5px solid #ff5e00; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5); text-align: center; }
+  .an p { margin: 0; font-size: clamp(19px, 3.2vw, 27px); line-height: 1.5; text-wrap: balance; }
+  .an-fechar { position: absolute; top: 10px; right: 12px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.1); color: #fff; font-size: 24px; line-height: 1; cursor: pointer; }
+</style>
+
+<script>
+  const aviso = document.getElementById("aviso-natal");
+  if (aviso) {
+    const inicio = Date.parse("2026-12-25T00:00:00-03:00");
+    const fim = Date.parse("2026-12-28T00:00:00-03:00");
+    const previa = new URLSearchParams(location.search).get("previa") === "natal";
+    const fechar = () => { aviso.hidden = true; try { sessionStorage.setItem("aviso-natal", "fechado"); } catch (e) {} };
+    const mostrar = () => {
+      try { if (!previa && sessionStorage.getItem("aviso-natal") === "fechado") return; } catch (e) {}
+      aviso.hidden = false;
+    };
+    aviso.querySelector(".an-fechar")?.addEventListener("click", fechar);
+    aviso.addEventListener("click", (e) => { if (e.target === aviso) fechar(); });
+    addEventListener("keydown", (e) => { if (e.key === "Escape" && !aviso.hidden) fechar(); });
+    const agora = Date.now();
+    if (previa || (agora >= inicio && agora < fim)) mostrar();
+    else if (agora < inicio && inicio - agora < 86400000) setTimeout(mostrar, inicio - agora); // página aberta na virada
+  }
+</script>
