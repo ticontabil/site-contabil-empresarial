@@ -10,6 +10,7 @@ recorta no rosto (mesmas marcações do mosaico: scripts/onboard-mosaico-ajustes
   fotos/<nome-sem-acento>.webp (pequena), grandes/<o mesmo nome>.webp (para a TV)
   e colaboradores.json  [{ "nome", "setor", "foto", "cargo" }]
 O cargo vem de cargos.csv, na própria pasta de fotos (Nome;Cargo, abre no Excel); sem cargo escrito, a página mostra só o setor.
+Quem saiu da empresa: escreva SAIU no lugar do cargo (a foto pode continuar na pasta, a pessoa não entra na lista).
 Essa pasta NÃO vai para o GitHub (o repositório é público): sobe à mão no servidor, em public_html/equipe/.
 Entrou ou saiu alguém? Mude a pasta de fotos e rode de novo; suba a pasta inteira de novo.
 """
@@ -101,6 +102,9 @@ def main():
             nome = bonito(stem)
             setor = SETOR_DE.get(nome.lower(), SETORES.get(pasta, pasta))
             pessoas.append({"nome": NOME_DE.get(nome.lower(), nome), "setor": setor, "arquivo": f, "ajuste": stem})
+    cargos = ler_cargos()
+    sairam = [p["nome"] for p in pessoas if cargos.get(slug(p["nome"]), "").upper() == "SAIU"]
+    pessoas = [p for p in pessoas if p["nome"] not in sairam]
     # dois com o mesmo nome (ex.: Pedro do Comercial e do Legalização): põe o setor entre parênteses para distinguir
     contagem = {}
     for p in pessoas:
@@ -112,7 +116,7 @@ def main():
         os.makedirs(os.path.join(SAIDA, sub), exist_ok=True)
         for velho in glob.glob(os.path.join(SAIDA, sub, "*.webp")):
             os.remove(velho)
-    lista, cargos, sem_cargo = [], ler_cargos(), []
+    lista, sem_cargo = [], []
     for p in sorted(pessoas, key=lambda p: (p["setor"], p["nome"])):
         foto = slug(p["nome"]) + ".webp"
         recorte(p["arquivo"], p["ajuste"]).save(os.path.join(SAIDA, "fotos", foto), quality=82, method=6)
@@ -126,7 +130,8 @@ def main():
     with open(os.path.join(SAIDA, "colaboradores.json"), "w", encoding="utf-8") as j:
         json.dump(lista, j, ensure_ascii=False, indent=1)
     print("sem cargo (aparece só o setor):", ", ".join(sem_cargo) or "ninguém")
-    print("no cargos.csv, mas sem foto na pasta:", ", ".join(sorted(set(cargos) - {slug(p["nome"]) for p in pessoas})) or "ninguém")
+    print("saíram (fora da lista):", ", ".join(sairam) or "ninguém")
+    print("no cargos.csv, mas sem foto na pasta:", ", ".join(sorted(set(cargos) - {slug(p["nome"]) for p in pessoas} - {slug(n) for n in sairam})) or "ninguém")
     print(len(lista), "pessoas →", os.path.normpath(SAIDA))
 
 
