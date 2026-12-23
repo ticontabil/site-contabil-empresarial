@@ -3,6 +3,8 @@
 // é pedido em "Quem é você?" e vai junto em cada gravação, para o histórico.
 import { validarFicha, DEPARTAMENTOS } from "../lib/onboard-regras.ts";
 import type { Ficha, Fundo } from "../lib/onboard-regras.ts";
+import { carregarColaboradores, fotoDe } from "../lib/onboard-equipe.ts";
+import type { Colaborador } from "../lib/onboard-equipe.ts";
 
 type Resumo = { id: number; nome: string; regime: string; status: string; dataReuniao: string | null; apresentadaEm: string | null; temLogo: boolean; pronta: boolean };
 type Evento = { quando: string; quem: string; acao: string; detalhe: string };
@@ -141,21 +143,105 @@ function iniciarCentral(raiz: HTMLElement) {
     if (blocos.some((b) => !b.aprovado)) q<HTMLElement>("[data-rascunho-label]").hidden = false;
   }
 
+  // ---------- quem atende: padrão = gestora do departamento; dá para trocar por qualquer colaborador (/equipe/) ----------
+  let colaboradores: Colaborador[] = [];
+
+  /** foto pequena de quem foi escolhido: gestora (já está na página) ou colaborador (pasta /equipe/) */
+  function fotoPequena(nome: string): HTMLElement | null {
+    const colab = colaboradores.find((c) => c.nome === nome);
+    if (colab) { const i = el("img"); i.src = fotoDe(colab); i.alt = ""; i.width = 44; i.height = 55; i.loading = "lazy"; return i; }
+    const foto = document.querySelector<HTMLElement>(`#pessoas [data-pessoa="${CSS.escape(nome)}"] picture, #pessoas [data-pessoa="${CSS.escape(nome)}"] img`);
+    return foto ? (foto.cloneNode(true) as HTMLElement) : null;
+  }
+
+  function pintarAtendimento(dep: string) {
+    const b = q<HTMLButtonElement>(`[data-atend-botao="${dep}"]`);
+    const nome = campo(`atend-${dep}`).value;
+    const gestora = equipe.find((p) => p.departamento === dep)?.nome; // sem escolha, vale a gestora do departamento
+    const mostra = nome || gestora || "";
+    b.replaceChildren();
+    const foto = mostra ? fotoPequena(mostra) : null;
+    if (foto) { const c = el("span", "ft-pessoa-foto"); c.append(foto); b.append(c); }
+    b.append(el("span", "ft-pessoa-nome", nome || (gestora ? `${gestora} · gestora` : "Gestora do departamento")), el("span", "ft-pessoa-trocar", "Trocar"));
+    b.classList.toggle("padrao", !nome);
+  }
+
+  function definirAtendimento(dep: string, nome: string) {
+    campo(`atend-${dep}`).value = nome;
+    pintarAtendimento(dep);
+  }
+
+  let seletor: HTMLDialogElement | null = null;
+  function abrirSeletor(dep: string) {
+    seletor?.remove();
+    const d = el("dialog", "ft-seletor");
+    seletor = d;
+    const escolher = (nome: string) => { definirAtendimento(dep, nome); d.close(); };
+    const topo = el("div", "ft-seletor-topo");
+    const fechar = el("button", "ct-link", "Fechar"); fechar.type = "button"; fechar.addEventListener("click", () => d.close());
+    topo.append(el("h2", "", `Quem atende em ${NOMES_DEP[dep]}`), fechar);
+    const busca = el("input"); busca.type = "search"; busca.placeholder = "Buscar pelo nome"; busca.autocomplete = "off"; busca.maxLength = 40;
+    const padrao = el("button", "ct-botao claro", "Voltar para a gestora do departamento"); padrao.type = "button"; padrao.addEventListener("click", () => escolher(""));
+    const corpo = el("div", "ft-seletor-corpo");
+
+    const grupos: { titulo: string; nomes: string[] }[] = [{ titulo: "Gestoras", nomes: equipe.map((p) => p.nome) }];
+    for (const c of colaboradores) {
+      if (equipe.some((p) => p.nome === c.nome)) continue; // gestora já está no primeiro grupo
+      let g = grupos.find((x) => x.titulo === c.setor);
+      if (!g) { g = { titulo: c.setor, nomes: [] }; grupos.push(g); }
+      g.nomes.push(c.nome);
+    }
+    for (const g of grupos) {
+      const sec = el("section", "ft-seletor-grupo");
+      sec.append(el("h3", "", g.titulo));
+      const grade = el("div", "ft-seletor-grade");
+      for (const nome of g.nomes) {
+        const b = el("button", "ft-seletor-pessoa"); b.type = "button"; b.dataset.nome = semAcento(nome);
+        const foto = fotoPequena(nome);
+        if (foto) { const c = el("span", "ft-pessoa-foto"); c.append(foto); b.append(c); }
+        b.append(el("span", "", nome));
+        if (campo(`atend-${dep}`).value === nome) b.classList.add("atual");
+        b.addEventListener("click", () => escolher(nome));
+        grade.append(b);
+      }
+      sec.append(grade);
+      corpo.append(sec);
+    }
+    if (colaboradores.length === 0) corpo.append(el("p", "ft-dica", "A lista de todos os colaboradores ainda não está no servidor: aqui aparecem só as gestoras."));
+    const semResultado = el("p", "ft-dica", "Ninguém com esse nome."); semResultado.hidden = true;
+    busca.addEventListener("input", () => {
+      const t = semAcento(busca.value.trim());
+      let achou = 0;
+      corpo.querySelectorAll<HTMLElement>(".ft-seletor-pessoa").forEach((b) => { const ok = !t || b.dataset.nome!.includes(t); b.hidden = !ok; if (ok) achou++; });
+      corpo.querySelectorAll<HTMLElement>(".ft-seletor-grupo").forEach((g) => { g.hidden = !g.querySelector(".ft-seletor-pessoa:not([hidden])"); });
+      semResultado.hidden = achou > 0;
+    });
+    d.append(topo, busca, padrao, corpo, semResultado);
+    d.addEventListener("close", () => d.remove());
+    d.addEventListener("click", (e) => { if (e.target === d) d.close(); }); // clique fora fecha
+    raiz.append(d);
+    d.showModal();
+    busca.focus();
+  }
+
   function montarAtendimento() {
     const caixa = q<HTMLElement>("[data-atendimento]");
     caixa.replaceChildren();
     for (const dep of DEPARTAMENTOS) {
-      const l = el("label", "ft-campo", NOMES_DEP[dep]);
-      const s = el("select"); s.name = `atend-${dep}`;
-      const o0 = el("option", "", "Gestora do departamento"); o0.value = ""; s.append(o0);
-      for (const p of equipe) { const o = el("option", "", p.nome); o.value = p.nome; s.append(o); }
-      l.append(s);
-      caixa.append(l);
+      const linha = el("div", "ft-campo", NOMES_DEP[dep]);
+      const h = el("input"); h.type = "hidden"; h.name = `atend-${dep}`; // vazio = gestora do departamento
+      const b = el("button", "ft-pessoa"); b.type = "button"; b.dataset.atendBotao = dep;
+      b.addEventListener("click", () => abrirSeletor(dep));
+      linha.append(h, b);
+      caixa.append(linha);
+      pintarAtendimento(dep);
     }
   }
+  const pintarTodosAtendimentos = () => DEPARTAMENTOS.forEach(pintarAtendimento);
 
   function limparFormulario() {
     form.reset();
+    pintarTodosAtendimentos();
     marcarRadio("logoTipo", "nenhuma");
     marcarRadio("logoFundo", "claro");
     arquivoLogo = undefined;
@@ -181,7 +267,7 @@ function iniciarCentral(raiz: HTMLElement) {
     campo("combinados").value = (f.combinados ?? []).join("\n");
     campo("pendencias").value = (f.pendencias ?? []).join("\n");
     campo("proximoAcompanhamento").value = f.proximoAcompanhamento ?? "";
-    for (const dep of DEPARTAMENTOS) campo(`atend-${dep}`).value = f.atendimento?.[dep] ?? "";
+    for (const dep of DEPARTAMENTOS) definirAtendimento(dep, f.atendimento?.[dep] ?? "");
     form.querySelectorAll<HTMLInputElement>("input[name=bloco]").forEach((i) => (i.checked = !f.blocosOff?.includes(i.value)));
     arquivoLogo = f.logo && "arquivo" in f.logo ? f.logo.arquivo : undefined;
     marcarRadio("logoTipo", f.logo ? ("arquivo" in f.logo ? "arquivo" : "nome") : "nenhuma");
@@ -401,6 +487,7 @@ function iniciarCentral(raiz: HTMLElement) {
   // ---------- partida ----------
   montarBlocos();
   montarAtendimento();
+  void carregarColaboradores().then((c) => { colaboradores = c; pintarTodosAtendimentos(); }); // fotos das pessoas escolhidas fora das gestoras
   mostrar(avisoCentral, "Carregando os clientes…");
   raiz.hidden = false;
   carregarLista().then((deu) => {

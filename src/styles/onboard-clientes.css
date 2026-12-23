@@ -121,3 +121,28 @@ html.modo-central #abertura { display: none; }
   html.imprimindo-resumo body > *:not(#resumo) { display: none !important; }
   html.imprimindo-resumo #resumo { position: static; left: auto; width: 210mm; height: 297mm; margin: 0; padding: 12mm 13mm 8mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* quem atende: botão com a foto de quem foi escolhido e janela com todos os colaboradores (pasta /equipe/) */
+.ft-pessoa { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 14px 8px 8px; border-radius: 14px; border: 1.5px solid #333; background: #0d0d0d; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; text-align: left; }
+.ft-pessoa:hover, .ft-pessoa:focus-visible { border-color: var(--laranja); outline: none; }
+.ft-pessoa.padrao .ft-pessoa-nome { color: #9a9a9a; font-weight: 500; }
+.ft-pessoa-nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ft-pessoa-trocar { color: var(--laranja); font-size: 13px; font-weight: 700; }
+.ft-pessoa-foto { width: 44px; height: 55px; border-radius: 10px; overflow: hidden; background: #151515; flex: none; display: block; }
+.ft-pessoa-foto img, .ft-pessoa-foto picture { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; display: block; }
+.ft-pessoa:not(:has(.ft-pessoa-foto)) { padding-left: 16px; }
+
+.ft-seletor { width: min(900px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 24px 28px 28px; border-radius: 22px; border: 1px solid rgba(255, 255, 255, .16); background: #101010; color: #fff; overflow: auto; scrollbar-width: none; margin: auto; }
+.ft-seletor::-webkit-scrollbar { display: none; }
+.ft-seletor::backdrop { background: rgba(0, 0, 0, .72); }
+.ft-seletor[open] { display: flex; flex-direction: column; gap: 14px; }
+.ft-seletor-topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.ft-seletor-topo h2 { font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+.ft-seletor-corpo { display: flex; flex-direction: column; gap: 22px; margin-top: 6px; }
+.ft-seletor-grupo h3 { color: var(--laranja); font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 10px; }
+.ft-seletor-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.ft-seletor-pessoa { display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border-radius: 14px; border: 1.5px solid #2c2c2c; background: #171717; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; text-align: left; }
+.ft-seletor-pessoa:hover, .ft-seletor-pessoa:focus-visible { border-color: var(--laranja); outline: none; }
+.ft-seletor-pessoa.atual { border-color: var(--laranja); background: rgba(251, 93, 2, .14); }
+.ft-seletor-pessoa:not(:has(.ft-pessoa-foto)) { padding-left: 14px; }
+.ft-seletor-pessoa[hidden], .ft-seletor-grupo[hidden] { display: none; }

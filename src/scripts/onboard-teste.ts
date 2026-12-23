@@ -3,6 +3,8 @@
 
 import { visivel, SEM_PESSOA } from "../lib/onboard-regras.ts";
 import type { Ficha, Regra, Regime, Departamento } from "../lib/onboard-regras.ts";
+import { carregarColaboradores, fotoDe } from "../lib/onboard-equipe.ts";
+import type { Colaborador } from "../lib/onboard-equipe.ts";
 
 const CHAVE = "contabil-onboard-teste-logo"; // { src: dataURL, fundo } ou, para cliente sem logo, { nome, fundo }
 const MAX_BYTES = 2.5 * 1024 * 1024; // cabe com folga no localStorage (que guarda ~5 MB)
@@ -293,6 +295,8 @@ const API = "/api/onboard-clientes.php";
 const centralEl = document.getElementById("central");
 const aprovados: Record<string, boolean> = Object.fromEntries((JSON.parse(centralEl?.dataset.blocos || "[]") as { id: string; aprovado: boolean }[]).map((b) => [b.id, b.aprovado]));
 const equipe: { nome: string; departamento: string }[] = JSON.parse(centralEl?.dataset.equipe || "[]");
+let colaboradores: Colaborador[] = []; // pasta compartilhada /equipe/ (quem a ficha escolheu fora das gestoras)
+void carregarColaboradores().then((c) => (colaboradores = c));
 const modelos = new Map<string, HTMLElement>();
 palco.querySelectorAll<HTMLElement>(".slide[data-bloco]").forEach((s) => modelos.set(s.dataset.tela!, s.cloneNode(true) as HTMLElement));
 type FichaAtual = Ficha & { id: number };
@@ -328,6 +332,7 @@ function preencherPessoa(slot: HTMLElement, f: Ficha) {
   if (!nome) { slot.append(document.createTextNode(SEM_PESSOA)); return; }
   const fig = Array.from(document.querySelectorAll<HTMLElement>("#pessoas [data-pessoa]")).find((x) => x.dataset.pessoa === nome);
   const foto = fig?.querySelector("picture, img");
+  const colab = colaboradores.find((c) => c.nome === nome);
   if (fig && foto) {
     const caixa = document.createElement("span");
     caixa.className = "cq-foto";
@@ -335,6 +340,13 @@ function preencherPessoa(slot: HTMLElement, f: Ficha) {
     const copia = foto.cloneNode(true) as HTMLElement;
     (copia.matches("img") ? [copia as HTMLImageElement] : Array.from(copia.querySelectorAll("img"))).forEach((i) => (i.loading = "eager"));
     caixa.append(copia);
+    slot.append(caixa);
+  } else if (colab) {
+    const caixa = document.createElement("span");
+    caixa.className = "cq-foto";
+    const img = document.createElement("img");
+    img.src = fotoDe(colab); img.alt = ""; img.width = 72; img.height = 90; img.loading = "eager";
+    caixa.append(img);
     slot.append(caixa);
   }
   slot.append(document.createTextNode(nome));

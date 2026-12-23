@@ -2,7 +2,7 @@
 // Antes: npm run build   ·   Rodar: node tests/onboard/e2e.mjs
 // Sobe um servidor PHP local com o site pronto (dist/), pasta de dados temporária e senha 4444. Nomes de cliente são inventados.
 import { spawn } from "node:child_process";
-import { mkdtempSync, writeFileSync, rmSync, existsSync, readFileSync, copyFileSync, writeFileSync as gravar } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync, readFileSync, copyFileSync, writeFileSync as gravar } from "node:fs";
 import { createHmac, randomBytes } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -16,8 +16,13 @@ if (!existsSync(join(raiz, "dist/onboard-teste.html"))) { console.error("Rode np
 const tmp = mkdtempSync(join(tmpdir(), "onb-e2e-"));
 const sal = randomBytes(16).toString("hex");
 writeFileSync(join(tmp, "onboard-config.php"), `<?php return ['sal' => '${sal}', 'hash' => '${createHmac("sha256", sal).update("4444").digest("hex")}'];`);
+// pasta /equipe/ de mentira (gente inventada, imagem de 1 pixel): o servidor de teste não lê a pasta real dos colaboradores
+const equipeTmp = join(tmp, "equipe"); mkdirSync(join(equipeTmp, "fotos"), { recursive: true });
+writeFileSync(join(equipeTmp, "colaboradores.json"), JSON.stringify([{ nome: "Fulana Teste", setor: "Fiscal", foto: "fulana-teste.webp" }, { nome: "Beltrano Teste", setor: "Contábil", foto: "beltrano-teste.webp" }, { nome: "Ludmila", setor: "Fiscal", foto: "ludmila.webp" }, { nome: "Arquivo Ruim", setor: "Fiscal", foto: "../segredo.png" }]));
+const umPixel = Buffer.from("UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==", "base64");
+writeFileSync(join(equipeTmp, "fulana-teste.webp"), umPixel);
 const porta = 8900 + Math.floor(Math.random() * 90);
-const servidor = spawn(php, ["-S", `127.0.0.1:${porta}`, "-t", join(raiz, "dist"), join(raiz, "tests/onboard/roteador.php")], { env: { ...process.env, ONBOARD_TESTE: tmp }, stdio: "ignore" });
+const servidor = spawn(php, ["-S", `127.0.0.1:${porta}`, "-t", join(raiz, "dist"), join(raiz, "tests/onboard/roteador.php")], { env: { ...process.env, ONBOARD_TESTE: tmp, ONBOARD_EQUIPE: equipeTmp }, stdio: "ignore" });
 const base = `http://127.0.0.1:${porta}`;
 for (let i = 0; i < 50; i++) { try { await fetch(base + "/onboard-teste"); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
 
@@ -174,6 +179,18 @@ try {
   await p.check("input[name=funcionarios][value=sim]");
   await p.check("input[name=estoque]");
   await p.fill("textarea[name=combinados]", "Enviar extratos até o dia 5\nAvisar contratações antes do primeiro dia");
+  // quem atende: o padrão é a gestora; dá para trocar por qualquer colaborador da pasta /equipe/
+  ok(/Ludmila · gestora/.test(await p.locator('[data-atend-botao="fiscal"]').textContent()), "quem atende: sem escolha, mostra a gestora do departamento");
+  await p.click('[data-atend-botao="fiscal"]');
+  await p.waitForSelector("dialog.ft-seletor[open]");
+  ok(await p.locator(".ft-seletor-pessoa", { hasText: "Fulana Teste" }).count() === 1 && await p.locator(".ft-seletor-pessoa", { hasText: "Beltrano Teste" }).count() === 1, "o seletor lista os colaboradores da pasta /equipe/");
+  ok(await p.locator(".ft-seletor-pessoa", { hasText: "Arquivo Ruim" }).count() === 0, "colaborador com nome de arquivo fora do padrão não entra");
+  ok(await p.locator(".ft-seletor-grupo h3", { hasText: "Gestoras" }).count() === 1 && await p.locator(".ft-seletor-pessoa", { hasText: /^Ludmila$/ }).count() === 1, "a gestora aparece uma vez só, no grupo das gestoras");
+  await p.fill(".ft-seletor input[type=search]", "fulan");
+  ok(await p.locator(".ft-seletor-pessoa:not([hidden])").count() === 1, "a busca do seletor filtra pelo nome");
+  await p.click(".ft-seletor-pessoa:not([hidden])");
+  ok(await p.waitForSelector("dialog.ft-seletor", { state: "detached", timeout: 2000 }).then(() => true, () => false), "escolher uma pessoa fecha o seletor");
+  ok((await p.locator('[data-atend-botao="fiscal"]').textContent()).includes("Fulana Teste"), "o botão mostra a pessoa escolhida");
   await p.click("[data-salvar]");
   await p.waitForSelector("[data-aviso]:has-text('Ficha salva')");
   await p.click("[data-apresentar]");
@@ -183,6 +200,8 @@ try {
   ok(await p.locator('#palco .slide.no-roteiro[data-func="sim"]').count() > 0, "funcionários: a tela de contratação entra");
   const comQuemPres = await p.locator('#palco [data-tela="com-quem-falo"]').textContent();
   ok(/Departamento Pessoal/.test(comQuemPres) && /Naiara/.test(comQuemPres), "Com quem eu falo traz o DP e a Naiara");
+  ok(/Fulana Teste/.test(comQuemPres) && !/Ludmila/.test(comQuemPres), "Com quem eu falo mostra a pessoa escolhida no Fiscal, no lugar da gestora");
+  ok(await p.locator('#palco [data-tela="com-quem-falo"] img[src="/equipe/fotos/fulana-teste.webp"]').count() === 1, "a foto da pessoa escolhida vem da pasta /equipe/");
   ok(await p.locator('#palco [data-tela="notas-e-vendas"]').textContent().then((t) => /estoque/i.test(t) && !/internet/i.test(t)), "linhas de estoque entram; as de internet saem");
   await capturarTelas(p, "pres", nPres);
   // F5 no meio volta para a mesma tela
