@@ -2,7 +2,9 @@
 // sem bibliotecas, sem laço de animação; só troca de classes e transições de CSS.
 
 import { visivel, SEM_PESSOA } from "../lib/onboard-regras.ts";
-import type { Ficha, Regra, Regime, Departamento } from "../lib/onboard-regras.ts";
+import type { Ficha, Departamento } from "../lib/onboard-regras.ts";
+import { regraDe, telasDaFicha } from "../lib/onboard-telas.ts";
+import type { BlocoInfo } from "../lib/onboard-telas.ts";
 import { carregarColaboradores, fotoDe, fotoGrandeDe } from "../lib/onboard-equipe.ts";
 import type { Colaborador } from "../lib/onboard-equipe.ts";
 
@@ -14,7 +16,7 @@ type Logo = { src?: string; nome?: string; fundo: Fundo }; // ou a imagem (src) 
 
 const html = document.documentElement;
 // Modo central (padrão): a abertura é a lista de clientes novos (onboard-clientes.ts) e a apresentação se monta pela ficha.
-// Modo básico: o link antigo /onboard?cliente=… ou o botão "Apresentação básica" (sem servidor): abertura só com a logo, 8 telas.
+// Modo básico: o link antigo /onboard?cliente=… ou o botão "Apresentação básica" (sem servidor): abertura só com a logo e as telas de sempre.
 if (!new URLSearchParams(location.search).get("cliente")) html.classList.add("modo-central");
 const palco = document.getElementById("palco") as HTMLElement;
 const base = Array.from(palco.querySelectorAll<HTMLElement>(".slide:not([data-bloco])")); // as telas de sempre (modo básico)
@@ -293,7 +295,8 @@ addEventListener("resize", () => { encaixar(); encaixarAbertura(); });
 const CHAVE_ATUAL = "contabil-onboard-atual"; // ficha em apresentação nesta aba (sessionStorage), para o F5 voltar à mesma tela
 const API = "/api/onboard-clientes.php";
 const centralEl = document.getElementById("central");
-const aprovados: Record<string, boolean> = Object.fromEntries((JSON.parse(centralEl?.dataset.blocos || "[]") as { id: string; aprovado: boolean }[]).map((b) => [b.id, b.aprovado]));
+const blocos: BlocoInfo[] = JSON.parse(centralEl?.dataset.blocos || "[]"); // na ordem das telas
+const aprovados: Record<string, boolean> = Object.fromEntries(blocos.map((b) => [b.id, b.aprovado]));
 const equipe: { nome: string; departamento: string }[] = JSON.parse(centralEl?.dataset.equipe || "[]");
 let colaboradores: Colaborador[] = []; // pasta compartilhada /equipe/ (quem a ficha escolheu fora das gestoras)
 // a lista pode chegar depois da apresentação começar (F5 no meio): aí as fotos de quem foi escolhido entram na hora
@@ -304,15 +307,6 @@ type FichaAtual = Ficha & { id: number };
 let fichaAtual: FichaAtual | null = null;
 let quemAtual = "";
 let enviouApresentada = false;
-
-function regraDe(e: HTMLElement): Regra {
-  const r: Regra = {};
-  if (e.dataset.regimes) r.regimes = e.dataset.regimes.split(" ") as Regime[];
-  if (e.dataset.func) r.func = e.dataset.func === "sim";
-  if (e.dataset.campo) r.campo = e.dataset.campo as Regra["campo"];
-  if (e.dataset.bloco) r.bloco = e.dataset.bloco;
-  return r;
-}
 
 const dataBR = (iso?: string) => (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : "");
 /** na TV cabem poucas linhas: corta cada item e, se sobrar, troca o último por "e mais N na ficha-resumo" */
@@ -396,25 +390,32 @@ function preencherCombinados(s: HTMLElement, f: Ficha) {
   prox.hidden = !f.proximoAcompanhamento;
 }
 
-/** Devolve as telas que valem para esta ficha, na ordem do HTML. */
+/** "Departamento 01, 02…" conta só os que entram (sem funcionários, o Departamento Pessoal sai e não fica um buraco no 03) */
+function numerarDepartamentos(lista: HTMLElement[]) {
+  let n = 0;
+  for (const s of lista) {
+    const r = s.matches(".dep") ? s.querySelector(".rotulo") : null;
+    if (r && /DEPARTAMENTO/.test(r.textContent ?? "")) r.textContent = `(DEPARTAMENTO ${String(++n).padStart(2, "0")})`;
+  }
+}
+
+/** Devolve as telas que valem para esta ficha, na ordem dos capítulos (lista `blocos`). */
 function montar(f: Ficha, rascunho: boolean): HTMLElement[] {
   palco.querySelectorAll<HTMLElement>(".slide[data-bloco]").forEach((s) => {
     const m = modelos.get(s.dataset.tela!);
     if (m) s.replaceWith(m.cloneNode(true));
   });
-  const opcoes = { rascunho, aprovados };
-  const lista: HTMLElement[] = [];
-  palco.querySelectorAll<HTMLElement>(".slide").forEach((s) => {
-    if (!s.dataset.bloco) { preencherQuemAtende(s, f); lista.push(s); return; } // telas-base: valem para todos os clientes
-    if (!visivel(regraDe(s), f, opcoes)) return;
+  const lista = telasDaFicha(Array.from(palco.querySelectorAll<HTMLElement>(".slide")), f, blocos, { rascunho, aprovados });
+  for (const s of lista) {
+    if (!s.dataset.bloco) { preencherQuemAtende(s, f); continue; } // telas de sempre
     s.querySelectorAll<HTMLElement>("[data-func], [data-regimes], [data-campo]").forEach((i) => { if (!visivel(regraDe(i), f)) i.remove(); });
     preencherQuemAtende(s, f);
     const ate = s.querySelector<HTMLElement>("[data-envie-ate]");
     if (ate) { ate.textContent = f.diaEnvio ? `Todo mês, até o dia ${f.diaEnvio}` : ""; ate.hidden = !f.diaEnvio; } // a mesma frase da ficha-resumo
     if (s.dataset.tela === "combinados") preencherCombinados(s, f);
     s.classList.add("no-roteiro");
-    lista.push(s);
-  });
+  }
+  numerarDepartamentos(lista);
   return lista;
 }
 
@@ -480,6 +481,7 @@ function ir(n: number) {
   s.classList.remove("mostrar"); // teste rápido: a resposta volta a ficar escondida
   if (fichaAtual) chegouNa(s, n);
   barra.style.transform = `scaleX(${slides.length > 1 ? n / (slides.length - 1) : 1})`;
+  pintarCapitulo();
   anuncio.textContent = `Tela ${n + 1} de ${slides.length}: ${s.getAttribute("aria-label") ?? ""}`;
   history.replaceState(null, "", `#${n + 1}`);
 }
@@ -491,6 +493,57 @@ function avancar() {
   ir(atual + 1);
 }
 
+// ---------- capítulos: o nome do atual fica no canto de baixo; tecla C (ou toque nele) abre a lista para pular ----------
+const capMenu = document.getElementById("capitulos")!;
+const capLista = capMenu.querySelector<HTMLElement>("[data-cap-lista]")!;
+const capAtual = palco.querySelector<HTMLButtonElement>("[data-cap-abrir]")!;
+let caps: { titulo: string; inicio: number; telas: number }[] = []; // só os que têm tela nesta reunião
+function acharCapitulos() {
+  caps = [];
+  slides.forEach((s, i) => {
+    // as telas de sempre abrem a reunião ("Quem somos"); o "Obrigado" fecha o último capítulo
+    const titulo = s.dataset.bloco ? blocos.find((b) => b.id === s.dataset.bloco)!.capitulo : i === slides.length - 1 && caps.length ? caps[caps.length - 1].titulo : "Quem somos";
+    const c = caps[caps.length - 1];
+    if (c?.titulo === titulo) c.telas++; else caps.push({ titulo, inicio: i, telas: 1 });
+  });
+  palco.querySelectorAll(".progresso-marca").forEach((m) => m.remove());
+  if (caps.length > 1) barra.parentElement!.append(...caps.slice(1).map((c) => { const m = document.createElement("i"); m.className = "progresso-marca"; m.style.left = `${(c.inicio / (slides.length - 1)) * 100}%`; return m; }));
+}
+const capituloAgora = () => caps.findLastIndex((c) => c.inicio <= atual);
+function pintarCapitulo() {
+  capAtual.hidden = caps.length < 2;
+  const t = caps[capituloAgora()]?.titulo ?? "";
+  capAtual.textContent = t;
+  capAtual.setAttribute("aria-label", `Capítulo ${t}. Abrir a lista de capítulos`);
+}
+function abrirCapitulos() {
+  if (caps.length < 2) return;
+  capLista.replaceChildren(...caps.map((c, i) => {
+    const li = document.createElement("li"), b = document.createElement("button"), n = document.createElement("span"), q = document.createElement("small");
+    b.type = "button";
+    n.textContent = c.titulo; q.textContent = c.telas === 1 ? "1 tela" : `${c.telas} telas`;
+    b.append(n, q);
+    if (i === capituloAgora()) b.setAttribute("aria-current", "true");
+    b.addEventListener("click", () => { fecharCapitulos(); ir(c.inicio); });
+    li.append(b);
+    return li;
+  }));
+  capMenu.hidden = false;
+  capLista.querySelectorAll("button")[capituloAgora()]?.focus();
+}
+function fecharCapitulos() { capMenu.hidden = true; (document.activeElement as HTMLElement | null)?.blur(); }
+function teclaNosCapitulos(ev: KeyboardEvent) {
+  const bs = Array.from(capLista.querySelectorAll("button"));
+  const i = bs.indexOf(document.activeElement as HTMLButtonElement);
+  const k = ev.key;
+  if (k === "Enter" || k === " ") { ev.preventDefault(); bs[Math.max(0, i)].click(); }
+  else if (["ArrowDown", "ArrowRight", "PageDown"].includes(k) || (k === "Tab" && !ev.shiftKey)) { ev.preventDefault(); bs[(i + 1) % bs.length].focus(); }
+  else if (["ArrowUp", "ArrowLeft", "PageUp"].includes(k) || k === "Tab") { ev.preventDefault(); bs[(i - 1 + bs.length) % bs.length].focus(); }
+  else if (/^[1-9]$/.test(k)) { ev.preventDefault(); bs[+k - 1]?.click(); }
+  else if (["Escape", "Backspace", "c", "C"].includes(k)) { ev.preventDefault(); fecharCapitulos(); }
+}
+capAtual.addEventListener("click", abrirCapitulos);
+
 function telaCheia() {
   if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
   else html.requestFullscreen?.().catch(() => {});
@@ -501,11 +554,13 @@ function iniciar(n = 0) {
   // tela cheia e, no celular/tablet, trava deitado (Android; no iPhone/iPad fica o aviso para girar)
   html.requestFullscreen?.().then(() => (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.("landscape")).catch(() => {});
   atual = -1;
+  capMenu.hidden = true;
+  acharCapitulos();
   palco.querySelectorAll(".slide.ativa").forEach((x) => x.classList.remove("ativa"));
   ir(n);
 }
 
-form.addEventListener("submit", (ev) => { ev.preventDefault(); slides = base; fichaAtual = null; gestoras.forEach((_, g) => preencherSetor(g, null)); iniciar(0); }); // apresentação básica: as telas de sempre
+form.addEventListener("submit", (ev) => { ev.preventDefault(); slides = base; fichaAtual = null; gestoras.forEach((_, g) => preencherSetor(g, null)); numerarDepartamentos(base); iniciar(0); }); // apresentação básica: as telas de sempre
 
 // ---------- mini tutorial (primeira vez em cada aparelho; guarda só um aviso no próprio aparelho, sem cookie) ----------
 const CHAVE_TUT = "contabil-onboard-tutorial";
@@ -553,18 +608,21 @@ addEventListener("keydown", (ev) => {
     return;
   }
   if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  if (!capMenu.hidden) { teclaNosCapitulos(ev); return; }
   const k = ev.key;
   if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(k)) { ev.preventDefault(); avancar(); }
   else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(k)) { ev.preventDefault(); ir(atual - 1); }
   else if (k === "Home") { ev.preventDefault(); ir(0); }
   else if (k === "End") { ev.preventDefault(); ir(slides.length - 1); }
   else if (k === "f" || k === "F") { ev.preventDefault(); telaCheia(); }
+  else if (k === "c" || k === "C") { ev.preventDefault(); abrirCapitulos(); }
   else if (k === "l" || k === "L") { ev.preventDefault(); configurar(); }
 });
 
 // volta para a abertura (trocar a logo): tecla L ou toque na logo da Contábil no canto
 function configurar() {
   html.classList.remove("apresentando");
+  capMenu.hidden = true;
   document.exitFullscreen?.().catch(() => {});
   history.replaceState(null, "", location.pathname + location.search); // F5 agora cai na abertura, não numa tela
   try { sessionStorage.removeItem(CHAVE_ATUAL); } catch {}
@@ -575,7 +633,8 @@ document.querySelector("[data-configurar]")?.addEventListener("click", configura
 // clique ou toque: metade direita da tela avança, metade esquerda volta (mouse sem fio, celular, tablet);
 // vale também nas faixas pretas em volta do palco, que no celular são grandes
 addEventListener("click", (ev) => {
-  if (!html.classList.contains("apresentando") || (ev.target as HTMLElement).closest("#girar, #abertura, [data-configurar]")) return;
+  if (!html.classList.contains("apresentando") || (ev.target as HTMLElement).closest("#girar, #abertura, [data-configurar], [data-cap-abrir], #capitulos button")) return;
+  if (!capMenu.hidden) { fecharCapitulos(); return; } // toque fora da lista só fecha
   if (Date.now() - deslizou < 400) return; // o toque de um deslizar não conta como clique
   if (ev.clientX > innerWidth / 2) avancar(); else ir(atual - 1);
 });
@@ -583,7 +642,7 @@ addEventListener("click", (ev) => {
 let x0 = 0, y0 = 0, deslizou = 0;
 addEventListener("touchstart", (ev) => { x0 = ev.touches[0].clientX; y0 = ev.touches[0].clientY; }, { passive: true });
 addEventListener("touchend", (ev) => {
-  if (!html.classList.contains("apresentando")) return;
+  if (!html.classList.contains("apresentando") || !capMenu.hidden) return;
   const dx = ev.changedTouches[0].clientX - x0, dy = ev.changedTouches[0].clientY - y0;
   if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { deslizou = Date.now(); if (dx < 0) avancar(); else ir(atual - 1); }
 }, { passive: true });

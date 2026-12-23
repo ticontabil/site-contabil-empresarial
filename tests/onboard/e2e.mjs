@@ -150,7 +150,10 @@ try {
   await p.waitForSelector("[data-historico] li");
   await p.click("[data-apresentar]");
   await p.waitForSelector("html.apresentando");
-  ok(await numeroDeTelas() === baseDeTelas, `sem rascunho só aparecem as ${baseDeTelas} telas de sempre`);
+  ok(await numeroDeTelas() === baseDeTelas - 1, `sem rascunho e sem funcionários: as ${baseDeTelas} telas de sempre menos o Departamento Pessoal`);
+  ok((await p.locator("#palco .dep.contabil .rotulo").textContent()) === "(DEPARTAMENTO 03)", "sem o Departamento Pessoal, a numeração não pula");
+  await p.keyboard.press("c");
+  ok(await p.locator("#capitulos").isHidden(), "com um capítulo só, a tecla C não abre nada");
   ok(await p.locator("#palco .slide.no-roteiro").count() === 0, "nenhuma tela nova entra sem aprovação");
   ok((await p.locator(".capa .cliente-nome").textContent()) === NOME_RUIM, "a capa mostra o nome do cliente como texto");
   ok(await p.locator(".capa .cliente-nome img").count() === 0 && !alerta, "nome malicioso não vira HTML nem dispara alerta");
@@ -200,6 +203,15 @@ try {
   ok(await p.waitForSelector("dialog.ft-seletor", { state: "detached", timeout: 2000 }).then(() => true, () => false), "escolher uma pessoa fecha o seletor");
   ok((await p.locator('[data-atend-botao="fiscal"]').textContent()).includes("Fulana Teste"), "o botão mostra a pessoa escolhida");
   await p.fill("input[name=diaEnvio]", "5");
+  await p.fill("input[name=dataReuniao]", "2027-01-10");
+  ok((await p.inputValue("input[name=proximoAcompanhamento]")) === "2027-02-09", "próximo acompanhamento: sugere 30 dias depois da reunião");
+  await p.fill("input[name=dataReuniao]", "2027-01-11");
+  ok((await p.inputValue("input[name=proximoAcompanhamento]")) === "2027-02-10", "a sugestão acompanha a mudança da data");
+  await p.fill("input[name=proximoAcompanhamento]", "2027-03-01"); await p.fill("input[name=dataReuniao]", "2027-01-12");
+  ok((await p.inputValue("input[name=proximoAcompanhamento]")) === "2027-03-01", "a data escolhida pela pessoa não é trocada");
+  await p.fill("input[name=dataReuniao]", ""); await p.fill("input[name=proximoAcompanhamento]", "");
+  ok(await p.locator("[name=ramo]").count() === 0, "a ficha não pede ramo");
+  const prometidas = Number(/terá (\d+) telas/.exec(await p.locator("[data-contagem]").textContent())?.[1]);
   await p.click("[data-apresentar]"); // cliente novo: Apresentar já salva a ficha
   await p.waitForSelector("html.apresentando");
   const setor = p.locator('#palco [data-quem-atende="fiscal"]');
@@ -208,6 +220,27 @@ try {
   ok(/Naiara/.test(await p.locator('#palco [data-quem-atende="pessoal"]').textContent()), "setor sem troca continua com a gestora");
   ok(/até o dia 5/.test(await p.locator('#palco [data-tela="o-que-enviar"]').textContent()), "O que enviar mostra o dia combinado da ficha");
   const nPres = await numeroDeTelas();
+  ok(prometidas === nPres, `a ficha promete ${prometidas} telas e a apresentação tem ${nPres}`);
+  // nada pode encostar no nome do capítulo, no canto de baixo (vale para todas as telas novas)
+  const encosta = (pg) => pg.evaluate(() => {
+    const topo = document.querySelector(".cap-atual").offsetTop + 8; // 8 px: a folga de dentro do botão
+    return Array.from(document.querySelectorAll("#palco .slide.no-roteiro")).map((s) => [s.dataset.tela, Math.max(...Array.from(s.children).map((e) => e.offsetTop + e.offsetHeight))]).filter(([, fim]) => fim > topo).map(([t, fim]) => `${t} (${fim} > ${topo})`);
+  });
+  const encostam = await encosta(p);
+  ok(encostam.length === 0, "nenhuma tela encosta no nome do capítulo " + encostam.join(", "));
+  // capítulos
+  await p.keyboard.press("c");
+  const nomesCap = await p.locator("#capitulos button span").allTextContents();
+  ok(nomesCap.join("|") === "Quem somos|Sua empresa|Seu mês|Cuidados|Combinados", "a tecla C lista os cinco capítulos: " + nomesCap.join(", "));
+  await foto(p, "capitulos");
+  await p.keyboard.press("ArrowDown"); await p.keyboard.press("ArrowDown"); await p.keyboard.press("Enter");
+  ok(await p.locator('.slide.ativa[data-tela="notas-e-vendas"]').count() === 1 && await p.locator("#capitulos").isHidden(), "escolher Seu mês pula para a primeira tela dele e fecha a lista");
+  ok((await p.locator(".cap-atual").textContent()) === "Seu mês", "o canto mostra o capítulo atual");
+  await p.click(".cap-atual"); await p.locator("#capitulos button", { hasText: "Sua empresa" }).click();
+  ok(await p.locator('.slide.ativa[data-tela="quem-faz-o-que"]').count() === 1, "com o mouse também pula, sem avançar uma tela a mais");
+  await p.keyboard.press("ArrowRight"); await p.keyboard.press("ArrowRight"); await p.keyboard.press("ArrowRight");
+  ok(await p.locator('.slide.ativa[data-tela="lucro-exemplo"]').count() === 1, "o lucro vem logo depois de dinheiro da empresa");
+  await p.keyboard.press("Home");
   ok(nPres > nMei, `Presumido com funcionários tem mais telas (${nPres}) que o MEI sem (${nMei})`);
   ok(await p.locator('#palco .slide.no-roteiro[data-func="sim"]').count() > 0, "funcionários: a tela de contratação entra");
   const comQuemPres = await p.locator('#palco [data-tela="com-quem-falo"]').textContent();
@@ -288,6 +321,8 @@ try {
   await p.waitForTimeout(1200);
   const tv = await p.locator('.slide.ativa[data-tela="combinados"]').evaluate((s) => Math.max(...Array.from(s.children).map((e) => e.offsetTop + e.offsetHeight)));
   ok(tv <= 1080, `TV: combinados longos cabem na tela de 1080 px (mais baixo: ${tv}px)`);
+  const longos = await encosta(p);
+  ok(longos.length === 0, "combinados longos não encostam no nome do capítulo " + longos.join(", "));
   await voltarDaApresentacao();
   await p.evaluate(() => { window.__imprimiu = false; });
   await p.click("[data-pdf]");

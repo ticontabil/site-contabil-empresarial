@@ -153,7 +153,20 @@ html.apresentando #palco { visibility: visible; }
 .marca::after { content: ""; position: absolute; inset: -24px; } /* área de toque maior */
 .progresso { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: rgba(255, 255, 255, .06); z-index: 2; }
 .progresso-barra { height: 100%; width: 100%; background: var(--laranja); transform-origin: left; transform: scaleX(0); transition: transform .6s var(--entrada); }
+.progresso-marca { position: absolute; top: 0; width: 4px; height: 100%; margin-left: -2px; background: var(--fundo); } /* onde começa cada capítulo */
 html.na-capa .marca, html.no-fim .marca { opacity: 0; pointer-events: none; }
+
+/* capítulos: nome do atual no canto de baixo e a lista para pular (tecla C) */
+.cap-atual { position: absolute; left: 100px; bottom: 26px; z-index: 2; padding: 12px 20px; color: var(--cinza); font-size: 24px; font-weight: 600; }
+html.fundo-laranja .cap-atual { color: rgba(255, 255, 255, .9); }
+html.na-capa .cap-atual, html.no-fim .cap-atual { opacity: 0; pointer-events: none; }
+#capitulos { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; justify-content: center; gap: 36px; padding: 0 120px; background: var(--fundo); }
+#capitulos[hidden] { display: none; }
+#capitulos ol { list-style: none; display: flex; flex-direction: column; gap: 14px; width: 1100px; }
+#capitulos button { display: flex; align-items: baseline; justify-content: space-between; width: 100%; padding: 22px 40px; border-radius: 24px; border: 2px solid transparent; color: #f1f1f1; font-size: 64px; font-weight: 700; letter-spacing: -.02em; text-align: left; }
+#capitulos button small { color: var(--cinza); font-size: 32px; font-weight: 600; letter-spacing: 0; }
+#capitulos button[aria-current] span { color: var(--laranja); }
+#capitulos button:hover, #capitulos button:focus { outline: none; border-color: var(--laranja); background: rgba(255, 255, 255, .06); }
 html.fundo-laranja .marca img { filter: brightness(0) invert(1); } /* nas telas laranja a logo fica toda branca */
 html.fundo-laranja .progresso-barra { background: #fff; }
 
@@ -294,6 +307,10 @@ html:not(.tem-logo) .fim h2 { margin-top: 90px; font-size: 110px; }
 .nv-cartao li { padding: 14px 40px; font-size: 44px; line-height: 1.25; border-top: 1px solid rgba(255, 255, 255, .1); }
 .nv-cartao li:first-child { border-top: 0; }
 
+/* seu mês: os dois cartões têm alturas próprias, para o da direita não passar por baixo da logo do canto */
+.nv-colunas.soltas { align-items: start; }
+.nv-colunas.soltas li { padding: 12px 40px; }
+
 /* lucro: tabela de exemplo */
 .nv-tabela { width: 1100px; border-collapse: collapse; font-size: 46px; margin-top: 6px; }
 .nv-tabela th { text-align: left; font-weight: 600; padding: 12px 0; color: #e8e8e8; }
@@ -313,9 +330,9 @@ html:not(.tem-logo) .fim h2 { margin-top: 90px; font-size: 110px; }
 .cq-pessoa .cq-foto picture { display: block; }
 
 /* isso não é com a contabilidade */
-.nc-linhas { list-style: none; display: flex; flex-direction: column; gap: 14px; margin-top: 6px; }
-.nc-linhas li { display: grid; grid-template-columns: 1fr 560px; gap: 40px; align-items: center; padding: 18px 36px; border-radius: 22px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); }
-.nc-pergunta { font-size: 44px; line-height: 1.25; font-weight: 600; }
+.nc-linhas { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.nc-linhas li { display: grid; grid-template-columns: 1fr 560px; gap: 40px; align-items: center; padding: 8px 36px; border-radius: 22px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); }
+.nc-pergunta { font-size: 44px; line-height: 1.15; font-weight: 600; }
 .nc-quem { font-size: 44px; font-weight: 700; color: var(--laranja); line-height: 1.15; }
 
 /* teste rápido: a pergunta fica grande, a resposta aparece com a seta/toque */

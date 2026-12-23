@@ -75,6 +75,9 @@ html.modo-central #abertura { display: none; }
 .ft-previa .cliente { width: 280px; height: 120px; padding: 14px 22px; }
 .ft-previa .cliente-nome { font-size: 26px; }
 .ft-blocos { display: grid; gap: 10px; }
+.ft-capitulo { margin-top: 8px; color: #cfcfcf; font-size: 13px; font-weight: 700; }
+.ft-capitulo:first-child { margin-top: 0; }
+.ft-contagem { color: #eee; font-size: 14px; font-weight: 600; line-height: 1.45; }
 .ft-aviso { color: #7ddc8f; font-size: 14px; font-weight: 600; }
 .ft-erro { color: #ff8a7a; font-size: 14px; font-weight: 600; }
 .ft-acoes { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }

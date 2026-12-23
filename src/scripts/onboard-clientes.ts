@@ -1,14 +1,15 @@
 // /onboard — central dos clientes novos: lista, ficha e histórico. Fala com /api/onboard-clientes.php.
 // Todo texto que vem do servidor entra com textContent (nunca innerHTML). Quem apresenta, baixa o resumo ou edita
 // é pedido em "Quem é você?" e vai junto em cada gravação, para o histórico.
-import { validarFicha, DEPARTAMENTOS } from "../lib/onboard-regras.ts";
+import { validarFicha, maisDias, DEPARTAMENTOS } from "../lib/onboard-regras.ts";
+import { telasDaFicha } from "../lib/onboard-telas.ts";
+import type { BlocoInfo } from "../lib/onboard-telas.ts";
 import type { Ficha, Fundo } from "../lib/onboard-regras.ts";
 import { carregarColaboradores, fotoDe, mesmoNome } from "../lib/onboard-equipe.ts";
 import type { Colaborador } from "../lib/onboard-equipe.ts";
 
 type Resumo = { id: number; nome: string; regime: string; status: string; dataReuniao: string | null; apresentadaEm: string | null; temLogo: boolean; pronta: boolean };
 type Evento = { quando: string; quem: string; acao: string; detalhe: string };
-type Bloco = { id: string; titulo: string; aprovado: boolean };
 
 const html = document.documentElement;
 const central = document.getElementById("central") as HTMLElement | null;
@@ -18,7 +19,7 @@ function iniciarCentral(raiz: HTMLElement) {
   const q = <T extends HTMLElement>(s: string) => raiz.querySelector<T>(s)!;
   const API = "/api/onboard-clientes.php";
   const CHAVE_QUEM = "contabil-onboard-quem";
-  const blocos: Bloco[] = JSON.parse(raiz.dataset.blocos || "[]");
+  const blocos: BlocoInfo[] = JSON.parse(raiz.dataset.blocos || "[]");
   const equipe: { nome: string; departamento: string }[] = JSON.parse(raiz.dataset.equipe || "[]");
   const NOMES_REGIME: Record<string, string> = { mei: "MEI", simples: "Simples Nacional", presumido: "Lucro Presumido", real: "Lucro Real" };
   const NOMES_DEP: Record<string, string> = { legalizacao: "Legalização", fiscal: "Fiscal", pessoal: "Departamento Pessoal", contabil: "Contábil", atendimento: "Atendimento" };
@@ -135,7 +136,9 @@ function iniciarCentral(raiz: HTMLElement) {
   function montarBlocos() {
     const caixa = q<HTMLElement>("[data-blocos]");
     caixa.replaceChildren();
+    let capitulo = "";
     for (const b of blocos) {
+      if (b.capitulo !== capitulo) { capitulo = b.capitulo; caixa.append(el("p", "ft-capitulo", capitulo)); }
       const l = el("label", "ft-marcar");
       const i = el("input"); i.type = "checkbox"; i.name = "bloco"; i.value = b.id; i.defaultChecked = true; // defaultChecked: form.reset() devolve marcado
       l.append(i, document.createTextNode(` ${b.titulo}`));
@@ -143,6 +146,32 @@ function iniciarCentral(raiz: HTMLElement) {
       caixa.append(l);
     }
     if (blocos.some((b) => !b.aprovado)) q<HTMLElement>("[data-rascunho-label]").hidden = false;
+  }
+
+  // ---------- quantas telas a reunião terá (a mesma conta da apresentação) ----------
+  const contagem = q<HTMLElement>("[data-contagem]");
+  const telas = Array.from(document.querySelectorAll<HTMLElement>("#palco .slide"));
+  const aprovados = Object.fromEntries(blocos.map((b) => [b.id, b.aprovado]));
+  function contarTelas() {
+    const regime = radio("regime"), func = radio("funcionarios");
+    if (!regime || !func) { contagem.textContent = "Escolha o regime e se tem funcionários para ver quantas telas a reunião terá."; return; }
+    const f = {
+      nome: "", regime, funcionarios: func === "sim",
+      blocosOff: Array.from(form.querySelectorAll<HTMLInputElement>("input[name=bloco]:not(:checked)")).map((i) => i.value),
+    } as Ficha;
+    const n = (rascunho: boolean) => telasDaFicha(telas, f, blocos, { rascunho, aprovados }).length;
+    const agora = n(chkRascunho.checked), emRevisao = n(true) - agora;
+    contagem.textContent = `Esta reunião terá ${agora} telas.` + (emRevisao > 0 ? ` Outras ${emRevisao} estão em revisão: para mostrar, ligue “Mostrar textos em revisão” na lista de clientes.` : "");
+  }
+  form.addEventListener("change", contarTelas);
+  chkRascunho.addEventListener("change", contarTelas);
+
+  // ---------- próximo acompanhamento: sugere 30 dias depois da reunião, sem mexer no que a pessoa escolheu ----------
+  let sugerida = "";
+  function sugerirAcompanhamento() {
+    const c = campo("proximoAcompanhamento");
+    if (c.value && c.value !== sugerida) return;
+    c.value = sugerida = maisDias(campo("dataReuniao").value, 30);
   }
 
   // ---------- quem atende: padrão = gestora do departamento; dá para trocar por qualquer colaborador (/equipe/) ----------
@@ -250,8 +279,10 @@ function iniciarCentral(raiz: HTMLElement) {
     marcarRadio("logoFundo", "claro");
     arquivoLogo = undefined;
     ficha = null;
+    sugerida = "";
     historico.replaceChildren();
     atualizarLogo();
+    contarTelas();
     mostrar(aviso, ""); mostrar(erro, "");
   }
 
@@ -260,7 +291,6 @@ function iniciarCentral(raiz: HTMLElement) {
     campo("nome").value = f.nome;
     marcarRadio("regime", f.regime);
     marcarRadio("funcionarios", f.funcionarios ? "sim" : "nao");
-    campo("ramo").value = f.ramo ?? "";
     (campo("internet") as HTMLInputElement).checked = !!f.internet;
     (campo("estoque") as HTMLInputElement).checked = !!f.estoque;
     campo("dataReuniao").value = f.dataReuniao ?? "";
@@ -270,12 +300,14 @@ function iniciarCentral(raiz: HTMLElement) {
     campo("combinados").value = (f.combinados ?? []).join("\n");
     campo("pendencias").value = (f.pendencias ?? []).join("\n");
     campo("proximoAcompanhamento").value = f.proximoAcompanhamento ?? "";
+    sugerida = maisDias(f.dataReuniao ?? "", 30); // mudou a data da reunião? a sugestão acompanha, a escolha da pessoa não
     for (const dep of DEPARTAMENTOS) definirAtendimento(dep, f.atendimento?.[dep] ?? "");
     form.querySelectorAll<HTMLInputElement>("input[name=bloco]").forEach((i) => (i.checked = !f.blocosOff?.includes(i.value)));
     arquivoLogo = f.logo && "arquivo" in f.logo ? f.logo.arquivo : undefined;
     marcarRadio("logoTipo", f.logo ? ("arquivo" in f.logo ? "arquivo" : "nome") : "nenhuma");
     marcarRadio("logoFundo", f.logo?.fundo ?? "claro");
     atualizarLogo();
+    contarTelas();
     desenharHistorico(hist);
     const ativo = (f.status ?? "ativo") === "ativo";
     q<HTMLElement>('[data-estado="inativo"]').hidden = f.status !== "ativo";
@@ -291,7 +323,6 @@ function iniciarCentral(raiz: HTMLElement) {
     const f: Record<string, unknown> = {
       nome: campo("nome").value, regime: radio("regime"),
       funcionarios: radio("funcionarios") === "sim" ? true : radio("funcionarios") === "nao" ? false : undefined,
-      ramo: campo("ramo").value || undefined,
       internet: (campo("internet") as HTMLInputElement).checked, estoque: (campo("estoque") as HTMLInputElement).checked,
       dataReuniao: campo("dataReuniao").value || undefined, proximoAcompanhamento: campo("proximoAcompanhamento").value || undefined,
       diaEnvio: campo("diaEnvio").value || undefined,
@@ -330,6 +361,7 @@ function iniciarCentral(raiz: HTMLElement) {
     else if (tipo === "nome" && campo("nome").value.trim()) { nome.textContent = campo("nome").value.trim(); nome.hidden = false; vazioP.hidden = true; }
   }
   form.addEventListener("change", (ev) => { const n = (ev.target as HTMLInputElement).name; if (n === "logoTipo" || n === "logoFundo") atualizarLogo(); });
+  campo("dataReuniao").addEventListener("input", sugerirAcompanhamento);
   campo("nome").addEventListener("input", () => { if (radio("logoTipo") === "nome") atualizarLogo(); });
 
   // ---------- histórico ----------

@@ -3,7 +3,6 @@
 // As listas fechadas repetem as de public/api/_onboard_clientes.php (um teste confere que são iguais).
 
 export const REGIMES = ["mei", "simples", "presumido", "real"] as const;
-export const RAMOS = ["comercio", "servico", "industria", "misto"] as const;
 export const FUNDOS = ["claro", "escuro", "nenhum"] as const;
 export const ESTADOS = ["ativo", "inativo", "anonimizado"] as const;
 export const DEPARTAMENTOS = ["legalizacao", "fiscal", "pessoal", "contabil", "atendimento"] as const;
@@ -18,7 +17,6 @@ export type Ficha = {
   nome: string;
   regime: Regime;
   funcionarios: boolean;
-  ramo?: (typeof RAMOS)[number];
   internet?: boolean;
   estoque?: boolean;
   atendimento?: Partial<Record<Departamento, string>>; // nome de pessoa da lista fixa da equipe
@@ -34,10 +32,10 @@ export type Ficha = {
   apresentadaEm?: string | null;
 };
 
-/** Quando uma tela, linha ou pergunta aparece. Todas as condições juntas precisam valer. */
 /** linha sem pessoa definida (ex.: Financeiro, que não tem gestora na equipe fixa): manda para o canal oficial em vez de sair em branco */
 export const SEM_PESSOA = "Canais oficiais";
 
+/** Quando uma tela, linha ou pergunta aparece. Todas as condições juntas precisam valer. */
 export type Regra = {
   regimes?: Regime[];
   func?: boolean; // true: só com funcionários · false: só sem funcionários
@@ -73,6 +71,12 @@ function data(v: unknown, campo: string): string | undefined {
   return v as string;
 }
 
+/** AAAA-MM-DD mais N dias ("" se a data não vale): sugestão do próximo acompanhamento */
+export function maisDias(iso: string, dias: number): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3] + dias)).toISOString().slice(0, 10) : "";
+}
+
 const lista = (v: unknown, itens: number, letras: number): string[] =>
   (Array.isArray(v) ? v : []).map((x) => limparTexto(x, letras)).filter(Boolean).slice(0, itens);
 
@@ -85,10 +89,6 @@ export function validarFicha(x: unknown): { ok: true; ficha: Ficha } | { ok: fal
     if (!REGIMES.includes(f.regime)) throw new Error("Escolha o regime tributário.");
     if (typeof f.funcionarios !== "boolean") throw new Error("Informe se a empresa tem funcionários.");
     const o: Ficha = { nome, regime: f.regime, funcionarios: f.funcionarios };
-    if (f.ramo !== undefined && f.ramo !== "") {
-      if (!RAMOS.includes(f.ramo)) throw new Error("Ramo inválido.");
-      o.ramo = f.ramo;
-    }
     for (const k of ["internet", "estoque"] as const) if (k in f) o[k] = !!f[k];
     if (f.atendimento && typeof f.atendimento === "object") {
       const a: Partial<Record<Departamento, string>> = {};

@@ -3,24 +3,33 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { REGIMES } from "../../src/lib/onboard-regras.ts";
-import { blocos } from "../../src/data/onboard-blocos.ts";
+import { blocos, capitulos } from "../../src/data/onboard-blocos.ts";
 
 const html = readFileSync(new URL("../../dist/onboard-teste.html", import.meta.url), "utf8");
 const secoes = [...html.matchAll(/<section\b[^>]*class="[^"]*\bslide\b[^"]*"[^>]*>/g)].map((m) => m[0]);
 const attr = (tag: string, nome: string) => new RegExp(`\\b${nome}="([^"]*)"`).exec(tag)?.[1];
 
-const IDS = ["quem-faz-o-que", "regime-em-1-minuto", "dinheiro-da-empresa", "notas-e-vendas", "contratacao", "o-que-enviar", "calendario-geral", "lucro-exemplo", "antes-de-decidir", "golpes", "ferramentas", "com-quem-falo", "nao-e-contabilidade", "teste-rapido", "combinados"];
+const IDS = ["quem-faz-o-que", "regime-em-1-minuto", "dinheiro-da-empresa", "lucro-exemplo", "notas-e-vendas", "o-que-enviar", "ferramentas", "contratacao", "antes-de-decidir", "golpes", "nao-e-contabilidade", "com-quem-falo", "teste-rapido", "combinados"];
 
 test("cada bloco do esboço tem tela e consta na lista de blocos", () => {
   for (const id of IDS) {
     assert.ok(secoes.some((s) => attr(s, "data-bloco") === id), `falta a tela do bloco ${id}`);
     assert.ok(id in blocos, `falta ${id} em blocos`);
   }
-  assert.deepEqual(Object.keys(blocos).sort(), [...IDS].sort());
+  assert.deepEqual(Object.keys(blocos), IDS, "a ordem da lista é a ordem das telas");
 });
 
 test("os blocos novos nascem não aprovados (escondidos até o Márcio aprovar)", () => {
   for (const [id, b] of Object.entries(blocos)) assert.equal(b.aprovado, false, `${id} já está aprovado`);
+});
+
+test("os capítulos vêm na ordem e nenhum aparece picado", () => {
+  const seq = Object.values(blocos).map((b) => b.capitulo).filter((c, i, l) => c !== l[i - 1]);
+  assert.deepEqual(["Quem somos", ...seq], [...capitulos]);
+});
+
+test("o Departamento Pessoal só aparece para quem tem funcionários", () => {
+  assert.deepEqual(secoes.filter((s) => !attr(s, "data-bloco") && attr(s, "data-func")).map((s) => attr(s, "aria-label")), ["Departamento Pessoal"]);
 });
 
 test("data-tela é único nas telas novas", () => {
@@ -38,10 +47,9 @@ test("a tela de contratação só aparece para quem tem funcionários", () => {
   assert.equal(attr(s ?? "", "data-func"), "sim");
 });
 
-test("telas de teste rápido de funcionário têm data-func=sim", () => {
+test("teste rápido: três perguntas para cada cliente, com ou sem funcionários", () => {
   const teste = secoes.filter((s) => attr(s, "data-bloco") === "teste-rapido");
-  assert.ok(teste.length >= 5);
-  assert.ok(teste.some((s) => attr(s, "data-func") === "sim"));
+  for (const f of ["sim", "nao"]) assert.equal(teste.filter((s) => [undefined, f].includes(attr(s, "data-func"))).length, 3, f);
 });
 
 test("textos novos não têm promessa proibida", () => {

@@ -65,7 +65,7 @@ Obrigatórios: **nome da empresa**, **regime** (MEI · Simples Nacional · Lucro
 Opcionais:
 - Logo (como hoje: PNG/JPG/WEBP até 2,5 MB, fundo claro/escuro/sem) ou só o nome.
 - ~~CNPJ~~: retirado em 23/12/2026 (decisão do Hiago; não era usado em nenhuma tela).
-- Ramo: comércio · serviço · indústria · misto (muda exemplos de nota fiscal e estoque).
+- ~~Ramo~~: retirado em 23/12/2026 (não mudava nenhuma tela; quem liga as linhas são "vende pela internet" e "tem estoque").
 - Vende pela internet? · Tem estoque? (ligam linhas nas telas de notas/estoque).
 - Quem atende cada departamento para este cliente (padrão = gestora do departamento, como hoje; pode trocar
   por outra pessoa da equipe).
@@ -125,7 +125,20 @@ Legenda: **Base** = sempre · **R** = muda com o regime · **F** = só se tem fu
 | 14 | Teste rápido | Base, 1 tela por pergunta, resposta no clique | Perguntas do Márcio; as de funcionário só com F |
 | 15 | Combinados finais | Base, tela final + ficha-resumo | |
 
-**Tamanho:** com tudo ligado dá ~30 telas (base 8 + ~22). Uma reunião de ~1 h. *Decisão minha:* cada bloco
+**Estrutura revista em 23/12/2026 (aprovada pelo Hiago).** A ordem das telas é a ordem da lista `blocos` em
+`src/data/onboard-blocos.ts`, dividida em cinco capítulos (na TV, tecla C ou toque no nome do capítulo pula entre eles):
+
+| Capítulo | Telas |
+|---|---|
+| Quem somos | capa, boas-vindas, escritório, departamentos (o Departamento Pessoal só com funcionários), Atendimento |
+| Sua empresa | quem faz o quê, regime, dinheiro da empresa, lucro |
+| Seu mês | vendas e notas, o que enviar + o que acontece (uma tela só: junta as partes 7 e 8), ferramentas |
+| Cuidados | contratação (só com funcionários), antes de decidir, golpes, isso não é com a contabilidade |
+| Combinados | com quem eu falo, teste rápido (3 perguntas), combinados, obrigado |
+
+Com todos os blocos ligados: 25 telas com funcionários, 23 sem. A ficha mostra o número antes de apresentar.
+
+**Tamanho (previsão original):** com tudo ligado dá ~30 telas (base 8 + ~22). Uma reunião de ~1 h. *Decisão minha:* cada bloco
 novo pode ser **desligado na ficha** (caixinhas "Mostrar nesta reunião"), para reuniões curtas. Padrão: tudo ligado.
 
 **Textos:** eu escrevo a 1ª versão a partir do esboço; o Hiago passa ao Márcio; só vai ao ar aprovado. Os

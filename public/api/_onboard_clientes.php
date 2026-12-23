@@ -12,7 +12,6 @@ require_once __DIR__ . '/_comum.php';
 
 const ONBOARD_USUARIOS = ['Marina', 'Hiago']; // "Quem é você?" — ampliar com quem o Hiago indicar
 const OC_REGIMES = ['mei', 'simples', 'presumido', 'real'];
-const OC_RAMOS = ['comercio', 'servico', 'industria', 'misto'];
 const OC_FUNDOS = ['claro', 'escuro', 'nenhum'];
 const OC_ESTADOS = ['ativo', 'inativo', 'anonimizado'];
 const OC_DEPARTAMENTOS = ['legalizacao', 'fiscal', 'pessoal', 'contabil', 'atendimento'];
@@ -85,10 +84,6 @@ function ocLimpar(array $f, ?int $idCliente = null): array {
   $o['regime'] = $f['regime'];
   if (!array_key_exists('funcionarios', $f)) throw new InvalidArgumentException('Informe se a empresa tem funcionários.');
   $o['funcionarios'] = (bool) $f['funcionarios'];
-  if (($f['ramo'] ?? '') !== '') {
-    if (!in_array($f['ramo'], OC_RAMOS, true)) throw new InvalidArgumentException('Ramo inválido.');
-    $o['ramo'] = $f['ramo'];
-  }
   foreach (['internet', 'estoque'] as $k) if (array_key_exists($k, $f)) $o[$k] = (bool) $f[$k];
   if (is_array($f['atendimento'] ?? null)) {
     foreach (OC_DEPARTAMENTOS as $d) {
@@ -131,7 +126,7 @@ function ocMontar(array $linha): array {
   $d = json_decode($linha['dados'], true);
   $d = is_array($d) ? $d : [];
   $apresentada = $d['apresentadaEm'] ?? null;
-  unset($d['apresentadaEm'], $d['cnpj']); // o CNPJ saiu da ficha em 23/12/2026: o que foi guardado antes não aparece mais
+  unset($d['apresentadaEm'], $d['cnpj'], $d['ramo']); // CNPJ e ramo saíram da ficha em 23/12/2026: o que foi guardado antes não aparece mais
   return ['id' => (int) $linha['id'], 'versao' => (int) $linha['versao'], 'status' => $linha['status']] + $d + ['apresentadaEm' => $apresentada];
 }
 
@@ -187,7 +182,7 @@ function ocSalvar(array $ficha, string $quem): array {
       throw $e;
     }
     $antes = json_decode($linha['dados'], true) ?: [];
-    unset($antes['cnpj']); // ficha antiga: o CNPJ some ao salvar, sem deixar o número escrito no histórico
+    unset($antes['cnpj'], $antes['ramo']); // ficha antiga: os campos que saíram somem ao salvar, sem deixar o número escrito no histórico
     if (isset($antes['apresentadaEm'])) $dados['apresentadaEm'] = $antes['apresentadaEm'];
     $mudou = ocDiferenca($antes, $dados);
     $db->prepare('UPDATE clientes SET versao = versao + 1, nome = ?, regime = ?, dados = ?, atualizado_em = ? WHERE id = ?')
@@ -258,7 +253,7 @@ function ocEstado(int $id, string $novo, string $quem): array {
     if ($novo === 'anonimizado') {
       $logo = isset($dados['logo']['arquivo']) ? $dados['logo']['arquivo'] : null;
       // só empresa e datas ficam: o resto pode citar pessoas ("ligar para o João sobre o RG")
-      $dados = array_intersect_key($dados, array_flip(['nome', 'regime', 'ramo', 'funcionarios', 'internet', 'estoque', 'dataReuniao', 'proximoAcompanhamento', 'apresentadaEm']));
+      $dados = array_intersect_key($dados, array_flip(['nome', 'regime', 'funcionarios', 'internet', 'estoque', 'dataReuniao', 'proximoAcompanhamento', 'apresentadaEm']));
     }
     if ($novo !== $linha['status']) {
       ocBanco()->prepare('UPDATE clientes SET versao = versao + 1, status = ?, dados = ?, atualizado_em = ? WHERE id = ?')

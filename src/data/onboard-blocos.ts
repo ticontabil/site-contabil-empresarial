@@ -25,23 +25,26 @@ export function atributos(r: Regras): Record<string, string> {
   return a;
 }
 
-/** Os blocos que a Marina pode ligar e desligar na ficha. Ordem = ordem das telas na apresentação. */
-export const blocos: Record<string, { titulo: string; aprovado: boolean }> = {
-  "quem-faz-o-que": { titulo: "Quem faz o quê", aprovado: false },
-  "regime-em-1-minuto": { titulo: "Seu regime em 1 minuto", aprovado: false },
-  "dinheiro-da-empresa": { titulo: "Dinheiro da empresa não é dinheiro pessoal", aprovado: false },
-  "notas-e-vendas": { titulo: "Vendas, compras e notas fiscais", aprovado: false },
-  contratacao: { titulo: "Contratação de funcionários", aprovado: false },
-  "o-que-enviar": { titulo: "O que enviar todo mês", aprovado: false },
-  "calendario-geral": { titulo: "O que acontece todo mês", aprovado: false },
-  "lucro-exemplo": { titulo: "Como saber se a empresa dá lucro", aprovado: false },
-  "antes-de-decidir": { titulo: "Antes de decidir, fale com a gente", aprovado: false },
-  golpes: { titulo: "Segurança e golpes", aprovado: false },
-  ferramentas: { titulo: "Nossas ferramentas", aprovado: false },
-  "com-quem-falo": { titulo: "Com quem eu falo", aprovado: false },
-  "nao-e-contabilidade": { titulo: "Isso não é com a contabilidade", aprovado: false },
-  "teste-rapido": { titulo: "Teste rápido", aprovado: false },
-  combinados: { titulo: "Combinados finais", aprovado: false },
+/** Os capítulos da reunião, na ordem. As telas de sempre (boas-vindas, escritório, departamentos) são o primeiro. */
+export const capitulos = ["Quem somos", "Sua empresa", "Seu mês", "Cuidados", "Combinados"] as const;
+
+/** Os blocos que a Marina pode ligar e desligar na ficha.
+ *  A ORDEM DESTA LISTA É A ORDEM DAS TELAS NA APRESENTAÇÃO (ver telasDaFicha em src/lib/onboard-telas.ts). */
+export const blocos: Record<string, { titulo: string; capitulo: (typeof capitulos)[number]; aprovado: boolean }> = {
+  "quem-faz-o-que": { titulo: "Quem faz o quê", capitulo: "Sua empresa", aprovado: false },
+  "regime-em-1-minuto": { titulo: "Seu regime em 1 minuto", capitulo: "Sua empresa", aprovado: false },
+  "dinheiro-da-empresa": { titulo: "Dinheiro da empresa não é dinheiro pessoal", capitulo: "Sua empresa", aprovado: false },
+  "lucro-exemplo": { titulo: "Como saber se a empresa dá lucro", capitulo: "Sua empresa", aprovado: false },
+  "notas-e-vendas": { titulo: "Vendas, compras e notas fiscais", capitulo: "Seu mês", aprovado: false },
+  "o-que-enviar": { titulo: "O que enviar e o que acontece todo mês", capitulo: "Seu mês", aprovado: false },
+  ferramentas: { titulo: "Nossas ferramentas", capitulo: "Seu mês", aprovado: false },
+  contratacao: { titulo: "Contratação de funcionários", capitulo: "Cuidados", aprovado: false },
+  "antes-de-decidir": { titulo: "Antes de decidir, fale com a gente", capitulo: "Cuidados", aprovado: false },
+  golpes: { titulo: "Segurança e golpes", capitulo: "Cuidados", aprovado: false },
+  "nao-e-contabilidade": { titulo: "Isso não é com a contabilidade", capitulo: "Cuidados", aprovado: false },
+  "com-quem-falo": { titulo: "Com quem eu falo", capitulo: "Combinados", aprovado: false },
+  "teste-rapido": { titulo: "Teste rápido", capitulo: "Combinados", aprovado: false },
+  combinados: { titulo: "Combinados finais", capitulo: "Combinados", aprovado: false },
 };
 
 /** Gestoras que a Marina pode escolher em "Quem atende" (e que aparecem em "Com quem eu falo"). Fotos reais já usadas no site. */
@@ -111,6 +114,32 @@ export const regimeEmUmMinuto = {
   } as Record<Regime, { nome: string; itens: string[] }>,
 };
 
+// ---------- todo mês: o que o cliente envia e o que acontece depois (eram duas telas; juntas em 23/12/2026) ----------
+export const seuMes = {
+  rotulo: "(TODO MÊS)",
+  titulo: "Seu mês com a contabilidade",
+  enviar: {
+    titulo: "Você envia",
+    itens: [
+      { texto: "Extratos de todas as contas" },
+      { texto: "Relatórios de cartão" },
+      { texto: "Notas de vendas e compras" },
+      { texto: "Comprovantes de despesas e contratos de empréstimo" },
+      { texto: "Dados dos funcionários", func: true },
+      { texto: "Inventário do estoque", campo: "estoque" },
+    ] as Item[],
+  },
+  depois: {
+    titulo: "O que acontece depois",
+    itens: [
+      { texto: "Fechamos a folha", func: true },
+      { texto: "Geramos as suas guias" },
+      { texto: "Você paga até o vencimento" },
+      { texto: "Todo ano: obrigações anuais, certificados e alvarás" },
+    ] as Item[],
+  },
+};
+
 // ---------- telas de lista ----------
 export type Lista = { id: string; rotulo: string; titulo: string; chamada?: string; itens: Item[] };
 export const listas: Lista[] = [
@@ -147,27 +176,6 @@ export const listas: Lista[] = [
       { texto: "Controle de ponto, horas extras e faltas", func: true },
       { texto: "Férias e 13º: guarde dinheiro todo mês", func: true },
       { texto: "Pagamento por fora traz risco para você", func: true },
-    ],
-  },
-  {
-    id: "o-que-enviar", rotulo: "(TODO MÊS)", titulo: "O que enviar todo mês",
-    itens: [
-      { texto: "Extratos de todas as contas bancárias" },
-      { texto: "Relatórios das máquinas de cartão" },
-      { texto: "Notas fiscais de vendas e compras" },
-      { texto: "Comprovantes de despesas e contratos de empréstimo" },
-      { texto: "Informações dos funcionários do mês", func: true },
-      { texto: "Inventário do estoque", campo: "estoque" },
-    ],
-  },
-  {
-    id: "calendario-geral", rotulo: "(CALENDÁRIO)", titulo: "O que acontece todo mês",
-    itens: [
-      { texto: "Você envia os documentos até o dia combinado" },
-      { texto: "Fechamos a folha e os salários são pagos", func: true },
-      { texto: "Geramos as guias de impostos e encargos" },
-      { texto: "Você paga as guias até o vencimento" },
-      { texto: "Obrigações anuais e renovações de certificados e alvarás" },
     ],
   },
   {
@@ -251,12 +259,11 @@ export const naoEContabilidade = {
 // ---------- teste rápido (resposta aparece no clique) ----------
 export const testeRapido = {
   rotulo: "(TESTE RÁPIDO)",
+  // três perguntas para cada cliente: a do meio muda conforme ele tem ou não funcionários
   perguntas: [
     { pergunta: "Posso pagar minha conta pessoal pela empresa?", resposta: "Não. Misturar as contas confunde a contabilidade e traz risco. Retire o seu dinheiro de forma registrada." },
-    { pergunta: "Todo Pix recebido é faturamento?", resposta: "Nem sempre. Pode ser venda, empréstimo ou transferência. Conte para a gente o que foi cada entrada." },
     { pergunta: "Posso contratar primeiro e registrar depois?", resposta: "Não. O registro vem antes do primeiro dia de trabalho.", func: true },
-    { pergunta: "Se não vendi nada, ainda preciso enviar documentos?", resposta: "Sim. Avise que o mês foi sem movimento: isso também é uma informação para a contabilidade." },
-    { pergunta: "Se tenho dinheiro no banco, tive lucro?", resposta: "Não. Saldo no banco não é lucro: impostos, contas a pagar e fornecedores também passam por ali." },
+    { pergunta: "Se não vendi nada, ainda preciso enviar documentos?", resposta: "Sim. Avise que o mês foi sem movimento: isso também é uma informação para a contabilidade.", func: false },
     { pergunta: "Não recebi a guia do imposto. E agora?", resposta: "Avise a contabilidade antes do vencimento. E nunca pague uma guia que chegou de desconhecidos." },
   ] as { pergunta: string; resposta: string; func?: boolean }[],
 };
@@ -274,7 +281,7 @@ export const combinadosTela = {
 export const conteudoResumoBase = {
   nosso: quemFazOQue.nos.itens,
   voce: quemFazOQue.voce.itens,
-  enviar: listas.find((l) => l.id === "o-que-enviar")!.itens,
+  enviar: seuMes.enviar.itens,
   golpes: listas.find((l) => l.id === "golpes")!.itens,
   direito: naoEContabilidade.exemplos,
   comQuemFalo: comQuemFalo.linhas.map((l) => ({ assunto: l.assunto, dep: l.dep, nome: l.nome, func: l.func })),

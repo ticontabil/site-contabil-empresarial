@@ -6,7 +6,7 @@
 import "@fontsource-variable/montserrat";
 import Foto from "../components/apresentacao/Foto.astro";
 import { abertura, tutorial, clientes, capa, boasVindas, escritorio, departamentos, encerramento } from "../data/onboard.ts";
-import { conteudoResumoBase, canaisResumo, blocos, quemFazOQue, regimeEmUmMinuto, listas, lucro, comQuemFalo, naoEContabilidade, testeRapido, combinadosTela, equipe, atributos } from "../data/onboard-blocos.ts";
+import { conteudoResumoBase, canaisResumo, blocos, quemFazOQue, regimeEmUmMinuto, seuMes, listas, lucro, comQuemFalo, naoEContabilidade, testeRapido, combinadosTela, equipe, atributos } from "../data/onboard-blocos.ts";
 import { contato } from "../data/site.ts";
 import "../styles/onboard-teste.css";
 import "../styles/onboard-clientes.css";
@@ -30,7 +30,7 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
   </head>
   <body>
     <!-- central dos clientes novos: lista, ficha e histórico (só se a API responder; senão, a apresentação básica abaixo) -->
-    <div id="central" hidden data-blocos={JSON.stringify(Object.entries(blocos).map(([id, b]) => ({ id, titulo: b.titulo, aprovado: b.aprovado })))} data-equipe={JSON.stringify(Object.values(equipe).map((p) => ({ nome: p.nome, departamento: p.departamento })))}>
+    <div id="central" hidden data-blocos={JSON.stringify(Object.entries(blocos).map(([id, b]) => ({ id, ...b })))} data-equipe={JSON.stringify(Object.values(equipe).map((p) => ({ nome: p.nome, departamento: p.departamento })))}>
       <header class="ct-topo">
         <span class="ct-marca natal"><img src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229" /></span>
         <h1>Clientes novos</h1>
@@ -77,15 +77,6 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
                   <label><input type="radio" name="funcionarios" value="nao" /><span>Não</span></label>
                 </div>
               </div>
-              <label class="ft-campo">Ramo
-                <select name="ramo">
-                  <option value="">Não informado</option>
-                  <option value="comercio">Comércio</option>
-                  <option value="servico">Serviço</option>
-                  <option value="industria">Indústria</option>
-                  <option value="misto">Misto</option>
-                </select>
-              </label>
               <label class="ft-marcar"><input type="checkbox" name="internet" /> Vende pela internet</label>
               <label class="ft-marcar"><input type="checkbox" name="estoque" /> Tem estoque</label>
             </fieldset>
@@ -147,12 +138,14 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
               <label class="ft-campo">Próximo acompanhamento
                 <input type="date" name="proximoAcompanhamento" />
               </label>
+              <p class="ft-dica">Vem preenchido com 30 dias depois da reunião. Pode mudar.</p>
             </fieldset>
 
             <fieldset class="ft-bloco">
               <legend>Mostrar nesta reunião</legend>
               <p class="ft-dica">Desmarque o que não faz sentido para este cliente. Textos “em revisão” só aparecem na TV quando você ligar a opção na lista.</p>
               <div class="ft-blocos" data-blocos></div>
+              <p class="ft-contagem" data-contagem role="status"></p>
             </fieldset>
 
             <p class="ft-aviso" data-aviso role="status" hidden></p>
@@ -163,6 +156,7 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
               <button type="button" class="ct-botao claro" data-pdf>Baixar PDF</button>
               <button type="button" class="ct-botao claro" data-jpg>Baixar JPG</button>
             </div>
+            <p class="ft-dica">Na TV: as setas passam as telas, <strong>C</strong> abre os capítulos para pular e <strong>L</strong> volta para esta ficha.</p>
             <div class="ft-acoes menor" data-estados>
               <button type="button" class="ct-link" data-estado="inativo">Inativar cliente</button>
               <button type="button" class="ct-link" data-estado="ativo" hidden>Reativar cliente</button>
@@ -280,7 +274,7 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
 
       <!-- 4 a 8 · departamentos e atendimento -->
       {departamentos.map((d) => (
-        <section class:list={["slide", "dep", d.chave]} aria-label={d.nome}>
+        <section class:list={["slide", "dep", d.chave]} aria-label={d.nome} data-func={d.chave === "pessoal" ? "sim" : undefined}>
           <div class="dep-fundo" aria-hidden="true"><Foto arquivo={d.fundo} descricao="" alt="" larguras={[1280, 1920]} tamanho="(min-width: 2400px) 1920px, 1280px" /></div>
           <p class="rotulo topo e" style="--d:.1s">{d.rotulo}</p>
           <div class="dep-texto">
@@ -324,12 +318,25 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
         </section>
       ))}
 
+      <section class="slide novo" aria-label={seuMes.titulo} data-tela="o-que-enviar" data-bloco="o-que-enviar">
+        <p class="rotulo topo e" style="--d:.1s">{seuMes.rotulo}</p>
+        <h2 class="nv-titulo e" style="--d:.2s">{seuMes.titulo}</h2>
+        <p class="nv-chamada e" style="--d:.3s" data-envie-ate hidden></p>
+        <div class="nv-colunas soltas">
+          {[seuMes.enviar, seuMes.depois].map((c, k) => (
+            <div class="nv-cartao e" style={`--d:${0.4 + k * 0.15}s`}>
+              <h3>{c.titulo}</h3>
+              <ul>{c.itens.map((i) => <li {...atributos(i)}>{i.texto}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {listas.map((l) => (
         <section class="slide novo" aria-label={l.titulo} data-tela={l.id} data-bloco={l.id} data-func={l.id === "contratacao" ? "sim" : undefined}>
           <p class="rotulo topo e" style="--d:.1s">{l.rotulo}</p>
           <h2 class="nv-titulo e" style="--d:.2s">{l.titulo}</h2>
           {l.chamada && <p class="nv-chamada e" style="--d:.3s">{l.chamada}</p>}
-          {l.id === "o-que-enviar" && <p class="nv-chamada e" style="--d:.3s" data-envie-ate hidden></p>}
           <ul class="nv-lista e" style="--d:.4s">{l.itens.map((i) => <li {...atributos(i)}>{i.texto}</li>)}</ul>
         </section>
       ))}
@@ -373,7 +380,7 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
       </section>
 
       {testeRapido.perguntas.map((q, i) => (
-        <section class="slide novo teste" aria-label={`Teste rápido ${i + 1}`} data-tela={`teste-rapido-${i + 1}`} data-bloco="teste-rapido" data-func={q.func ? "sim" : undefined}>
+        <section class="slide novo teste" aria-label={`Teste rápido ${i + 1}`} data-tela={`teste-rapido-${i + 1}`} data-bloco="teste-rapido" data-func={q.func === undefined ? undefined : q.func ? "sim" : "nao"}>
           <p class="rotulo topo e" style="--d:.1s">{testeRapido.rotulo}</p>
           <h2 class="nv-titulo teste-pergunta e" style="--d:.25s">{q.pergunta}</h2>
           <p class="teste-resposta" data-resposta>{q.resposta}</p>
@@ -415,6 +422,12 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
       <!-- a logo do canto abre a configuração (logo do cliente): no celular/tablet não há tecla L -->
       <button type="button" class="marca natal" data-configurar aria-label="Abrir a configuração (logo do cliente)"><img src="/logo-negative.png" alt="" width="568" height="229" /></button>
       <div class="progresso" aria-hidden="true"><div class="progresso-barra"></div></div>
+      <!-- capítulo atual (canto de baixo) e o menu para pular: tecla C ou toque no nome; o script preenche -->
+      <button type="button" class="cap-atual" data-cap-abrir hidden></button>
+      <div id="capitulos" role="dialog" aria-modal="true" aria-label="Capítulos" hidden>
+        <p class="rotulo">(CAPÍTULOS)</p>
+        <ol data-cap-lista></ol>
+      </div>
     </main>
     <!-- ficha-resumo A4 (PDF pelo "imprimir" do navegador, JPG pelo html-to-image): montada pelo script com textContent -->
     <article id="resumo" aria-hidden="true" data-conteudo={JSON.stringify(conteudoResumo)}></article>
