@@ -12,7 +12,7 @@ import Icone from "../apresentacao/Icone.astro";
 import { telas } from "../../data/apresentacao.ts";
 import { ativos } from "../../lib/apresentacao-telas.ts";
 import { link } from "../../lib/enderecos";
-import { whatsapp, rodape, avisoHero } from "../../data/site";
+import { whatsapp, rodape } from "../../data/site";
 import { servicos, filiais, linkWaze } from "../../data/secoes";
 import { faq } from "../../data/faq";
 
@@ -166,11 +166,6 @@ const produtos = telas.parceiros.tela.grupos.flatMap((g) => g.parceiros);
     <div class="sn-degrade" aria-hidden="true"></div>
     <AvisoFeriado />
     <div class="sn-hero-texto">
-      <aside class="aviso-hero rv" data-aviso-hero data-ate={avisoHero.ate} role="region" aria-label={avisoHero.titulo}>
-        <p class="aviso-titulo"><span class="aviso-ponto" aria-hidden="true"></span>{avisoHero.titulo}</p>
-        {avisoHero.paragrafos.map((t) => <p class="aviso-texto">{t}</p>)}
-        <p class="aviso-agradece">{avisoHero.agradecimento}</p>
-      </aside>
       <p class="sn-rotulo rv">(CONTABILIDADE DESDE 1984)</p>
       <!-- slogan novo no lugar de "Tradição que se traduz em resultados." (pedido do Hiago, 26/11/2026) -->
       <h1 class="sn-titulo rv"><strong>{slogan[0]}</strong> <span class="leve">{slogan[1]}</span> <em class="acento">{slogan[2]}</em></h1>
@@ -385,11 +380,4 @@ const produtos = telas.parceiros.tela.grupos.flatMap((g) => g.parceiros);
 
 <script>
   import "../../scripts/site-novo.ts";
-</script>
-
-<script>
-  // O aviso some sozinho a partir do dia combinado (data de Brasília), sem precisar publicar de novo.
-  const avisoHero = document.querySelector<HTMLElement>("[data-aviso-hero]");
-  const avisoAte = avisoHero?.dataset.ate;
-  if (avisoHero && avisoAte && new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }) >= avisoAte) avisoHero.remove();
 </script>
