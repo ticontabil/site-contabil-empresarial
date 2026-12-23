@@ -27,16 +27,20 @@
     // Neve: flocos longe são pequenos e nítidos; os perto são grandes e desfocados. Só anda enquanto a arte está à mostra.
     var cv = a.querySelector(".an2-neve"), cx = cv && cv.getContext("2d");
     var parado = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var NIVEIS = [[1.6, 0.1], [2.2, 0.15], [3, 0.25], [5.5, 0.6], [9, 0.9], [14, 1.2]]; // [raio, maciez] a 1080 de altura
+    var NIVEIS = [[1.6, 0.1], [2.2, 0.15], [3, 0.25], [6, 1.4], [10, 1.8], [16, 2.2]]; // [raio, maciez] a 1080 de altura
     var sprites = [], flocos = [], W = 0, H = 0, dpr = 1, k = 1, rodando = false, antes = 0;
     function sprite(r, soft) {
       var R = Math.ceil(r * (1 + soft * 1.2) * dpr), s = R * 2 + 2, c = document.createElement("canvas");
       c.width = c.height = s;
       var g = c.getContext("2d"), f = (r * dpr) / R, m = R + 1, gr = g.createRadialGradient(m, m, 0, m, m, R);
-      gr.addColorStop(0, "rgba(255,249,238,1)");
-      gr.addColorStop(Math.max(0.02, f * (1 - soft * 0.6)), "rgba(255,249,238," + (soft > 0.5 ? 0.7 : 0.95) + ")");
-      gr.addColorStop(f, "rgba(255,249,238," + (soft > 0.5 ? 0.4 : 0.85) + ")");
-      gr.addColorStop(1, "rgba(255,249,238,0)");
+      if (soft > 0.5) { // bem desfocado: sem borda, só um brilho que vai sumindo aos poucos
+        for (var t = 0; t <= 10; t++) gr.addColorStop(t / 10, "rgba(255,249,238," + (0.95 * Math.exp(-Math.pow(t / 10 * 2.4, 2))).toFixed(3) + ")");
+      } else {
+        gr.addColorStop(0, "rgba(255,249,238,1)");
+        gr.addColorStop(Math.max(0.02, f * (1 - soft * 0.6)), "rgba(255,249,238,0.95)");
+        gr.addColorStop(f, "rgba(255,249,238,0.85)");
+        gr.addColorStop(1, "rgba(255,249,238,0)");
+      }
       g.fillStyle = gr; g.fillRect(0, 0, s, s);
       return c;
     }
@@ -55,7 +59,7 @@
     function novo(aleatorioY) {
       var z = Math.pow(Math.random(), 1.25), n = Math.min(5, Math.floor(z * 6));
       return { n: n, x: Math.random() * W, y: aleatorioY ? Math.random() * H : -30 * k, v: (22 + z * 60) * k * (0.8 + Math.random() * 0.4),
-        sw: 8 + Math.random() * 22, fr: 0.4 + Math.random() * 0.8, ph: Math.random() * 6.28, op: n >= 4 ? 0.6 : n === 3 ? 0.75 : 0.95, vento: 6 + z * 10 };
+        sw: 8 + Math.random() * 22, fr: 0.4 + Math.random() * 0.8, ph: Math.random() * 6.28, op: n >= 3 ? 0.6 : 0.95, vento: 6 + z * 10 };
     }
     function quadro(t) {
       cx.clearRect(0, 0, cv.width, cv.height);
