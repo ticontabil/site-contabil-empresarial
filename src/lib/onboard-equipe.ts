@@ -3,7 +3,7 @@
 // Se a pasta não estiver no servidor, a lista vem vazia e a página segue só com o que já tem (as gestoras).
 export type Colaborador = { nome: string; setor: string; foto: string; cargo?: string };
 
-import { MAX_CARGO } from "./onboard-regras.ts";
+import { DEPARTAMENTOS, MAX_CARGO } from "./onboard-regras.ts";
 
 export const PASTA_EQUIPE = "/equipe/";
 
@@ -38,6 +38,14 @@ export function cargoPadrao(nome: string, gestoras: { nome: string; departamento
   const g = gestoras.find((p) => mesmoNome(p.nome, nome));
   if (g) return `Gestora · ${NOMES_DEP[g.departamento] ?? g.departamento}`; // gestora de outro setor
   return c ? `Equipe · ${c.setor}` : "Equipe Contábil Empresarial";
+}
+
+/** Quem pode ir à reunião: só gente dos cinco departamentos da apresentação (regra do Hiago, 23/12/2026); Marketing, Geral, RH, TI etc. ficam de fora.
+ *  Primeiro a equipe do próprio setor, depois as gestoras, depois os outros departamentos. */
+export function gruposDoSeletor(dep: string, gestoras: { nome: string; departamento: string }[], colaboradores: Colaborador[]): { titulo: string; nomes: string[] }[] {
+  const chefes = gestoras.filter((g) => (DEPARTAMENTOS as readonly string[]).includes(g.departamento)).map((g) => g.nome);
+  const equipeDe = (d: string) => ({ titulo: NOMES_DEP[d], nomes: colaboradores.filter((c) => c.setor === NOMES_DEP[d] && !gestoras.some((g) => mesmoNome(g.nome, c.nome))).map((c) => c.nome) });
+  return [equipeDe(dep), { titulo: "Gestoras", nomes: chefes }, ...DEPARTAMENTOS.filter((d) => d !== dep).map(equipeDe)].filter((g) => g.nomes.length);
 }
 
 let pedido: Promise<Colaborador[]> | null = null;

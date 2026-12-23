@@ -68,7 +68,7 @@ Opcionais:
 - ~~CNPJ~~: retirado em 23/12/2026 (decisão do Hiago; não era usado em nenhuma tela).
 - ~~Ramo~~: retirado em 23/12/2026 (não mudava nenhuma tela; quem liga as linhas são "vende pela internet" e "tem estoque").
 - Vende pela internet? · Tem estoque? (ligam linhas nas telas de notas/estoque).
-- Quem participa da reunião por setor (padrão = gestora). Se ela não puder ir, troca-se por qualquer colaborador,
+- Quem participa da reunião por setor (padrão = gestora). Se ela não puder ir, troca-se por alguém dos cinco departamentos,
   que aparece na tela do setor com o cargo dele, nunca como gestora. "Com quem eu falo" e a ficha-resumo continuam
   com a gestora (23/12/2026, regra explicada pelo Hiago).
 - Contato do cliente: nome e papel de quem fala pela empresa (sem CPF, sem endereço; LGPD, seção 7).

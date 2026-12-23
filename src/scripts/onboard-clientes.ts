@@ -5,7 +5,7 @@ import { validarFicha, maisDias, DEPARTAMENTOS, MAX_CARGO } from "../lib/onboard
 import { telasDaFicha } from "../lib/onboard-telas.ts";
 import type { BlocoInfo } from "../lib/onboard-telas.ts";
 import type { Ficha, Fundo } from "../lib/onboard-regras.ts";
-import { carregarColaboradores, cargoPadrao, fotoDe, mesmoNome, NOMES_DEP } from "../lib/onboard-equipe.ts";
+import { carregarColaboradores, cargoPadrao, fotoDe, gruposDoSeletor, mesmoNome, NOMES_DEP } from "../lib/onboard-equipe.ts";
 import type { Colaborador } from "../lib/onboard-equipe.ts";
 
 type Resumo = { id: number; nome: string; regime: string; status: string; dataReuniao: string | null; apresentadaEm: string | null; temLogo: boolean; pronta: boolean };
@@ -173,7 +173,7 @@ function iniciarCentral(raiz: HTMLElement) {
     c.value = sugerida = maisDias(campo("dataReuniao").value, 30);
   }
 
-  // ---------- quem participa: padrão = gestora do setor; se ela não puder ir, dá para pôr qualquer colaborador (/equipe/) ----------
+  // ---------- quem participa: padrão = gestora do setor; se ela não puder ir, dá para pôr alguém dos cinco departamentos (/equipe/) ----------
   let colaboradores: Colaborador[] = [];
 
   /** foto pequena de quem foi escolhido: gestora (já está na página) ou colaborador (pasta /equipe/) */
@@ -222,14 +222,7 @@ function iniciarCentral(raiz: HTMLElement) {
     const padrao = el("button", "ct-botao claro", "Voltar para a gestora do departamento"); padrao.type = "button"; padrao.addEventListener("click", () => escolher(""));
     const corpo = el("div", "ft-seletor-corpo");
 
-    const grupos: { titulo: string; nomes: string[] }[] = [{ titulo: "Gestoras", nomes: equipe.map((p) => p.nome) }];
-    for (const c of colaboradores) {
-      if (equipe.some((p) => mesmoNome(p.nome, c.nome))) continue; // gestora já está no primeiro grupo
-      let g = grupos.find((x) => x.titulo === c.setor);
-      if (!g) { g = { titulo: c.setor, nomes: [] }; grupos.push(g); }
-      g.nomes.push(c.nome);
-    }
-    for (const g of grupos) {
+    for (const g of gruposDoSeletor(dep, equipe, colaboradores)) {
       const sec = el("section", "ft-seletor-grupo");
       sec.append(el("h3", "", g.titulo));
       const grade = el("div", "ft-seletor-grade");
@@ -248,7 +241,7 @@ function iniciarCentral(raiz: HTMLElement) {
       sec.append(grade);
       corpo.append(sec);
     }
-    if (colaboradores.length === 0) corpo.append(el("p", "ft-dica", "A lista de todos os colaboradores ainda não está no servidor: aqui aparecem só as gestoras."));
+    if (colaboradores.length === 0) corpo.append(el("p", "ft-dica", "A lista da equipe ainda não está no servidor: aqui aparecem só as gestoras."));
     const semResultado = el("p", "ft-dica", "Ninguém com esse nome."); semResultado.hidden = true;
     busca.addEventListener("input", () => {
       const t = semAcento(busca.value.trim());

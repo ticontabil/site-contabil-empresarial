@@ -18,7 +18,7 @@ const sal = randomBytes(16).toString("hex");
 writeFileSync(join(tmp, "onboard-config.php"), `<?php return ['sal' => '${sal}', 'hash' => '${createHmac("sha256", sal).update("4444").digest("hex")}'];`);
 // pasta /equipe/ de mentira (gente inventada, imagem de 1 pixel): o servidor de teste não lê a pasta real dos colaboradores
 const equipeTmp = join(tmp, "equipe"); mkdirSync(join(equipeTmp, "fotos"), { recursive: true });
-writeFileSync(join(equipeTmp, "colaboradores.json"), JSON.stringify([{ nome: "Fulana Teste", setor: "Fiscal", foto: "fulana-teste.webp" }, { nome: "Beltrano Teste", setor: "Contábil", foto: "beltrano-teste.webp" }, { nome: "Ludmila", setor: "Fiscal", foto: "ludmila.webp" }, { nome: "Arquivo Ruim", setor: "Fiscal", foto: "../segredo.png" }]));
+writeFileSync(join(equipeTmp, "colaboradores.json"), JSON.stringify([{ nome: "Fulana Teste", setor: "Fiscal", foto: "fulana-teste.webp" }, { nome: "Beltrano Teste", setor: "Contábil", foto: "beltrano-teste.webp" }, { nome: "Ludmila", setor: "Fiscal", foto: "ludmila.webp" }, { nome: "Sicrana Teste", setor: "Marketing", foto: "sicrana-teste.webp" }, { nome: "Arquivo Ruim", setor: "Fiscal", foto: "../segredo.png" }]));
 const umPixel = Buffer.from("UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==", "base64");
 writeFileSync(join(equipeTmp, "fulana-teste.webp"), umPixel);
 const porta = 9100 + Math.floor(Math.random() * 90); // longe da 8931, usada no servidor local de conferência
@@ -189,13 +189,14 @@ try {
   await p.check("input[name=funcionarios][value=sim]");
   await p.check("input[name=estoque]");
   await p.fill("textarea[name=combinados]", "Enviar extratos até o dia 5\nAvisar contratações antes do primeiro dia");
-  // quem atende: o padrão é a gestora; dá para trocar por qualquer colaborador da pasta /equipe/
+  // quem atende: o padrão é a gestora; dá para trocar por alguém dos cinco departamentos (pasta /equipe/)
   ok(/Ludmila · gestora/.test(await p.locator('[data-atend-botao="fiscal"]').textContent()), "quem atende: sem escolha, mostra a gestora do departamento");
   await p.click('[data-atend-botao="fiscal"]');
   await p.waitForSelector("dialog.ft-seletor[open]");
   ok(await p.locator(".ft-seletor-pessoa", { hasText: "Fulana Teste" }).count() === 1 && await p.locator(".ft-seletor-pessoa", { hasText: "Beltrano Teste" }).count() === 1, "o seletor lista os colaboradores da pasta /equipe/");
   ok(await p.locator(".ft-seletor-pessoa", { hasText: "Arquivo Ruim" }).count() === 0, "colaborador com nome de arquivo fora do padrão não entra");
-  ok(await p.locator(".ft-seletor-pessoa", { hasText: /^Vanessa$/ }).count() === 1, "a Vanessa (Departamento Geral) está entre as gestoras do seletor");
+  ok(await p.locator(".ft-seletor-pessoa", { hasText: /Sicrana|Vanessa/ }).count() === 0, "quem não é dos cinco departamentos (Marketing, Geral) não aparece no seletor");
+  ok((await p.locator(".ft-seletor-grupo h3").allTextContents()).join() === "Fiscal,Gestoras,Contábil", "a equipe do próprio setor vem primeiro no seletor");
   ok(await p.locator(".ft-seletor-grupo h3", { hasText: "Gestoras" }).count() === 1 && await p.locator(".ft-seletor-pessoa", { hasText: /^Ludmila$/ }).count() === 1, "a gestora aparece uma vez só, no grupo das gestoras");
   await p.fill(".ft-seletor input[type=search]", "fulan");
   ok(await p.locator(".ft-seletor-pessoa:not([hidden])").count() === 1, "a busca do seletor filtra pelo nome");

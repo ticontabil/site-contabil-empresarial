@@ -41,3 +41,11 @@ test("cargo padrão: gestora de outro setor, colaborador pelo setor, e desconhec
   assert.equal(cargoPadrao("Fulana Teste", gestoras, [{ ...colab[0], cargo: "Analista de Teste" }]), "Analista de Teste", "o cargo da lista vale mais que o setor");
   assert.equal(cargoPadrao("Outra Pessoa", gestoras, colab), "Equipe Contábil Empresarial");
 });
+
+test("seletor: só os cinco departamentos, o próprio setor primeiro e ninguém repetido", async () => {
+  const { gruposDoSeletor } = await import("../../src/lib/onboard-equipe.ts");
+  const gestoras = [{ nome: "Ana Júlia", departamento: "contabil" }, { nome: "Vanessa", departamento: "geral" }];
+  const c = (nome: string, setor: string) => ({ nome, setor, foto: "x.webp" });
+  const l = [c("Ana Julia", "Contábil"), c("Fulana Teste", "Contábil"), c("Beltrana Teste", "Fiscal"), c("Sicrana Teste", "Marketing"), c("Vanessa", "Geral"), c("Outra Teste", "RH")];
+  assert.deepEqual(gruposDoSeletor("contabil", gestoras, l), [{ titulo: "Contábil", nomes: ["Fulana Teste"] }, { titulo: "Gestoras", nomes: ["Ana Júlia"] }, { titulo: "Fiscal", nomes: ["Beltrana Teste"] }]);
+});
