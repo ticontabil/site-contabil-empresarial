@@ -47,7 +47,7 @@ export default defineConfig({
     sitemap({
       // /apresentacao, /comercial, /integracao e /onboard ficam fora do sitemap (noindex, com senha)
       // notícias, privacidade e vagas moram nos subdomínios desde 17/12/2026: saem os caminhos antigos (são 301) e entram os endereços novos
-      filter: (page) => !page.includes("/apresentacao") && !/\/(integracao|onboard|comercial)(\/|$)/.test(page) && !page.includes("/404") && !/\/(noticias?|privacidade|trabalheconosco|vagas-abertas|vaga-[^/]+)\/?$/.test(page),
+      filter: (page) => !page.includes("/apresentacao") && !/\/(integracao|onboard|onboard-teste|comercial)(\/|$)/.test(page) && !page.includes("/404") && !/\/(noticias?|privacidade|trabalheconosco|vagas-abertas|vaga-[^/]+)\/?$/.test(page),
       customPages: [
         "https://noticias.contabilempresarial.com.br/",
         "https://privacidade.contabilempresarial.com.br/",

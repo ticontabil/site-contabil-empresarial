@@ -1,0 +1,436 @@
+---
+// /onboard-teste — versão NOVA em construção (ficha do cliente); o /onboard de verdade é o onboard.astro. Reunião de boas-vindas com cada cliente novo, na TV 4K (16:9) da sala de reunião.
+// Mesma apresentação sempre; só a logo do cliente muda (escolhida na abertura e guardada no servidor, para todos os computadores).
+// O PC da sala é fraco: palco fixo de 1920×1080 ampliado com `zoom` (texto nítido em 4K) e animações
+// só de opacidade/deslocamento, sem desfoque, vídeo ou 3D. Textos em src/data/onboard.ts.
+import "@fontsource-variable/montserrat";
+import Foto from "../components/apresentacao/Foto.astro";
+import { abertura, tutorial, clientes, capa, boasVindas, escritorio, departamentos, encerramento } from "../data/onboard.ts";
+import { conteudoResumoBase, canaisResumo, blocos, quemFazOQue, regimeEmUmMinuto, listas, lucro, comQuemFalo, naoEContabilidade, testeRapido, combinadosTela, equipe, atributos } from "../data/onboard-blocos.ts";
+import { contato } from "../data/site.ts";
+import "../styles/onboard-teste.css";
+import "../styles/onboard-clientes.css";
+import "../styles/natal.css"; // logo temática (gorro de Natal), a mesma do site e das outras apresentações
+
+const conteudoResumo = { ...conteudoResumoBase, canais: canaisResumo(contato.telefone), registro: contato.crc }; // rodapé da ficha-resumo
+const negrito = (s: string) => s.replace(/\{(.+?)\}/g, "<strong>$1</strong>");
+const total = 4 + departamentos.length;
+const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#000000" />
+    <title>TESTE · Boas-vindas · Contábil Empresarial</title>
+    <link rel="icon" href="/favicon.ico?v=2" />
+    <script is:inline src="/natal/gorro-fim.js"></script>
+  </head>
+  <body>
+    <!-- central dos clientes novos: lista, ficha e histórico (só se a API responder; senão, a apresentação básica abaixo) -->
+    <div id="central" hidden data-blocos={JSON.stringify(Object.entries(blocos).map(([id, b]) => ({ id, titulo: b.titulo, aprovado: b.aprovado })))} data-equipe={JSON.stringify(Object.values(equipe).map((p) => ({ nome: p.nome, departamento: p.departamento })))}>
+      <header class="ct-topo">
+        <span class="ct-marca natal"><img src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229" /></span>
+        <h1>Clientes novos</h1>
+        <label class="ct-quem">Quem é você?
+          <select data-quem><option value="">Escolha seu nome</option></select>
+        </label>
+      </header>
+      <p class="ct-aviso" data-central-aviso role="status" hidden></p>
+
+      <section data-view="lista">
+        <div class="ct-barra">
+          <input type="search" class="ct-busca" data-busca placeholder="Buscar cliente" aria-label="Buscar cliente" autocomplete="off" />
+          <label class="ct-check"><input type="checkbox" data-inativos /> Mostrar inativos</label>
+          <label class="ct-check" data-rascunho-label hidden><input type="checkbox" data-rascunho /> Mostrar textos em revisão</label>
+          <button type="button" class="ct-botao" data-novo>Novo cliente</button>
+        </div>
+        <p class="ct-vazio" data-sem-clientes hidden>Nenhum cliente por aqui. Clique em “Novo cliente” para começar.</p>
+        <ul class="cl-lista" data-lista></ul>
+      </section>
+
+      <section data-view="ficha" hidden>
+        <div class="ct-barra">
+          <button type="button" class="ct-link" data-voltar>← Voltar para a lista</button>
+          <h2 class="ct-ficha-titulo" data-ficha-titulo>Novo cliente</h2>
+        </div>
+        <form class="ft" data-ficha autocomplete="off" novalidate>
+          <div class="ft-coluna">
+            <fieldset class="ft-bloco">
+              <legend>Empresa</legend>
+              <label class="ft-campo">Nome da empresa
+                <input type="text" name="nome" maxlength="60" required />
+              </label>
+              <label class="ft-campo">CNPJ (opcional)
+                <input type="text" name="cnpj" maxlength="18" inputmode="numeric" placeholder="00.000.000/0000-00" />
+              </label>
+              <div class="ft-campo">Regime tributário
+                <div class="ft-pilulas" role="radiogroup" aria-label="Regime tributário">
+                  <label><input type="radio" name="regime" value="mei" /><span>MEI</span></label>
+                  <label><input type="radio" name="regime" value="simples" /><span>Simples Nacional</span></label>
+                  <label><input type="radio" name="regime" value="presumido" /><span>Lucro Presumido</span></label>
+                  <label><input type="radio" name="regime" value="real" /><span>Lucro Real</span></label>
+                </div>
+              </div>
+              <div class="ft-campo">Tem funcionários?
+                <div class="ft-pilulas" role="radiogroup" aria-label="Tem funcionários">
+                  <label><input type="radio" name="funcionarios" value="sim" /><span>Sim</span></label>
+                  <label><input type="radio" name="funcionarios" value="nao" /><span>Não</span></label>
+                </div>
+              </div>
+              <label class="ft-campo">Ramo
+                <select name="ramo">
+                  <option value="">Não informado</option>
+                  <option value="comercio">Comércio</option>
+                  <option value="servico">Serviço</option>
+                  <option value="industria">Indústria</option>
+                  <option value="misto">Misto</option>
+                </select>
+              </label>
+              <label class="ft-marcar"><input type="checkbox" name="internet" /> Vende pela internet</label>
+              <label class="ft-marcar"><input type="checkbox" name="estoque" /> Tem estoque</label>
+            </fieldset>
+
+            <fieldset class="ft-bloco">
+              <legend>Logo na apresentação</legend>
+              <div class="ft-pilulas" role="radiogroup" aria-label="O que aparece do cliente">
+                <label><input type="radio" name="logoTipo" value="arquivo" /><span>Logo</span></label>
+                <label><input type="radio" name="logoTipo" value="nome" /><span>Nome no lugar</span></label>
+                <label><input type="radio" name="logoTipo" value="nenhuma" checked /><span>Nenhum</span></label>
+              </div>
+              <div class="ft-logo" data-logo-arquivo hidden>
+                <label class="ct-botao claro ft-arquivo">
+                  Escolher arquivo
+                  <input type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" data-logo-arquivo-input />
+                </label>
+                <p class="ft-dica" data-logo-dica>Salve a ficha antes de enviar a logo (PNG, JPG ou WEBP, até 2,5 MB).</p>
+              </div>
+              <div class="ft-pilulas pequeno" role="radiogroup" aria-label="Fundo atrás da logo">
+                <label><input type="radio" name="logoFundo" value="claro" checked /><span>Fundo claro</span></label>
+                <label><input type="radio" name="logoFundo" value="escuro" /><span>Fundo escuro</span></label>
+                <label><input type="radio" name="logoFundo" value="nenhum" /><span>Sem fundo</span></label>
+              </div>
+              <div class="ft-previa"><div class="cliente" data-cliente-previa data-fundo="claro"><img alt="" hidden data-previa-img /><span class="cliente-nome" hidden data-previa-nome></span><span class="cliente-vazio" data-previa-vazio>sem logo</span></div></div>
+            </fieldset>
+
+            <fieldset class="ft-bloco">
+              <legend>Reunião</legend>
+              <label class="ft-campo">Data da reunião
+                <input type="date" name="dataReuniao" />
+              </label>
+              <label class="ft-campo">Contato (quem vem à reunião)
+                <input type="text" name="contatoNome" maxlength="60" placeholder="Nome" />
+              </label>
+              <label class="ft-campo">Papel do contato
+                <input type="text" name="contatoPapel" maxlength="60" placeholder="Sócio, financeiro…" />
+              </label>
+              <label class="ft-campo">Dia do mês em que envia os documentos
+                <input type="number" name="diaEnvio" min="1" max="31" inputmode="numeric" />
+              </label>
+            </fieldset>
+          </div>
+
+          <div class="ft-coluna">
+            <fieldset class="ft-bloco">
+              <legend>Quem atende esta empresa</legend>
+              <p class="ft-dica">Se ficar em branco, aparece a gestora do departamento.</p>
+              <div data-atendimento></div>
+            </fieldset>
+
+            <fieldset class="ft-bloco">
+              <legend>Combinados e pendências</legend>
+              <label class="ft-campo">Combinados (um por linha)
+                <textarea name="combinados" rows="4" maxlength="4000"></textarea>
+              </label>
+              <label class="ft-campo">Pendências iniciais (uma por linha)
+                <textarea name="pendencias" rows="3" maxlength="4000"></textarea>
+              </label>
+              <label class="ft-campo">Próximo acompanhamento
+                <input type="date" name="proximoAcompanhamento" />
+              </label>
+            </fieldset>
+
+            <fieldset class="ft-bloco">
+              <legend>Mostrar nesta reunião</legend>
+              <p class="ft-dica">Desmarque o que não faz sentido para este cliente. Textos “em revisão” só aparecem na TV quando você ligar a opção na lista.</p>
+              <div class="ft-blocos" data-blocos></div>
+            </fieldset>
+
+            <p class="ft-aviso" data-aviso role="status" hidden></p>
+            <p class="ft-erro" data-erro role="alert" hidden></p>
+            <div class="ft-acoes">
+              <button type="button" class="ct-botao" data-salvar>Salvar</button>
+              <button type="button" class="ct-botao laranja" data-apresentar>Apresentar</button>
+              <button type="button" class="ct-botao claro" data-pdf>Baixar PDF</button>
+              <button type="button" class="ct-botao claro" data-jpg>Baixar JPG</button>
+            </div>
+            <div class="ft-acoes menor" data-estados>
+              <button type="button" class="ct-link" data-estado="inativo">Inativar cliente</button>
+              <button type="button" class="ct-link" data-estado="ativo" hidden>Reativar cliente</button>
+              <button type="button" class="ct-link perigo" data-estado="anonimizado">Anonimizar (LGPD)</button>
+            </div>
+
+            <section class="ft-bloco">
+              <h3 class="ft-subtitulo">Histórico</h3>
+              <ol class="ft-historico" data-historico></ol>
+            </section>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <!-- abertura: escolher a logo do cliente -->
+    <div id="abertura">
+      <span class="ab-marca natal"><img src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229" /></span>
+      <form class="ab-caixa" data-ab-form>
+        <p class="ab-rotulo">{abertura.rotulo}</p>
+        <h1 class="ab-titulo">{abertura.titulo}</h1>
+        <p class="ab-ajuda">{abertura.ajuda}</p>
+        <!-- cliente sem logo: escreve o nome, que aparece no lugar da logo -->
+        <div class="ab-tipo" role="radiogroup" aria-label="O que aparece do cliente">
+          <label><input type="radio" name="tipo" value="logo" checked /><span>Logo</span></label>
+          <label><input type="radio" name="tipo" value="nome" /><span>Nome</span></label>
+        </div>
+        <div class="ab-linha" data-ab-so="logo">
+          <label class="ab-arquivo">
+            <input type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" data-ab-arquivo />
+            <span>Escolher arquivo</span>
+          </label>
+        </div>
+        <div class="ab-linha ab-linha-nome" data-ab-so="nome" hidden>
+          <label class="sr-only" for="ab-nome">Nome do cliente</label>
+          <input id="ab-nome" class="ab-nome" type="text" maxlength="60" autocomplete="off" spellcheck="false" placeholder={abertura.nomeExemplo} data-ab-nome />
+        </div>
+        <button type="button" class="ab-limpar" data-ab-limpar hidden>Tirar logo</button>
+        <button type="button" class="ab-salvar" data-ab-salvar hidden>Salvar</button>
+        <p class="ab-aviso" data-ab-aviso role="status" hidden></p>
+        <p class="ab-erro" data-ab-erro role="alert" hidden></p>
+        <div class="ab-fundo" role="radiogroup" aria-label="Fundo atrás da logo">
+          <span>Fundo da logo:</span>
+          <label><input type="radio" name="fundo" value="claro" checked /><span>Claro</span></label>
+          <label><input type="radio" name="fundo" value="escuro" /><span>Escuro</span></label>
+          <label><input type="radio" name="fundo" value="nenhum" /><span>Sem fundo</span></label>
+        </div>
+        <div class="ab-previa">
+          <div class="cliente" data-cliente><img alt="" data-cliente-img hidden /><span class="cliente-nome" data-cliente-nome hidden></span><span class="cliente-vazio" data-cliente-vazio>sem logo</span></div>
+        </div>
+        <button type="submit" class="ab-botao">{abertura.botao}</button>
+        <p class="ab-dica"><span class="so-teclado">{abertura.dica}</span><span class="so-toque">{abertura.dicaToque}</span></p>
+        <button type="button" class="ab-ajuda-link" data-tut-abrir>{abertura.verTutorial}</button>
+      </form>
+      <!-- mini tutorial: abre sozinho na primeira vez em cada aparelho -->
+      <div id="tutorial" role="dialog" aria-modal="true" aria-labelledby="tut-titulo" data-passos={JSON.stringify(tutorial)} hidden>
+        <div class="tut-cartao">
+          <p class="tut-passo" data-tut-passo></p>
+          <h2 id="tut-titulo" data-tut-titulo></h2>
+          <p class="tut-texto" data-tut-texto></p>
+          <div class="tut-pontos" aria-hidden="true" data-tut-pontos></div>
+          <div class="tut-botoes">
+            <button type="button" class="tut-pular" data-tut-pular>Pular</button>
+            <button type="button" class="tut-voltar" data-tut-voltar>Voltar</button>
+            <button type="button" class="tut-prox" data-tut-prox>Próximo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <main id="palco" data-total={total} data-clientes={JSON.stringify(clientes)} aria-roledescription="apresentação">
+      <!-- 1 · capa -->
+      <section class="slide capa" aria-label="Capa">
+        <div class="luz" aria-hidden="true"></div>
+        <p class="rotulo e" style="--d:.15s">{capa.rotulo}</p>
+        <h2 class="capa-titulo e" style="--d:.3s">{capa.titulo}</h2>
+        <div class="capa-logos e" style="--d:.55s">
+          <img class="capa-contabil" src="/logo-negative-hd.webp" alt="Contábil Empresarial" width="1800" height="712" />
+          <span class="capa-mais" aria-hidden="true">+</span>
+          <div class="cliente grande" data-cliente><img alt="Logo do cliente" data-cliente-img hidden /><span class="cliente-nome" data-cliente-nome hidden></span></div>
+        </div>
+      </section>
+
+      <!-- 2 · boas-vindas -->
+      <section class="slide boas" aria-label="Boas-vindas">
+        <!-- mosaico com a foto de cada colaborador (gerado por scripts/onboard-mosaico.py, sobe à mão no servidor);
+             sem ele a tela fica só laranja: a foto antiga da equipe na porta está desatualizada e não volta como reserva -->
+        <div class="boas-mosaico e" style="--d:.1s">
+          <img class="mosaico" src={boasVindas.mosaico} alt="Fotos de cada pessoa da equipe da Contábil Empresarial" width="1344" height="2160" decoding="async" onerror="this.remove()" />
+        </div>
+        <div class="boas-texto">
+          <p class="rotulo e" style="--d:.25s">{boasVindas.rotulo}</p>
+          <h2 class="e" style="--d:.35s">{boasVindas.titulo}</h2>
+          {boasVindas.paragrafos.map((p, i) => <p class="e" style={`--d:${0.5 + i * 0.15}s`} set:html={negrito(p)} />)}
+        </div>
+        <p class="slogan e" style="--d:.9s">{boasVindas.slogan}</p>
+      </section>
+
+      <!-- 3 · escritório e números -->
+      <section class="slide escritorio" aria-label="Quem somos">
+        <p class="rotulo topo e" style="--d:.1s">{escritorio.rotulo}</p>
+        <div class="esc-foto e" style="--d:.2s">
+          <Foto arquivo={escritorio.foto.arquivo} descricao={escritorio.foto.descricao} larguras={[960, 1920]} tamanho="(min-width: 2400px) 1900px, 950px" carregar="eager" />
+          <div class="esc-legenda">
+            <h2>{escritorio.titulo}<span>{escritorio.subtitulo}</span></h2>
+            <p>{escritorio.texto}</p>
+          </div>
+        </div>
+        <ul class="esc-numeros">
+          {escritorio.numeros.map((n, i) => (
+            <li class="e" style={`--d:${0.45 + i * 0.15}s`}><strong>{n.forte}</strong><span>{n.texto}</span></li>
+          ))}
+        </ul>
+      </section>
+
+      <!-- 4 a 8 · departamentos e atendimento -->
+      {departamentos.map((d) => (
+        <section class:list={["slide", "dep", d.chave]} aria-label={d.nome}>
+          <div class="dep-fundo" aria-hidden="true"><Foto arquivo={d.fundo} descricao="" alt="" larguras={[1280, 1920]} tamanho="(min-width: 2400px) 1920px, 1280px" /></div>
+          <p class="rotulo topo e" style="--d:.1s">{d.rotulo}</p>
+          <div class="dep-texto">
+            <h2 class="e" style="--d:.2s">{d.nome}</h2>
+            <p class="dep-chamada e" style="--d:.35s">{d.chamada}</p>
+            <p class="dep-paragrafo e" style="--d:.45s">{d.texto}</p>
+            <div class="dep-lista e" style="--d:.55s">
+              <h3>{d.tituloLista}</h3>
+              <ul>{d.lista.map((item, i) => <li class="e" style={`--d:${0.65 + i * 0.1}s`}>{item}</li>)}</ul>
+            </div>
+          </div>
+          <figure class="gestora e" style="--d:.4s">
+            <div class="gestora-foto" style={`--enquadrar:${d.gestora.enquadrar}`}>
+              <Foto arquivo={d.gestora.foto} descricao={`${d.gestora.nome}, gestora responsável`} larguras={[450, 900]} tamanho={TAM_GESTORA} />
+            </div>
+            <figcaption><span>Gestora responsável</span><strong>{d.gestora.nome}</strong></figcaption>
+          </figure>
+        </section>
+      ))}
+
+      <!-- telas novas de educação do cliente: escondidas até a ficha pedir (data-*) e o bloco ser aprovado (src/data/onboard-blocos.ts) -->
+      <section class="slide novo" aria-label="Quem faz o quê" data-tela="quem-faz-o-que" data-bloco="quem-faz-o-que">
+        <p class="rotulo topo e" style="--d:.1s">{quemFazOQue.rotulo}</p>
+        <h2 class="nv-titulo e" style="--d:.2s">{quemFazOQue.titulo}</h2>
+        <div class="nv-colunas">
+          {[quemFazOQue.nos, quemFazOQue.voce].map((c, k) => (
+            <div class="nv-cartao e" style={`--d:${0.35 + k * 0.15}s`}>
+              <h3>{c.titulo}</h3>
+              <ul>{c.itens.map((i) => <li {...atributos(i)}>{i.texto}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {(Object.keys(regimeEmUmMinuto.porRegime) as Array<keyof typeof regimeEmUmMinuto.porRegime>).map((r) => (
+        <section class="slide novo" aria-label={`Seu regime: ${regimeEmUmMinuto.porRegime[r].nome}`} data-tela={`regime-em-1-minuto-${r}`} data-bloco="regime-em-1-minuto" data-regimes={r}>
+          <p class="rotulo topo e" style="--d:.1s">{regimeEmUmMinuto.rotulo}</p>
+          <h2 class="nv-titulo e" style="--d:.2s">{regimeEmUmMinuto.titulo}</h2>
+          <p class="nv-chamada e" style="--d:.3s">{regimeEmUmMinuto.porRegime[r].nome}</p>
+          <ul class="nv-lista e" style="--d:.4s">{regimeEmUmMinuto.porRegime[r].itens.map((t) => <li>{t}</li>)}</ul>
+        </section>
+      ))}
+
+      {listas.map((l) => (
+        <section class="slide novo" aria-label={l.titulo} data-tela={l.id} data-bloco={l.id} data-func={l.id === "contratacao" ? "sim" : undefined}>
+          <p class="rotulo topo e" style="--d:.1s">{l.rotulo}</p>
+          <h2 class="nv-titulo e" style="--d:.2s">{l.titulo}</h2>
+          {l.chamada && <p class="nv-chamada e" style="--d:.3s">{l.chamada}</p>}
+          <ul class="nv-lista e" style="--d:.4s">{l.itens.map((i) => <li {...atributos(i)}>{i.texto}</li>)}</ul>
+        </section>
+      ))}
+
+      <section class="slide novo" aria-label={lucro.titulo} data-tela="lucro-exemplo" data-bloco="lucro-exemplo">
+        <p class="rotulo topo e" style="--d:.1s">{lucro.rotulo}</p>
+        <h2 class="nv-titulo e" style="--d:.2s">{lucro.titulo}</h2>
+        <p class="nv-aviso e" style="--d:.3s">{lucro.aviso}</p>
+        <table class="nv-tabela e" style="--d:.4s">
+          <tbody>
+            {lucro.linhas.map((l) => <tr data-func={l.func ? "sim" : undefined}><th>{l.nome}</th><td>{l.valor}</td></tr>)}
+            {lucro.resultado.map((l) => <tr class="total" data-func={l.func ? "sim" : "nao"}><th>{l.nome}</th><td>{l.valor}</td></tr>)}
+          </tbody>
+        </table>
+        <p class="nv-rodape e" style="--d:.55s">{lucro.rodape}</p>
+      </section>
+
+      <section class="slide novo" aria-label={comQuemFalo.titulo} data-tela="com-quem-falo" data-bloco="com-quem-falo">
+        <p class="rotulo topo e" style="--d:.1s">{comQuemFalo.rotulo}</p>
+        <h2 class="nv-titulo e" style="--d:.2s">{comQuemFalo.titulo}</h2>
+        <ul class="cq-linhas">
+          {comQuemFalo.linhas.map((l, i) => (
+            <li class="e" style={`--d:${0.3 + i * 0.08}s`} data-func={l.func ? "sim" : undefined} data-dep={l.dep}>
+              <span class="cq-assunto">{l.assunto}</span>
+              <span class="cq-dep">{l.nome}</span>
+              <span class="cq-pessoa" data-pessoa-de={l.dep}></span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="slide novo" aria-label={naoEContabilidade.titulo} data-tela="nao-e-contabilidade" data-bloco="nao-e-contabilidade">
+        <p class="rotulo topo e" style="--d:.1s">{naoEContabilidade.rotulo}</p>
+        <h2 class="nv-titulo e" style="--d:.2s">{naoEContabilidade.titulo}</h2>
+        <ul class="nc-linhas">
+          {naoEContabilidade.exemplos.map((x, i) => (
+            <li class="e" style={`--d:${0.3 + i * 0.1}s`} data-func={x.func ? "sim" : undefined}><span class="nc-pergunta">“{x.pergunta}”</span><span class="nc-quem">{x.quem}</span></li>
+          ))}
+        </ul>
+        <p class="nv-rodape e" style="--d:.7s">{naoEContabilidade.rodape}</p>
+      </section>
+
+      {testeRapido.perguntas.map((q, i) => (
+        <section class="slide novo teste" aria-label={`Teste rápido ${i + 1}`} data-tela={`teste-rapido-${i + 1}`} data-bloco="teste-rapido" data-func={q.func ? "sim" : undefined}>
+          <p class="rotulo topo e" style="--d:.1s">{testeRapido.rotulo}</p>
+          <h2 class="nv-titulo teste-pergunta e" style="--d:.25s">{q.pergunta}</h2>
+          <p class="teste-resposta" data-resposta>{q.resposta}</p>
+          <p class="teste-dica" aria-hidden="true">Toque ou aperte a seta para ver a resposta</p>
+        </section>
+      ))}
+
+      <section class="slide novo" aria-label={combinadosTela.titulo} data-tela="combinados" data-bloco="combinados">
+        <p class="rotulo topo e" style="--d:.1s">{combinadosTela.rotulo}</p>
+        <h2 class="nv-titulo e" style="--d:.2s">{combinadosTela.titulo}</h2>
+        <div class="cb-corpo">
+          <ul class="nv-lista e" style="--d:.35s" data-combinados data-vazio={combinadosTela.vazio}></ul>
+          <p class="nv-chamada e" style="--d:.45s" data-pendencias-titulo hidden>{combinadosTela.pendencias}</p>
+          <ul class="nv-lista menor e" style="--d:.5s" data-pendencias></ul>
+        </div>
+        <p class="nv-rodape e" style="--d:.6s" data-proximo hidden></p>
+      </section>
+
+      <!-- 9 · encerramento -->
+      <section class="slide fim" aria-label="Obrigado">
+        <p class="fim-topo e" style="--d:.15s">{encerramento.topo}</p>
+        <div class="cliente grande e" style="--d:.3s" data-cliente><img alt="Logo do cliente" data-cliente-img hidden /><span class="cliente-nome" data-cliente-nome hidden></span></div>
+        <h2 class="e" style="--d:.45s">{encerramento.titulo}</h2>
+        <p class="fim-texto e" style="--d:.6s" set:html={negrito(encerramento.texto)} />
+        <img class="fim-contabil e" style="--d:.75s" src="/logo-negative-hd.webp" alt="Contábil Empresarial" width="1800" height="712" />
+        <p class="fim-slogan e" style="--d:.85s">{encerramento.slogan}</p>
+      </section>
+
+      <!-- fotos da equipe para a tela "Com quem eu falo": o script copia a foto da pessoa que a ficha escolheu -->
+      <div id="pessoas" hidden>
+        {Object.values(equipe).map((p) => (
+          <figure data-pessoa={p.nome} style={`--enquadrar:${p.enquadrar}`}>
+            <Foto arquivo={p.foto} descricao={p.nome} larguras={[160, 320]} tamanho="160px" />
+            <figcaption>{p.nome}</figcaption>
+          </figure>
+        ))}
+      </div>
+
+      <!-- a logo do canto abre a configuração (logo do cliente): no celular/tablet não há tecla L -->
+      <button type="button" class="marca natal" data-configurar aria-label="Abrir a configuração (logo do cliente)"><img src="/logo-negative.png" alt="" width="568" height="229" /></button>
+      <div class="progresso" aria-hidden="true"><div class="progresso-barra"></div></div>
+    </main>
+    <!-- ficha-resumo A4 (PDF pelo "imprimir" do navegador, JPG pelo html-to-image): montada pelo script com textContent -->
+    <article id="resumo" aria-hidden="true" data-conteudo={JSON.stringify(conteudoResumo)}></article>
+    <p id="anuncio" class="sr-only" aria-live="polite"></p>
+    <!-- celular/tablet em pé durante a apresentação: a tela é 16:9, então só roda deitado (o aviso some ao girar) -->
+    <div id="girar" role="dialog" aria-label="Gire o aparelho">
+      <svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true"><rect x="20" y="8" width="24" height="42" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M14 46a20 20 0 0 0 20 12" fill="none" stroke="#fb5d02" stroke-width="3" stroke-linecap="round"/><path d="M30 54l5 4-5 4" fill="none" stroke="#fb5d02" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <p>{abertura.girar}</p>
+    </div>
+
+    <script>
+      import "../scripts/onboard-teste.ts";
+      import "../scripts/onboard-clientes.ts";
+      import "../scripts/onboard-resumo.ts";
+    </script>
+  </body>
+</html>

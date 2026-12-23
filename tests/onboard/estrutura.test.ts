@@ -1,11 +1,11 @@
-// Estrutura da página /onboard depois do build: node --test tests/onboard/estrutura.test.ts (rode `npm run build` antes)
+// Estrutura da página /onboard-teste depois do build: node --test tests/onboard/estrutura.test.ts (rode `npm run build` antes)
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { REGIMES } from "../../src/lib/onboard-regras.ts";
 import { blocos } from "../../src/data/onboard-blocos.ts";
 
-const html = readFileSync(new URL("../../dist/onboard.html", import.meta.url), "utf8");
+const html = readFileSync(new URL("../../dist/onboard-teste.html", import.meta.url), "utf8");
 const secoes = [...html.matchAll(/<section\b[^>]*class="[^"]*\bslide\b[^"]*"[^>]*>/g)].map((m) => m[0]);
 const attr = (tag: string, nome: string) => new RegExp(`\\b${nome}="([^"]*)"`).exec(tag)?.[1];
 

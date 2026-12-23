@@ -92,7 +92,8 @@ HTML;
 }
 
 // ---------- liberado: entrega a página ----------
-foreach ([__DIR__ . '/onboard.html', __DIR__ . '/onboard/index.html'] as $arq) {
+$pagina = defined('ONBOARD_PAGINA') ? ONBOARD_PAGINA : 'onboard'; // onboard-teste-portao.php troca a página
+foreach ([__DIR__ . "/{$pagina}.html", __DIR__ . "/{$pagina}/index.html"] as $arq) {
   if (is_file($arq)) {
     header('Content-Type: text/html; charset=utf-8');
     header('Cache-Control: private, no-cache');

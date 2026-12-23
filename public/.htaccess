@@ -129,6 +129,9 @@ RewriteRule ^(escala(?:\.html)?)/?$ apresentacao-portao.php?arquivo=$1 [L,QSA,B]
 RewriteRule ^onboard-portao\.php$ - [L]
 RewriteRule ^onboard-config\.php$ - [F,L]
 RewriteRule ^(onboard(?:\.html)?)/?$ onboard-portao.php [L,QSA]
+# versão nova em construção, numa página de teste com a mesma senha (23/12/2026)
+RewriteRule ^onboard-teste-portao\.php$ - [L]
+RewriteRule ^(onboard-teste(?:\.html)?)/?$ onboard-teste-portao.php [L,QSA]
 # ---- /calendario (14/12/2026): calendário de posts, só com senha (Hiago = master, Yasmin = equipe). Senhas só em calendario-config.php (sal + HMAC) ----
 RewriteRule ^calendario-config\.php$ - [F,L]
 RewriteRule ^calendario/?$ calendario-portao.php [L,QSA]

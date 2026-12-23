@@ -1,4 +1,4 @@
-// Teste de ponta a ponta do /onboard num navegador de verdade (Playwright), contra o site já construído.
+// Teste de ponta a ponta do /onboard-teste (e do /onboard de sempre) num navegador de verdade (Playwright), contra o site já construído.
 // Antes: npm run build   ·   Rodar: node tests/onboard/e2e.mjs
 // Sobe um servidor PHP local com o site pronto (dist/), pasta de dados temporária e senha 4444. Nomes de cliente são inventados.
 import { spawn } from "node:child_process";
@@ -11,7 +11,7 @@ import { pathToFileURL } from "node:url";
 const raiz = resolve(import.meta.dirname, "../..");
 const php = join(raiz, ".ferramentas/php82/php.exe");
 const { chromium } = await import(pathToFileURL("C:/Users/User/.claude/skills/reanimate/scripts/node_modules/playwright/index.mjs").href);
-if (!existsSync(join(raiz, "dist/onboard.html"))) { console.error("Rode npm run build antes."); process.exit(2); }
+if (!existsSync(join(raiz, "dist/onboard-teste.html"))) { console.error("Rode npm run build antes."); process.exit(2); }
 
 const tmp = mkdtempSync(join(tmpdir(), "onb-e2e-"));
 const sal = randomBytes(16).toString("hex");
@@ -19,7 +19,7 @@ writeFileSync(join(tmp, "onboard-config.php"), `<?php return ['sal' => '${sal}',
 const porta = 8900 + Math.floor(Math.random() * 90);
 const servidor = spawn(php, ["-S", `127.0.0.1:${porta}`, "-t", join(raiz, "dist"), join(raiz, "tests/onboard/roteador.php")], { env: { ...process.env, ONBOARD_TESTE: tmp }, stdio: "ignore" });
 const base = `http://127.0.0.1:${porta}`;
-for (let i = 0; i < 50; i++) { try { await fetch(base + "/onboard"); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
+for (let i = 0; i < 50; i++) { try { await fetch(base + "/onboard-teste"); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
 
 const fotos = process.env.ONBOARD_SHOTS; // pasta para guardar capturas de tela (opcional)
 const foto = async (pg, nome) => { if (fotos) await pg.screenshot({ path: join(fotos, nome + ".png") }); };
@@ -57,7 +57,7 @@ try {
   if (process.env.ONBOARD_DEBUG) p.on("console", (m) => console.log("[console]", m.type(), m.text()));
 
   const entrar = async () => {
-    await p.goto(base + "/onboard");
+    await p.goto(base + "/onboard-teste");
     await p.fill("input[name=pin]", "4444");
     await p.click("button[type=submit]");
     await p.waitForSelector("#central:not([hidden])");
@@ -145,7 +145,7 @@ try {
   await voltarDaApresentacao();
 
   // com ?rascunho=1: MEI sem funcionários
-  await p.goto(base + "/onboard?rascunho=1");
+  await p.goto(base + "/onboard-teste?rascunho=1");
   await p.waitForSelector(".cl-card");
   await p.selectOption("[data-quem]", "Marina");
   ok(await p.locator("[data-rascunho]").isChecked(), "?rascunho=1 liga os textos em revisão");
@@ -275,7 +275,7 @@ try {
 
   // duas pessoas na mesma ficha: a segunda gravação recebe aviso e não apaga a primeira
   const p3 = await ctx.newPage();
-  await p3.goto(base + "/onboard");
+  await p3.goto(base + "/onboard-teste");
   await p3.waitForSelector(".cl-card");
   await p3.locator(".cl-card", { hasText: "Mini Teste" }).click();
   await p3.waitForSelector("[data-historico] li");
@@ -314,7 +314,7 @@ try {
   // ---- sem o servidor: aviso e apresentação básica
   const p2 = await ctx.newPage();
   await p2.route("**/api/onboard-clientes.php*", (r) => r.abort());
-  await p2.goto(base + "/onboard");
+  await p2.goto(base + "/onboard-teste");
   await p2.waitForSelector("[data-basica]");
   ok(/Sem conexão com o servidor/.test(await p2.locator("#central").innerText()), "sem API: mostra o aviso");
   await p2.click("[data-basica]");
@@ -322,6 +322,35 @@ try {
   await p2.click(".ab-botao");
   await p2.waitForSelector("html.apresentando");
   ok(await numeroDeTelasEm(p2) === baseDeTelas, `a apresentação básica inicia as ${baseDeTelas} telas de sempre`);
+
+  // ---- a página de sempre (/onboard) continua como antes; a de teste não lê nem grava a logo dela
+  const pedidosLogo = [];
+  const teste = await ctx.newPage();
+  teste.on("request", (r) => { if (r.url().includes("onboard-logo.php")) pedidosLogo.push(r.method()); });
+  await teste.route("**/api/onboard-clientes.php*", (r) => r.abort());
+  await teste.goto(base + "/onboard-teste");
+  await teste.click("[data-basica]");
+  await teste.click("input[name=tipo][value=nome] + span");
+  await teste.fill("[data-ab-nome]", "So No Teste");
+  ok(await teste.locator("[data-ab-salvar]").isHidden() && pedidosLogo.length === 0, "teste: não mexe na logo salva no servidor (pedidos: " + pedidosLogo.join(",") + ")");
+  await teste.close();
+
+  const antiga = await ctx.newPage();
+  antiga.on("pageerror", (e) => erros.push(String(e)));
+  await antiga.addInitScript(() => localStorage.setItem("contabil-onboard-tutorial", "1"));
+  await antiga.goto(base + "/onboard");
+  await antiga.waitForSelector("#abertura");
+  ok(await antiga.locator("#central").count() === 0 && !/TESTE/.test(await antiga.title()), "/onboard: abre direto na logo, sem a lista de clientes");
+  ok(await antiga.locator("#palco .slide").count() === baseDeTelas, `/onboard: só as ${baseDeTelas} telas de sempre`);
+  await antiga.click("input[name=tipo][value=nome] + span");
+  await antiga.fill("[data-ab-nome]", "Oficina Teste");
+  await antiga.click("[data-ab-salvar]");
+  await antiga.waitForSelector("[data-ab-aviso]:has-text('Salvo para todos')");
+  ok(true, "/onboard: o nome salva no servidor");
+  await antiga.click(".ab-botao");
+  await antiga.waitForSelector("html.apresentando");
+  ok(await numeroDeTelasEm(antiga) === baseDeTelas && (await antiga.locator(".capa .cliente-nome").textContent()) === "Oficina Teste", "/onboard: apresenta com o nome do cliente");
+  await antiga.close();
 
   ok(erros.length === 0, "sem erros de JavaScript: " + erros.join(" | "));
 } finally {

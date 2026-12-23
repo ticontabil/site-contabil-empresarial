@@ -1,0 +1,330 @@
+/* /onboard — boas-vindas ao cliente na TV da sala de reunião.
+   Palco fixo de 1920×1080 (medidas em px do Figma), ampliado com `zoom` pelo script.
+   Leve de propósito: só opacidade e translate animam; nada de blur, filtros ou sombras grandes animadas. */
+:root {
+  --preto: #000;
+  --fundo: #0b0b0b;
+  --branco: #fff;
+  --cinza: #b9b9b9;
+  --laranja: #fb5d02;
+  --laranja-escuro: #8f3501;
+  --fonte: "Montserrat Variable", Montserrat, system-ui, sans-serif;
+  --entrada: cubic-bezier(0.16, 1, 0.3, 1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: var(--preto); color: var(--branco); font-family: var(--fonte); overflow: hidden; }
+body { -webkit-font-smoothing: antialiased; }
+img { display: block; max-width: 100%; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; }
+strong { font-weight: 700; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.foto-ph { display: grid; place-items: center; width: 100%; height: 100%; background: #1a1a1a; color: #777; font-size: 20px; text-align: center; padding: 20px; }
+
+/* ---------- logo do cliente (abertura, capa e encerramento) ---------- */
+.cliente { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; border-radius: 28px; padding: 28px 40px; background: #fff; } /* a logo nunca passa do cartão, seja larga ou alta */
+.cliente[data-fundo="escuro"] { background: #141414; border: 2px solid #2a2a2a; }
+.cliente[data-fundo="nenhum"] { background: none; padding: 0; }
+.cliente img { width: 100%; height: 100%; object-fit: contain; }
+/* logo que já tem fundo próprio: sem cartão em volta, a imagem vira retângulo/quadrado de cantos arredondados */
+.cliente.com-fundo { background: none; border: 0; padding: 0; }
+.cliente.com-fundo img { width: auto; height: auto; max-width: 100%; max-height: 100%; border-radius: 22px; }
+.capa .cliente.grande.com-fundo img { width: auto; max-width: 100%; max-height: 440px; border-radius: 44px; box-shadow: 0 30px 80px rgba(0, 0, 0, .35); }
+.fim .cliente.grande.com-fundo img { border-radius: 30px; }
+.ab-caixa:has(.cliente.com-fundo) .ab-fundo { display: none; }
+.cliente-vazio { color: #888; font-size: 15px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+/* cliente sem logo: o nome escrito fica no lugar dela (escuro no cartão claro, branco no escuro ou sem fundo) */
+.cliente-nome { display: block; max-width: 100%; color: #111; font-weight: 700; letter-spacing: -.02em; line-height: 1.04; text-align: center; overflow-wrap: anywhere; text-wrap: balance; }
+.cliente[data-fundo="escuro"] .cliente-nome, .cliente[data-fundo="nenhum"] .cliente-nome { color: #fff; }
+html:not(.tem-logo) #palco .cliente { display: none; }
+html:not(.tem-logo) .capa-mais { display: none; }
+
+/* ---------- abertura ---------- */
+#abertura {
+  position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 32px; overflow: auto;
+  background: radial-gradient(60vmax 60vmax at 50% 0%, rgba(251, 93, 2, .14), transparent 70%), var(--preto);
+}
+html.apresentando #abertura { display: none; }
+.ab-marca { position: absolute; left: 40px; top: 32px; width: 170px; --natal-espaco: 32px; }
+.ab-marca img, .marca img { width: 100%; height: auto; }
+.ab-caixa { width: min(620px, 100%); display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
+.ab-rotulo { color: var(--laranja); font-size: 13px; font-weight: 700; letter-spacing: .24em; }
+.ab-titulo { font-size: clamp(34px, 5vw, 56px); font-weight: 700; letter-spacing: -.02em; }
+.ab-ajuda { color: var(--cinza); font-size: 16px; line-height: 1.5; max-width: 480px; }
+.ab-linha { display: flex; gap: 12px; align-items: center; }
+/* Logo | Nome */
+.ab-tipo { display: inline-flex; padding: 4px; border-radius: 999px; background: #141414; border: 1px solid #2c2c2c; }
+.ab-tipo label { position: relative; }
+.ab-tipo input { position: absolute; opacity: 0; }
+.ab-tipo label span { display: inline-block; min-width: 112px; padding: 10px 22px; border-radius: 999px; color: #bdbdbd; font-size: 15px; font-weight: 700; cursor: pointer; transition: background .2s, color .2s; }
+.ab-tipo input:checked + span { background: #fff; color: #111; }
+.ab-tipo input:focus-visible + span { outline: 2px solid var(--laranja); outline-offset: 2px; }
+.ab-linha-nome { width: 100%; justify-content: center; }
+.ab-nome { width: min(440px, 100%); padding: 14px 24px; border-radius: 999px; border: 1.5px solid #3a3a3a; background: #0d0d0d; font-size: 16px; font-weight: 600; text-align: center; }
+.ab-nome::placeholder { color: #6f6f6f; }
+.ab-nome:focus { outline: none; border-color: var(--laranja); }
+.ab-previa .cliente-nome { font-size: 34px; }
+.ab-previa [data-tam="m"] .cliente-nome { font-size: 27px; }
+.ab-previa [data-tam="g"] .cliente-nome { font-size: 21px; }
+.ab-arquivo { position: relative; display: inline-flex; padding: 14px 26px; border-radius: 999px; border: 1.5px solid #3a3a3a; font-weight: 700; font-size: 15px; cursor: pointer; }
+.ab-arquivo:hover, .ab-arquivo:focus-within { border-color: var(--laranja); }
+.ab-arquivo input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.ab-limpar { color: var(--cinza); font-size: 14px; text-decoration: underline; }
+.ab-erro { color: #ff6b5a; font-size: 14px; font-weight: 600; }
+.ab-salvar { padding: 12px 22px; border-radius: 999px; background: var(--laranja); color: #fff; font-weight: 700; font-size: 15px; }
+.ab-salvar:disabled { opacity: .6; }
+.ab-aviso { color: #7ddc8f; font-size: 14px; font-weight: 600; }
+.ab-fundo { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; font-size: 14px; color: var(--cinza); }
+.ab-fundo label { position: relative; }
+.ab-fundo input { position: absolute; opacity: 0; }
+.ab-fundo label span { display: inline-block; padding: 8px 16px; border-radius: 999px; border: 1.5px solid #333; color: #ddd; font-weight: 600; cursor: pointer; }
+.ab-fundo input:checked + span { border-color: var(--laranja); background: rgba(251, 93, 2, .15); color: #fff; }
+.ab-fundo input:focus-visible + span { outline: 2px solid var(--laranja); outline-offset: 2px; }
+.ab-previa { width: 100%; height: 200px; display: grid; place-items: center; border-radius: 22px; background: #0d0d0d; border: 1px dashed #2c2c2c; }
+.ab-previa .cliente { width: 340px; height: 160px; }
+.ab-botao { margin-top: 6px; padding: 18px 40px; border-radius: 999px; background: var(--laranja); color: #fff; font-size: 17px; font-weight: 700; }
+.ab-botao:hover { background: #ff6d17; }
+.ab-dica { color: #777; font-size: 13px; }
+.so-toque { display: none; }
+.ab-ajuda-link { color: var(--laranja); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; padding: 6px 10px; }
+
+/* ---------- mini tutorial da abertura ---------- */
+#tutorial { position: fixed; inset: 0; z-index: 25; display: grid; place-items: center; padding: 24px; background: rgba(0, 0, 0, .78); }
+.tut-cartao { width: min(460px, 100%); padding: 30px 30px 24px; border-radius: 24px; background: #121212; border: 1px solid rgba(255, 255, 255, .14);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .12); text-align: left; }
+.tut-passo { color: var(--laranja); font-size: 12px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; }
+.tut-cartao h2 { margin-top: 10px; font-size: 26px; font-weight: 700; letter-spacing: -.01em; }
+.tut-texto { margin-top: 12px; font-size: 16px; line-height: 1.55; color: #cfcfcf; min-height: 100px; }
+.tut-pontos { display: flex; gap: 8px; margin-top: 18px; }
+.tut-pontos i { width: 8px; height: 8px; border-radius: 50%; background: #3a3a3a; }
+.tut-pontos i.on { background: var(--laranja); }
+.tut-botoes { display: flex; gap: 10px; align-items: center; margin-top: 22px; }
+.tut-botoes button { padding: 13px 22px; border-radius: 999px; font-size: 15px; font-weight: 700; }
+.tut-pular { margin-right: auto; color: #8a8a8a; font-weight: 600 !important; padding-left: 0 !important; }
+.tut-voltar { border: 1.5px solid #3a3a3a; color: #ddd; }
+.tut-prox { background: var(--laranja); color: #fff; }
+.tut-botoes button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* ---------- celular e tablet ---------- */
+@media (pointer: coarse) {
+  .so-teclado { display: none; }
+  .so-toque { display: inline; }
+  .ab-limpar { padding: 12px 6px; }
+  .ab-fundo label span { padding: 11px 18px; }
+  .ab-salvar { padding: 14px 24px; }
+}
+/* celular: a logo da Contábil sai do canto e fica em cima do conteúdo, sem cobrir o rótulo */
+@media (max-width: 600px) {
+  #abertura { place-items: start center; padding: 24px 18px 32px; }
+  .ab-marca { position: relative; left: auto; top: auto; display: block; width: 132px; margin: 0 auto 22px; }
+  #abertura { padding-top: 48px; } /* espaço para o gorro */
+  #abertura { display: block; }
+  .ab-caixa { margin: 0 auto; gap: 16px; }
+  .ab-previa { height: 170px; }
+  .ab-previa .cliente { width: min(300px, 80%); height: 130px; }
+  .ab-botao { width: 100%; }
+}
+/* tablet ou celular em pé apresentando: aviso para girar */
+#girar { display: none; }
+@media (orientation: portrait) and (pointer: coarse) {
+  html.apresentando #girar {
+    position: fixed; inset: 0; z-index: 30; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 32px; text-align: center;
+    background: #000; color: #fff; font-size: 18px; font-weight: 600; line-height: 1.4;
+  }
+  #girar p { max-width: 300px; }
+}
+
+/* ---------- palco ---------- */
+#palco { position: fixed; left: 50%; top: 50%; width: 1920px; height: 1080px; overflow: hidden; background: var(--fundo); visibility: hidden; }
+html.apresentando #palco { visibility: visible; }
+/* com `zoom` o palco é posicionado pelo script; sem suporte, cai no transform */
+.slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility 0s .6s; }
+.slide.ativa { opacity: 1; visibility: visible; transition: opacity .6s ease, visibility 0s; z-index: 1; }
+
+/* elementos que entram: só opacidade + deslocamento curto */
+.e { opacity: 0; transform: translateY(26px); transition: opacity .7s var(--entrada), transform .9s var(--entrada); transition-delay: 0s; }
+.slide.ativa .e { opacity: 1; transform: none; transition-delay: var(--d, 0s); }
+@media (prefers-reduced-motion: reduce) { .e { transform: none; } }
+
+.rotulo { color: var(--laranja); font-size: 22px; font-weight: 700; letter-spacing: .26em; }
+.rotulo.topo { position: absolute; left: 120px; top: 80px; }
+.marca { position: absolute; right: 64px; bottom: 56px; width: 200px; z-index: 2; opacity: .95; padding: 0; }
+.marca::after { content: ""; position: absolute; inset: -24px; } /* área de toque maior */
+.progresso { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: rgba(255, 255, 255, .06); z-index: 2; }
+.progresso-barra { height: 100%; width: 100%; background: var(--laranja); transform-origin: left; transform: scaleX(0); transition: transform .6s var(--entrada); }
+html.na-capa .marca, html.no-fim .marca { opacity: 0; pointer-events: none; }
+html.fundo-laranja .marca img { filter: brightness(0) invert(1); } /* nas telas laranja a logo fica toda branca */
+html.fundo-laranja .progresso-barra { background: #fff; }
+
+/* 1 · capa */
+.capa { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.luz { position: absolute; inset: 0; background: radial-gradient(1100px 760px at 50% 50%, rgba(251, 93, 2, .22), rgba(143, 53, 1, .06) 55%, transparent 75%); }
+.capa-titulo { position: relative; font-size: 104px; font-weight: 700; letter-spacing: -.03em; line-height: 1; margin-top: 18px; }
+.capa-logos { position: relative; display: flex; align-items: center; gap: 56px; margin-top: 28px; } /* perto do título, como no Figma */
+.capa-contabil { width: 720px; height: auto; }
+.capa-mais { font-size: 64px; font-weight: 300; color: var(--laranja); }
+.cliente.grande { width: 420px; height: 210px; }
+/* capa: rótulo e "Bem-vindos!" menores em cima, a logo do cliente grande embaixo, tudo no centro da tela;
+   sem logo de cliente, fica a da Contábil no lugar */
+.capa .cliente.grande { width: 1300px; height: auto; }
+.capa .cliente.grande img { width: 100%; height: auto; max-height: 440px; } /* segue a proporção da logo: larga ou alta, o grupo fica no centro */
+html.tem-logo .capa-contabil, html.tem-logo .capa-mais { display: none; }
+/* capa com o nome no lugar da logo: o cartão abraça o texto */
+.capa .cliente.grande.e-nome { width: auto; max-width: 1500px; padding: 56px 96px; border-radius: 44px; }
+.capa .cliente.grande.e-nome[data-fundo="nenhum"] { padding: 0; }
+.capa .cliente-nome { font-size: 150px; }
+.capa [data-tam="m"] .cliente-nome { font-size: 112px; }
+.capa [data-tam="g"] .cliente-nome { font-size: 84px; }
+
+/* 2 · boas-vindas */
+/* fundo laranja, como no Figma; mosaico da equipe em pé, na esquerda, sumindo num degradê longo até o laranja
+   (some de vez em 82%, antes da borda da última coluna de fotos, que fica em ~87% da caixa) */
+.boas { background: var(--laranja); }
+.boas-mosaico { position: absolute; left: 0; top: 0; width: 864px; height: 1080px; }
+.boas-mosaico img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 28%, rgba(0, 0, 0, .84) 38%, rgba(0, 0, 0, .6) 48%, rgba(0, 0, 0, .36) 58%, rgba(0, 0, 0, .17) 67%, rgba(0, 0, 0, .05) 75%, transparent 82%);
+          mask-image: linear-gradient(90deg, #000 0%, #000 28%, rgba(0, 0, 0, .84) 38%, rgba(0, 0, 0, .6) 48%, rgba(0, 0, 0, .36) 58%, rgba(0, 0, 0, .17) 67%, rgba(0, 0, 0, .05) 75%, transparent 82%); }
+.boas-texto { position: absolute; left: 860px; right: 100px; top: 230px; }
+.boas-texto .rotulo { margin-bottom: 22px; color: #fff; opacity: .85; }
+.boas-texto h2 { color: #fff; font-size: 64px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 40px; }
+.boas-texto p:not(.rotulo) { font-size: 36px; line-height: 1.45; color: #fff; margin-bottom: 30px; }
+.boas-texto strong { color: #fff; }
+.slogan { position: absolute; left: 120px; bottom: 90px; font-size: 32px; font-weight: 700; color: var(--laranja); }
+.boas .slogan { left: 860px; color: #fff; }
+
+/* 3 · escritório */
+.esc-foto { position: absolute; left: 120px; top: 170px; width: 1000px; height: 760px; border-radius: 28px; overflow: hidden; background: #151515; }
+.esc-foto img, .esc-foto picture { width: 100%; height: 100%; object-fit: cover; }
+.esc-foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 30%, rgba(0, 0, 0, .6) 55%, rgba(0, 0, 0, .92) 100%); }
+.esc-legenda { position: absolute; left: 56px; right: 56px; bottom: 50px; z-index: 1; }
+.esc-legenda h2 { font-size: 52px; font-weight: 700; line-height: 1.1; letter-spacing: -.01em; }
+.esc-legenda h2 span { display: block; color: var(--laranja); font-size: 34px; margin-top: 8px; }
+.esc-legenda p { margin-top: 20px; font-size: 24px; line-height: 1.5; color: #dedede; }
+.esc-numeros { position: absolute; left: 1210px; top: 165px; width: 590px; list-style: none; display: flex; flex-direction: column; }
+.esc-numeros li { padding: 26px 0; border-bottom: 4px solid rgba(251, 93, 2, .35); }
+.esc-numeros li:last-child { border-bottom: 0; }
+.esc-numeros strong { display: block; font-size: 58px; color: var(--laranja); letter-spacing: -.02em; line-height: 1; }
+.esc-numeros span { display: block; margin-top: 10px; font-size: 27px; line-height: 1.35; color: #e9e9e9; }
+
+/* 4 a 8 · departamentos */
+.dep { background: radial-gradient(1200px 900px at 100% 100%, rgba(251, 93, 2, .16), transparent 65%), var(--fundo); }
+.dep-texto { position: absolute; left: 120px; top: 170px; width: 1060px; }
+.dep-texto h2 { font-size: 132px; font-weight: 700; letter-spacing: -.035em; line-height: 1; }
+.dep.pessoal .dep-texto h2 { font-size: 104px; }
+.dep-chamada { margin-top: 26px; font-size: 38px; font-weight: 700; color: var(--laranja); }
+.dep-paragrafo { margin-top: 22px; font-size: 30px; line-height: 1.45; color: #e4e4e4; }
+.dep-lista { margin-top: 44px; width: 860px; border-radius: 22px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .1); overflow: hidden; }
+.dep-lista h3 { padding: 18px 30px; font-size: 26px; font-weight: 700; background: var(--laranja); }
+.dep-lista ul { list-style: none; }
+.dep-lista li { padding: 15px 30px; font-size: 25px; line-height: 1.3; border-top: 1px solid rgba(255, 255, 255, .08); }
+.dep-lista li:first-child { border-top: 0; }
+.dep-lista li.e { transform: translateX(-18px); }
+.slide.ativa .dep-lista li.e { transform: none; }
+.dep.legalizacao .dep-lista ul { display: grid; grid-template-columns: 1fr 1fr; }
+.dep.legalizacao .dep-lista li:nth-child(2) { border-top: 0; }
+.dep.atendimento .dep-lista li { font-size: 23px; padding: 13px 30px; }
+.gestora { position: absolute; right: 150px; top: 230px; width: 450px; }
+.gestora-foto { width: 450px; height: 540px; border-radius: 28px; overflow: hidden; background: #151515; }
+.gestora-foto img, .gestora-foto picture { width: 100%; height: 100%; object-fit: cover; object-position: var(--enquadrar, 50% 30%); }
+.gestora figcaption { margin-top: 22px; text-align: center; }
+.gestora figcaption span { display: block; color: var(--cinza); font-size: 22px; font-weight: 600; letter-spacing: .04em; }
+.gestora figcaption strong { display: block; margin-top: 4px; font-size: 40px; }
+
+/* departamentos no fundo laranja, como no Figma (09/12/2026) */
+.dep { background: var(--laranja); }
+/* foto de fundo de cada departamento, como no Figma: aparece à esquerda, por baixo do texto, e some no laranja */
+.dep-fundo { position: absolute; inset: 0; overflow: hidden; }
+.dep-fundo picture, .dep-fundo img { width: 100%; height: 100%; object-fit: cover; object-position: 30% 50%; }
+.dep-fundo::after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(251, 93, 2, .5) 0%, rgba(251, 93, 2, .66) 30%, rgba(251, 93, 2, .9) 52%, var(--laranja) 66%); }
+.dep-texto, .gestora { z-index: 1; }
+.dep .rotulo { color: #fff; opacity: .9; z-index: 1; }
+.dep-chamada { color: #fff; }
+.dep-paragrafo { color: #fff; }
+/* painel "liquid glass": vidro fosco que deixa passar a foto e o laranja, com brilho na borda de cima e luz por dentro.
+   O desfoque é um só, fixo (não anima), para o PC da sala aguentar; se pesar, trocar por `backdrop-filter: none`. */
+.dep-lista {
+  background: linear-gradient(135deg, rgba(255, 255, 255, .3) 0%, rgba(255, 255, 255, .09) 42%, rgba(255, 255, 255, .17) 100%);
+  border: 1px solid rgba(255, 255, 255, .5);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .75), inset 0 -1px 0 rgba(255, 255, 255, .2), inset 0 0 36px rgba(255, 255, 255, .1), 0 24px 56px rgba(0, 0, 0, .2);
+}
+.dep-lista h3 { background: rgba(0, 0, 0, .34); color: #fff; border-bottom: 1px solid rgba(255, 255, 255, .25); text-shadow: 0 1px 2px rgba(0, 0, 0, .25); }
+.dep-lista li { border-top-color: rgba(255, 255, 255, .28); text-shadow: 0 1px 2px rgba(0, 0, 0, .22); }
+.gestora-foto { box-shadow: 0 24px 60px rgba(0, 0, 0, .22); }
+.gestora figcaption span { color: rgba(255, 255, 255, .85); }
+
+/* 9 · encerramento (laranja, como no Figma) */
+.fim { background: var(--laranja); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.fim-topo { font-size: 36px; font-weight: 700; }
+.fim .cliente.grande { margin-top: 56px; }
+.fim .cliente.grande.e-nome { width: auto; height: auto; max-width: 1500px; padding: 34px 72px; border-radius: 32px; }
+.fim .cliente.grande.e-nome[data-fundo="nenhum"] { padding: 0; }
+.fim .cliente-nome { font-size: 96px; }
+.fim [data-tam="m"] .cliente-nome { font-size: 74px; }
+.fim [data-tam="g"] .cliente-nome { font-size: 54px; }
+.fim h2 { margin-top: 56px; font-size: 76px; font-weight: 700; letter-spacing: -.02em; }
+html:not(.tem-logo) .fim h2 { margin-top: 90px; font-size: 110px; }
+.fim-texto { margin-top: 34px; font-size: 34px; }
+.fim-contabil { margin-top: 64px; width: 300px; height: auto; filter: brightness(0) invert(1); } /* toda branca: o laranja da logo some no fundo laranja */
+.fim-slogan { margin-top: 18px; font-size: 24px; font-style: italic; opacity: .9; }
+
+/* ---------- telas novas de educação do cliente (fundo escuro, mesmo vocabulário das telas de departamento) ----------
+   Ficam fora do ar (display: none) até o script da apresentação montar o roteiro e marcar `.no-roteiro`.
+   O conteúdo corre em coluna (título, chamada, lista…), então título de duas linhas empurra o resto em vez de sobrepor. */
+.slide[data-bloco] { display: none; }
+.slide[data-bloco].no-roteiro { display: flex; flex-direction: column; gap: 26px; padding: 150px 120px 110px; }
+.novo { background: radial-gradient(1200px 900px at 100% 100%, rgba(251, 93, 2, .16), transparent 65%), var(--fundo); }
+.nv-titulo { font-size: 76px; font-weight: 700; letter-spacing: -.03em; line-height: 1.04; }
+.nv-chamada { font-size: 46px; font-weight: 700; line-height: 1.2; color: var(--laranja); }
+.nv-aviso { font-size: 32px; color: var(--cinza); font-weight: 600; letter-spacing: .04em; }
+.nv-lista { list-style: none; display: flex; flex-direction: column; gap: 16px; margin-top: 14px; }
+.nv-lista li { position: relative; padding: 4px 0 4px 56px; font-size: 46px; line-height: 1.25; color: #f1f1f1; }
+.nv-lista li::before { content: ""; position: absolute; left: 6px; top: 22px; width: 22px; height: 22px; border-radius: 50%; background: var(--laranja); } /* ponto, não faixa */
+.nv-lista.menor li { font-size: 44px; }
+.nv-rodape { margin-top: auto; max-width: 1450px; font-size: 44px; line-height: 1.3; color: #d7d7d7; font-weight: 600; } /* não passa por baixo da logo do canto */
+
+/* quem faz o quê: dois cartões lado a lado */
+.nv-colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 8px; }
+.nv-cartao { border-radius: 28px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .14); overflow: hidden; }
+.nv-cartao h3 { padding: 20px 40px; font-size: 46px; font-weight: 700; background: var(--laranja); }
+.nv-cartao ul { list-style: none; }
+.nv-cartao li { padding: 14px 40px; font-size: 44px; line-height: 1.25; border-top: 1px solid rgba(255, 255, 255, .1); }
+.nv-cartao li:first-child { border-top: 0; }
+
+/* lucro: tabela de exemplo */
+.nv-tabela { width: 1100px; border-collapse: collapse; font-size: 46px; margin-top: 6px; }
+.nv-tabela th { text-align: left; font-weight: 600; padding: 12px 0; color: #e8e8e8; }
+.nv-tabela td { text-align: right; padding: 12px 0; font-weight: 700; }
+.nv-tabela tr { border-bottom: 1px solid rgba(255, 255, 255, .12); }
+.nv-tabela tr.total th, .nv-tabela tr.total td { color: var(--laranja); font-size: 56px; padding-top: 22px; }
+.nv-tabela tr.total { border-bottom: 0; }
+
+/* com quem eu falo: uma linha por assunto → departamento → pessoa (termina antes da logo do canto) */
+.cq-linhas { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.cq-linhas li { display: grid; grid-template-columns: 1fr 520px 300px; align-items: center; gap: 24px; padding: 6px 30px; border-radius: 22px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); min-height: 88px; }
+.cq-assunto { font-size: 44px; font-weight: 600; line-height: 1.15; }
+.cq-dep { font-size: 44px; font-weight: 700; color: var(--laranja); line-height: 1.1; }
+.cq-pessoa { display: flex; align-items: center; justify-content: flex-end; gap: 16px; font-size: 44px; font-weight: 700; text-align: right; line-height: 1.1; }
+.cq-pessoa .cq-foto { width: 72px; height: 72px; border-radius: 50%; overflow: hidden; background: #151515; flex: none; }
+.cq-pessoa .cq-foto img, .cq-pessoa .cq-foto picture { width: 100%; height: 100%; object-fit: cover; object-position: var(--enquadrar, 50% 25%); }
+.cq-pessoa .cq-foto picture { display: block; }
+
+/* isso não é com a contabilidade */
+.nc-linhas { list-style: none; display: flex; flex-direction: column; gap: 14px; margin-top: 6px; }
+.nc-linhas li { display: grid; grid-template-columns: 1fr 560px; gap: 40px; align-items: center; padding: 18px 36px; border-radius: 22px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); }
+.nc-pergunta { font-size: 44px; line-height: 1.25; font-weight: 600; }
+.nc-quem { font-size: 44px; font-weight: 700; color: var(--laranja); line-height: 1.15; }
+
+/* teste rápido: a pergunta fica grande, a resposta aparece com a seta/toque */
+.teste-pergunta { font-size: 84px; margin-top: 110px; }
+.teste-resposta { font-size: 52px; line-height: 1.3; color: #fff; padding: 36px 48px; margin-top: 40px; border-radius: 28px; background: var(--laranja); opacity: 0; transform: translateY(24px); transition: opacity .6s var(--entrada), transform .8s var(--entrada); }
+.slide.mostrar .teste-resposta { opacity: 1; transform: none; }
+.teste-dica { margin-top: auto; font-size: 32px; color: var(--cinza); transition: opacity .4s; }
+.slide.mostrar .teste-dica { opacity: 0; }
+
+/* combinados: lista, pendências e próximo acompanhamento numa coluna */
+.cb-corpo { display: flex; flex-direction: column; gap: 18px; }
+.cb-corpo .nv-chamada { font-size: 44px; margin-top: 10px; }
+.slide.novo [data-combinados]:empty::before { content: attr(data-vazio); color: var(--cinza); font-size: 44px; }
