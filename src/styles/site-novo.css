@@ -1048,3 +1048,13 @@ body.sn { background: #000; color: #fff; font-family: var(--fonte); -webkit-font
 .sn-menu-aberto #sn-tema { opacity: 0 !important; pointer-events: none; }
 /* troca de versão: o círculo novo cobre a tela; a tela antiga fica parada embaixo */
 .sn-trocando-tema::view-transition-old(root), .sn-trocando-tema::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+/* ===== aviso de funcionamento na capa (some sozinho na data de data-ate) ===== */
+.aviso-hero { position: relative; max-width: 560px; padding: 16px 18px 14px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.14); border-top: 3px solid var(--laranja);
+  background: rgba(14, 14, 14, 0.78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45); color: #fff; }
+.aviso-hero p { margin: 0; }
+.aviso-titulo { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--laranja); }
+.aviso-ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--laranja); box-shadow: 0 0 0 4px rgba(255, 94, 0, 0.22); }
+.aviso-texto { margin-top: 8px !important; font-size: clamp(14px, 0.5vw + 11px, 17px); line-height: 1.4; font-weight: 600; }
+.aviso-agradece { margin-top: 10px !important; font-size: 12.5px; line-height: 1.45; color: rgba(255, 255, 255, 0.68); }
+@media (max-height: 760px) and (min-width: 761px) { .aviso-agradece { display: none; } }

@@ -57,6 +57,22 @@ export const hero = {
   fotoAlt: "Josiney - Fundador da Contábil Empresarial",
 };
 
+/**
+ * Aviso de funcionamento no topo da página inicial (capa).
+ * Some sozinho a partir do dia em `ate` (00:00, horário de Brasília). Para trocar o aviso, mude os textos e a data aqui;
+ * para tirar de vez, apague este bloco, o <aside data-aviso-hero> da PaginaInicial.astro e o estilo ".aviso-hero" do site-novo.css.
+ */
+export const avisoHero = {
+  titulo: "Comunicado de fim de ano",
+  paragrafos: [
+    "Informamos que a Contábil Empresarial encerrará o atendimento no dia 24 às 12h30.",
+    "Retornaremos às atividades no dia 28 de dezembro.",
+  ],
+  agradecimento:
+    "Agradecemos a parceria ao longo deste ano e desejamos a você e à sua empresa um Feliz Natal e um próspero ano novo!",
+  ate: "2026-12-28",
+};
+
 export const contato = {
   telefone: "(64) 3431-6397 (WhatsApp)",
   telefoneLink: WA,
