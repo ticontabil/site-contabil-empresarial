@@ -1,7 +1,7 @@
 // /onboard-teste — abertura (logo do cliente) e navegação das telas. Feito para um PC fraco:
 // sem bibliotecas, sem laço de animação; só troca de classes e transições de CSS.
 
-import { visivel, SEM_PESSOA } from "../lib/onboard-regras.ts";
+import { dadosDaTela, visivel, SEM_PESSOA } from "../lib/onboard-regras.ts";
 import type { Ficha, Departamento } from "../lib/onboard-regras.ts";
 import { COM_REGRA, regraDe, telasDaFicha } from "../lib/onboard-telas.ts";
 import type { BlocoInfo } from "../lib/onboard-telas.ts";
@@ -373,6 +373,13 @@ function preencherQuemAtende(s: HTMLElement, f: Ficha) {
   s.querySelectorAll<HTMLElement>("[data-pessoa-de]").forEach(preencherPessoa);
 }
 
+/** telas com os dados do cliente: cada data-dado recebe o texto da ficha; linha de tabela sem dado sai */
+function preencherDados(s: HTMLElement, f: Ficha) {
+  const d = dadosDaTela(f);
+  s.querySelectorAll<HTMLElement>("[data-dado]").forEach((e) => { const t = d[e.dataset.dado!] ?? ""; if (t) e.textContent = t; else (e.closest("tr") ?? e).remove(); });
+  s.querySelectorAll<HTMLElement>("[data-honorarios]").forEach((u) => itens(u, f.honorarios?.[u.dataset.honorarios as "incluidos" | "aparte"] ?? []));
+}
+
 function preencherCombinados(s: HTMLElement, f: Ficha) {
   itens(s.querySelector("[data-combinados]"), caberNaTv(f.combinados ?? [], 4));
   itens(s.querySelector("[data-pendencias]"), caberNaTv(f.pendencias ?? [], 2));
@@ -403,7 +410,8 @@ function montar(f: Ficha, rascunho: boolean): HTMLElement[] {
     s.querySelectorAll<HTMLElement>(COM_REGRA).forEach((i) => { if (!visivel(regraDe(i), f)) i.remove(); });
     preencherQuemAtende(s, f);
     const ate = s.querySelector<HTMLElement>("[data-envie-ate]");
-    if (ate) { ate.textContent = f.diaEnvio ? `Todo mês, até o dia ${f.diaEnvio}` : ""; ate.hidden = !f.diaEnvio; } // a mesma frase da ficha-resumo
+    if (ate) { ate.textContent = dadosDaTela(f)["envie-ate"]; ate.hidden = !ate.textContent; }
+    preencherDados(s, f);
     if (s.dataset.tela === "combinados") preencherCombinados(s, f);
     s.classList.add("no-roteiro");
   }

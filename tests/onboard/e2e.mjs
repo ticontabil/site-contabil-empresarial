@@ -100,7 +100,6 @@ try {
   await salvar(); await abrir("Padaria Teste");
   ok(/regime: simples → presumido/i.test(await p.locator("[data-historico]").innerText()), "histórico mostra a mudança de regime");
   // clique duplo em Salvar: o segundo clique espera o primeiro, sem falso conflito
-  ok(await p.locator("input[name=cnpj]").count() === 0, "a ficha não pede CNPJ");
   await p.fill("input[name=diaEnvio]", "7");
   await salvar(true);
   await p.waitForTimeout(400);
@@ -146,7 +145,9 @@ try {
   const voltarDaApresentacao = async () => { await p.keyboard.press("l"); await p.waitForSelector("#central", { state: "visible" }); };
   const baseDeTelas = await p.evaluate(() => document.querySelectorAll("#palco .slide:not([data-bloco])").length);
 
-  // sem ?rascunho=1 e com todos os blocos ainda não aprovados: só as telas de sempre
+  // com ?rascunho=0 e todos os blocos ainda não aprovados: só as telas de sempre
+  ok(await p.locator("[data-rascunho]").isChecked(), "os textos em revisão vêm ligados: Apresentar já sai completo");
+  await p.goto(base + "/onboard-teste?rascunho=0"); await p.waitForSelector(".cl-card"); await p.selectOption("[data-quem]", "Marina");
   await apresentar("<img src=x");
   ok(await numeroDeTelas() === baseDeTelas - 1, `sem rascunho e sem funcionários: as ${baseDeTelas} telas de sempre menos o Departamento Pessoal`);
   ok((await p.locator("#palco .dep.contabil .rotulo").textContent()) === "(DEPARTAMENTO 03)", "sem o Departamento Pessoal, a numeração não pula");
@@ -161,7 +162,7 @@ try {
   await p.goto(base + "/onboard-teste?rascunho=1");
   await p.waitForSelector(".cl-card");
   await p.selectOption("[data-quem]", "Marina");
-  ok(await p.locator("[data-rascunho]").isChecked(), "?rascunho=1 liga os textos em revisão");
+  ok(await p.locator("[data-rascunho]").isChecked(), "?rascunho=1 mantém os textos em revisão");
   await apresentar("<img src=x");
   const nMei = await numeroDeTelas();
   ok(nMei > baseDeTelas, "com rascunho entram as telas novas");
@@ -239,15 +240,15 @@ try {
   ok((await p.locator(".cap-atual").textContent()) === "Seu mês", "o canto mostra o capítulo atual");
   await p.click(".cap-atual"); await p.locator("#capitulos button", { hasText: "Sua empresa" }).click();
   ok(await p.locator('.slide.ativa[data-tela="quem-faz-o-que"]').count() === 1, "com o mouse também pula, sem avançar uma tela a mais");
-  await p.keyboard.press("ArrowRight"); await p.keyboard.press("ArrowRight"); await p.keyboard.press("ArrowRight");
-  ok(await p.locator('.slide.ativa[data-tela="lucro-exemplo"]').count() === 1, "o lucro vem logo depois de dinheiro da empresa");
+  for (let i = 0; i < 4; i++) await p.keyboard.press("ArrowRight");
+  ok(await p.locator('.slide.ativa[data-tela="lucro-exemplo"]').count() === 1, "o lucro vem logo depois de dinheiro da empresa e das retiradas");
   await p.keyboard.press("Home");
   ok(nPres > nMei, `Presumido com funcionários tem mais telas (${nPres}) que o MEI sem (${nMei})`);
   ok(await p.locator('#palco .slide.no-roteiro[data-contrata="sim"]').count() > 0, "funcionários: a tela de contratação entra");
   const comQuemPres = await p.locator('#palco [data-tela="com-quem-falo"]').textContent();
   ok(/Departamento Pessoal/.test(comQuemPres) && /Naiara/.test(comQuemPres), "Com quem eu falo traz o DP e a Naiara");
   ok(/Ludmila/.test(comQuemPres) && !/Fulana Teste/.test(comQuemPres), "Com quem eu falo mantém a gestora, mesmo com outra pessoa na reunião");
-  ok(await p.locator('#palco [data-tela="notas-e-vendas"]').textContent().then((t) => /estoque/i.test(t) && !/internet/i.test(t)), "linhas de estoque entram; as de internet saem");
+  ok((await p.locator('#palco [data-bloco="notas-e-vendas"].no-roteiro').allTextContents().then((l) => l.join(" "))).match(/estoque|internet/gi)?.every((x) => /estoque/i.test(x)), "linhas de estoque entram; as de internet saem");
   await capturarTelas(p, "pres", nPres);
   // F5 no meio volta para a mesma tela
   await p.keyboard.press("ArrowRight"); await p.keyboard.press("ArrowRight");
@@ -341,11 +342,38 @@ try {
   ok(/R\$ 6\.000/.test(await tela("lucro-exemplo")) && /Materiais e terceiros/.test(await tela("lucro-exemplo")) && !/50\.000|Mercadorias/.test(await tela("lucro-exemplo")), "MEI de serviço: exemplo de lucro do tamanho dele");
   ok(/R\$ 6 mil/.test(await tela("dinheiro-da-empresa")) && !/50 mil/.test(await tela("dinheiro-da-empresa")), "MEI: a frase de abertura também muda");
   ok(/cada serviço/.test(await tela("notas-e-vendas")) && !/cada venda/.test(await tela("notas-e-vendas")), "serviço: nota de cada serviço");
-  ok((await p.locator('#palco .slide.no-roteiro[data-bloco="teste-rapido"]').count()) === 3, "teste rápido continua com três perguntas");
+  ok((await p.locator('#palco .slide.no-roteiro[data-bloco="teste-rapido"]').count()) === 6, "teste rápido traz as seis perguntas do esboço");
+  ok(/R\$ 222/.test(await tela("custo-funcionario")) && /A combinar/.test(await tela("calendario")), "sem valores na ficha, o custo mostra o exemplo e o calendário mostra A combinar");
+  ok(await p.locator('#palco .no-roteiro[data-precisa], #palco .no-roteiro[data-tela="retiradas"]').count() === 0, "MEI sem dados preenchidos: não entram telas vazias nem a de pró-labore");
   const encOficina = await encosta(p); ok(encOficina.length === 0, "nada encosta no nome do capítulo " + encOficina.join(", "));
   await voltarDaApresentacao();
   ok(await p.locator('[data-view="lista"]').isVisible(), "ao sair da apresentação, volta para a lista");
   await abrir("Mini Teste");
+
+  // ---- os dados do cliente no limite do que cabe na TV: todas as telas do esboço entram e nada passa da tela
+  await p.check("input[name=funcionarios][value=sim]"); await p.check("input[name=estoque]"); await p.check("input[name=internet]");
+  ok(/Ficam de fora até você preencher os dados: .*honorários.*sua empresa/i.test(await p.locator("[data-contagem]").textContent()), "a ficha diz quais telas esperam dados");
+  const DADOS = { "emp-cnpj": "12345678000190", "emp-atividades": "Comércio varejista de artigos do vestuário e acessórios, com venda pela internet", "emp-limite": "4800000", "emp-reserva": "850", "emp-licencas": Array(4).fill("Certificado de vistoria dos bombeiros").join("\n"), "hon-incluidos": Array(6).fill("Apuração dos impostos do mês").join("\n"), "hon-aparte": Array(6).fill("Alteração do contrato social").join("\n"), diaEnvio: "5", "dia-impostos": "20", "dia-honorarios": "10", "dia-folha": "28", "dia-salarios": "5", canalEnvio: "Portal do cliente, em PDF", "custo-salario": "2400", "custo-encargos": "300", "custo-beneficios": "200", "resp-envio": "Fulana de Teste da Silva Sauro", "resp-pagamento": "Beltrano de Teste", "resp-autorizados": "Fulana de Teste da Silva Sauro\nBeltrano de Teste\nSicrano de Teste" };
+  for (const [n, v] of Object.entries(DADOS)) await p.fill(`[name="${n}"]`, v);
+  await salvar(); await abrir("Mini Teste");
+  for (const [n, v] of Object.entries(DADOS)) if (n !== "emp-cnpj" && (await p.inputValue(`[name="${n}"]`)) !== v) ok(false, `o campo ${n} não voltou igual`);
+  ok((await p.inputValue("[name=emp-cnpj]")) === "12.345.678/0001-90", "os dados do cliente voltam ao abrir a ficha");
+  await p.click("[data-voltar]"); await apresentar("Mini Teste");
+  const nCheia = await numeroDeTelas(); await capturarTelas(p, "cheia", nCheia);
+  ok(await p.locator("#palco .slide[data-bloco]:not(.no-roteiro)").evaluateAll((l) => l.every((s) => /^regime-em-1-minuto/.test(s.dataset.tela))), "com os dados preenchidos entram todas as telas do esboço");
+  ok(/R\$ 850/.test(await tela("reserva-impostos")) && /R\$ 9\.150/.test(await tela("reserva-impostos")) && /R\$ 3\.367/.test(await tela("custo-funcionario")) && /Todo dia 28/.test(await tela("calendario")), "os valores do cliente aparecem nas telas");
+  const cheias = await encosta(p); ok(cheias.length === 0, "com tudo preenchido nada passa da tela: " + cheias.join(", "));
+  // nenhum texto passa por baixo da logo do canto
+  const naLogo = await p.evaluate(() => {
+    const m = document.querySelector(".marca[data-configurar] img").getBoundingClientRect(), maus = new Set();
+    for (const s of document.querySelectorAll("#palco .slide.no-roteiro")) {
+      const w = document.createTreeWalker(s, NodeFilter.SHOW_TEXT);
+      while (w.nextNode()) { if (!w.currentNode.data.trim()) continue; const r = document.createRange(); r.selectNodeContents(w.currentNode); for (const c of r.getClientRects()) if (c.right > m.left && c.left < m.right && c.bottom > m.top && c.top < m.bottom) maus.add(s.dataset.tela + ": " + w.currentNode.data.trim()); }
+    }
+    return [...maus];
+  });
+  ok(naLogo.length === 0, "nenhum texto passa por baixo da logo: " + naLogo.join(" | "));
+  await voltarDaApresentacao(); await abrir("Mini Teste");
 
   // muitos combinados e pendências longos: nada pode sair da tela da TV nem da folha A4 (nem o rodapé com os canais)
   const longo = (n, t) => Array.from({ length: n }, (_, i) => `${t} ${i + 1}: ` + "combinado com bastante texto para ocupar linhas ".repeat(2)).join("\n");

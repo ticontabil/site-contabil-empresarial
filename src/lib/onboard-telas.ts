@@ -6,7 +6,7 @@ import type { Atividade, Ficha, OpcoesVisivel, Regime, Regra } from "./onboard-r
 export type BlocoInfo = { id: string; titulo: string; aprovado: boolean; capitulo: string };
 
 /** tudo que pode aparecer ou sumir conforme a ficha */
-export const COM_REGRA = "[data-func], [data-contrata], [data-atividades], [data-regimes], [data-campo]";
+export const COM_REGRA = "[data-func], [data-contrata], [data-atividades], [data-regimes], [data-campo], [data-precisa]";
 
 /** as condições que a tela (ou linha) traz nos atributos data-* */
 export function regraDe(e: HTMLElement): Regra {
@@ -16,6 +16,7 @@ export function regraDe(e: HTMLElement): Regra {
   if (e.dataset.contrata) r.contrata = e.dataset.contrata === "sim";
   if (e.dataset.atividades) r.atividades = e.dataset.atividades.split(" ") as Atividade[];
   if (e.dataset.campo) r.campo = e.dataset.campo as Regra["campo"];
+  if (e.dataset.precisa) r.precisa = e.dataset.precisa as Regra["precisa"];
   if (e.dataset.bloco) r.bloco = e.dataset.bloco;
   return r;
 }

@@ -46,6 +46,13 @@ ok($v['vaiContratar'] === true && $v['atividade'] === 'servico', 'guarda vai con
 $v = ocSalvar(['id' => $v['id'], 'versao' => 1, 'nome' => 'Vai Contratar', 'regime' => 'mei', 'funcionarios' => true, 'vaiContratar' => true, 'atividade' => 'fazenda'], 'Marina');
 ok(!isset($v['vaiContratar']) && !isset($v['atividade']), 'com funcionários, vai contratar sai; atividade fora da lista é descartada');
 
+$v = ocSalvar(['nome' => 'Com Dados', 'regime' => 'simples', 'funcionarios' => true, 'empresa' => ['cnpj' => '12345678000190', 'reserva' => '0', 'licencas' => []], 'agenda' => ['folha' => '25', 'impostos' => ''], 'responsaveis' => ['envio' => 'Fulana'], 'custo' => []], 'Marina');
+ok($v['empresa'] === ['cnpj' => '12.345.678/0001-90', 'reserva' => 0] && $v['agenda'] === ['folha' => 25] && !isset($v['custo']), 'dados do cliente: guarda o que veio, tira o que ficou em branco');
+$v = ocSalvar(['id' => $v['id'], 'versao' => 1, 'nome' => 'Com Dados', 'regime' => 'simples', 'funcionarios' => true, 'empresa' => ['cnpj' => '99.999.999/0001-99'], 'responsaveis' => ['envio' => 'Beltrano']], 'Marina');
+ok(strpos(json_encode(ocVer($v['id'])['historico']), '99.999') === false && strpos(json_encode(ocVer($v['id'])['historico']), 'Beltrano') === false, 'o histórico diz que mudou, sem escrever CNPJ nem nomes');
+foreach ([['empresa' => ['cnpj' => '123']], ['agenda' => ['folha' => 32]], ['custo' => ['salario' => '20.5']]] as $ruim) ok(lanca(fn() => ocSalvar($ruim + ['nome' => 'X', 'regime' => 'mei', 'funcionarios' => false], 'Marina'), InvalidArgumentException::class) !== null, 'dado inválido é recusado: ' . json_encode($ruim));
+ok(!array_intersect(['empresa', 'responsaveis', 'honorarios', 'custo', 'agenda'], array_keys(ocEstado($v['id'], 'anonimizado', 'Marina')['ficha'])), 'anonimizar apaga os dados do cliente');
+
 // ---- estados
 $a = ocSalvar(['nome' => 'Loja Estado', 'regime' => 'presumido', 'funcionarios' => true, 'contato' => ['nome' => 'Joana', 'papel' => 'sócia'], 'logo' => ['arquivo' => 'c7-1.png', 'fundo' => 'claro']], 'Marina')['id'];
 ok(!isset(ocVer($a)['ficha']['logo']), 'ficha nova não aceita arquivo de logo (ainda não houve envio)');

@@ -1,8 +1,8 @@
 // /onboard — central dos clientes novos: lista, ficha e histórico. Fala com /api/onboard-clientes.php.
 // Todo texto que vem do servidor entra com textContent (nunca innerHTML). Quem apresenta, baixa o resumo ou edita
 // é pedido em "Quem é você?" e vai junto em cada gravação, para o histórico.
-import { validarFicha, maisDias, DEPARTAMENTOS, MAX_CARGO } from "../lib/onboard-regras.ts";
-import { telasDaFicha } from "../lib/onboard-telas.ts";
+import { validarFicha, maisDias, temDados, visivel, DEPARTAMENTOS, DIAS_AGENDA, MAX_CARGO } from "../lib/onboard-regras.ts";
+import { regraDe, telasDaFicha } from "../lib/onboard-telas.ts";
 import type { BlocoInfo } from "../lib/onboard-telas.ts";
 import type { Ficha, Fundo } from "../lib/onboard-regras.ts";
 import { carregarColaboradores, cargoPadrao, fotoDe, gruposDoSeletor, mesmoNome, NOMES_DEP } from "../lib/onboard-equipe.ts";
@@ -172,17 +172,24 @@ function iniciarCentral(raiz: HTMLElement) {
     chkRascunhoFicha.checked = chkRascunho.checked;
     const regime = radio("regime"), func = radio("funcionarios");
     if (!regime || !func) { contagem.textContent = "Escolha o regime e se tem funcionários para ver quantas telas a reunião terá."; return; }
-    const f = {
-      nome: "", regime, funcionarios: func === "sim", vaiContratar: func === "vai", atividade: radio("atividade") || undefined,
-      blocosOff: Array.from(form.querySelectorAll<HTMLInputElement>("input[name=bloco]:not(:checked)")).map((i) => i.value),
-    } as Ficha;
+    const f = coletar().ficha as unknown as Ficha; // a mesma ficha que vai ser salva
     const valem = (rascunho: boolean) => telasDaFicha(telas, f, blocos, { rascunho, aprovados });
     const mostradas = valem(chkRascunho.checked), agora = mostradas.length, emRevisao = valem(true).length - agora;
     // as telas que estão ali por causa das respostas (regime e funcionários), para a Marina ver o efeito na hora
     const porResposta = mostradas.filter((s) => (s.dataset.regimes || s.dataset.contrata === "sim") && s.dataset.bloco !== "teste-rapido").map((s) => s.getAttribute("aria-label"));
-    contagem.textContent = `Esta reunião terá ${agora} telas.` + (emRevisao > 0 ? ` Outras ${emRevisao} estão em revisão e não vão aparecer: para mostrar, ligue a opção acima.` : "") + (porResposta.length ? ` Pelas respostas, entram: ${porResposta.join(", ")}.` : "");
+    // telas que ficaram de fora só porque faltam os dados deste cliente
+    const semDados = [...new Set(telas.filter((s) => { const r = regraDe(s); return r.precisa && !temDados(r.precisa, f) && visivel({ ...r, precisa: undefined }, f, { rascunho: chkRascunho.checked, aprovados }); }).map((s) => s.getAttribute("aria-label")))];
+    contagem.textContent = `Esta reunião terá ${agora} telas.` + (emRevisao > 0 ? ` Outras ${emRevisao} estão em revisão e não vão aparecer: para mostrar, ligue a opção acima.` : "") + (porResposta.length ? ` Pelas respostas, entram: ${porResposta.join(", ").replace(/\?/g, "")}.` : "") + (semDados.length ? ` Ficam de fora até você preencher os dados: ${semDados.join(", ")}.` : "");
+  }
+  /** campos de folha e de custo só para quem tem (ou vai ter) funcionários; no MEI o imposto é uma guia fixa */
+  function ajustarCampos() {
+    const func = radio("funcionarios");
+    form.querySelectorAll<HTMLElement>("[data-so-func]").forEach((e) => (e.hidden = func !== "sim"));
+    form.querySelectorAll<HTMLElement>("[data-so-contrata]").forEach((e) => (e.hidden = func !== "sim" && func !== "vai"));
+    q<HTMLElement>("[data-rotulo-reserva]").textContent = radio("regime") === "mei" ? "Valor da guia de cada mês (R$)" : "De cada R$ 10 mil, separar para impostos (R$)";
   }
   form.addEventListener("change", contarTelas);
+  form.addEventListener("change", ajustarCampos);
   chkRascunho.addEventListener("change", contarTelas);
   chkRascunhoFicha.addEventListener("change", (ev) => { ev.stopPropagation(); chkRascunho.checked = chkRascunhoFicha.checked; contarTelas(); });
 
@@ -314,6 +321,7 @@ function iniciarCentral(raiz: HTMLElement) {
     sugerida = ""; estoqueMexido = false;
     historico.replaceChildren();
     atualizarLogo();
+    ajustarCampos();
     contarTelas();
     mostrar(aviso, ""); mostrar(erro, "");
   }
@@ -331,6 +339,13 @@ function iniciarCentral(raiz: HTMLElement) {
     campo("contatoNome").value = f.contato?.nome ?? "";
     campo("contatoPapel").value = f.contato?.papel ?? "";
     campo("diaEnvio").value = f.diaEnvio ? String(f.diaEnvio) : "";
+    const txt = (n: string, v?: string | number | string[]) => { campo(n).value = Array.isArray(v) ? v.join("\n") : v === undefined ? "" : String(v); };
+    txt("canalEnvio", f.canalEnvio);
+    for (const k of ["cnpj", "atividades", "limite", "reserva", "licencas"] as const) txt(`emp-${k}`, f.empresa?.[k]);
+    for (const k of ["incluidos", "aparte"] as const) txt(`hon-${k}`, f.honorarios?.[k]);
+    for (const k of ["salario", "encargos", "beneficios"] as const) txt(`custo-${k}`, f.custo?.[k]);
+    for (const k of DIAS_AGENDA) txt(`dia-${k}`, f.agenda?.[k]);
+    for (const k of ["envio", "pagamento", "autorizados"] as const) txt(`resp-${k}`, f.responsaveis?.[k]);
     campo("combinados").value = (f.combinados ?? []).join("\n");
     campo("pendencias").value = (f.pendencias ?? []).join("\n");
     campo("proximoAcompanhamento").value = f.proximoAcompanhamento ?? "";
@@ -341,6 +356,7 @@ function iniciarCentral(raiz: HTMLElement) {
     marcarRadio("logoTipo", f.logo ? ("arquivo" in f.logo ? "arquivo" : "nome") : "nenhuma");
     marcarRadio("logoFundo", f.logo?.fundo ?? "claro");
     atualizarLogo();
+    ajustarCampos();
     contarTelas();
     desenharHistorico(hist);
     const ativo = (f.status ?? "ativo") === "ativo";
@@ -354,6 +370,7 @@ function iniciarCentral(raiz: HTMLElement) {
   }
 
   function coletar(): { ficha: Record<string, unknown>; erro?: string } {
+    const v = (n: string) => campo(n).value.trim() || undefined; // em branco = sem o dado
     const f: Record<string, unknown> = {
       nome: campo("nome").value, regime: radio("regime"),
       funcionarios: radio("funcionarios") === "sim" ? true : radio("funcionarios") ? false : undefined,
@@ -363,6 +380,12 @@ function iniciarCentral(raiz: HTMLElement) {
       diaEnvio: campo("diaEnvio").value || undefined,
       contato: campo("contatoNome").value.trim() ? { nome: campo("contatoNome").value, papel: campo("contatoPapel").value } : undefined,
       combinados: linhas(campo("combinados").value), pendencias: linhas(campo("pendencias").value),
+      canalEnvio: campo("canalEnvio").value,
+      empresa: { cnpj: v("emp-cnpj"), atividades: v("emp-atividades"), limite: v("emp-limite"), reserva: v("emp-reserva"), licencas: linhas(campo("emp-licencas").value) },
+      honorarios: { incluidos: linhas(campo("hon-incluidos").value), aparte: linhas(campo("hon-aparte").value) },
+      custo: { salario: v("custo-salario"), encargos: v("custo-encargos"), beneficios: v("custo-beneficios") },
+      agenda: Object.fromEntries(DIAS_AGENDA.map((k) => [k, v(`dia-${k}`)])),
+      responsaveis: { envio: v("resp-envio"), pagamento: v("resp-pagamento"), autorizados: linhas(campo("resp-autorizados").value) },
       blocosOff: Array.from(form.querySelectorAll<HTMLInputElement>("input[name=bloco]")).filter((i) => !i.checked).map((i) => i.value),
     };
     const atend: Record<string, string> = {};
@@ -373,11 +396,11 @@ function iniciarCentral(raiz: HTMLElement) {
     const tipo = radio("logoTipo");
     if (tipo === "nome") f.logo = { nomeNoLugar: true, fundo };
     else if (tipo === "arquivo" && arquivoLogo) f.logo = { arquivo: arquivoLogo, fundo };
-    const v = validarFicha(f);
-    if (!v.ok) return { ficha: f, erro: v.erro };
-    if (!v.ficha.atividade) return { ficha: f, erro: "Escolha o que a empresa mais faz: serviço, comércio ou indústria." };
+    const r = validarFicha(f);
+    if (!r.ok) return { ficha: f, erro: r.erro };
+    if (!r.ficha.atividade) return { ficha: f, erro: "Escolha o que a empresa mais faz: serviço, comércio ou indústria." };
     // o que o servidor pede para editar: identificação e versão da ficha aberta
-    return { ficha: { ...v.ficha, ...(ficha?.id ? { id: ficha.id, versao: ficha.versao } : {}) } };
+    return { ficha: { ...r.ficha, ...(ficha?.id ? { id: ficha.id, versao: ficha.versao } : {}) } };
   }
 
   // prévia da logo / nome
@@ -567,7 +590,7 @@ function iniciarCentral(raiz: HTMLElement) {
   busca.addEventListener("input", desenharLista);
   chkInativos.addEventListener("change", carregarLista);
   selQuem.addEventListener("change", () => { try { localStorage.setItem(CHAVE_QUEM, selQuem.value); } catch {} if (selQuem.value) { mostrar(avisoCentral, ""); mostrar(erro, ""); } });
-  chkRascunho.checked = new URLSearchParams(location.search).get("rascunho") === "1";
+  chkRascunho.checked = new URLSearchParams(location.search).get("rascunho") !== "0"; // ligado: Apresentar já sai completo (?rascunho=0 mostra só o aprovado)
 
   // a ficha-resumo não saiu (JPG que falhou, imagem que não carregou): avisa na tela em vez de ficar parado
   document.addEventListener("onboard:resumo-erro", () => mostrar(erro, "Não deu para gerar a ficha-resumo agora. Tente de novo; se continuar, use o PDF (ou o JPG, se o PDF falhou)."));

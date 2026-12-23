@@ -9,6 +9,10 @@ export const DEPARTAMENTOS = ["legalizacao", "fiscal", "pessoal", "contabil", "a
 
 export const ATIVIDADES = ["servico", "comercio", "industria"] as const;
 
+/** limites dos dados do cliente que vão para a TV: [quantas linhas, letras por linha] (repetidos no PHP) */
+export const LINHAS_TV = { honorarios: [6, 32], licencas: [4, 40], autorizados: [3, 40] } as const;
+export const DIAS_AGENDA = ["folha", "salarios", "impostos", "honorarios"] as const;
+
 export const MAX_CARGO = 36; // uma linha embaixo da foto, na TV
 
 export type Regime = (typeof REGIMES)[number];
@@ -32,6 +36,13 @@ export type Ficha = {
   cargos?: Partial<Record<Departamento, string>>; // cargo de quem substitui, como aparece na TV ("Analista de marketing")
   contato?: { nome: string; papel: string };
   diaEnvio?: number;
+  canalEnvio?: string; // por onde e em que formato envia os documentos
+  // dados reais do cliente (esboço do Márcio, partes 1, 2, 6, 8 e 15): todos opcionais, quem preenche é a equipe
+  empresa?: { cnpj?: string; atividades?: string; limite?: number; reserva?: number; licencas?: string[] }; // reserva: de cada R$ 10 mil vendidos (no MEI, a guia do mês)
+  honorarios?: { incluidos?: string[]; aparte?: string[] };
+  custo?: { salario?: number; encargos?: number; beneficios?: number };
+  agenda?: Partial<Record<(typeof DIAS_AGENDA)[number], number>>; // dia do mês
+  responsaveis?: { envio?: string; pagamento?: string; autorizados?: string[] };
   dataReuniao?: string; // AAAA-MM-DD
   combinados?: string[];
   pendencias?: string[];
@@ -45,6 +56,14 @@ export type Ficha = {
 /** linha sem pessoa definida (ex.: Financeiro, que não tem gestora na equipe fixa): manda para o canal oficial em vez de sair em branco */
 export const SEM_PESSOA = "Canais oficiais";
 
+export type Precisa = "honorarios" | "empresa" | "reserva" | "responsaveis";
+export function temDados(p: Precisa, f: Ficha): boolean {
+  const cheio = (v: unknown) => (Array.isArray(v) ? v.length > 0 : v !== undefined && v !== "");
+  if (p === "reserva") return f.empresa?.reserva !== undefined;
+  if (p === "empresa") return ["cnpj", "atividades", "limite", "licencas"].some((k) => cheio((f.empresa as Record<string, unknown> | undefined)?.[k]));
+  return Object.values(f[p] ?? {}).some(cheio);
+}
+
 /** Quando uma tela, linha ou pergunta aparece. Todas as condições juntas precisam valer. */
 export type Regra = {
   regimes?: Regime[];
@@ -52,6 +71,7 @@ export type Regra = {
   contrata?: boolean; // true: tem ou pretende ter funcionários · false: nem tem nem pretende
   atividades?: Atividade[];
   campo?: "internet" | "estoque";
+  precisa?: Precisa; // a tela só entra se a ficha tiver esses dados
   bloco?: string; // id do bloco em src/data/onboard-blocos.ts
 };
 
@@ -63,6 +83,7 @@ export function visivel(r: Regra, f: Ficha, opt: OpcoesVisivel = {}): boolean {
   if (r.contrata !== undefined && r.contrata !== (f.funcionarios || f.vaiContratar === true)) return false;
   if (r.atividades && !r.atividades.includes(f.atividade ?? "comercio")) return false;
   if (r.campo && f[r.campo] !== true) return false;
+  if (r.precisa && !temDados(r.precisa, f)) return false;
   if (r.bloco) {
     if (f.blocosOff?.includes(r.bloco)) return false; // desligado na ficha vale até em rascunho
     if (!opt.rascunho && opt.aprovados?.[r.bloco] !== true) return false;
@@ -94,6 +115,67 @@ export function maisDias(iso: string, dias: number): string {
 const lista = (v: unknown, itens: number, letras: number): string[] =>
   (Array.isArray(v) ? v : []).map((x) => limparTexto(x, letras)).filter(Boolean).slice(0, itens);
 
+/** linhas curtas que vão para a TV: longa demais avisa em vez de cortar no meio */
+function linhasTv(v: unknown, [itens, letras]: readonly [number, number], onde: string): string[] {
+  const l = lista(v, 100, 200);
+  const longa = l.find((x) => Array.from(x).length > letras);
+  if (longa) throw new Error(`Em ${onde}, “${longa}” é comprido demais para a TV: use até ${letras} letras por linha.`);
+  if (l.length > itens) throw new Error(`Em ${onde} cabem até ${itens} linhas na TV.`);
+  return l;
+}
+function inteiro(v: unknown, min: number, max: number, erro: string): number | undefined {
+  if (v === undefined || v === null || v === "") return undefined;
+  const n = Number(v);
+  if (!Number.isInteger(n) || n < min || n > max) throw new Error(erro);
+  return n;
+}
+/** CNPJ com ou sem pontuação (o formato novo aceita letras nas 12 primeiras posições) */
+function cnpj(v: unknown): string {
+  const c = limparTexto(v, 40).toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (!c) return "";
+  if (!/^[A-Z0-9]{12}\d{2}$/.test(c)) throw new Error("O CNPJ tem 14 caracteres. Confira ou deixe em branco.");
+  return `${c.slice(0, 2)}.${c.slice(2, 5)}.${c.slice(5, 8)}/${c.slice(8, 12)}-${c.slice(12)}`;
+}
+/** tira o que ficou vazio; sem nada, o grupo inteiro some da ficha */
+function soCheios<T extends object>(o: T): T | undefined {
+  const e = Object.entries(o).filter(([, v]) => (Array.isArray(v) ? v.length : v !== undefined && v !== ""));
+  return e.length ? (Object.fromEntries(e) as T) : undefined;
+}
+const REAIS = "Escreva os valores em reais, só o número, sem centavos.";
+function dadosDoCliente(f: Record<string, any>): Partial<Ficha> {
+  const g = (k: string): Record<string, unknown> => (f[k] && typeof f[k] === "object" ? f[k] : {});
+  const e = g("empresa"), h = g("honorarios"), c = g("custo"), a = g("agenda"), r = g("responsaveis");
+  return soCheios<Partial<Ficha>>({
+    canalEnvio: limparTexto(f.canalEnvio, 40),
+    empresa: soCheios({ cnpj: cnpj(e.cnpj), atividades: limparTexto(e.atividades, 80), limite: inteiro(e.limite, 1, 999999999, REAIS), reserva: inteiro(e.reserva, 0, 10000, "O valor para separar de impostos vai de 0 a 10.000."), licencas: linhasTv(e.licencas, LINHAS_TV.licencas, "licenças e certificados") }),
+    honorarios: soCheios({ incluidos: linhasTv(h.incluidos, LINHAS_TV.honorarios, "serviços incluídos"), aparte: linhasTv(h.aparte, LINHAS_TV.honorarios, "serviços cobrados à parte") }),
+    custo: soCheios({ salario: inteiro(c.salario, 1, 999999, REAIS), encargos: inteiro(c.encargos, 0, 999999, REAIS), beneficios: inteiro(c.beneficios, 0, 999999, REAIS) }),
+    agenda: soCheios(Object.fromEntries(DIAS_AGENDA.map((k) => [k, inteiro(a[k], 1, 31, "Os dias do calendário vão de 1 a 31.")]))),
+    responsaveis: soCheios({ envio: limparTexto(r.envio, 40), pagamento: limparTexto(r.pagamento, 40), autorizados: linhasTv(r.autorizados, LINHAS_TV.autorizados, "contatos autorizados") }),
+  }) ?? {};
+}
+
+const reais = (n: number) => `R$ ${String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ".")}`;
+/** textos das telas com dados do cliente (atributo data-dado). Vazio = a linha sai da tela */
+export function dadosDaTela(f: Ficha): Record<string, string> {
+  const e = f.empresa ?? {}, c = f.custo ?? {}, r = f.responsaveis ?? {};
+  const dia = (n?: number) => (n ? `Todo dia ${n}` : "A combinar");
+  const valor = (n: number | undefined, sem = "") => (n === undefined ? sem : reais(n));
+  const salario = c.salario ?? 2000; // o exemplo do esboço
+  const ferias = Math.round((salario + salario / 3) / 12), decimo = Math.round(salario / 12); // férias com um terço, e 13º: um doze avos por mês
+  const completo = c.salario !== undefined && c.encargos !== undefined && c.beneficios !== undefined;
+  return {
+    cnpj: e.cnpj ?? "", atividades: e.atividades ?? "", regime: NOMES_REGIME[f.regime], limite: e.limite ? `${reais(e.limite)} por ano` : "", licencas: (e.licencas ?? []).join(", "),
+    reserva: valor(e.reserva), sobra: e.reserva === undefined ? "" : reais(10000 - e.reserva),
+    salario: reais(salario), encargos: valor(c.encargos, "Conforme enquadramento"), ferias: reais(ferias), decimo: reais(decimo), beneficios: valor(c.beneficios, "Conforme contratação"),
+    custo: completo ? reais(salario + c.encargos! + ferias + decimo + c.beneficios!) : "Peça a sua simulação",
+    "aviso-custo": completo ? "Simulação para a sua empresa, com valores aproximados" : "Exemplo com valores ilustrativos",
+    "dia-envio": dia(f.diaEnvio), "dia-folha": dia(f.agenda?.folha), "dia-salarios": dia(f.agenda?.salarios), "dia-impostos": dia(f.agenda?.impostos), "dia-honorarios": dia(f.agenda?.honorarios),
+    "resp-envio": r.envio || "A combinar", "resp-pagamento": r.pagamento || "A combinar", autorizados: r.autorizados?.join(", ") || "A combinar",
+    "envie-ate": [f.diaEnvio ? `Todo mês, até o dia ${f.diaEnvio}` : "", f.canalEnvio ?? ""].filter(Boolean).join(" · "),
+  };
+}
+
 export function validarFicha(x: unknown): { ok: true; ficha: Ficha } | { ok: false; erro: string } {
   try {
     if (!x || typeof x !== "object" || Array.isArray(x)) throw new Error("Ficha inválida.");
@@ -123,6 +205,7 @@ export function validarFicha(x: unknown): { ok: true; ficha: Ficha } | { ok: fal
       if (!Number.isInteger(d) || d < 1 || d > 31) throw new Error("O dia de envio vai de 1 a 31.");
       o.diaEnvio = d;
     }
+    Object.assign(o, dadosDoCliente(f));
     const dr = data(f.dataReuniao, "a data da reunião"); if (dr) o.dataReuniao = dr;
     const pa = data(f.proximoAcompanhamento, "o próximo acompanhamento"); if (pa) o.proximoAcompanhamento = pa;
     for (const k of ["combinados", "pendencias"] as const) { const l = lista(f[k], 20, 200); if (l.length) o[k] = l; }

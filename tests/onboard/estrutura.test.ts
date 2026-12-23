@@ -9,7 +9,7 @@ const html = readFileSync(new URL("../../dist/onboard-teste.html", import.meta.u
 const secoes = [...html.matchAll(/<section\b[^>]*class="[^"]*\bslide\b[^"]*"[^>]*>/g)].map((m) => m[0]);
 const attr = (tag: string, nome: string) => new RegExp(`\\b${nome}="([^"]*)"`).exec(tag)?.[1];
 
-const IDS = ["quem-faz-o-que", "regime-em-1-minuto", "dinheiro-da-empresa", "lucro-exemplo", "notas-e-vendas", "o-que-enviar", "ferramentas", "contratacao", "antes-de-decidir", "golpes", "nao-e-contabilidade", "com-quem-falo", "teste-rapido", "combinados"];
+const IDS = ["quem-faz-o-que", "honorarios", "sua-empresa", "regime-em-1-minuto", "reserva-impostos", "dinheiro-da-empresa", "lucro-exemplo", "notas-e-vendas", "o-que-enviar", "calendario", "ferramentas", "contratacao", "custo-funcionario", "antes-de-decidir", "golpes", "nao-e-contabilidade", "com-quem-falo", "teste-rapido", "responsaveis", "combinados"];
 
 test("cada bloco do esboço tem tela e consta na lista de blocos", () => {
   for (const id of IDS) {
@@ -47,9 +47,9 @@ test("a tela de contratação aparece para quem tem ou vai ter funcionários", (
   assert.equal(attr(s ?? "", "data-contrata"), "sim");
 });
 
-test("teste rápido: três perguntas para cada cliente, com ou sem funcionários", () => {
+test("teste rápido: as seis perguntas do esboço (a de contratar só para quem tem ou vai ter funcionários)", () => {
   const teste = secoes.filter((s) => attr(s, "data-bloco") === "teste-rapido");
-  for (const f of ["sim", "nao"]) assert.equal(teste.filter((s) => [undefined, f].includes(attr(s, "data-contrata"))).length, 3, f);
+  for (const [f, n] of [["sim", 6], ["nao", 5]] as const) assert.equal(teste.filter((s) => [undefined, f].includes(attr(s, "data-contrata"))).length, n, f);
 });
 
 test("textos novos não têm promessa proibida", () => {

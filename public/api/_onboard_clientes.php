@@ -16,6 +16,7 @@ const OC_FUNDOS = ['claro', 'escuro', 'nenhum'];
 const OC_ESTADOS = ['ativo', 'inativo', 'anonimizado'];
 const OC_DEPARTAMENTOS = ['legalizacao', 'fiscal', 'pessoal', 'contabil', 'atendimento'];
 const OC_ATIVIDADES = ['servico', 'comercio', 'industria'];
+const OC_DIAS_AGENDA = ['folha', 'salarios', 'impostos', 'honorarios'];
 const OC_ACOES = ['apresentada', 'resumo-pdf', 'resumo-jpg', 'logo'];
 
 class OcConflito extends RuntimeException {
@@ -76,6 +77,40 @@ function ocLista($v, int $maxItens, int $maxLetras): array {
   return $o;
 }
 
+function ocInteiro($v, int $min, int $max, string $erro): ?int {
+  if ($v === null || $v === '') return null;
+  if (!is_numeric($v) || (float) $v != (int) $v || (int) $v < $min || (int) $v > $max) throw new InvalidArgumentException($erro);
+  return (int) $v;
+}
+
+/** tira o que ficou vazio (null, texto ou lista vazios); o zero fica */
+function ocSoCheios(array $a): array {
+  return array_filter($a, function ($v) { return $v !== null && $v !== '' && $v !== []; });
+}
+
+/** dados reais do cliente que aparecem nas telas (espelha dadosDoCliente, em onboard-regras.ts); todos opcionais */
+function ocDadosDoCliente(array $f): array {
+  $g = function (string $k) use ($f): array { return is_array($f[$k] ?? null) ? $f[$k] : []; };
+  $e = $g('empresa'); $h = $g('honorarios'); $c = $g('custo'); $a = $g('agenda'); $r = $g('responsaveis');
+  $reais = 'Escreva os valores em reais, só o número, sem centavos.';
+  $cnpj = preg_replace('/[^A-Z0-9]/', '', strtoupper(ocTexto($e['cnpj'] ?? '', 40)));
+  if ($cnpj !== '') {
+    if (!preg_match('/^([A-Z0-9]{2})([A-Z0-9]{3})([A-Z0-9]{3})([A-Z0-9]{4})(\d{2})$/', $cnpj, $m)) throw new InvalidArgumentException('O CNPJ tem 14 caracteres. Confira ou deixe em branco.');
+    $cnpj = "$m[1].$m[2].$m[3]/$m[4]-$m[5]";
+  }
+  $dias = [];
+  foreach (OC_DIAS_AGENDA as $k) $dias[$k] = ocInteiro($a[$k] ?? null, 1, 31, 'Os dias do calendário vão de 1 a 31.');
+  return ocSoCheios([
+    'canalEnvio' => ocTexto($f['canalEnvio'] ?? '', 40),
+    'empresa' => ocSoCheios(['cnpj' => $cnpj, 'atividades' => ocTexto($e['atividades'] ?? '', 80), 'limite' => ocInteiro($e['limite'] ?? null, 1, 999999999, $reais),
+      'reserva' => ocInteiro($e['reserva'] ?? null, 0, 10000, 'O valor para separar de impostos vai de 0 a 10.000.'), 'licencas' => ocLista($e['licencas'] ?? [], 4, 40)]),
+    'honorarios' => ocSoCheios(['incluidos' => ocLista($h['incluidos'] ?? [], 6, 32), 'aparte' => ocLista($h['aparte'] ?? [], 6, 32)]),
+    'custo' => ocSoCheios(['salario' => ocInteiro($c['salario'] ?? null, 1, 999999, $reais), 'encargos' => ocInteiro($c['encargos'] ?? null, 0, 999999, $reais), 'beneficios' => ocInteiro($c['beneficios'] ?? null, 0, 999999, $reais)]),
+    'agenda' => ocSoCheios($dias),
+    'responsaveis' => ocSoCheios(['envio' => ocTexto($r['envio'] ?? '', 40), 'pagamento' => ocTexto($r['pagamento'] ?? '', 40), 'autorizados' => ocLista($r['autorizados'] ?? [], 3, 40)]),
+  ]);
+}
+
 /** valida e limpa a ficha vinda do navegador; devolve só os campos que ficam em "dados" (sem id, versao e status) */
 function ocLimpar(array $f, ?int $idCliente = null): array {
   $o = [];
@@ -106,6 +141,7 @@ function ocLimpar(array $f, ?int $idCliente = null): array {
     if (!is_numeric($d) || (int) $d < 1 || (int) $d > 31) throw new InvalidArgumentException('O dia de envio vai de 1 a 31.');
     $o['diaEnvio'] = (int) $d;
   }
+  $o += ocDadosDoCliente($f);
   if (($d = ocData($f['dataReuniao'] ?? null, 'a data da reunião')) !== null) $o['dataReuniao'] = $d;
   if (($d = ocData($f['proximoAcompanhamento'] ?? null, 'o próximo acompanhamento')) !== null) $o['proximoAcompanhamento'] = $d;
   foreach (['combinados', 'pendencias'] as $k) { $l = ocLista($f[$k] ?? [], 20, 200); if ($l) $o[$k] = $l; }
@@ -144,7 +180,8 @@ function ocRotulo($v): string {
 }
 
 /** nome de cada campo no histórico, como aparece na ficha (e não o nome técnico) */
-const OC_ROTULOS = ['funcionarios' => 'tem funcionários', 'vaiContratar' => 'vai contratar', 'atividade' => 'o que a empresa faz', 'internet' => 'vende pela internet', 'estoque' => 'tem estoque', 'atendimento' => 'quem participa', 'cargos' => 'cargo na reunião',
+const OC_ROTULOS = ['canalEnvio' => 'por onde envia', 'empresa' => 'dados da empresa', 'honorarios' => 'honorários', 'custo' => 'custo de funcionário', 'agenda' => 'calendário', 'responsaveis' => 'responsáveis no cliente',
+  'funcionarios' => 'tem funcionários', 'vaiContratar' => 'vai contratar', 'atividade' => 'o que a empresa faz', 'internet' => 'vende pela internet', 'estoque' => 'tem estoque', 'atendimento' => 'quem participa', 'cargos' => 'cargo na reunião',
   'diaEnvio' => 'dia de envio', 'dataReuniao' => 'data da reunião', 'proximoAcompanhamento' => 'próximo acompanhamento', 'pendencias' => 'pendências', 'blocosOff' => 'telas da reunião'];
 
 function ocDiferenca(array $antes, array $depois): string {

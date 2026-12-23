@@ -1,7 +1,7 @@
 // Regras de exibição e validação da ficha do /onboard: node --test tests/onboard/regras.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { visivel, validarFicha, maisDias, ATIVIDADES, REGIMES, FUNDOS, ESTADOS } from "../../src/lib/onboard-regras.ts";
+import { visivel, validarFicha, maisDias, temDados, dadosDaTela, ATIVIDADES, DIAS_AGENDA, REGIMES, FUNDOS, ESTADOS } from "../../src/lib/onboard-regras.ts";
 import type { Ficha } from "../../src/lib/onboard-regras.ts";
 
 const mei: Ficha = { nome: "Padaria Teste", regime: "mei", funcionarios: false };
@@ -43,6 +43,32 @@ test("validarFicha: vai contratar só existe sem funcionários, e atividade fora
   assert.equal(ok({ funcionarios: false, atividade: "industria" }).atividade, "industria");
   assert.ok(!("vaiContratar" in ok({ funcionarios: true, vaiContratar: true })));
   assert.ok(!("atividade" in ok({ funcionarios: true, atividade: "fazenda" })));
+});
+
+test("dados do cliente: tudo opcional; o que vem em branco some, o que vem errado avisa", () => {
+  const v = (x: object) => validarFicha({ nome: "X", regime: "simples", funcionarios: true, ...x });
+  const vazio = v({ empresa: { cnpj: "", licencas: [] }, honorarios: { incluidos: [] }, custo: {}, agenda: { folha: "" }, responsaveis: { envio: " " }, canalEnvio: "" });
+  assert.ok(vazio.ok); assert.deepEqual(Object.keys(vazio.ficha), ["nome", "regime", "funcionarios"]);
+  const ok = v({ empresa: { cnpj: "12345678000190", reserva: 0 }, agenda: { impostos: "20" } });
+  assert.ok(ok.ok); assert.deepEqual([ok.ficha.empresa, ok.ficha.agenda], [{ cnpj: "12.345.678/0001-90", reserva: 0 }, { impostos: 20 }]);
+  assert.ok(v({ empresa: { cnpj: "12.ABC.345/01DE-35" } }).ok, "CNPJ com letras vale");
+  for (const ruim of [{ empresa: { cnpj: "123" } }, { empresa: { reserva: 10001 } }, { agenda: { folha: 32 } }, { custo: { salario: "2000,50" } }, { honorarios: { incluidos: ["a".repeat(33)] } }, { honorarios: { aparte: Array(7).fill("a") } }]) assert.equal(v(ruim).ok, false, JSON.stringify(ruim));
+});
+
+test("telas com dados do cliente só entram com o dado na ficha", () => {
+  assert.equal(temDados("empresa", simples), false);
+  assert.equal(temDados("empresa", { ...simples, empresa: { reserva: 900 } }), false, "a reserva tem tela própria");
+  assert.equal(temDados("reserva", { ...simples, empresa: { reserva: 0 } }), true);
+  assert.equal(visivel({ precisa: "honorarios" }, { ...simples, honorarios: { aparte: ["Alvará"] } }), true);
+  assert.equal(visivel({ precisa: "responsaveis" }, simples), false);
+});
+
+test("custo do funcionário: férias com um terço e 13º por mês; o total só com os três valores", () => {
+  const d = dadosDaTela(simples);
+  assert.deepEqual([d.salario, d.ferias, d.decimo, d.encargos, d.custo], ["R$ 2.000", "R$ 222", "R$ 167", "Conforme enquadramento", "Peça a sua simulação"]);
+  const c = dadosDaTela({ ...simples, custo: { salario: 3600, encargos: 500, beneficios: 0 } });
+  assert.deepEqual([c.ferias, c.decimo, c.beneficios, c.custo], ["R$ 400", "R$ 300", "R$ 0", "R$ 4.800"]);
+  assert.equal(dadosDaTela({ ...simples, empresa: { reserva: 850, limite: 4800000 } }).sobra, "R$ 9.150");
 });
 
 test("o exemplo de lucro fecha a conta para todo tipo de cliente", async () => {
@@ -230,6 +256,7 @@ const listaPhp = (nome: string): string[] => {
 test("listas do PHP e do TS são iguais (regimes, fundos, estados, departamentos)", () => {
   assert.deepEqual(listaPhp("OC_REGIMES"), [...REGIMES]);
   assert.deepEqual(listaPhp("OC_ATIVIDADES"), [...ATIVIDADES]);
+  assert.deepEqual(listaPhp("OC_DIAS_AGENDA"), [...DIAS_AGENDA]);
   assert.deepEqual(listaPhp("OC_FUNDOS"), [...FUNDOS]);
   assert.deepEqual(listaPhp("OC_ESTADOS"), [...ESTADOS]);
   assert.deepEqual(listaPhp("OC_DEPARTAMENTOS"), [...DEPARTAMENTOS]);

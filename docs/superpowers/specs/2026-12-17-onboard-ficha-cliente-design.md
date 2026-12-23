@@ -138,7 +138,13 @@ Legenda: **Base** = sempre · **R** = muda com o regime · **F** = só se tem fu
 | Cuidados | contratação (só para quem tem ou vai ter funcionários), antes de decidir, golpes, isso não é com a contabilidade |
 | Combinados | com quem eu falo, teste rápido (3 perguntas), combinados, obrigado |
 
-Com todos os blocos ligados: 25 telas com funcionários, 23 sem. A ficha mostra o número antes de apresentar.
+**Completada em 23/12/2026 (o Hiago reenviou o esboço e pediu o que faltava).** Voltaram ou entraram: o que está nos honorários,
+dados da empresa (CNPJ, atividades, limite, licenças), quanto separar para os impostos, retiradas (pró-labore e lucros), compras,
+calendário do cliente, funcionário no dia a dia, custo de um funcionário, as seis perguntas do teste e quem cuida de quê no cliente.
+Os números e nomes vêm da ficha, preenchidos pela equipe; sem o dado, a tela não entra (o calendário mostra "A combinar" e o custo, o
+exemplo de R$ 2.000). Os textos em revisão vêm ligados; `?rascunho=0` mostra só o aprovado.
+
+Com todos os blocos e dados: 37 telas com funcionários, 31 para o MEI sem funcionários. A ficha mostra o número antes de apresentar.
 
 **Tamanho (previsão original):** com tudo ligado dá ~30 telas (base 8 + ~22). Uma reunião de ~1 h. *Decisão minha:* cada bloco
 novo pode ser **desligado na ficha** (caixinhas "Mostrar nesta reunião"), para reuniões curtas. Padrão: tudo ligado.

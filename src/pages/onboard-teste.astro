@@ -6,13 +6,14 @@
 import "@fontsource-variable/montserrat";
 import Foto from "../components/apresentacao/Foto.astro";
 import { abertura, tutorial, clientes, capa, boasVindas, escritorio, departamentos, encerramento } from "../data/onboard.ts";
-import { conteudoResumoBase, canaisResumo, blocos, quemFazOQue, regimeEmUmMinuto, seuMes, listas, lucro, comQuemFalo, naoEContabilidade, testeRapido, combinadosTela, equipe, atributos } from "../data/onboard-blocos.ts";
+import { conteudoResumoBase, canaisResumo, blocos, quemFazOQue, regimeEmUmMinuto, seuMes, listas, quadros, ferramentas, honorarios, retiradas, lucro, comQuemFalo, naoEContabilidade, testeRapido, combinadosTela, equipe, atributos } from "../data/onboard-blocos.ts";
 import { contato } from "../data/site.ts";
 import "../styles/onboard-teste.css";
 import "../styles/onboard-clientes.css";
 import "../styles/natal.css"; // logo temática (gorro de Natal), a mesma do site e das outras apresentações
 
 const conteudoResumo = { ...conteudoResumoBase, canais: canaisResumo(contato.telefone), registro: contato.crc }; // rodapé da ficha-resumo
+const quadrosTv = [...quadros, ferramentas(contato.telefone)];
 const negrito = (s: string) => s.replace(/\{(.+?)\}/g, "<strong>$1</strong>");
 const total = 4 + departamentos.length;
 const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
@@ -123,9 +124,80 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
               <label class="ft-campo">Papel do contato
                 <input type="text" name="contatoPapel" maxlength="60" placeholder="Sócio, financeiro…" />
               </label>
-              <label class="ft-campo">Dia do mês em que envia os documentos
-                <input type="number" name="diaEnvio" min="1" max="31" inputmode="numeric" />
+            </fieldset>
+
+            <fieldset class="ft-bloco">
+              <legend>Dados da empresa na TV</legend>
+              <p class="ft-dica">Tudo aqui é opcional. O que ficar em branco não aparece; a tela inteira sai se não tiver nenhum dado.</p>
+              <label class="ft-campo">CNPJ
+                <input type="text" name="emp-cnpj" maxlength="20" placeholder="00.000.000/0000-00" />
               </label>
+              <label class="ft-campo">Atividades permitidas
+                <input type="text" name="emp-atividades" maxlength="80" placeholder="Comércio de roupas e acessórios" />
+              </label>
+              <div class="ft-dupla">
+                <label class="ft-campo">Limite de faturamento por ano (R$)
+                  <input type="number" name="emp-limite" min="1" step="1" inputmode="numeric" />
+                </label>
+                <label class="ft-campo"><span data-rotulo-reserva>De cada R$ 10 mil, separar para impostos (R$)</span>
+                  <input type="number" name="emp-reserva" min="0" max="10000" step="1" inputmode="numeric" />
+                </label>
+              </div>
+              <label class="ft-campo">Licenças e certificados para manter em dia (um por linha, até 4)
+                <textarea name="emp-licencas" rows="3" maxlength="400"></textarea>
+              </label>
+            </fieldset>
+
+            <fieldset class="ft-bloco">
+              <legend>Honorários</legend>
+              <label class="ft-campo">Serviços incluídos (um por linha, até 6)
+                <textarea name="hon-incluidos" rows="4" maxlength="400"></textarea>
+              </label>
+              <label class="ft-campo">Cobrados à parte (um por linha, até 6)
+                <textarea name="hon-aparte" rows="4" maxlength="400"></textarea>
+              </label>
+              <p class="ft-dica">Linhas curtas, de até 32 letras, conforme o contrato do cliente.</p>
+            </fieldset>
+
+            <fieldset class="ft-bloco">
+              <legend>Calendário do cliente</legend>
+              <p class="ft-dica">Dia do mês de cada coisa. Em branco, a tela mostra “A combinar”.</p>
+              <div class="ft-dupla">
+                <label class="ft-campo">Envio dos documentos
+                  <input type="number" name="diaEnvio" min="1" max="31" inputmode="numeric" />
+                </label>
+                <label class="ft-campo">Impostos e encargos
+                  <input type="number" name="dia-impostos" min="1" max="31" inputmode="numeric" />
+                </label>
+                <label class="ft-campo">Honorários contábeis
+                  <input type="number" name="dia-honorarios" min="1" max="31" inputmode="numeric" />
+                </label>
+                <label class="ft-campo" data-so-func>Fechamento da folha
+                  <input type="number" name="dia-folha" min="1" max="31" inputmode="numeric" />
+                </label>
+                <label class="ft-campo" data-so-func>Pagamento dos salários
+                  <input type="number" name="dia-salarios" min="1" max="31" inputmode="numeric" />
+                </label>
+              </div>
+              <label class="ft-campo">Por onde e em que formato envia os documentos
+                <input type="text" name="canalEnvio" maxlength="40" placeholder="Portal do cliente, em PDF" />
+              </label>
+            </fieldset>
+
+            <fieldset class="ft-bloco" data-so-contrata>
+              <legend>Custo de um funcionário</legend>
+              <p class="ft-dica">Valores por mês, em reais, calculados pelo Departamento Pessoal. Férias e 13º a tela calcula sozinha. Em branco, aparece o exemplo de R$ 2.000.</p>
+              <div class="ft-dupla">
+                <label class="ft-campo">Salário
+                  <input type="number" name="custo-salario" min="1" step="1" inputmode="numeric" />
+                </label>
+                <label class="ft-campo">Encargos
+                  <input type="number" name="custo-encargos" min="0" step="1" inputmode="numeric" />
+                </label>
+                <label class="ft-campo">Benefícios
+                  <input type="number" name="custo-beneficios" min="0" step="1" inputmode="numeric" />
+                </label>
+              </div>
             </fieldset>
           </div>
 
@@ -134,6 +206,19 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
               <legend>Quem participa da reunião</legend>
               <p class="ft-dica">A gestora de cada setor já vem escolhida. Se ela não puder ir, troque aqui por alguém dos cinco departamentos: a pessoa aparece na tela do setor com o cargo dela, sem o título de gestora. Em “Com quem eu falo” e na ficha-resumo o contato continua sendo a gestora.</p>
               <div class="ft-atendimento" data-atendimento></div>
+            </fieldset>
+
+            <fieldset class="ft-bloco">
+              <legend>Quem cuida de quê no cliente</legend>
+              <label class="ft-campo">Quem envia os documentos
+                <input type="text" name="resp-envio" maxlength="40" />
+              </label>
+              <label class="ft-campo">Quem paga as guias
+                <input type="text" name="resp-pagamento" maxlength="40" />
+              </label>
+              <label class="ft-campo">Quem pode falar com a gente (um por linha, até 3)
+                <textarea name="resp-autorizados" rows="3" maxlength="200"></textarea>
+              </label>
             </fieldset>
 
             <fieldset class="ft-bloco">
@@ -331,23 +416,51 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
         <p class="rotulo topo e" style="--d:.1s">{seuMes.rotulo}</p>
         <h2 class="nv-titulo e" style="--d:.2s">{seuMes.titulo}</h2>
         <p class="nv-chamada e" style="--d:.3s" data-envie-ate hidden></p>
-        <div class="nv-colunas soltas">
-          {[seuMes.enviar, seuMes.depois].map((c, k) => (
-            <div class="nv-cartao e" style={`--d:${0.4 + k * 0.15}s`}>
-              <h3>{c.titulo}</h3>
-              <ul>{c.itens.map((i) => <li {...atributos(i)}>{i.texto}</li>)}</ul>
-            </div>
-          ))}
-        </div>
+        <ul class="nv-lista duas e" style="--d:.4s">{seuMes.itens.map((i) => <li {...atributos(i)}>{i.texto}</li>)}</ul>
+        <p class="nv-rodape e" style="--d:.55s">{seuMes.rodape}</p>
       </section>
 
       {listas.map((l) => (
-        <section class="slide novo" aria-label={l.titulo} data-tela={l.id} data-bloco={l.id} data-contrata={l.id === "contratacao" ? "sim" : undefined}>
+        <section class="slide novo" aria-label={l.titulo} data-tela={l.id} data-bloco={l.bloco ?? l.id} {...atributos(l.regras ?? {})}>
           <p class="rotulo topo e" style="--d:.1s">{l.rotulo}</p>
           <h2 class="nv-titulo e" style="--d:.2s">{l.titulo}</h2>
           {l.chamada && <p class="nv-chamada e" style="--d:.3s" data-regimes={l.chamadaMei ? "simples presumido real" : undefined}>{l.chamada}</p>}
           {l.chamadaMei && <p class="nv-chamada e" style="--d:.3s" data-regimes="mei">{l.chamadaMei}</p>}
           <ul class="nv-lista e" style="--d:.4s">{l.itens.map((i) => <li {...atributos(i)}>{i.texto}</li>)}</ul>
+        </section>
+      ))}
+
+      <!-- "Dinheiro da empresa" tem duas telas: a segunda, das retiradas, vem depois da lista e não vale para o MEI -->
+      <section class="slide novo" aria-label={retiradas.titulo} data-tela="retiradas" data-bloco="dinheiro-da-empresa" data-regimes="simples presumido real">
+        <p class="rotulo topo e" style="--d:.1s">{retiradas.rotulo}</p>
+        <h2 class="nv-titulo e" style="--d:.2s">{retiradas.titulo}</h2>
+        <div class="nv-colunas">
+          {retiradas.cartoes.map((c, k) => (
+            <div class="nv-cartao e" style={`--d:${0.35 + k * 0.15}s`}><h3>{c.titulo}</h3><ul>{c.itens.map((t) => <li>{t}</li>)}</ul></div>
+          ))}
+        </div>
+        <p class="nv-rodape e" style="--d:.65s">{retiradas.rodape}</p>
+      </section>
+
+      <section class="slide novo" aria-label={honorarios.titulo} data-tela="honorarios" data-bloco="honorarios" data-precisa="honorarios">
+        <p class="rotulo topo e" style="--d:.1s">{honorarios.rotulo}</p>
+        <h2 class="nv-titulo e" style="--d:.2s">{honorarios.titulo}</h2>
+        <div class="nv-colunas soltas">
+          <div class="nv-cartao e" style="--d:.35s"><h3>{honorarios.incluidos}</h3><ul data-honorarios="incluidos" data-vazio={honorarios.vazio}></ul></div>
+          <div class="nv-cartao e" style="--d:.5s"><h3>{honorarios.aparte}</h3><ul data-honorarios="aparte" data-vazio={honorarios.vazio}></ul></div>
+        </div>
+      </section>
+
+      {quadrosTv.map((q) => (
+        <section class="slide novo" aria-label={q.titulo} data-tela={q.id} data-bloco={q.id} {...atributos(q.regras ?? {})}>
+          <p class="rotulo topo e" style="--d:.1s">{q.rotulo}</p>
+          <h2 class="nv-titulo e" style="--d:.2s">{q.titulo}</h2>
+          {q.chamada && <p class="nv-chamada e" style="--d:.3s">{q.chamada}</p>}
+          {q.aviso && <p class="nv-aviso e" style="--d:.3s" data-dado={q.aviso}></p>}
+          <table class:list={["nv-tabela larga e", { "de-texto": q.deTexto }]} style="--d:.4s">
+            <tbody>{q.linhas.map((l) => <tr class:list={{ total: l.total }} {...atributos(l)}><th>{l.nome}</th><td data-dado={l.dado}>{l.valor}</td></tr>)}</tbody>
+          </table>
+          {q.rodape && <p class="nv-rodape e" style="--d:.55s">{q.rodape}</p>}
         </section>
       ))}
 
@@ -376,6 +489,7 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
             </li>
           ))}
         </ul>
+        <p class="nv-rodape e" style="--d:.8s">Telefone e WhatsApp de todos os setores: {contato.telefone.replace(" (WhatsApp)", "")}</p>
       </section>
 
       <section class="slide novo" aria-label={naoEContabilidade.titulo} data-tela="nao-e-contabilidade" data-bloco="nao-e-contabilidade">
