@@ -17,6 +17,8 @@ from PIL import Image, ImageOps
 Image.MAX_IMAGE_PIXELS = None
 PASTA = sys.argv[1] if len(sys.argv) > 1 else "C:/Users/User/Downloads/Fotos colaboradores"
 IGNORAR = {"Gestores", "Gestoras", "Dezembro - recortes"}
+# pessoas que não atendem cliente nos setores da lista (são do Marketing): ficam de fora da pasta /equipe/
+FORA = {"hiago ronan", "yasmin", "yasmin adavia"}
 SETORES = {"Contabil": "Contábil", "Pessoal": "Departamento Pessoal", "Ti": "TI", "Legalizacao": "Legalização", "Tributario": "Tributário"}
 TW, TH = 360, 450                      # tamanho de cada foto (4:5), bom para telas de até ~180 px de largura, com folga para a TV
 SAIDA = os.path.join(os.path.dirname(__file__), "..", "public", "equipe")
@@ -62,6 +64,8 @@ def main():
             stem = os.path.splitext(os.path.basename(f))[0]
             if not f.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
                 print("pulei (formato não suportado):", os.path.join(pasta, os.path.basename(f)))
+                continue
+            if bonito(stem).lower() in FORA:
                 continue
             pessoas.append({"nome": bonito(stem), "setor": SETORES.get(pasta, pasta), "arquivo": f, "ajuste": stem})
     # dois com o mesmo nome (ex.: Pedro do Comercial e do Legalização): põe o setor entre parênteses para distinguir
