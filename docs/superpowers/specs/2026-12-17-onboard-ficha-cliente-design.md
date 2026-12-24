@@ -193,7 +193,7 @@ trocar sem mexer no resto.
 - Guardar o **mínimo**: dados da empresa (não são dados pessoais) + nome e papel do contato. Nada de CPF,
   RG, endereço residencial ou dados de funcionários do cliente (ficam nos sistemas contábil/folha).
 - Base legal: execução de contrato (art. 7º, V). Registrar isso numa nota interna.
-- "Excluir" = **inativar**. Botão "Anonimizar" apaga contato e logo e mantém só empresa e datas.
+- "Remover" (botão na lista, na frente de cada cliente, e na ficha) = **inativar**: sai da lista, a ficha fica guardada e volta com "Mostrar removidos" > "Devolver". Botão "Anonimizar" apaga contato e logo e mantém só empresa e datas.
   Prazo para anonimizar: definir com o jurídico (não inventamos).
 - Histórico de alterações (art. 37) e acesso só com a senha (art. 46).
 - Cópia de segurança: o banco entra no mesmo esquema da pasta dados-site (zip periódico pelo cPanel).

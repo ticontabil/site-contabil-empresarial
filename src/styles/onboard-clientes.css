@@ -43,7 +43,8 @@ html.modo-central #abertura { display: none; }
 /* o cliente à esquerda (abre a ficha) e o Apresentar na frente dele */
 .cl-lista li { display: flex; align-items: center; gap: 16px; }
 .cl-lista .cl-card { flex: 1; min-width: 0; }
-.cl-apresentar { flex: none; }
+.cl-apresentar, .cl-remover, .cl-devolver { flex: none; }
+.cl-remover:hover { color: #ff8a7a; }
 .ct-dica-tv { margin-top: 20px; color: var(--cinza); font-size: 14px; }
 .cl-card:hover, .cl-card:focus-visible { border-color: var(--laranja); outline: none; }
 .cl-topo { display: flex; flex-direction: column; gap: 4px; }
@@ -97,6 +98,8 @@ html.modo-central #abertura { display: none; }
 @media (max-width: 900px) {
   #central { padding: 20px 18px 48px; }
   .ft { grid-template-columns: 1fr; }
+  .cl-lista li { flex-wrap: wrap; }
+  .cl-lista .cl-card { flex-basis: 100%; }
   .ct-topo { flex-wrap: wrap; }
   .ct-quem { width: 100%; }
   .ct-quem select { flex: 1; }

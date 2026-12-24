@@ -105,7 +105,7 @@ try {
   }
 
   // ---- logo do cliente (multipart): PNG, JPG ou WEBP até 2,5 MB, conferido pelo conteúdo; SVG não
-  if ($atual['ficha']['status'] !== 'ativo') ocResponder(['ok' => false, 'erro' => 'Reative o cliente antes de trocar a logo.'], 409);
+  if ($atual['ficha']['status'] !== 'ativo') ocResponder(['ok' => false, 'erro' => 'Este cliente foi removido da lista: devolva para a lista antes de trocar a logo.'], 409);
   $up = $_FILES['arquivo'] ?? null;
   if (is_array($up) && in_array($up['error'] ?? 0, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) ocResponder(['ok' => false, 'erro' => 'Arquivo grande demais (máximo 2,5 MB).'], 413);
   if (!is_array($up) || ($up['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file($up['tmp_name'])) ocResponder(['ok' => false, 'erro' => 'O arquivo não chegou ao servidor.'], 400);

@@ -96,7 +96,7 @@ function iniciarCentral(raiz: HTMLElement) {
   }
 
   function situacao(c: Resumo): { texto: string; tom: string } {
-    if (c.status === "inativo") return { texto: "inativo", tom: "cinza" };
+    if (c.status === "inativo") return { texto: "removido", tom: "cinza" };
     if (c.status === "anonimizado") return { texto: "anonimizado", tom: "cinza" };
     if (c.apresentadaEm) return { texto: "apresentada", tom: "ok" };
     if (!c.temLogo) return { texto: "falta a logo", tom: "alerta" };
@@ -126,10 +126,28 @@ function iniciarCentral(raiz: HTMLElement) {
       if (c.status === "ativo") { // com a ficha pronta, basta escolher o cliente e clicar aqui
         const a = el("button", "ct-botao laranja cl-apresentar", "Apresentar"); a.type = "button"; a.setAttribute("aria-label", `Apresentar ${c.nome}`);
         a.addEventListener("click", () => apresentarDaLista(c.id, a));
-        li.append(a);
+        const r = el("button", "ct-link cl-remover", "Remover"); r.type = "button"; r.setAttribute("aria-label", `Remover ${c.nome} da lista`);
+        r.addEventListener("click", () => mudarDaLista(c, "inativo", r));
+        li.append(a, r);
+      } else if (c.status === "inativo") {
+        const v = el("button", "ct-botao claro cl-devolver", "Devolver"); v.type = "button"; v.setAttribute("aria-label", `Devolver ${c.nome} para a lista`);
+        v.addEventListener("click", () => mudarDaLista(c, "ativo", v));
+        li.append(v);
       }
       lista.append(li);
     }
+  }
+
+  // "remover" só tira da lista (estado inativo): a ficha fica guardada e volta com Devolver
+  const confirmaRemover = (nome: string) => confirm(`Remover “${nome}” da lista? A ficha fica guardada: para trazer de volta, marque “Mostrar removidos”.`);
+  async function mudarDaLista(c: Resumo, estado: "ativo" | "inativo", botao: HTMLButtonElement) {
+    if (!exigirQuem() || (estado === "inativo" && !confirmaRemover(c.nome))) return;
+    botao.disabled = true;
+    const { status, j } = await api("estado", { json: { id: c.id, estado, quem: quem() } }).catch(SEM_REDE);
+    botao.disabled = false;
+    if (status !== 200 || !j.ok) { mostrar(avisoCentral, j.erro || "Não deu para mudar o cliente agora. Tente de novo."); return; }
+    await carregarLista();
+    mostrar(avisoCentral, estado === "inativo" ? `“${c.nome}” saiu da lista. Para trazer de volta, marque “Mostrar removidos”.` : `“${c.nome}” voltou para a lista.`);
   }
 
   async function apresentarDaLista(id: number, botao: HTMLButtonElement) {
@@ -366,7 +384,7 @@ function iniciarCentral(raiz: HTMLElement) {
     form.querySelectorAll<HTMLElement>("input, select, textarea, [data-atend-botao], [data-salvar]").forEach((e) => ((e as HTMLInputElement).disabled = !ativo));
     raiz.querySelectorAll<HTMLElement>("[data-pdf], [data-jpg]").forEach((b) => (b.hidden = !ativo)); // inativo ou anonimizado não gera ficha-resumo
     q<HTMLElement>("[data-ficha-titulo]").textContent = f.nome;
-    if (f.status && f.status !== "ativo") mostrar(aviso, f.status === "inativo" ? "Este cliente está inativo: reative para editar ou apresentar." : "Cliente anonimizado: contato e logo foram apagados e a ficha não pode mais ser editada.");
+    if (f.status && f.status !== "ativo") mostrar(aviso, f.status === "inativo" ? "Este cliente foi removido da lista: devolva para a lista antes de editar ou apresentar." : "Cliente anonimizado: contato e logo foram apagados e a ficha não pode mais ser editada.");
   }
 
   function coletar(): { ficha: Record<string, unknown>; erro?: string } {
@@ -433,8 +451,8 @@ function iniciarCentral(raiz: HTMLElement) {
       case "apresentada": return `apresentada ${por}${e.detalhe ? ` (${e.detalhe})` : ""}`;
       case "resumo-pdf": return `ficha-resumo em PDF gerada ${por}`;
       case "resumo-jpg": return `ficha-resumo em JPG gerada ${por}`;
-      case "inativada": return `cliente inativado ${por}`;
-      case "reativada": return `cliente reativado ${por}`;
+      case "inativada": return `removido da lista ${por}`;
+      case "reativada": return `devolvido para a lista ${por}`;
       case "anonimizada": return `cliente anonimizado ${por}`;
       default: return `${e.acao} ${por}`;
     }
@@ -557,14 +575,15 @@ function iniciarCentral(raiz: HTMLElement) {
     } catch { mostrar(aviso, ""); mostrar(erro, "Sem conexão com o servidor. A logo não foi enviada."); }
   });
 
-  // inativar, reativar, anonimizar
+  // remover da lista, devolver, anonimizar
   raiz.querySelectorAll<HTMLButtonElement>("[data-estado]").forEach((b) => b.addEventListener("click", async () => {
     if (!ficha?.id || !exigirQuem()) return;
     const novo = b.dataset.estado!;
+    if (novo === "inativo" && !confirmaRemover(ficha.nome)) return;
     if (novo === "anonimizado" && !confirm("Anonimizar apaga o contato e a logo deste cliente e não pode ser desfeito. Continuar?")) return;
     const { status, j } = await api("estado", { json: { id: ficha.id, estado: novo, quem: quem() } }).catch(SEM_REDE);
     if (status !== 200 || !j.ok) { mostrar(erro, j.erro || "Não deu para mudar o estado."); return; }
-    if (novo === "ativo") { await recarregarFicha(); mostrar(aviso, "Cliente reativado."); return; }
+    if (novo === "ativo") { await recarregarFicha(); mostrar(aviso, "Cliente devolvido para a lista."); return; }
     await carregarLista();
     ver("lista");
   }));

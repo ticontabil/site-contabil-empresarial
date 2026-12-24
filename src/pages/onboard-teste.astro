@@ -44,7 +44,7 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
       <section data-view="lista">
         <div class="ct-barra">
           <input type="search" class="ct-busca" data-busca placeholder="Buscar cliente" aria-label="Buscar cliente" autocomplete="off" />
-          <label class="ct-check"><input type="checkbox" data-inativos /> Mostrar inativos</label>
+          <label class="ct-check"><input type="checkbox" data-inativos /> Mostrar removidos</label>
           <label class="ct-check" data-rascunho-label hidden><input type="checkbox" data-rascunho /> Mostrar textos em revisão</label>
           <button type="button" class="ct-botao" data-novo>Novo cliente</button>
         </div>
@@ -252,8 +252,8 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
             </div>
             <p class="ft-dica">Depois de salvar, você volta para a lista: é lá que fica o botão <strong>Apresentar</strong>, na frente de cada cliente.</p>
             <div class="ft-acoes menor" data-estados>
-              <button type="button" class="ct-link" data-estado="inativo">Inativar cliente</button>
-              <button type="button" class="ct-link" data-estado="ativo" hidden>Reativar cliente</button>
+              <button type="button" class="ct-link" data-estado="inativo">Remover da lista</button>
+              <button type="button" class="ct-link" data-estado="ativo" hidden>Devolver para a lista</button>
               <button type="button" class="ct-link perigo" data-estado="anonimizado">Anonimizar (LGPD)</button>
             </div>
 

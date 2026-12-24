@@ -115,12 +115,28 @@ try {
   await p.click("[data-voltar]");
   ok(/não foram salvas/.test(pergunta) && await p.locator("[data-ficha]").isVisible(), "mudança não salva: Voltar pergunta antes de sair");
   await p.fill("input[name=diaEnvio]", "7");
+  let perguntaRemover = ""; p.once("dialog", (d) => { perguntaRemover = d.message(); d.accept(); });
   await p.click("[data-estado=inativo]");
   await p.waitForSelector(".cl-card", { state: "detached" });
-  ok(await p.locator(".cl-card").count() === 0, "inativar tira da lista");
+  ok(/Remover “Padaria Teste”/.test(perguntaRemover) && await p.locator(".cl-card").count() === 0, "Remover, dentro da ficha, pergunta e tira da lista");
   await p.check("[data-inativos]");
   await p.waitForSelector(".cl-card");
-  ok(await p.locator(".cl-card", { hasText: "Padaria Teste" }).count() === 1, "Mostrar inativos devolve o cliente");
+  ok(await p.locator(".cl-card", { hasText: "Padaria Teste" }).count() === 1, "Mostrar removidos traz o cliente");
+  // o mesmo pela lista: Devolver, Remover com Cancelar e Remover de verdade
+  const linhaPadaria = p.locator(".cl-lista li", { hasText: "Padaria Teste" });
+  ok(await linhaPadaria.locator(".cl-apresentar, .cl-remover").count() === 0, "removido: sem Apresentar nem Remover, só Devolver");
+  await linhaPadaria.locator(".cl-devolver").click(); await p.waitForSelector("[data-central-aviso]:has-text('voltou para a lista')");
+  await p.uncheck("[data-inativos]"); await p.waitForSelector(".cl-remover");
+  await foto(p, "central-remover");
+  p.once("dialog", (d) => d.dismiss()); await linhaPadaria.locator(".cl-remover").click(); await p.waitForTimeout(200);
+  ok(await linhaPadaria.count() === 1, "Remover e depois Cancelar: o cliente continua na lista");
+  p.once("dialog", (d) => d.accept()); await linhaPadaria.locator(".cl-remover").click();
+  await p.waitForSelector(".cl-card", { state: "detached" });
+  ok(/“Padaria Teste” saiu da lista/.test(await p.locator("[data-central-aviso]").textContent()), "Remover, na lista, tira o cliente e diz como trazer de volta");
+  await p.check("[data-inativos]"); await p.waitForSelector(".cl-card");
+  await abrir("Padaria Teste");
+  ok(await p.locator("[data-historico] li:has-text('removido da lista por Marina')").count() === 2 && await p.locator("[data-historico] li:has-text('devolvido para a lista por Marina')").count() === 1 && await p.locator("[data-salvar]").isDisabled(), "a ficha do removido fica guardada, com o histórico, sem deixar editar");
+  await p.click("[data-voltar]");
   await p.uncheck("[data-inativos]");
 
   // ---- texto do servidor nunca vira HTML

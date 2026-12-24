@@ -218,7 +218,7 @@ function ocSalvar(array $ficha, string $quem): array {
   try {
     $linha = ocLinha($id);
     if ($linha === null) throw new RuntimeException('Cliente não encontrado.');
-    if ($linha['status'] !== 'ativo') throw new RuntimeException('Reative o cliente antes de editar.');
+    if ($linha['status'] !== 'ativo') throw new RuntimeException('Este cliente foi removido da lista: devolva para a lista antes de editar.');
     if ((int) ($ficha['versao'] ?? 0) !== (int) $linha['versao']) {
       $e = new OcConflito('Outra pessoa salvou antes.');
       $e->atual = ocMontar($linha);
