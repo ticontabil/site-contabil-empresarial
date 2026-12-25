@@ -29,8 +29,9 @@ const vagaGoogle = {
   hiringOrganization: { "@type": "Organization", name: "Contábil Empresarial", sameAs: "https://contabilempresarial.com.br", logo: "https://contabilempresarial.com.br/logo.png" },
   jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: vaga.cidade, addressRegion: vaga.estado, addressCountry: "BR" } },
 };
+import { imagensPrevia } from "../data/site";
 ---
-<SiteNovo titulo={`Vaga: ${vaga.titulo} · Contábil Empresarial`} descricao={`Vaga para ${vaga.titulo} em ${vaga.local}. ${vaga.area}. Envie seu currículo pelo site.`} indexar canonica={publicado.vaga(vaga.slug)}>
+<SiteNovo imagem={imagensPrevia.vagas} titulo={`Vaga: ${vaga.titulo} · Contábil Empresarial`} descricao={`Vaga para ${vaga.titulo} em ${vaga.local}. ${vaga.area}. Envie seu currículo pelo site.`} indexar canonica={publicado.vaga(vaga.slug)}>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(vagaGoogle)} />
   <style slot="head" is:inline>@view-transition { navigation: auto; }</style>
   <a id="sn-marca" class="sn-marca-link" href={link.inicio} aria-label="Página inicial">

@@ -5,8 +5,9 @@ import RodapeNovo from "../components/site-novo/RodapeNovo.astro";
 import { link, publicado } from "../lib/enderecos";
 import { contato } from "../data/site";
 const atualizada = "9 de dezembro de 2026";
+import { imagensPrevia } from "../data/site";
 ---
-<SiteNovo titulo="Política de Privacidade · Contábil Empresarial" descricao="Como a Contábil Empresarial trata os dados de quem visita o site, e como exercer seus direitos pela LGPD." canonica={publicado.privacidade}>
+<SiteNovo imagem={imagensPrevia.privacidade} titulo="Política de Privacidade · Contábil Empresarial" descricao="Como a Contábil Empresarial trata os dados de quem visita o site, e como exercer seus direitos pela LGPD." canonica={publicado.privacidade}>
   <a id="sn-marca" class="sn-marca-link" href={link.inicio} aria-label="Voltar ao site">
     <span id="sn-marca-botao"><img src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229" /><span class="sn-brilho" aria-hidden="true"></span></span>
   </a>

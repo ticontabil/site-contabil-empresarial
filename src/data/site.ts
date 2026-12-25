@@ -17,6 +17,13 @@ export const meta = {
   instagram: "https://www.instagram.com/contabilempresarial/",
 };
 
+/** Imagem de prévia do link de cada página (1200x630, em public/). A da home é `meta.ogImage`. */
+export const imagensPrevia = {
+  noticias: "/og-noticias.jpg",
+  vagas: "/og-vagas.jpg",
+  privacidade: "/og-privacidade.jpg",
+};
+
 /** Título e descrição de cada página (a home usa `meta`). */
 export const paginas = {
   trabalheconosco: {
