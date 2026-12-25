@@ -1,6 +1,6 @@
 // Vagas abertas com página própria (/vaga-<slug>) e formulário que envia o currículo em PDF ao servidor
 // (public/api/candidatura.php → e-mail para vagas@contabilempresarial.com.br).
-// Texto dos cartazes enviados pelo Hiago em 30/11/2026. Para encerrar uma vaga: ativa = false.
+// Texto dos cartazes enviados pelo Hiago em 30/11/2026. Para encerrar uma vaga: ativa = false. Vaga nova: a imagem de prévia do link vai em public/og-vaga-<slug>.jpg (1200x630); sem ela, vale a das vagas em geral.
 // A cidade não estava nos cartazes: ficou a matriz (Itumbiara - GO) até alguém dizer outra.
 
 export type VagaAberta = {
