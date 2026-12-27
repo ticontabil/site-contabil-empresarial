@@ -6,8 +6,9 @@ import SiteNovo from "../layouts/SiteNovo.astro";
 import RodapeNovo from "../components/site-novo/RodapeNovo.astro";
 import { link, publicado } from "../lib/enderecos";
 import { whatsapp } from "../data/site";
+import { imagensPrevia } from "../data/site";
 ---
-<SiteNovo titulo="Notícias · Contábil Empresarial" descricao="Notícias de contabilidade e impostos, de fontes oficiais e confiáveis." canonica={publicado.noticias}>
+<SiteNovo imagem={imagensPrevia.noticias} titulo="Notícias · Contábil Empresarial" descricao="Notícias de contabilidade e impostos, de fontes oficiais e confiáveis." canonica={publicado.noticias}>
   <a id="sn-marca" class="sn-marca-link" href={link.inicio} aria-label="Voltar ao site">
     <span id="sn-marca-botao"><img src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229" /><span class="sn-brilho" aria-hidden="true"></span></span>
   </a>

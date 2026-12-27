@@ -6,8 +6,9 @@ import SiteNovo from "../layouts/SiteNovo.astro";
 import RodapeNovo from "../components/site-novo/RodapeNovo.astro";
 import { link, publicado } from "../lib/enderecos";
 import Cartazes from "../components/vagas/Cartazes.astro";
+import { imagensPrevia } from "../data/site";
 ---
-<SiteNovo titulo="Trabalhe Conosco · Contábil Empresarial" descricao="Vagas abertas na Contábil Empresarial." canonica={publicado.vagas}>
+<SiteNovo imagem={imagensPrevia.vagas} titulo="Trabalhe Conosco · Contábil Empresarial" descricao="Vagas abertas na Contábil Empresarial." canonica={publicado.vagas}>
   <style slot="head" is:inline>@view-transition { navigation: auto; }</style>
   <a id="sn-marca" class="sn-marca-link" href={link.inicio} aria-label="Voltar ao site">
     <span id="sn-marca-botao"><img src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229" /><span class="sn-brilho" aria-hidden="true"></span></span>

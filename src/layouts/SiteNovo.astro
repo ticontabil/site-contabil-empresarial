@@ -17,9 +17,9 @@ import BotaoTema from "../components/site-novo/BotaoTema.astro";
 // indexar = false só para páginas que não devem ir ao Google. schema: dados estruturados extras. home: inclui o FAQ.
 // canonica: endereço publicado da página quando ela mora num subdomínio (src/lib/enderecos.ts)
 interface Props { titulo?: string; descricao?: string; indexar?: boolean; schema?: Record<string, unknown>[]; home?: boolean; canonica?: string }
-const { titulo = meta.title, descricao = meta.description, indexar = true, schema = [], home = false, canonica: canonicaFixa } = Astro.props;
+const { titulo = meta.title, descricao = meta.description, indexar = true, schema = [], home = false, canonica: canonicaFixa, imagem = meta.ogImage } = Astro.props;
 const site = Astro.site!;
-const ogImage = new URL(meta.ogImage, site).toString();
+const ogImage = new URL(imagem, site).toString(); // cada página pode ter a sua imagem de prévia (WhatsApp, redes)
 // endereço canônico sem ".html" e sem barra no fim (o servidor serve /trabalheconosco a partir do .html)
 const caminho = Astro.url.pathname.replace(/\.html$/, "").replace(/\/index$/, "/").replace(/(.)\/$/, "$1");
 const canonica = canonicaFixa ?? new URL(caminho, site).toString();

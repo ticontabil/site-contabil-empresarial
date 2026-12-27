@@ -10,11 +10,18 @@ export const meta = {
   ogTitle: "Contábil Empresarial · Contabilidade para empresas que querem crescer",
   ogDescription:
     "Desde 1984 ao lado do empresário. Abertura de empresas, contabilidade, folha, fiscal e consultoria em Itumbiara (GO), Goiânia (GO) e Uberlândia (MG).",
-  ogImage: "/og-image.png",
+  ogImage: "/og-compartilhar.jpg",
   siteName: "Contábil Empresarial",
   lang: "pt-BR",
   locale: "pt_BR",
   instagram: "https://www.instagram.com/contabilempresarial/",
+};
+
+/** Imagem de prévia do link de cada página (1200x630, em public/). A da home é `meta.ogImage`. */
+export const imagensPrevia = {
+  noticias: "/og-noticias.jpg",
+  vagas: "/og-vagas.jpg",
+  privacidade: "/og-privacidade.jpg",
 };
 
 /** Título e descrição de cada página (a home usa `meta`). */
