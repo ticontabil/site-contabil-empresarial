@@ -1,0 +1,11 @@
+---
+// Foto grande, na lateral direita das telas de ensino do /onboard-teste: a gestora do setor daquele assunto.
+import Foto from "./Foto.astro";
+import { departamentos } from "../../data/onboard.ts";
+interface Props { dep: string }
+const d = departamentos.find((x) => x.chave === Astro.props.dep)!;
+---
+<figure class="pessoa" style={`--enquadrar:${d.gestora.enquadrar}`}>
+  <Foto arquivo={d.gestora.foto} descricao={`${d.gestora.nome}, ${d.nome}`} larguras={[600, 1000]} tamanho="(min-width: 2400px) 1000px, 600px" />
+  <figcaption class="e" style="--d:.5s"><strong>{d.gestora.nome}</strong><span>{d.nome}</span></figcaption>
+</figure>

@@ -373,10 +373,25 @@ function preencherQuemAtende(s: HTMLElement, f: Ficha) {
   s.querySelectorAll<HTMLElement>("[data-pessoa-de]").forEach(preencherPessoa);
 }
 
+/** barra dividida em partes do tamanho de cada valor; sem todos os números (ex.: "Conforme enquadramento"), não há barra */
+function desenharFatias(barraDe: HTMLElement, valores: string[]) {
+  const n = valores.map((v) => (/^R\$ [\d.]+$/.test(v) ? Number(v.replace(/\D/g, "")) : NaN));
+  barraDe.hidden = n.length < 2 || n.some(Number.isNaN);
+  if (!barraDe.hidden) barraDe.replaceChildren(...n.map((v) => { const i = document.createElement("i"); i.style.flexGrow = String(v); return i; }));
+}
+
 /** telas com os dados do cliente: cada data-dado recebe o texto da ficha; linha de tabela sem dado sai */
 function preencherDados(s: HTMLElement, f: Ficha) {
   const d = dadosDaTela(f);
-  s.querySelectorAll<HTMLElement>("[data-dado]").forEach((e) => { const t = d[e.dataset.dado!] ?? ""; if (t) e.textContent = t; else (e.closest("tr") ?? e).remove(); });
+  s.querySelectorAll<HTMLElement>("[data-dado]").forEach((e) => { const t = d[e.dataset.dado!] ?? ""; if (t) e.textContent = t; else (e.closest("[data-linha]") ?? e).remove(); });
+  const barraDe = s.querySelector<HTMLElement>("[data-fatias]");
+  if (barraDe) desenharFatias(barraDe, Array.from(s.querySelectorAll<HTMLElement>("[data-fatia] strong")).map((e) => e.textContent ?? ""));
+  if (s.dataset.tela === "calendario") s.querySelectorAll<HTMLElement>("strong").forEach((e) => { // o dia grande: "Todo dia" pequeno em cima do número
+    const dia = /^(Todo dia) (\d+)$/.exec(e.textContent ?? "");
+    if (!dia) return;
+    const n = document.createElement("b"); n.textContent = dia[2];
+    e.replaceChildren(`${dia[1]} `, n);
+  });
   s.querySelectorAll<HTMLElement>("[data-honorarios]").forEach((u) => itens(u, f.honorarios?.[u.dataset.honorarios as "incluidos" | "aparte"] ?? []));
 }
 
@@ -385,8 +400,9 @@ function preencherCombinados(s: HTMLElement, f: Ficha) {
   itens(s.querySelector("[data-pendencias]"), caberNaTv(f.pendencias ?? [], 2));
   s.querySelector<HTMLElement>("[data-pendencias-titulo]")!.hidden = !f.pendencias?.length;
   const prox = s.querySelector<HTMLElement>("[data-proximo]")!;
-  prox.textContent = f.proximoAcompanhamento ? `Próximo acompanhamento: ${dataBR(f.proximoAcompanhamento)}` : "";
+  prox.querySelector("strong")!.textContent = dataBR(f.proximoAcompanhamento);
   prox.hidden = !f.proximoAcompanhamento;
+  s.classList.toggle("so-um", !f.proximoAcompanhamento && !f.pendencias?.length); // sem nada para a metade laranja, a tela fica toda branca
 }
 
 /** "Departamento 01, 02…" conta só os que entram (sem funcionários, o Departamento Pessoal sai e não fica um buraco no 03) */
@@ -416,6 +432,12 @@ function montar(f: Ficha, rascunho: boolean): HTMLElement[] {
     s.classList.add("no-roteiro");
   }
   numerarDepartamentos(lista);
+  const testes = lista.filter((s) => s.matches(".teste"));
+  testes.forEach((s, i) => { // "Pergunta 2 de 5" e uma bolinha por pergunta (as que entram nesta reunião)
+    const passo = s.querySelector<HTMLElement>("[data-teste-passo]")!;
+    passo.textContent = `Pergunta ${i + 1} de ${testes.length}`;
+    passo.after(...testes.map((_, k) => { const b = document.createElement("i"); if (k <= i) b.className = "on"; return b; }));
+  });
   return lista;
 }
 
@@ -444,7 +466,7 @@ function chegouNa(s: HTMLElement, n: number) {
   if (s.dataset.tela === "combinados") {
     fetch(`${API}?acao=ver&id=${f.id}`, { headers: { "X-Requested-With": "fetch" }, cache: "no-store" })
       .then((r) => r.json())
-      .then((j) => { if (j.ok && fichaAtual === f && slides[atual] === s) preencherCombinados(s, j.ficha); })
+      .then((j) => { if (j.ok && fichaAtual === f && slides[atual] === s) { preencherCombinados(s, j.ficha); pintarCantos(); } })
       .catch(() => {}); // sem internet: fica o que a ficha tinha ao começar
   }
   if (n === slides.length - 1 && !enviouApresentada) {
@@ -478,18 +500,28 @@ function ir(n: number) {
   html.classList.toggle("na-capa", n === 0);
   html.classList.toggle("no-fim", n === slides.length - 1);
   html.classList.toggle("fundo-laranja", slides[n].matches(".boas, .dep"));
+  s.querySelectorAll(".palpite").forEach((b) => b.classList.remove("palpite"));
   s.classList.remove("mostrar"); // teste rápido: a resposta volta a ficar escondida
   if (fichaAtual) chegouNa(s, n);
+  pintarCantos();
   barra.style.transform = `scaleX(${slides.length > 1 ? n / (slides.length - 1) : 1})`;
   pintarCapitulo();
   anuncio.textContent = `Tela ${n + 1} de ${slides.length}: ${s.getAttribute("aria-label") ?? ""}`;
   history.replaceState(null, "", `#${n + 1}`);
 }
 
+/** a logo, o nome do capítulo e a barra de progresso mudam de cor conforme o fundo que está atrás deles */
+function pintarCantos() {
+  const s = slides[atual], novo = s.matches(".novo"), resposta = s.matches(".teste.mostrar");
+  html.classList.toggle("fundo-claro", novo && !resposta);
+  html.classList.toggle("logo-branca", resposta || s.matches(".duo:not(.so-um)"));
+  html.classList.toggle("logo-escura", novo && !resposta && !s.matches(".com-foto, .duo:not(.so-um)"));
+}
+
 // a seta/toque num teste rápido mostra a resposta antes de passar para a próxima tela
 function avancar() {
   const s = slides[atual];
-  if (s?.querySelector("[data-resposta]") && !s.classList.contains("mostrar")) { s.classList.add("mostrar"); return; }
+  if (s?.querySelector("[data-resposta]") && !s.classList.contains("mostrar")) { s.classList.add("mostrar"); pintarCantos(); return; }
   ir(atual + 1);
 }
 
@@ -619,6 +651,17 @@ addEventListener("keydown", (ev) => {
   else if (k === "l" || k === "L") { ev.preventDefault(); configurar(); }
 });
 
+// teste rápido: tocar num palpite marca a escolha do cliente e já mostra a resposta
+palco.addEventListener("click", (ev) => {
+  const b = (ev.target as HTMLElement).closest<HTMLButtonElement>("[data-palpite]");
+  const s = b?.closest<HTMLElement>(".slide");
+  if (!b || !s || s !== slides[atual]) return;
+  b.blur(); // a seta e o Enter continuam passando a tela
+  if (s.classList.contains("mostrar")) return;
+  b.classList.add("palpite");
+  avancar();
+});
+
 // volta para a abertura (trocar a logo): tecla L ou toque na logo da Contábil no canto
 function configurar() {
   html.classList.remove("apresentando");
@@ -633,7 +676,7 @@ document.querySelector("[data-configurar]")?.addEventListener("click", configura
 // clique ou toque: metade direita da tela avança, metade esquerda volta (mouse sem fio, celular, tablet);
 // vale também nas faixas pretas em volta do palco, que no celular são grandes
 addEventListener("click", (ev) => {
-  if (!html.classList.contains("apresentando") || (ev.target as HTMLElement).closest("#girar, #abertura, [data-configurar], [data-cap-abrir], #capitulos button")) return;
+  if (!html.classList.contains("apresentando") || (ev.target as HTMLElement).closest("#girar, #abertura, [data-configurar], [data-cap-abrir], [data-palpite], #capitulos button")) return;
   if (!capMenu.hidden) { fecharCapitulos(); return; } // toque fora da lista só fecha
   if (Date.now() - deslizou < 400) return; // o toque de um deslizar não conta como clique
   if (ev.clientX > innerWidth / 2) avancar(); else ir(atual - 1);

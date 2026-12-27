@@ -246,3 +246,11 @@ interface da Marina.
   cliente é criado automaticamente; a Marina cadastra quem quiser.
 - **Onde fica:** tudo na conta "hiago" (o onboard. já é servido de lá). O `/onboard` do domínio principal
   segue redirecionando para onboard.contabilempresarial.com.br, como hoje.
+
+## Visual das telas de ensino (24 e 26/12/2026)
+
+Caminhos mostrados ao Hiago: A, tudo laranja como os departamentos (junta com o resto, cansa em 25 telas); B, claro com a foto da gestora do assunto e números grandes (lê melhor na TV e mostra quem cuida); C, escuro com números (forte, mas pesado). Ele escolheu o **B**. Capa, boas-vindas, escritório, departamentos e encerramento não mudaram.
+
+- Fundo branco; foto da gestora do setor na lateral quando o assunto tem dona; tela dividida em branco e laranja quando há dois lados (nós/você, incluído/à parte); cartões com ícone nas listas; gráficos simples só com os números da tela ou da ficha.
+- Teste rápido virou jogo, a pedido dele ("mais lúdica"): desenho que muda com a resposta, botões de palpite e "Pergunta 2 de 5". Tocar num palpite mostra a resposta; a seta também. As opções erradas são só o contrário da resposta, sem afirmar nada novo.
+- Só opacidade e deslocamento animam (o computador da sala é fraco). Logo, capítulo e barra mudam de cor conforme o fundo.

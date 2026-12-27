@@ -5,8 +5,12 @@
 // só de opacidade/deslocamento, sem desfoque, vídeo ou 3D. Textos em src/data/onboard.ts.
 import "@fontsource-variable/montserrat";
 import Foto from "../components/apresentacao/Foto.astro";
+import CenaTeste from "../components/apresentacao/CenaTeste.astro";
+import PessoaLado from "../components/apresentacao/PessoaLado.astro";
+import { icones } from "../data/onboard-icones.ts";
 import { abertura, tutorial, clientes, capa, boasVindas, escritorio, departamentos, encerramento } from "../data/onboard.ts";
 import { conteudoResumoBase, canaisResumo, blocos, quemFazOQue, regimeEmUmMinuto, seuMes, listas, quadros, ferramentas, honorarios, retiradas, lucro, comQuemFalo, naoEContabilidade, testeRapido, combinadosTela, equipe, atributos } from "../data/onboard-blocos.ts";
+import type { Item, Regras } from "../data/onboard-blocos.ts";
 import { contato } from "../data/site.ts";
 import "../styles/onboard-teste.css";
 import "../styles/onboard-clientes.css";
@@ -14,6 +18,15 @@ import "../styles/natal.css"; // logo temática (gorro de Natal), a mesma do sit
 
 const conteudoResumo = { ...conteudoResumoBase, canais: canaisResumo(contato.telefone), registro: contato.crc }; // rodapé da ficha-resumo
 const quadrosTv = [...quadros, ferramentas(contato.telefone)];
+/** as telas divididas ao meio: branco à esquerda, laranja à direita */
+const duos = [
+  { id: "quem-faz-o-que", titulo: quemFazOQue.titulo, lados: [quemFazOQue.nos, quemFazOQue.voce] },
+  { id: "retiradas", bloco: "dinheiro-da-empresa", regras: { regimes: ["simples", "presumido", "real"] }, titulo: retiradas.titulo, rodape: retiradas.rodape, lados: retiradas.cartoes.map((c) => ({ titulo: c.titulo, itens: c.itens.map((texto) => ({ texto })) })) },
+  { id: "honorarios", regras: { precisa: "honorarios" }, titulo: honorarios.titulo, lados: [{ titulo: honorarios.incluidos, honorarios: "incluidos" }, { titulo: honorarios.aparte, honorarios: "aparte" }] },
+] as { id: string; bloco?: string; regras?: Regras; titulo: string; rodape?: string; lados: ({ titulo: string; itens: Item[] } | { titulo: string; honorarios: string })[] }[];
+/** largura da barra no exemplo de lucro: a parte das vendas daquele exemplo (o do MEI é menor) */
+const emReais = (v: string) => Number(v.replace(/\D/g, ""));
+const parteDasVendas = (l: { valor: string; regimes?: string[] }) => (emReais(l.valor) / emReais(lucro.linhas.find((x) => x.nome === "Vendas" && x.regimes!.includes(l.regimes![0] as never))!.valor)).toFixed(3);
 const negrito = (s: string) => s.replace(/\{(.+?)\}/g, "<strong>$1</strong>");
 const total = 4 + departamentos.length;
 const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
@@ -389,112 +402,93 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
         </section>
       ))}
 
-      <!-- telas novas de educação do cliente: escondidas até a ficha pedir (data-*) e o bloco ser aprovado (src/data/onboard-blocos.ts) -->
-      <section class="slide novo" aria-label="Quem faz o quê" data-tela="quem-faz-o-que" data-bloco="quem-faz-o-que">
-        <p class="rotulo topo e" style="--d:.1s">{quemFazOQue.rotulo}</p>
-        <h2 class="nv-titulo e" style="--d:.2s">{quemFazOQue.titulo}</h2>
-        <div class="nv-colunas">
-          {[quemFazOQue.nos, quemFazOQue.voce].map((c, k) => (
-            <div class="nv-cartao e" style={`--d:${0.35 + k * 0.15}s`}>
+      <!-- telas de ensino (visual claro): escondidas até a ficha pedir (data-*) e o bloco ser aprovado (src/data/onboard-blocos.ts).
+           .duo = metade branca, metade laranja; .com-foto = foto da gestora do assunto na lateral; as demais usam a tela inteira -->
+      {duos.map((t) => (
+        <section class="slide novo duo" aria-label={t.titulo} data-tela={t.id} data-bloco={t.bloco ?? t.id} {...atributos(t.regras ?? {})}>
+          <h2 class="nv-titulo e" style="--d:.15s">{t.titulo}</h2>
+          {t.lados.map((c, k) => (
+            <div class:list={["lado e", { cor: k === 1 }]} style={`--d:${0.3 + k * 0.15}s`}>
               <h3>{c.titulo}</h3>
-              <ul>{c.itens.map((i) => <li {...atributos(i)}>{i.texto}</li>)}</ul>
+              {"honorarios" in c ? <ul data-honorarios={c.honorarios} data-vazio={honorarios.vazio}></ul> : <ul>{c.itens.map((i) => <li {...atributos(i)}>{i.texto}</li>)}</ul>}
             </div>
           ))}
-        </div>
-      </section>
+          {t.rodape && <p class="nv-rodape e" style="--d:.6s">{t.rodape}</p>}
+        </section>
+      ))}
 
       {(Object.keys(regimeEmUmMinuto.porRegime) as Array<keyof typeof regimeEmUmMinuto.porRegime>).map((r) => (
-        <section class="slide novo" aria-label={`Seu regime: ${regimeEmUmMinuto.porRegime[r].nome}`} data-tela={`regime-em-1-minuto-${r}`} data-bloco="regime-em-1-minuto" data-regimes={r}>
-          <p class="rotulo topo e" style="--d:.1s">{regimeEmUmMinuto.rotulo}</p>
-          <h2 class="nv-titulo e" style="--d:.2s">{regimeEmUmMinuto.titulo}</h2>
-          <p class="nv-chamada e" style="--d:.3s">{regimeEmUmMinuto.porRegime[r].nome}</p>
+        <section class="slide novo com-foto regime" aria-label={`Seu regime: ${regimeEmUmMinuto.porRegime[r].nome}`} data-tela={`regime-em-1-minuto-${r}`} data-bloco="regime-em-1-minuto" data-regimes={r}>
+          <h2 class="nv-titulo e" style="--d:.15s">{regimeEmUmMinuto.titulo}</h2>
+          <p class="regime-nome e" style="--d:.25s">{regimeEmUmMinuto.porRegime[r].nome}</p>
           <ul class="nv-lista e" style="--d:.4s">{regimeEmUmMinuto.porRegime[r].itens.map((t) => <li>{t}</li>)}</ul>
+          <PessoaLado dep="fiscal" />
         </section>
       ))}
 
       <section class="slide novo" aria-label={seuMes.titulo} data-tela="o-que-enviar" data-bloco="o-que-enviar">
-        <p class="rotulo topo e" style="--d:.1s">{seuMes.rotulo}</p>
-        <h2 class="nv-titulo e" style="--d:.2s">{seuMes.titulo}</h2>
-        <p class="nv-chamada e" style="--d:.3s" data-envie-ate hidden></p>
-        <ul class="nv-lista duas e" style="--d:.4s">{seuMes.itens.map((i) => <li {...atributos(i)}>{i.texto}</li>)}</ul>
-        <p class="nv-rodape e" style="--d:.55s">{seuMes.rodape}</p>
+        <h2 class="nv-titulo e" style="--d:.15s">{seuMes.titulo}</h2>
+        <p class="nv-chamada e" style="--d:.25s" data-envie-ate hidden></p>
+        <ul class="nv-cartoes">{seuMes.itens.map((i, k) => <li class="e" style={`--d:${0.3 + k * 0.06}s`} {...atributos(i)}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icones[i.icone!]} /><span>{i.texto}</span></li>)}</ul>
+        <p class="nv-rodape e" style="--d:.8s">{seuMes.rodape}</p>
       </section>
 
       {listas.map((l) => (
-        <section class="slide novo" aria-label={l.titulo} data-tela={l.id} data-bloco={l.bloco ?? l.id} {...atributos(l.regras ?? {})}>
-          <p class="rotulo topo e" style="--d:.1s">{l.rotulo}</p>
-          <h2 class="nv-titulo e" style="--d:.2s">{l.titulo}</h2>
-          {l.chamada && <p class="nv-chamada e" style="--d:.3s" data-regimes={l.chamadaMei ? "simples presumido real" : undefined}>{l.chamada}</p>}
-          {l.chamadaMei && <p class="nv-chamada e" style="--d:.3s" data-regimes="mei">{l.chamadaMei}</p>}
-          <ul class="nv-lista e" style="--d:.4s">{l.itens.map((i) => <li {...atributos(i)}>{i.texto}</li>)}</ul>
+        <section class:list={["slide novo", { "com-foto": l.pessoa }]} aria-label={l.titulo} data-tela={l.id} data-bloco={l.bloco ?? l.id} {...atributos(l.regras ?? {})}>
+          <h2 class="nv-titulo e" style="--d:.15s">{l.titulo}</h2>
+          {l.chamada && <p class="nv-chamada e" style="--d:.25s" data-regimes={l.chamadaMei ? "simples presumido real" : undefined}>{l.chamada}</p>}
+          {l.chamadaMei && <p class="nv-chamada e" style="--d:.25s" data-regimes="mei">{l.chamadaMei}</p>}
+          {l.id === "dinheiro-da-empresa" && (
+            <ul class="vende-ganha e" style="--d:.35s">
+              {[...lucro.linhas.filter((x) => x.nome === "Vendas"), ...lucro.resultado].map((x) => <li class:list={{ total: x.nome === "Lucro" }} style={`--parte:${parteDasVendas(x)}`} {...atributos(x)}><i></i><span>{x.nome}</span><strong>{x.valor}</strong></li>)}
+            </ul>
+          )}
+          {l.itens[0].icone
+            ? <ul class="nv-cartoes">{l.itens.map((i, k) => <li class="e" style={`--d:${0.3 + k * 0.07}s`} {...atributos(i)}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icones[i.icone!]} /><span>{i.texto}</span></li>)}</ul>
+            : <ul class="nv-lista e" style="--d:.45s">{l.itens.map((i) => <li {...atributos(i)}>{i.texto}</li>)}</ul>}
+          {l.pessoa && <PessoaLado dep={l.pessoa} />}
         </section>
       ))}
 
-      <!-- "Dinheiro da empresa" tem duas telas: a segunda, das retiradas, vem depois da lista e não vale para o MEI -->
-      <section class="slide novo" aria-label={retiradas.titulo} data-tela="retiradas" data-bloco="dinheiro-da-empresa" data-regimes="simples presumido real">
-        <p class="rotulo topo e" style="--d:.1s">{retiradas.rotulo}</p>
-        <h2 class="nv-titulo e" style="--d:.2s">{retiradas.titulo}</h2>
-        <div class="nv-colunas">
-          {retiradas.cartoes.map((c, k) => (
-            <div class="nv-cartao e" style={`--d:${0.35 + k * 0.15}s`}><h3>{c.titulo}</h3><ul>{c.itens.map((t) => <li>{t}</li>)}</ul></div>
-          ))}
-        </div>
-        <p class="nv-rodape e" style="--d:.65s">{retiradas.rodape}</p>
-      </section>
-
-      <section class="slide novo" aria-label={honorarios.titulo} data-tela="honorarios" data-bloco="honorarios" data-precisa="honorarios">
-        <p class="rotulo topo e" style="--d:.1s">{honorarios.rotulo}</p>
-        <h2 class="nv-titulo e" style="--d:.2s">{honorarios.titulo}</h2>
-        <div class="nv-colunas soltas">
-          <div class="nv-cartao e" style="--d:.35s"><h3>{honorarios.incluidos}</h3><ul data-honorarios="incluidos" data-vazio={honorarios.vazio}></ul></div>
-          <div class="nv-cartao e" style="--d:.5s"><h3>{honorarios.aparte}</h3><ul data-honorarios="aparte" data-vazio={honorarios.vazio}></ul></div>
-        </div>
-      </section>
-
       {quadrosTv.map((q) => (
-        <section class="slide novo" aria-label={q.titulo} data-tela={q.id} data-bloco={q.id} {...atributos(q.regras ?? {})}>
-          <p class="rotulo topo e" style="--d:.1s">{q.rotulo}</p>
-          <h2 class="nv-titulo e" style="--d:.2s">{q.titulo}</h2>
-          {q.chamada && <p class="nv-chamada e" style="--d:.3s">{q.chamada}</p>}
-          {q.aviso && <p class="nv-aviso e" style="--d:.3s" data-dado={q.aviso}></p>}
-          <table class:list={["nv-tabela larga e", { "de-texto": q.deTexto }]} style="--d:.4s">
-            <tbody>{q.linhas.map((l) => <tr class:list={{ total: l.total }} {...atributos(l)}><th>{l.nome}</th><td data-dado={l.dado}>{l.valor}</td></tr>)}</tbody>
-          </table>
+        <section class:list={["slide novo", `tela-${q.id}`, { "com-foto": q.pessoa }]} aria-label={q.titulo} data-tela={q.id} data-bloco={q.id} {...atributos(q.regras ?? {})}>
+          <h2 class="nv-titulo e" style="--d:.15s">{q.titulo}</h2>
+          {q.chamada && <p class="nv-chamada e" style="--d:.25s">{q.chamada}</p>}
+          {q.aviso && <p class="nv-aviso e" style="--d:.25s" data-dado={q.aviso}></p>}
+          <ul class="qd e" style="--d:.35s">
+            {q.linhas.map((l) => <li class:list={{ total: l.total }} data-linha data-fatia={l.fatia ? "" : undefined} {...atributos(l)}><span>{l.nome}</span> <strong data-dado={l.dado}>{l.valor}</strong></li>)}
+            {q.linhas.some((l) => l.fatia) && <li class="fatias" data-fatias aria-hidden="true"></li>}
+          </ul>
           {q.rodape && <p class="nv-rodape e" style="--d:.55s">{q.rodape}</p>}
+          {q.pessoa && <PessoaLado dep={q.pessoa} />}
         </section>
       ))}
 
       <section class="slide novo" aria-label={lucro.titulo} data-tela="lucro-exemplo" data-bloco="lucro-exemplo">
-        <p class="rotulo topo e" style="--d:.1s">{lucro.rotulo}</p>
-        <h2 class="nv-titulo e" style="--d:.2s">{lucro.titulo}</h2>
-        <p class="nv-aviso e" style="--d:.3s">{lucro.aviso}</p>
-        <table class="nv-tabela e" style="--d:.4s">
-          <tbody>
-            {lucro.linhas.map((l) => <tr {...atributos(l)}><th>{l.nome}</th><td>{l.valor}</td></tr>)}
-            {lucro.resultado.map((l) => <tr class="total" {...atributos(l)}><th>{l.nome}</th><td>{l.valor}</td></tr>)}
-          </tbody>
-        </table>
-        <p class="nv-rodape e" style="--d:.55s">{lucro.rodape}</p>
+        <h2 class="nv-titulo e" style="--d:.15s">{lucro.titulo}</h2>
+        <p class="nv-aviso e" style="--d:.25s">{lucro.aviso}</p>
+        <ul class="lc-linhas">
+          {[...lucro.linhas, ...lucro.resultado].map((l) => <li class:list={["e", { total: l.nome === "Lucro", vendas: l.nome === "Vendas" }]} style={`--d:.4s;--parte:${parteDasVendas(l)}`} {...atributos(l)}><span>{l.nome}</span><i></i><strong>{l.valor}</strong></li>)}
+        </ul>
+        <p class="nv-rodape e" style="--d:.6s">{lucro.rodape}</p>
       </section>
 
       <section class="slide novo" aria-label={comQuemFalo.titulo} data-tela="com-quem-falo" data-bloco="com-quem-falo">
-        <p class="rotulo topo e" style="--d:.1s">{comQuemFalo.rotulo}</p>
-        <h2 class="nv-titulo e" style="--d:.2s">{comQuemFalo.titulo}</h2>
+        <h2 class="nv-titulo e" style="--d:.15s">{comQuemFalo.titulo}</h2>
         <ul class="cq-linhas">
           {comQuemFalo.linhas.map((l, i) => (
-            <li class="e" style={`--d:${0.3 + i * 0.08}s`} {...atributos(l)} data-dep={l.dep}>
+            <li class="e" style={`--d:${0.25 + i * 0.07}s`} {...atributos(l)} data-dep={l.dep}>
               <span class="cq-assunto">{l.assunto}</span>
-              <span class="cq-dep">{l.nome}</span>
               <span class="cq-pessoa" data-pessoa-de={l.dep}></span>
+              <span class="cq-dep">{l.nome}</span>
             </li>
           ))}
         </ul>
-        <p class="nv-rodape e" style="--d:.8s">Telefone e WhatsApp de todos os setores: {contato.telefone.replace(" (WhatsApp)", "")}</p>
+        <p class="nv-rodape e" style="--d:.8s">Telefone e WhatsApp de todos os setores: <strong>{contato.telefone.replace(" (WhatsApp)", "")}</strong></p>
       </section>
 
       <section class="slide novo" aria-label={naoEContabilidade.titulo} data-tela="nao-e-contabilidade" data-bloco="nao-e-contabilidade">
-        <p class="rotulo topo e" style="--d:.1s">{naoEContabilidade.rotulo}</p>
-        <h2 class="nv-titulo e" style="--d:.2s">{naoEContabilidade.titulo}</h2>
+        <h2 class="nv-titulo e" style="--d:.15s">{naoEContabilidade.titulo}</h2>
         <ul class="nc-linhas">
           {naoEContabilidade.exemplos.map((x, i) => (
             <li class="e" style={`--d:${0.3 + i * 0.1}s`} {...atributos(x)}><span class="nc-pergunta">“{x.pergunta}”</span><span class="nc-quem">{x.quem}</span></li>
@@ -505,22 +499,25 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
 
       {testeRapido.perguntas.map((q, i) => (
         <section class="slide novo teste" aria-label={`Teste rápido ${i + 1}`} data-tela={`teste-rapido-${i + 1}`} data-bloco="teste-rapido" {...atributos(q)}>
-          <p class="rotulo topo e" style="--d:.1s">{testeRapido.rotulo}</p>
-          <h2 class="nv-titulo teste-pergunta e" style="--d:.25s">{q.pergunta}</h2>
-          <p class="teste-resposta" data-resposta>{q.resposta}</p>
-          <p class="teste-dica" aria-hidden="true">Toque ou aperte a seta para ver a resposta</p>
+          <p class="teste-passo e" style="--d:.05s"><span data-teste-passo></span></p>
+          <h2 class="nv-titulo teste-pergunta e" style="--d:.15s">{q.pergunta}</h2>
+          <div class="teste-opcoes e" style="--d:.5s">
+            {q.opcoes.map((o, k) => <button type="button" class:list={["teste-opcao", { certa: k === q.certa }]} data-palpite><i aria-hidden="true"></i>{o}</button>)}
+          </div>
+          <CenaTeste cena={q.cena} />
+          <p class="teste-dica e" style="--d:.9s" aria-hidden="true">O que você acha? Toque no seu palpite</p>
+          <p class="teste-resposta" data-resposta><strong class:list={{ longa: q.resposta.indexOf(".") > 14 }}>{q.resposta.slice(0, q.resposta.indexOf(".") + 1)}</strong> <span>{q.resposta.slice(q.resposta.indexOf(".") + 2)}</span></p>
         </section>
       ))}
 
-      <section class="slide novo" aria-label={combinadosTela.titulo} data-tela="combinados" data-bloco="combinados">
-        <p class="rotulo topo e" style="--d:.1s">{combinadosTela.rotulo}</p>
-        <h2 class="nv-titulo e" style="--d:.2s">{combinadosTela.titulo}</h2>
-        <div class="cb-corpo">
-          <ul class="nv-lista e" style="--d:.35s" data-combinados data-vazio={combinadosTela.vazio}></ul>
-          <p class="nv-chamada e" style="--d:.45s" data-pendencias-titulo hidden>{combinadosTela.pendencias}</p>
-          <ul class="nv-lista menor e" style="--d:.5s" data-pendencias></ul>
+      <section class="slide novo duo" aria-label={combinadosTela.titulo} data-tela="combinados" data-bloco="combinados">
+        <h2 class="nv-titulo e" style="--d:.15s">{combinadosTela.titulo}</h2>
+        <div class="lado e" style="--d:.3s"><ul data-combinados data-vazio={combinadosTela.vazio}></ul></div>
+        <div class="lado cor e" style="--d:.45s">
+          <h3 data-pendencias-titulo hidden>{combinadosTela.pendencias}</h3>
+          <ul data-pendencias></ul>
+          <p class="cb-proximo" data-proximo hidden><span>{combinadosTela.proximo}</span> <strong></strong></p>
         </div>
-        <p class="nv-rodape e" style="--d:.6s" data-proximo hidden></p>
       </section>
 
       <!-- 9 · encerramento -->

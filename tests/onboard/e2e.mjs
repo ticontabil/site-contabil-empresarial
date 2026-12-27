@@ -241,8 +241,21 @@ try {
   ok(prometidas === nPres, `a ficha promete ${prometidas} telas e a apresentação tem ${nPres}`);
   // nada pode encostar no nome do capítulo, no canto de baixo (vale para todas as telas novas)
   const encosta = (pg) => pg.evaluate(() => {
-    const topo = document.querySelector(".cap-atual").offsetTop + 8; // 8 px: a folga de dentro do botão
-    return Array.from(document.querySelectorAll("#palco .slide.no-roteiro")).map((s) => [s.dataset.tela, Math.max(...Array.from(s.children).map((e) => e.offsetTop + e.offsetHeight))]).filter(([, fim]) => fim > topo).map(([t, fim]) => `${t} (${fim} > ${topo})`);
+    // onde o texto e os cartões realmente estão (parados, sem a animação de entrada): nada embaixo do nome do capítulo nem fora da tela
+    const parado = document.createElement("style"); parado.textContent = ".e, .teste-resposta { transform: none !important; transition: none !important; }"; document.head.append(parado);
+    const cap = document.querySelector(".cap-atual"), cr = cap.getBoundingClientRect(), pr = document.getElementById("palco").getBoundingClientRect();
+    const topo = cr.top + (8 * cr.height) / cap.offsetHeight, dir = pr.left + pr.width * 0.35, maus = new Set(); // 8 px: a folga de dentro do botão
+    for (const s of document.querySelectorAll("#palco .slide.no-roteiro")) {
+      const ver = (r, o) => { if (!r.width || !r.height) return; if (r.bottom > topo + 1 && r.left < dir) maus.add(`${s.dataset.tela}: ${o} (capítulo)`); if (r.bottom > pr.bottom + 1 || r.right > pr.right + 1 || r.top < pr.top - 1) maus.add(`${s.dataset.tela}: ${o} (fora da tela)`); };
+      s.querySelectorAll("li, button").forEach((e) => ver(e.getBoundingClientRect(), e.textContent.trim().slice(0, 30)));
+      const w = document.createTreeWalker(s, NodeFilter.SHOW_TEXT);
+      while (w.nextNode()) { const t = w.currentNode.data.trim(); if (!t || w.currentNode.parentElement.closest("svg")) continue; const r = document.createRange(); r.selectNodeContents(w.currentNode); for (const c of r.getClientRects()) ver(c, t.slice(0, 30)); }
+      // textos que passam por cima de outros (coluna que estourou): dois irmãos com texto não podem se cruzar
+      const blocos = [...s.querySelectorAll(":scope > :not(.pessoa, .teste-resposta, .teste-dica), .lado > *")].filter((e) => e.offsetHeight);
+      for (let i = 1; i < blocos.length; i++) { const a = blocos[i - 1].getBoundingClientRect(), b = blocos[i].getBoundingClientRect(); if (blocos[i - 1].parentElement === blocos[i].parentElement && a.left < b.right - 2 && b.left < a.right - 2 && a.top < b.bottom - 2 && b.top < a.bottom - 2) maus.add(`${s.dataset.tela}: ${blocos[i - 1].className} cruza com ${blocos[i].className}`); }
+    }
+    parado.remove();
+    return [...maus];
   });
   const encostam = await encosta(p);
   ok(encostam.length === 0, "nenhuma tela encosta no nome do capítulo " + encostam.join(", "));
@@ -359,6 +372,16 @@ try {
   ok(/R\$ 6 mil/.test(await tela("dinheiro-da-empresa")) && !/50 mil/.test(await tela("dinheiro-da-empresa")), "MEI: a frase de abertura também muda");
   ok(/cada serviço/.test(await tela("notas-e-vendas")) && !/cada venda/.test(await tela("notas-e-vendas")), "serviço: nota de cada serviço");
   ok((await p.locator('#palco .slide.no-roteiro[data-bloco="teste-rapido"]').count()) === 6, "teste rápido traz as seis perguntas do esboço");
+  // o jogo: tocar no palpite mostra a resposta sem passar a tela; a seta passa para a próxima pergunta
+  await p.keyboard.press("c"); await p.locator("#capitulos button", { hasText: "Combinados" }).click();
+  for (let i = 0; i < 12 && !(await p.locator('.slide.ativa[data-tela="teste-rapido-1"]').count()); i++) await p.keyboard.press("ArrowRight");
+  ok(/Pergunta 1 de 6/.test(await p.locator(".slide.ativa [data-teste-passo]").textContent()) && await p.locator(".slide.ativa .teste-passo i.on").count() === 1, "o teste rápido diz em que pergunta está");
+  await p.locator(".slide.ativa [data-palpite]").first().click();
+  ok(await p.locator('.slide.ativa.mostrar[data-tela="teste-rapido-1"] .palpite').count() === 1, "tocar no palpite (mesmo do lado esquerdo) mostra a resposta sem mudar de tela");
+  await p.keyboard.press("Enter");
+  ok(await p.locator('.slide.ativa[data-tela="teste-rapido-2"]:not(.mostrar)').count() === 1, "depois da resposta, a tecla passa para a próxima pergunta");
+  await p.keyboard.press("ArrowLeft");
+  ok(await p.locator('.slide.ativa[data-tela="teste-rapido-1"]:not(.mostrar)').count() === 1 && await p.locator(".palpite").count() === 0, "ao voltar, a pergunta está limpa de novo");
   ok(/R\$ 222/.test(await tela("custo-funcionario")) && /A combinar/.test(await tela("calendario")), "sem valores na ficha, o custo mostra o exemplo e o calendário mostra A combinar");
   ok(await p.locator('#palco .no-roteiro[data-precisa], #palco .no-roteiro[data-tela="retiradas"]').count() === 0, "MEI sem dados preenchidos: não entram telas vazias nem a de pró-labore");
   const encOficina = await encosta(p); ok(encOficina.length === 0, "nada encosta no nome do capítulo " + encOficina.join(", "));

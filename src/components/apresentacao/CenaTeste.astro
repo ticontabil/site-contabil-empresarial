@@ -1,0 +1,60 @@
+---
+// Desenho de cada pergunta do teste rápido (/onboard-teste). O que é `.antes` some e o que é `.depois` entra junto com a resposta.
+interface Props { cena: string }
+const { cena } = Astro.props;
+---
+<svg class="cena e" style="--d:.35s" viewBox="0 0 660 640" aria-hidden="true">
+  <circle class="c-fundo" cx="330" cy="320" r="310" />
+  {cena === "carteiras" && (
+    <Fragment>
+      <g><rect class="c-preto" x="40" y="210" width="250" height="180" rx="30" /><rect class="c-laranja" x="200" y="268" width="90" height="64" rx="20" /><circle class="c-branco" cx="234" cy="300" r="11" /><text x="165" y="446">Empresa</text></g>
+      <g><rect class="c-claro" x="370" y="210" width="250" height="180" rx="30" /><rect class="c-preto" x="530" y="268" width="90" height="64" rx="20" /><circle class="c-branco" cx="564" cy="300" r="11" /><text x="495" y="446">Você</text></g>
+      <g class="antes"><rect class="c-branco c-borda" x="255" y="66" width="150" height="176" rx="16" /><path class="c-linha" d="M285 128l45-36 45 36v44h-90z" /><path class="c-linha" d="M285 206h90" /><text class="c-duvida" x="330" y="352">?</text></g>
+      <g class="depois"><path class="c-linha c-tracejada" d="M330 180v270" /><path class="c-seta" d="M170 180c60-100 250-100 310-10" /><path class="c-seta" d="M486 122l-4 50-48-14" /><circle class="c-laranja" cx="326" cy="100" r="42" /><text class="c-cifra" x="326" y="117">R$</text><rect class="c-laranja" x="100" y="500" width="460" height="82" rx="41" /><text class="c-inverso" x="330" y="555">Retirada registrada</text></g>
+    </Fragment>
+  )}
+  {cena === "pix" && (
+    <Fragment>
+      <rect class="c-preto" x="150" y="30" width="360" height="580" rx="52" /><rect class="c-branco" x="172" y="54" width="316" height="532" rx="34" /><rect class="c-preto" x="282" y="66" width="96" height="16" rx="8" />
+      {["Venda", "Empréstimo", "Transferência"].map((t, i) => (
+        <g transform={`translate(0 ${116 + i * 152})`}>
+          <g class="antes"><rect class="c-cinza" x="192" y="0" width="276" height="124" rx="24" /><circle class="c-laranja" cx="240" cy="62" r="28" /><text class="c-cifra menor" x="240" y="73">R$</text><text class="c-esq" x="284" y="76">Pix</text><text class="c-duvida menor" x="424" y="84">?</text></g>
+          <g class="depois" style={`--a:${0.15 + i * 0.18}s`}><rect class={i === 0 ? "c-laranja" : "c-preto"} x="110" y="0" width="440" height="124" rx="28" /><circle class="c-branco" cx="172" cy="62" r="32" /><text class="c-cifra escura menor" x="172" y="73">R$</text><text class="c-inverso c-esq" x="226" y="77">{t}</text></g>
+        </g>
+      ))}
+    </Fragment>
+  )}
+  {cena === "registro" && (
+    <Fragment>
+      <g class="troca-a"><rect class="c-branco c-borda" x="60" y="190" width="250" height="280" rx="28" /><path class="c-linha" d="M118 262h134M118 304h134M118 346h80" /><path class="c-seta" d="M210 372l20 20 40-46" /><text x="185" y="524">Registro</text></g>
+      <g class="troca-b"><rect class="c-preto" x="350" y="190" width="250" height="280" rx="28" /><circle class="c-laranja" cx="475" cy="290" r="40" /><path class="c-laranja" d="M395 420c6-56 40-74 80-74s74 18 80 74z" /><text x="475" y="524">1º dia</text></g>
+      <g class="antes"><text class="c-duvida" x="330" y="150">?</text></g>
+      <g class="depois"><circle class="c-laranja" cx="185" cy="130" r="50" /><text class="c-numero" x="185" y="152">1</text><circle class="c-laranja" cx="475" cy="130" r="50" /><text class="c-numero" x="475" y="152">2</text><path class="c-seta" d="M260 130h134M364 100l32 30-32 30" /></g>
+    </Fragment>
+  )}
+  {cena === "sem-movimento" && (
+    <Fragment>
+      <path class="c-preto" d="M130 220h400v240a20 20 0 0 1-20 20H150a20 20 0 0 1-20-20z" /><path class="c-laranja" d="M150 110h360l50 96a40 40 0 0 1-76 20 40 40 0 0 1-77 0 40 40 0 0 1-77 0 40 40 0 0 1-77 0 40 40 0 0 1-77 0 40 40 0 0 1-76-20z" /><rect class="c-branco" x="176" y="290" width="130" height="190" rx="10" /><rect class="c-branco" x="346" y="290" width="142" height="110" rx="10" />
+      <g class="antes"><rect class="c-branco c-borda" x="170" y="510" width="320" height="86" rx="43" /><text x="330" y="567">0 vendas</text></g>
+      <g class="depois"><rect class="c-branco c-borda" x="350" y="330" width="260" height="176" rx="22" /><path class="c-linha" d="M362 346l118 90 118-90" /><circle class="c-laranja" cx="596" cy="336" r="42" /><path class="c-traco-branco" d="M577 337l14 14 25-29" /><rect class="c-laranja" x="70" y="528" width="520" height="82" rx="41" /><text class="c-inverso" x="330" y="583">Mês sem movimento</text></g>
+    </Fragment>
+  )}
+  {cena === "saldo" && (
+    <Fragment>
+      <rect class="c-preto" x="170" y="50" width="320" height="50" rx="20" /><rect class="c-branco c-borda" x="130" y="100" width="400" height="480" rx="56" />
+      <g class="antes"><rect class="c-laranja" x="150" y="180" width="360" height="380" rx="40" /><text class="c-cifra c-enorme" x="330" y="412">R$</text></g>
+      {["Impostos", "Contas a pagar", "Fornecedores"].map((t, i) => (
+        <g class="depois" style={`--a:${0.1 + i * 0.18}s`}><rect class={["c-preto", "c-preto", "c-preto"][i]} x="150" y={456 - i * 112} width="360" height="102" rx="24" /><text class="c-inverso c-justo" x="330" y={521 - i * 112}>{t}</text></g>
+      ))}
+      <g class="depois" style="--a:.7s"><rect class="c-laranja" x="150" y="146" width="360" height="76" rx="24" /><text class="c-inverso" x="330" y="199">O que sobra</text></g>
+    </Fragment>
+  )}
+  {cena === "guia" && (
+    <Fragment>
+      <g class="antes"><rect class="c-branco c-borda" x="120" y="110" width="420" height="420" rx="40" /><path class="c-laranja" d="M120 220v-70a40 40 0 0 1 40-40h340a40 40 0 0 1 40 40v70z" /><path class="c-linha" d="M220 76v70M440 76v70" /><text class="c-inverso" x="330" y="190">Vencimento</text><text class="c-duvida" x="330" y="440">?</text></g>
+      <g class="depois"><rect class="c-preto" x="60" y="70" width="440" height="130" rx="40" /><path class="c-preto" d="M110 190v56l60-56z" /><text class="c-inverso" x="280" y="150">Cadê a guia?</text></g>
+      <g class="depois" style="--a:.3s"><rect class="c-laranja" x="180" y="270" width="420" height="120" rx="40" /><path class="c-laranja" d="M550 380v54l-60-54z" /><text class="c-inverso" x="390" y="345">Contábil</text></g>
+      <g class="depois" style="--a:.6s"><rect class="c-branco c-borda" x="90" y="446" width="480" height="136" rx="24" /><path class="c-linha" d="M130 480v68M150 480v68M164 480v68M188 480v68M206 480v68" /><text class="c-esq c-justo" x="232" y="504">Guia de</text><text class="c-esq c-justo" x="232" y="550">desconhecido</text><circle class="c-vermelho" cx="566" cy="452" r="42" /><path class="c-traco-branco" d="M550 436l32 32M582 436l-32 32" /></g>
+    </Fragment>
+  )}
+</svg>
