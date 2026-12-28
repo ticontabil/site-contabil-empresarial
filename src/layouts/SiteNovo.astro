@@ -13,6 +13,7 @@ import { faq } from "../data/faq";
 import { filiais } from "../data/secoes";
 import Medicao from "../components/Medicao.astro";
 import BotaoTema from "../components/site-novo/BotaoTema.astro";
+import LogoAnoNovo from "../components/site-novo/LogoAnoNovo.astro";
 
 // indexar = false só para páginas que não devem ir ao Google. schema: dados estruturados extras. home: inclui o FAQ.
 // canonica: endereço publicado da página quando ela mora num subdomínio (src/lib/enderecos.ts)
@@ -122,6 +123,7 @@ const blocos = [org, siteSchema, ...(faqSchema ? [faqSchema] : []), ...schema];
       try { if (sessionStorage.getItem("sn-tema") === "branco") document.documentElement.classList.add("sn-branco"); } catch (e) {}
     </script>
     <script is:inline src="/natal/gorro-fim.js"></script>
+    <LogoAnoNovo />
   </head>
   <body class="sn">
     <slot />

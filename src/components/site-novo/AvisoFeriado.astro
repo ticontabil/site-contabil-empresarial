@@ -1,29 +1,29 @@
 ---
-// Comunicado do horário no feriado de Natal, na primeira tela (texto exato enviado pelo Hiago em 23/12/2026).
-// Horários combinados em 23/12/2026 (ver o script abaixo); dá para fechar no ×.
+// Comunicado do horário no feriado de Ano Novo, na primeira tela (texto da arte "Comunicado do feriado de Ano Novo" do PSD do Hiago, 28/12/2026).
+// Fecha no ×. Horários no script abaixo. Depois de 04/01/2027 pode apagar o uso deste arquivo em PaginaInicial.astro.
 ---
 <aside id="aviso-feriado" class="af" aria-labelledby="af-titulo">
   <button type="button" class="af-fechar" aria-label="Fechar o comunicado">×</button>
-  <h2 id="af-titulo"><span>comunicado do</span> <strong>feriado de Natal.</strong></h2>
-  <p class="af-encerra">A Contábil Empresarial encerrará o atendimento no dia 24 (quinta-feira), às 12h30.</p>
-  <p>Retornaremos às atividades no dia 28 (segunda-feira).</p>
-  <p class="af-fim">Agradecemos a parceria ao longo deste ano, e desejamos a você, e à sua empresa um Feliz Natal!</p>
+  <h2 id="af-titulo"><span>comunicado do</span> <strong>feriado de Ano Novo.</strong></h2>
+  <p class="af-encerra">A Contábil Empresarial encerrará o atendimento no dia 30 (quarta-feira), às 18h.</p>
+  <p>Retornaremos às atividades no dia 4 (segunda-feira).</p>
+  <p class="af-fim">Que o Ano Novo traga paz e prosperidade!</p>
 </aside>
 <script is:inline>
-  // Horários (Brasília): inteiro até 24/12 às 18:00; durante a arte de Natal (24/12 18:00 a 26/12 00:00) fica fora;
-  // de 26/12 a 28/12 só o aviso da volta; some no dia 28 às 00:00.
+  // Horários (Brasília): inteiro até 30/12 às 18:00; durante a arte de Ano Novo (30/12 18:00 a 02/01 00:00) fica fora;
+  // de 02/01 a 04/01 só o aviso da volta; some no dia 04/01 às 00:00.
   (function () {
     var a = document.getElementById("aviso-feriado");
     if (!a) return;
-    var t18 = Date.parse("2026-12-24T18:00:00-03:00"), t26 = Date.parse("2026-12-26T00:00:00-03:00"), t28 = Date.parse("2026-12-28T00:00:00-03:00");
-    var previa = /[?&]previa=natal-arte(&|$)/.test(location.search);
+    var t18 = Date.parse("2026-12-30T18:00:00-03:00"), t02 = Date.parse("2027-01-02T00:00:00-03:00"), t04 = Date.parse("2027-01-04T00:00:00-03:00");
+    var previa = /[?&]previa=ano-novo-arte(&|$)/.test(location.search);
     function atualizar() {
       var agora = Date.now();
-      if (agora >= t28) { a.remove(); return; }
-      a.classList.toggle("af-so-volta", agora >= t26);
-      a.hidden = previa || (agora >= t18 && agora < t26);
+      if (agora >= t04) { a.remove(); return; }
+      a.classList.toggle("af-so-volta", agora >= t02);
+      a.hidden = previa || (agora >= t18 && agora < t02);
       if (previa) return;
-      var prox = agora < t18 ? t18 : agora < t26 ? t26 : t28;
+      var prox = agora < t18 ? t18 : agora < t02 ? t02 : t04;
       if (prox - agora < 2147483000) setTimeout(atualizar, prox - agora);
     }
     a.querySelector(".af-fechar").addEventListener("click", function () { a.remove(); });

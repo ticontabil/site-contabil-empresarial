@@ -1,0 +1,106 @@
+---
+// Logo de Ano Novo no canto do site (todas as páginas que usam o layout SiteNovo): a logo dourada em 3D da arte "Feliz Ano Novo" do Hiago (28/12/2026)
+// no lugar da logo normal, com fogos de artifício estourando ao redor dela. Sai sozinha em 04/01/2027 às 00:00 (horário de Brasília).
+// Quem decide é este script (data) + o CSS abaixo; nenhuma página precisa mudar. Para ver fora da data: ?previa=ano-novo-logo no fim do endereço.
+// Depois do Ano Novo, pode apagar este arquivo, o uso dele em SiteNovo.astro e public/ano-novo/logo-dourada-menu.webp.
+---
+<script is:inline>
+  (function () {
+    var html = document.documentElement;
+    var fim = Date.parse("2027-01-04T00:00:00-03:00");
+    var previa = /[?&]previa=ano-novo-logo(&|$)/.test(location.search);
+    if (!previa && Date.now() >= fim) return;
+    html.classList.add("any-logo");
+    var tira = (fim - Date.now());
+    if (!previa && tira < 2147483000) setTimeout(function () { html.classList.remove("any-logo"); var c = document.getElementById("any-fogos"); if (c) c.remove(); }, tira);
+    new Image().src = "/ano-novo/logo-dourada-menu.webp";
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return; // sem movimento: só a logo dourada, sem fogos
+
+    // Fogos: um foguete sobe e estoura em chuva de faíscas douradas e laranjas; algumas explosões bem ao lado da logo, outras mais longe.
+    function iniciar() {
+      var cv = document.createElement("canvas"); cv.id = "any-fogos"; cv.setAttribute("aria-hidden", "true");
+      document.body.appendChild(cv);
+      var cx = cv.getContext("2d"), W = 0, H = 0, dpr = 1, esc = 1, parts = [], foguetes = [], rodando = false, antes = 0, proximo = 0;
+      var CORES = [[255, 214, 120], [255, 176, 64], [255, 122, 30], [255, 244, 214], [236, 190, 90]];
+      var sprites = CORES.map(function (c) {
+        var s = 48, k = document.createElement("canvas"); k.width = k.height = s;
+        var g = k.getContext("2d"), r = g.createRadialGradient(24, 24, 0, 24, 24, 24);
+        r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.22, "rgba(" + c.join(",") + ",1)"); r.addColorStop(0.55, "rgba(" + c.join(",") + ",0.35)"); r.addColorStop(1, "rgba(" + c.join(",") + ",0)");
+        g.fillStyle = r; g.fillRect(0, 0, s, s); return k;
+      });
+      function medir() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = cv.clientWidth; H = cv.clientHeight;
+        cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+        esc = W < 520 ? 0.7 : 1;
+      }
+      function pos() { // onde estoura: metade bem perto da logo (canto de cima à direita), metade mais para dentro da tela
+        var logo = document.getElementById("sn-marca-botao"), r = logo && logo.getBoundingClientRect(), cr = cv.getBoundingClientRect();
+        var lx = r ? r.left + r.width / 2 - cr.left : W - 110, ly = r ? r.top + r.height / 2 - cr.top : 40;
+        if (Math.random() < 0.5) return [Math.min(W - 110 * esc, Math.max(110 * esc, lx + (Math.random() - 0.5) * 150 * esc)), Math.max(50 * esc, ly + 20 + Math.random() * 90 * esc)];
+        return [W * (0.12 + Math.random() * 0.6), H * (0.22 + Math.random() * 0.5)];
+      }
+      function lancar(alvo) {
+        var a = alvo || pos();
+        foguetes.push({ x: a[0] + (Math.random() - 0.5) * 30, y: H + 10, ax: a[0], ay: a[1], t: 0, dur: 0.55 + Math.random() * 0.25, cor: Math.floor(Math.random() * 3) });
+        movimento();
+      }
+      function estourar(x, y, cor) {
+        var anel = Math.random() < 0.35, n = Math.round((anel ? 34 : 46) * (0.85 + Math.random() * 0.3) * esc), c2 = (cor + 1 + Math.floor(Math.random() * 3)) % 4;
+        for (var i = 0; i < n; i++) {
+          var ang = (i / n) * 6.2832 + Math.random() * 0.2, v = (anel ? 96 : 40 + Math.random() * 100) * esc;
+          parts.push({ x: x, y: y, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, t: 0, vida: 1.1 + Math.random() * 0.7, tam: (anel ? 5 : 3.5 + Math.random() * 3) * esc, s: (i % 3 === 0 ? c2 : cor) });
+        }
+        for (var j = 0; j < 6; j++) parts.push({ x: x, y: y, vx: (Math.random() - 0.5) * 30, vy: (Math.random() - 0.5) * 30, t: 0, vida: 0.35, tam: 14 * esc, s: 3, flash: 1 });
+      }
+      function quadro(dt) {
+        cx.globalCompositeOperation = "destination-out"; cx.fillStyle = "rgba(0,0,0,0.2)"; cx.fillRect(0, 0, cv.width, cv.height); // deixa o rastro das faíscas
+        cx.globalCompositeOperation = "source-over";
+        var i, p;
+        for (i = foguetes.length - 1; i >= 0; i--) {
+          p = foguetes[i]; p.t += dt; var q = Math.min(1, p.t / p.dur), e = 1 - Math.pow(1 - q, 2);
+          var x = p.x + (p.ax - p.x) * e, y = p.y + (p.ay - p.y) * e, lado = 11 * esc;
+          cx.globalAlpha = 0.9; cx.drawImage(sprites[p.cor], (x - lado / 2) * dpr, (y - lado / 2) * dpr, lado * dpr, lado * dpr);
+          if (q >= 1) { estourar(p.ax, p.ay, p.cor); foguetes.splice(i, 1); }
+        }
+        for (i = parts.length - 1; i >= 0; i--) {
+          p = parts[i]; p.t += dt;
+          if (p.t >= p.vida) { parts.splice(i, 1); continue; }
+          p.vx *= 1 - 1.4 * dt; p.vy = p.vy * (1 - 1.4 * dt) + 120 * esc * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+          var f = 1 - p.t / p.vida, l = p.tam * (p.flash ? 1 + p.t * 3 : 0.55 + f * 0.6);
+          cx.globalAlpha = p.flash ? f * 0.7 : Math.min(1, f * 1.6) * (0.7 + 0.3 * Math.random());
+          cx.drawImage(sprites[p.s], (p.x - l / 2) * dpr, (p.y - l / 2) * dpr, l * dpr, l * dpr);
+        }
+        cx.globalAlpha = 1;
+      }
+      function passo(ts) {
+        var dt = Math.min(0.05, antes ? (ts - antes) / 1000 : 0.016); antes = ts;
+        quadro(dt);
+        if (foguetes.length || parts.length) requestAnimationFrame(passo);
+        else { rodando = false; cx.clearRect(0, 0, cv.width, cv.height); }
+      }
+      function movimento() { if (!rodando) { rodando = true; antes = 0; requestAnimationFrame(passo); } }
+      function ciclo() {
+        if (!document.hidden && !document.querySelector(".sn-menu-aberto")) lancar();
+        proximo = setTimeout(ciclo, 2600 + Math.random() * 3200);
+      }
+      medir(); addEventListener("resize", medir);
+      setTimeout(function () { lancar(); proximo = setTimeout(ciclo, 3200); }, 1400);
+      // ao passar o mouse na logo (ou tocar nela), estoura na hora
+      var marca = document.getElementById("sn-marca");
+      if (marca) marca.addEventListener("pointerenter", function () { var a = pos(); lancar(a); });
+    }
+    if (document.body) iniciar(); else document.addEventListener("DOMContentLoaded", iniciar);
+  })();
+</script>
+
+<style is:global>
+  /* a logo dourada no lugar da logo do canto (a mesma <img>, trocada pelo CSS, como a versão branca já faz) */
+  html.any-logo #sn-marca-botao { aspect-ratio: 900 / 346; overflow: visible; }
+  html.any-logo #sn-marca-botao img { content: url("/ano-novo/logo-dourada-menu.webp") !important; }
+  html.any-logo #sn-tema { right: calc(var(--pad) + var(--h) * 900 / 346 + 14px); }
+  html.any-logo .sn-brilho { display: none; }
+  /* fogos: caixa fixa no canto, atrás da logo (a logo fica z-index 120) e sem pegar clique */
+  #any-fogos { position: fixed; right: 0; top: 0; width: min(560px, 100vw); height: min(440px, 72vh); z-index: 119; pointer-events: none; }
+  .sn-menu-aberto #any-fogos { opacity: 0.25; }
+</style>
