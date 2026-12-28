@@ -46,7 +46,7 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
     <!-- central dos clientes novos: lista, ficha e histórico (só se a API responder; senão, a apresentação básica abaixo) -->
     <div id="central" hidden data-blocos={JSON.stringify(Object.entries(blocos).map(([id, b]) => ({ id, ...b })))} data-equipe={JSON.stringify(Object.values(equipe).map((p) => ({ nome: p.nome, departamento: p.departamento })))}>
       <header class="ct-topo">
-        <span class="ct-marca natal"><img src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229" /></span>
+        <span class="ct-marca natal"><img src="/logo-canto.webp" alt="Contábil Empresarial" width="800" height="323" /></span>
         <h1>Clientes novos</h1>
         <label class="ct-quem">Quem é você?
           <select data-quem><option value="">Escolha seu nome</option></select>
@@ -281,7 +281,7 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
 
     <!-- abertura: escolher a logo do cliente -->
     <div id="abertura">
-      <span class="ab-marca natal"><img src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229" /></span>
+      <span class="ab-marca natal"><img src="/logo-canto.webp" alt="Contábil Empresarial" width="800" height="323" /></span>
       <form class="ab-caixa" data-ab-form>
         <p class="ab-rotulo">{abertura.rotulo}</p>
         <h1 class="ab-titulo">{abertura.titulo}</h1>
@@ -541,7 +541,7 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
       </div>
 
       <!-- a logo do canto abre a configuração (logo do cliente): no celular/tablet não há tecla L -->
-      <button type="button" class="marca natal" data-configurar aria-label="Abrir a configuração (logo do cliente)"><img src="/logo-negative.png" alt="" width="568" height="229" /></button>
+      <button type="button" class="marca natal" data-configurar aria-label="Abrir a configuração (logo do cliente)"><img src="/logo-canto.webp" alt="" width="800" height="323" /><img class="marca-escura" src="/logo-canto-escura.webp" alt="" width="800" height="323" /></button>
       <div class="progresso" aria-hidden="true"><div class="progresso-barra"></div></div>
       <!-- capítulo atual (canto de baixo) e o menu para pular: tecla C ou toque no nome; o script preenche -->
       <button type="button" class="cap-atual" data-cap-abrir hidden></button>

@@ -303,7 +303,10 @@ html:not(.tem-logo) .fim h2 { margin-top: 90px; font-size: 110px; }
 html.fundo-claro .cap-atual { color: #666; }
 html.fundo-claro .progresso { background: rgba(0, 0, 0, .1); }
 html.fundo-claro .progresso-marca { background: #fff; }
-html.logo-escura .marca img { content: url("/logo.png"); }
+/* fundo branco: entra a logo escura, que já está carregada por cima da clara (trocar o arquivo na hora piscava) */
+.marca .marca-escura { position: absolute; left: 0; top: 0; visibility: hidden; }
+html.logo-escura .marca .marca-escura { visibility: visible; }
+html.logo-escura .marca img:first-child { visibility: hidden; }
 html.logo-branca .marca img { filter: brightness(0) invert(1); }
 html.apresentando:has(.teste.ativa.mostrar) .cap-atual { color: #fff; }
 html.apresentando:has(.teste.ativa.mostrar) .progresso-barra { background: #fff; }
