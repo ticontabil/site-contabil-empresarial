@@ -144,7 +144,8 @@
   @property --ly { syntax: "<length>"; inherits: true; initial-value: 0px; }
 
   /* u = o tamanho de 1 pixel do PSD na tela. A cena (letreiro + balões) cabe na altura e na largura da capa. */
-  .sn-hero .any { --u: min(calc(72cqh / 803), calc((100cqw - 2 * var(--pad)) / 1680)); position: absolute; inset: 0; z-index: 7; overflow: hidden; container-type: size; color: #b07a43;
+  /* --saida: quanto o grupo precisa descer para os balões ficarem logo abaixo da borda de baixo da capa. Eles entram por ali e puxam a logo, que vai aparecendo de baixo para cima. */
+  .sn-hero .any { --u: min(calc(72cqh / 803), calc((100cqw - 2 * var(--pad)) / 1680)); --saida: calc(47.5cqh + var(--u) * 420); position: absolute; inset: 0; z-index: 7; overflow: hidden; container-type: size; color: #b07a43;
     background: radial-gradient(90% 100% at 50% 42%, #faf7f1 0%, #f0eae0 46%, #d9d1c5 86%, #c8bfb1 100%); }
   .sn-hero .any[hidden] { display: none; }
   .any-luz { position: absolute; inset: 0; pointer-events: none;
@@ -161,14 +162,14 @@
     animation: any-entra 1.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.6s both, any-brilho-ano 9s ease-in-out 3s infinite; }
 
   .any-grupo { position: relative; flex: none; width: calc(787 * var(--u)); height: calc(803 * var(--u));
-    animation: any-by 2.8s cubic-bezier(0.22, 0.8, 0.25, 1) 0.25s both, any-ly 3.3s cubic-bezier(0.3, 0.9, 0.35, 1.07) 0.9s both; }
+    animation: any-by 3s cubic-bezier(0.25, 0.7, 0.3, 1) 0.25s both, any-ly 3.5s cubic-bezier(0.3, 0.85, 0.35, 1.06) 0.25s both; }
   .any-frase { position: absolute; left: 0; top: calc(324 * var(--u)); width: calc(243 * var(--u)); height: auto; animation: any-entra 1.2s ease-out 3s both; }
   .any-voo { position: absolute; inset: 0; transform: translateY(var(--by)); }
   .any-bob { position: absolute; inset: 0; transform-origin: calc(425 * var(--u)) calc(656 * var(--u)); animation: any-bob 7s ease-in-out 3.8s infinite; }
   .any-baloes { position: absolute; left: calc(131 * var(--u)); top: 0; width: calc(656 * var(--u)); height: auto; filter: drop-shadow(0 calc(14 * var(--u)) calc(22 * var(--u)) rgba(90, 60, 20, 0.22)); }
   .any-fio { position: absolute; left: calc(399 * var(--u)); top: calc(582 * var(--u)); width: calc(68 * var(--u)); height: max(calc(20 * var(--u)), calc(74 * var(--u) + var(--ly) - var(--by))); }
   .any-logo-voo { position: absolute; z-index: 2; left: calc(114 * var(--u)); top: calc(630 * var(--u)); width: calc(451 * var(--u)); height: calc(173 * var(--u)); transform: translateY(var(--ly)); }
-  .any-logo { display: block; width: 100%; height: 100%; transform-origin: 50% 0; filter: drop-shadow(0 calc(10 * var(--u)) calc(18 * var(--u)) rgba(90, 60, 20, 0.25)); animation: any-puxa 3.3s ease-out 0.9s both; }
+  .any-logo { display: block; width: 100%; height: 100%; transform-origin: 50% 0; filter: drop-shadow(0 calc(10 * var(--u)) calc(18 * var(--u)) rgba(90, 60, 20, 0.25)); animation: any-puxa 3.5s ease-out 0.25s both; }
 
   /* topo da tela sobre a arte clara (classes postas pelo script acima) */
   html.any-topo .sn-borda.topo, html.any-base .sn-borda.base { --borda-cor: 236, 229, 217; }
@@ -182,8 +183,8 @@
   html.any-claro:not(.sn-branco) #sn-mapa li.ativo i { background: var(--laranja); border-color: var(--laranja); }
   html.any-claro:not(.sn-branco) #sn-mapa .trilho { background: rgba(0, 0, 0, 0.18); }
 
-  @keyframes any-by { from { --by: calc(var(--u) * 1000); } to { --by: 0px; } }
-  @keyframes any-ly { from { --ly: calc(var(--u) * 1250); } to { --ly: 0px; } }
+  @keyframes any-by { from { --by: var(--saida); } to { --by: 0px; } }
+  @keyframes any-ly { from { --ly: calc(var(--saida) + var(--u) * 90); } to { --ly: 0px; } }
   @keyframes any-puxa { 0% { transform: rotate(7deg); } 38% { transform: rotate(-4deg); } 62% { transform: rotate(2.4deg); } 82% { transform: rotate(-1deg); } 100% { transform: none; } }
   @keyframes any-bob { 0%, 100% { transform: none; } 25% { transform: rotate(1.3deg); } 75% { transform: rotate(-1.3deg); } }
   @keyframes any-entra { from { opacity: 0; transform: translateY(18px) scale(0.97); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
@@ -191,7 +192,7 @@
 
   /* celular / tela em pé: como no story, o letreiro em cima e os balões com a logo embaixo, um pouco para a direita */
   @media (max-aspect-ratio: 1/1) {
-    .sn-hero .any { --u: min(calc(86cqw / 857), calc(82cqh / 1420)); }
+    .sn-hero .any { --u: min(calc(86cqw / 857), calc(82cqh / 1420)); --saida: calc(46.5cqh + var(--u) * 120); }
     .any-cena { flex-direction: column; justify-content: center; align-items: flex-start; gap: 0; padding: 7cqh 0 0 calc((100cqw - 857 * var(--u)) / 2); }
     .any-grupo { margin: calc(-30 * var(--u)) 0 0 calc(70 * var(--u)); }
   }
