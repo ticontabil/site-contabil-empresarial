@@ -10,6 +10,20 @@
     var fim = Date.parse("2027-01-04T00:00:00-03:00");
     var previa = /[?&]previa=ano-novo-logo(&|$)/.test(location.search);
     var liberado = false; /* trocar por true na hora de abrir para todo mundo */
+    // Enquanto a capa de Ano Novo está no ar (30/12 às 18:00 até 02/01 às 00:00) o site fica só na versão branca e o botão de trocar some.
+    // Para ver antes: ?previa=ano-novo-arte (a mesma prévia da capa).
+    var b0 = Date.parse("2026-12-30T18:00:00-03:00"), b1 = Date.parse("2027-01-02T00:00:00-03:00");
+    var previaBranco = /[?&]previa=ano-novo-arte(&|$)/.test(location.search);
+    function sobBranco() {
+      var agora = Date.now(), on = previaBranco || (liberado && agora >= b0 && agora < b1);
+      html.classList.toggle("any-so-branco", on);
+      if (on) html.classList.add("sn-branco");
+      else { var guardado = false; try { guardado = sessionStorage.getItem("sn-tema") === "branco"; } catch (e) {} html.classList.toggle("sn-branco", guardado); }
+      if (previaBranco || !liberado) return;
+      var prox = agora < b0 ? b0 : agora < b1 ? b1 : 0;
+      if (prox && prox - agora < 2147483000) setTimeout(sobBranco, prox - agora + 50);
+    }
+    sobBranco();
     if (!previa && (!liberado || Date.now() >= fim)) return;
     html.classList.add("any-logo");
     var tira = (fim - Date.now());
@@ -123,6 +137,7 @@
   html.any-logo #sn-marca-botao img { content: url("/ano-novo/logo-dourada-menu.webp") !important; }
   html.any-logo #sn-tema { right: calc(var(--pad) + var(--h) * 900 / 346 + 14px); }
   html.any-logo .sn-brilho { display: none; }
+  html.any-so-branco #sn-tema { display: none !important; }
   /* a logo acende quando um fogo estoura perto (--any-luz vai de 0 a 1, ajustado pelo script) */
   html.any-logo #sn-marca-botao img { filter: brightness(calc(1 + var(--any-luz, 0) * 0.6)) saturate(calc(1 + var(--any-luz, 0) * 0.35)); }
   /* fogos: caixa fixa no canto, atrás da logo (a logo fica z-index 120) e sem pegar clique */
