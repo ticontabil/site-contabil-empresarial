@@ -1,7 +1,8 @@
 ---
 // Capa de Ano Novo na primeira tela: recriação, em código, da arte "Story - Feliz ano novo" do PSD "Comunicado de fim de ano e feliz ano novo.psd" do Hiago (28/12/2026), na horizontal.
 // Imagens tiradas do PSD em public/ano-novo (letreiro, balões, fios, logo dourada, frase); só as palavras do letreiro viram imagem, o resto é código.
-// Animação: os balões sobem e puxam a logo, presa a eles pelos fios, que esticam e depois relaxam. Brilhos dourados passam o tempo todo.
+// Animação: a capa abre escura; foguetes estouram e o clarão do maior se espalha por tudo, deixando o fundo claro; aí o letreiro entra e os balões
+// sobem pela borda de baixo puxando a logo (presa pelos fios, que esticam e relaxam). O fundo não se mexe depois da abertura.
 // Aparece sozinha de 30/12 às 18:00 (hora em que o escritório fecha) até 02/01 às 00:00 (horário de Brasília) e depois some.
 // Para ver antes da data: abrir o site com ?previa=ano-novo-arte no fim do endereço.
 // Depois do Ano Novo, pode apagar este arquivo, o uso em PaginaInicial.astro e a pasta public/ano-novo.
@@ -26,6 +27,7 @@
       </div>
     </div>
   </div>
+  <div class="any-fx" aria-hidden="true"><div class="any-noite"></div><div class="any-onda"></div></div>
   <canvas class="any-brilho" aria-hidden="true"></canvas>
 </div>
 
@@ -37,33 +39,23 @@
     var previa = /[?&]previa=ano-novo-arte(&|$)/.test(location.search);
     var liberado = false; /* trocar por true na hora de abrir para todo mundo */
 
-    // Brilhos: poeira dourada subindo devagar e algumas estrelinhas que acendem e apagam. Só anda enquanto a arte está à mostra.
+    // Abertura: a capa começa escura (noite). Alguns foguetes sobem e estouram; o maior estoura onde ficam os balões e o clarão se espalha
+    // por toda a capa (a parte escura some pelo CSS), deixando o fundo claro. Depois disso nada mais se mexe no fundo.
     var cv = a.querySelector(".any-brilho"), cx = cv && cv.getContext("2d");
     var parado = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var W = 0, H = 0, dpr = 1, k = 1, rodando = false, antes = 0, tempo = 0, poeira = [], estrelas = [], spP = null, spE = null;
-    function spritePoeira() {
-      var s = 40, c = document.createElement("canvas"); c.width = c.height = s;
-      var g = c.getContext("2d"), r = g.createRadialGradient(20, 20, 0, 20, 20, 20);
-      r.addColorStop(0, "rgba(255,244,205,1)"); r.addColorStop(0.28, "rgba(238,186,84,0.95)"); r.addColorStop(1, "rgba(214,150,50,0)");
-      g.fillStyle = r; g.fillRect(0, 0, s, s); return c;
-    }
-    function spriteEstrela() {
-      var s = 128, m = 64, c = document.createElement("canvas"); c.width = c.height = s;
-      var g = c.getContext("2d"), halo = g.createRadialGradient(m, m, 0, m, m, m);
-      halo.addColorStop(0, "rgba(255,230,160,0.7)"); halo.addColorStop(1, "rgba(255,230,160,0)");
-      g.fillStyle = halo; g.fillRect(0, 0, s, s);
-      var br = g.createRadialGradient(m, m, 0, m, m, m);
-      br.addColorStop(0, "rgba(255,255,255,1)"); br.addColorStop(0.35, "rgba(255,226,140,1)"); br.addColorStop(1, "rgba(226,160,60,0.9)");
-      g.fillStyle = br; g.beginPath(); g.moveTo(m, 2);
-      g.quadraticCurveTo(m, m, s - 2, m); g.quadraticCurveTo(m, m, m, s - 2); g.quadraticCurveTo(m, m, 2, m); g.quadraticCurveTo(m, m, m, 2);
-      g.fill(); return c;
-    }
-    function novaPoeira(y) {
-      return { x: Math.random() * W, y: y == null ? Math.random() * H : y, r: 1.6 + Math.random() * 4.4, v: 6 + Math.random() * 16, sw: 6 + Math.random() * 16,
-        fr: 0.3 + Math.random() * 0.7, ph: Math.random() * 6.28, tw: 0.6 + Math.random() * 1.4 };
-    }
-    function novaEstrela(t) {
-      return { x: W * (0.06 + Math.random() * 0.88), y: H * (0.1 + Math.random() * 0.78), s: 9 + Math.random() * 17, t0: t + Math.random() * 3, dur: 1.6 + Math.random() * 2.2, rot: (Math.random() - 0.5) * 0.6 };
+    var W = 0, H = 0, dpr = 1, k = 1, rodando = false, antes = 0, tempo = 0, parts = [], foguetes = [], luzes = [], agenda = [], sprites = null, luzSp = null;
+    var CORES = [[255, 214, 120], [255, 176, 64], [255, 122, 30], [255, 244, 214]];
+    function fazSprites() {
+      sprites = CORES.map(function (c) {
+        var s = 48, e = document.createElement("canvas"); e.width = e.height = s;
+        var g = e.getContext("2d"), r = g.createRadialGradient(24, 24, 0, 24, 24, 24);
+        r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.22, "rgba(" + c.join(",") + ",1)"); r.addColorStop(0.55, "rgba(" + c.join(",") + ",0.35)"); r.addColorStop(1, "rgba(" + c.join(",") + ",0)");
+        g.fillStyle = r; g.fillRect(0, 0, s, s); return e;
+      });
+      var t = 128, l = document.createElement("canvas"); l.width = l.height = t;
+      var g2 = l.getContext("2d"), r2 = g2.createRadialGradient(64, 64, 0, 64, 64, 64);
+      r2.addColorStop(0, "rgba(255,244,214,1)"); r2.addColorStop(0.35, "rgba(255,200,110,0.55)"); r2.addColorStop(1, "rgba(255,150,50,0)");
+      g2.fillStyle = r2; g2.fillRect(0, 0, t, t); luzSp = l;
     }
     function medir() {
       if (!cv) return;
@@ -71,53 +63,71 @@
       W = a.clientWidth; H = a.clientHeight;
       if (!W || !H) return;
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-      k = Math.max(0.7, H / 900);
-      spP = spP || spritePoeira(); spE = spE || spriteEstrela();
-      var qp = Math.max(40, Math.min(90, Math.round((W * H) / 16000))), qe = Math.max(7, Math.min(14, Math.round((W * H) / 90000)));
-      poeira = []; estrelas = [];
-      for (var i = 0; i < qp; i++) poeira.push(novaPoeira());
-      for (var j = 0; j < qe; j++) estrelas.push(novaEstrela(tempo));
+      k = Math.max(0.6, Math.min(W, H * 1.2) / 900);
+      if (!sprites) fazSprites();
     }
-    function quadro(t) {
-      cx.clearRect(0, 0, cv.width, cv.height);
-      var i, p, lado, x, op;
-      for (i = 0; i < poeira.length; i++) {
-        p = poeira[i]; lado = p.r * 2 * k;
-        x = p.x + Math.sin(t * p.fr + p.ph) * p.sw * k;
-        op = 0.3 + 0.7 * Math.pow(Math.abs(Math.sin(t * p.tw + p.ph)), 2);
-        cx.globalAlpha = op * 0.85;
-        cx.drawImage(spP, (x - lado / 2) * dpr, (p.y - lado / 2) * dpr, lado * dpr, lado * dpr);
+    function estourar(x, y, cor, grande) {
+      var n = Math.round((grande ? 110 : 56) * (W < 600 ? 0.75 : 1));
+      for (var i = 0; i < n; i++) {
+        var ang = (i / n) * 6.2832 + Math.random() * 0.2, v = (grande ? 90 + Math.random() * 330 : 50 + Math.random() * 170) * k;
+        parts.push({ x: x, y: y, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, t: 0, vida: (grande ? 1.3 : 1) + Math.random() * 0.8, tam: (grande ? 7 : 5) * k * (0.6 + Math.random() * 0.8), s: i % 4 === 0 ? 3 : (i % 3 === 0 ? (cor + 1) % 3 : cor) });
       }
-      for (i = 0; i < estrelas.length; i++) {
-        var e = estrelas[i], q = (t - e.t0) / e.dur;
-        if (q >= 1) { estrelas[i] = novaEstrela(t); continue; }
-        if (q <= 0) continue;
-        var f = Math.sin(q * Math.PI); f = f * f; lado = e.s * k * (0.35 + 0.65 * f) * 2;
-        cx.save(); cx.translate(e.x * dpr, e.y * dpr); cx.rotate(e.rot + q * 0.8); cx.globalAlpha = Math.min(1, f * 1.3);
-        cx.drawImage(spE, (-lado / 2) * dpr, (-lado / 2) * dpr, lado * dpr, lado * dpr); cx.restore();
+      luzes.push({ x: x, y: y, t: 0, vida: grande ? 1.5 : 0.9, r: (grande ? 0.75 : 0.32) * Math.max(W, H) });
+    }
+    function quadro(dt) {
+      cx.globalCompositeOperation = "destination-out"; cx.fillStyle = "rgba(0,0,0,0.18)"; cx.fillRect(0, 0, cv.width, cv.height);
+      cx.globalCompositeOperation = "source-over";
+      var i, p, lado;
+      cx.globalCompositeOperation = "lighter";
+      for (i = luzes.length - 1; i >= 0; i--) {
+        p = luzes[i]; p.t += dt;
+        if (p.t >= p.vida) { luzes.splice(i, 1); continue; }
+        var u = p.t / p.vida, ia = u < 0.1 ? u / 0.1 : Math.pow(1 - (u - 0.1) / 0.9, 1.5), rr = p.r * (0.6 + 0.5 * u);
+        cx.globalAlpha = 0.17 * ia; cx.drawImage(luzSp, (p.x - rr) * dpr, (p.y - rr) * dpr, rr * 2 * dpr, rr * 2 * dpr);
+      }
+      cx.globalCompositeOperation = "source-over";
+      for (i = foguetes.length - 1; i >= 0; i--) {
+        p = foguetes[i]; p.t += dt; var q = Math.min(1, p.t / p.dur), e = 1 - Math.pow(1 - q, 2);
+        var x = p.x + (p.ax - p.x) * e, y = p.y + (p.ay - p.y) * e; lado = 12 * k;
+        cx.globalAlpha = 0.95; cx.drawImage(sprites[p.cor], (x - lado / 2) * dpr, (y - lado / 2) * dpr, lado * dpr, lado * dpr);
+        if (q >= 1) { estourar(p.ax, p.ay, p.cor, p.grande); foguetes.splice(i, 1); }
+      }
+      for (i = parts.length - 1; i >= 0; i--) {
+        p = parts[i]; p.t += dt;
+        if (p.t >= p.vida) { parts.splice(i, 1); continue; }
+        p.vx *= 1 - 1.3 * dt; p.vy = p.vy * (1 - 1.3 * dt) + 140 * k * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+        var f = 1 - p.t / p.vida; lado = p.tam * (0.55 + f * 0.7);
+        cx.globalAlpha = Math.min(1, f * 1.6) * (0.75 + 0.25 * Math.random());
+        cx.drawImage(sprites[p.s], (p.x - lado / 2) * dpr, (p.y - lado / 2) * dpr, lado * dpr, lado * dpr);
       }
       cx.globalAlpha = 1;
     }
     function passo(ts) {
       if (!a.isConnected || a.hidden) { rodando = false; return; }
       var dt = Math.min(0.05, antes ? (ts - antes) / 1000 : 0.016); antes = ts; tempo += dt;
-      for (var i = 0; i < poeira.length; i++) { var p = poeira[i]; p.y -= p.v * k * dt; if (p.y < -20 * k) poeira[i] = novaPoeira(H + 20 * k); }
-      quadro(tempo); requestAnimationFrame(passo);
+      while (agenda.length && tempo >= agenda[0].t) {
+        var s = agenda.shift();
+        foguetes.push({ x: s.x * W + (Math.random() - 0.5) * 24 * k, y: H + 10, ax: s.x * W, ay: s.y * H, t: 0, dur: s.dur, cor: s.cor, grande: !!s.grande });
+      }
+      quadro(dt);
+      if (agenda.length || foguetes.length || parts.length || luzes.length) requestAnimationFrame(passo);
+      else { rodando = false; cx.clearRect(0, 0, cv.width, cv.height); }
     }
-    function brilhar() {
-      if (!cx || rodando) return;
+    function abertura() {
+      if (!cx || rodando || parado) return;
       medir();
-      if (!poeira.length) return;
-      if (parado) { quadro(2); return; }
-      rodando = true; antes = 0; requestAnimationFrame(passo);
+      if (!W || !H) return;
+      var cs = getComputedStyle(a), fx = (parseFloat(cs.getPropertyValue("--fx")) || 66) / 100, fy = (parseFloat(cs.getPropertyValue("--fy")) || 44) / 100;
+      tempo = 0; antes = 0; parts = []; foguetes = []; luzes = [];
+      agenda = [{ t: 0.15, x: 0.26, y: 0.36, dur: 0.7, cor: 0 }, { t: 0.5, x: 0.86, y: 0.3, dur: 0.7, cor: 1 }, { t: 0.3, x: fx, y: fy, dur: 0.8, cor: 2, grande: true }];
+      rodando = true; requestAnimationFrame(passo);
     }
-    if (cx && window.ResizeObserver) new ResizeObserver(function () { if (!a.hidden) { medir(); if (parado && poeira.length) quadro(2); } }).observe(a);
 
     // A arte é clara: enquanto ela está sob o topo (ou sob a base) da tela, os degradês das bordas ficam creme (e não pretos)
     // e os botões do topo e o trilho lateral ficam escuros (na versão preta do site eles são brancos). Vale em qualquer rolagem.
     var html = document.documentElement;
     function marcar() {
-      var on = a.isConnected && !a.hidden, r = on ? a.getBoundingClientRect() : null;
+      var on = a.isConnected && !a.hidden && a.classList.contains("any-aberta"), r = on ? a.getBoundingClientRect() : null;
       var topo = !!r && r.top <= 40 && r.bottom >= 40, base = !!r && r.top <= innerHeight - 20 && r.bottom >= innerHeight - 20;
       html.classList.toggle("any-topo", topo); html.classList.toggle("any-base", base); html.classList.toggle("any-claro", topo);
     }
@@ -126,9 +136,15 @@
     function atualizar() {
       var agora = Date.now();
       if (agora >= fim) { a.remove(); marcar(); return; }
+      var antesOculta = a.hidden;
       a.hidden = !(previa || (liberado && agora >= ini));
+      if (a.hidden) a.classList.remove("any-aberta");
+      else if (antesOculta) {
+        // a capa acabou de aparecer: roda a abertura e só depois (quando o fundo já clareou) troca as cores do topo e das bordas
+        abertura();
+        setTimeout(function () { if (!a.hidden) { a.classList.add("any-aberta"); marcar(); } }, parado ? 0 : 2000);
+      }
       marcar();
-      if (!a.hidden) brilhar();
       if (previa) return;
       var prox = agora < ini ? ini : fim;
       if (prox - agora < 2147483000) setTimeout(atualizar, prox - agora);
@@ -145,7 +161,7 @@
 
   /* u = o tamanho de 1 pixel do PSD na tela. A cena (letreiro + balões) cabe na altura e na largura da capa. */
   /* --saida: quanto o grupo precisa descer para os balões ficarem logo abaixo da borda de baixo da capa. Eles entram por ali e puxam a logo, que vai aparecendo de baixo para cima. */
-  .sn-hero .any { --u: min(calc(72cqh / 803), calc((100cqw - 2 * var(--pad)) / 1680)); --saida: calc(47.5cqh + var(--u) * 420); position: absolute; inset: 0; z-index: 7; overflow: hidden; container-type: size; color: #b07a43;
+  .sn-hero .any { --u: min(calc(72cqh / 803), calc((100cqw - 2 * var(--pad)) / 1680)); --saida: calc(47.5cqh + var(--u) * 420); --fx: 66%; --fy: 44%; --atraso: 1.7s; position: absolute; inset: 0; z-index: 7; overflow: hidden; container-type: size; color: #b07a43;
     background: radial-gradient(90% 100% at 50% 42%, #faf7f1 0%, #f0eae0 46%, #d9d1c5 86%, #c8bfb1 100%); }
   .sn-hero .any[hidden] { display: none; }
   .any-luz { position: absolute; inset: 0; pointer-events: none;
@@ -153,23 +169,33 @@
   .any-cena { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: calc(60 * var(--u)); padding: 5cqh var(--pad) 0; }
   .any-brilho { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
 
+  /* abertura: a "noite" cobre a capa e vai sumindo em círculo a partir de onde estoura o foguete grande (--fx, --fy), como o clarão se espalhando.
+     --r (o raio já clareado) anima numa camada própria, para os cq* valerem em relação à capa. A onda é a borda quente do clarão. */
+  @property --r { syntax: "<length>"; inherits: true; initial-value: -20cqw; }
+  .any-fx { position: absolute; inset: 0; z-index: 2; pointer-events: none; --r: -20cqw; animation: any-clarao 1.6s cubic-bezier(0.3, 0.55, 0.4, 1) 1.15s both; }
+  .any-noite { position: absolute; inset: 0; background: #0b0b0c;
+    -webkit-mask-image: radial-gradient(circle at var(--fx) var(--fy), transparent var(--r), #000 calc(var(--r) + 18cqw)); mask-image: radial-gradient(circle at var(--fx) var(--fy), transparent var(--r), #000 calc(var(--r) + 18cqw)); }
+  .any-onda { position: absolute; inset: 0;
+    background: radial-gradient(circle at var(--fx) var(--fy), rgba(255, 244, 214, 0) calc(var(--r) - 24cqw), rgba(255, 240, 205, 0.95) calc(var(--r) - 3cqw), rgba(255, 236, 190, 0) calc(var(--r) + 16cqw)); }
+  @keyframes any-clarao { from { --r: -20cqw; } to { --r: calc(max(100cqw, 100cqh) * 1.35); } }
+
   .any-titulo { position: relative; flex: none; width: calc(815 * var(--u)); height: calc(647 * var(--u)); }
-  .any-feliz { position: absolute; left: calc(260 * var(--u)); top: 0; width: calc(299 * var(--u)); height: auto; animation: any-entra 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s both; }
+  .any-feliz { position: absolute; left: calc(260 * var(--u)); top: 0; width: calc(299 * var(--u)); height: auto; animation: any-entra 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) calc(0.3s + var(--atraso)) both; }
   .any-ano { position: absolute; left: 0; top: calc(194 * var(--u)); width: calc(815 * var(--u)); height: calc(453 * var(--u));
     -webkit-mask: url("/ano-novo/ano-novo.webp") center / 100% 100% no-repeat; mask: url("/ano-novo/ano-novo.webp") center / 100% 100% no-repeat;
     background: linear-gradient(105deg, transparent 43%, rgba(255, 249, 232, 0.9) 50%, transparent 57%) no-repeat 160% 0 / 260% 100%,
                 linear-gradient(100deg, #bd8f5b 0%, #dab679 38%, #cfa86d 62%, #ac784c 100%);
-    animation: any-entra 1.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.6s both, any-brilho-ano 9s ease-in-out 3s infinite; }
+    animation: any-entra 1.5s cubic-bezier(0.2, 0.7, 0.2, 1) calc(0.6s + var(--atraso)) both, any-brilho-ano 9s ease-in-out calc(3s + var(--atraso)) infinite; }
 
   .any-grupo { position: relative; flex: none; width: calc(787 * var(--u)); height: calc(803 * var(--u));
-    animation: any-by 3s cubic-bezier(0.25, 0.7, 0.3, 1) 0.25s both, any-ly 3.5s cubic-bezier(0.3, 0.85, 0.35, 1.06) 0.25s both; }
-  .any-frase { position: absolute; left: 0; top: calc(324 * var(--u)); width: calc(243 * var(--u)); height: auto; animation: any-entra 1.2s ease-out 3s both; }
+    animation: any-by 3s cubic-bezier(0.25, 0.7, 0.3, 1) calc(0.25s + var(--atraso)) both, any-ly 3.5s cubic-bezier(0.3, 0.85, 0.35, 1.06) calc(0.25s + var(--atraso)) both; }
+  .any-frase { position: absolute; left: 0; top: calc(324 * var(--u)); width: calc(243 * var(--u)); height: auto; animation: any-entra 1.2s ease-out calc(3s + var(--atraso)) both; }
   .any-voo { position: absolute; inset: 0; transform: translateY(var(--by)); }
-  .any-bob { position: absolute; inset: 0; transform-origin: calc(425 * var(--u)) calc(656 * var(--u)); animation: any-bob 7s ease-in-out 3.8s infinite; }
+  .any-bob { position: absolute; inset: 0; transform-origin: calc(425 * var(--u)) calc(656 * var(--u)); animation: any-bob 7s ease-in-out calc(3.8s + var(--atraso)) infinite; }
   .any-baloes { position: absolute; left: calc(131 * var(--u)); top: 0; width: calc(656 * var(--u)); height: auto; filter: drop-shadow(0 calc(14 * var(--u)) calc(22 * var(--u)) rgba(90, 60, 20, 0.22)); }
   .any-fio { position: absolute; left: calc(399 * var(--u)); top: calc(582 * var(--u)); width: calc(68 * var(--u)); height: max(calc(20 * var(--u)), calc(74 * var(--u) + var(--ly) - var(--by))); }
   .any-logo-voo { position: absolute; z-index: 2; left: calc(114 * var(--u)); top: calc(630 * var(--u)); width: calc(451 * var(--u)); height: calc(173 * var(--u)); transform: translateY(var(--ly)); }
-  .any-logo { display: block; width: 100%; height: 100%; transform-origin: 50% 0; filter: drop-shadow(0 calc(10 * var(--u)) calc(18 * var(--u)) rgba(90, 60, 20, 0.25)); animation: any-puxa 3.5s ease-out 0.25s both; }
+  .any-logo { display: block; width: 100%; height: 100%; transform-origin: 50% 0; filter: drop-shadow(0 calc(10 * var(--u)) calc(18 * var(--u)) rgba(90, 60, 20, 0.25)); animation: any-puxa 3.5s ease-out calc(0.25s + var(--atraso)) both; }
 
   /* topo da tela sobre a arte clara (classes postas pelo script acima) */
   html.any-topo .sn-borda.topo, html.any-base .sn-borda.base { --borda-cor: 236, 229, 217; }
@@ -192,9 +218,9 @@
 
   /* celular / tela em pé: como no story, o letreiro em cima e os balões com a logo embaixo, um pouco para a direita */
   @media (max-aspect-ratio: 1/1) {
-    .sn-hero .any { --u: min(calc(86cqw / 857), calc(82cqh / 1420)); --saida: calc(46.5cqh + var(--u) * 120); }
+    .sn-hero .any { --u: min(calc(86cqw / 857), calc(82cqh / 1420)); --saida: calc(46.5cqh + var(--u) * 120); --fx: 54%; --fy: 66%; }
     .any-cena { flex-direction: column; justify-content: center; align-items: flex-start; gap: 0; padding: 7cqh 0 0 calc((100cqw - 857 * var(--u)) / 2); }
     .any-grupo { margin: calc(-30 * var(--u)) 0 0 calc(70 * var(--u)); }
   }
-  @media (prefers-reduced-motion: reduce) { .any-feliz, .any-ano, .any-grupo, .any-frase, .any-bob, .any-logo { animation: none !important; } .any-ano { background-position: -60% 0, 0 0; } }
+  @media (prefers-reduced-motion: reduce) { .any-fx, .any-brilho { display: none; } .any-feliz, .any-ano, .any-grupo, .any-frase, .any-bob, .any-logo { animation: none !important; } .any-ano { background-position: -60% 0, 0 0; } }
 </style>
