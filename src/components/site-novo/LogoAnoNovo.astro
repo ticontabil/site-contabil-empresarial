@@ -29,6 +29,15 @@
         r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.22, "rgba(" + c.join(",") + ",1)"); r.addColorStop(0.55, "rgba(" + c.join(",") + ",0.35)"); r.addColorStop(1, "rgba(" + c.join(",") + ",0)");
         g.fillStyle = r; g.fillRect(0, 0, s, s); return k;
       });
+      // luz de cada explosão: um clarão quente que ilumina o fundo ao redor e, por perto, a logo (via --any-luz no CSS)
+      var brilhoSp = (function () {
+        var t = 128, k = document.createElement("canvas"); k.width = k.height = t;
+        var g = k.getContext("2d"), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+        r.addColorStop(0, "rgba(255,238,196,1)"); r.addColorStop(0.3, "rgba(255,192,92,0.55)"); r.addColorStop(0.65, "rgba(255,140,40,0.18)"); r.addColorStop(1, "rgba(255,120,30,0)");
+        g.fillStyle = r; g.fillRect(0, 0, t, t); return k;
+      })();
+      var luzes = [], luzLogo = 0, marcaBtn = document.getElementById("sn-marca-botao");
+      function setLuz(v) { v = Math.min(1, v); if (Math.abs(v - luzLogo) > 0.01 || (v === 0 && luzLogo !== 0)) { luzLogo = v; document.documentElement.style.setProperty("--any-luz", v.toFixed(2)); } }
       function medir() {
         dpr = Math.min(window.devicePixelRatio || 1, 2);
         W = cv.clientWidth; H = cv.clientHeight;
@@ -47,6 +56,7 @@
         movimento();
       }
       function estourar(x, y, cor) {
+        luzes.push({ x: x, y: y, t: 0, vida: 1.2, r: (190 + Math.random() * 60) * esc });
         var anel = Math.random() < 0.35, n = Math.round((anel ? 34 : 46) * (0.85 + Math.random() * 0.3) * esc), c2 = (cor + 1 + Math.floor(Math.random() * 3)) % 4;
         for (var i = 0; i < n; i++) {
           var ang = (i / n) * 6.2832 + Math.random() * 0.2, v = (anel ? 96 : 40 + Math.random() * 100) * esc;
@@ -58,6 +68,18 @@
         cx.globalCompositeOperation = "destination-out"; cx.fillStyle = "rgba(0,0,0,0.2)"; cx.fillRect(0, 0, cv.width, cv.height); // deixa o rastro das faíscas
         cx.globalCompositeOperation = "source-over";
         var i, p;
+        var lr = marcaBtn && marcaBtn.getBoundingClientRect(), cr = cv.getBoundingClientRect();
+        var lcx = lr ? lr.left + lr.width / 2 - cr.left : -999, lcy = lr ? lr.top + lr.height / 2 - cr.top : -999, soma = 0;
+        cx.globalCompositeOperation = "lighter";
+        for (i = luzes.length - 1; i >= 0; i--) {
+          p = luzes[i]; p.t += dt;
+          if (p.t >= p.vida) { luzes.splice(i, 1); continue; }
+          var u = p.t / p.vida, ia = u < 0.12 ? u / 0.12 : Math.pow(1 - (u - 0.12) / 0.88, 1.6), rr = p.r * (0.75 + 0.35 * u);
+          cx.globalAlpha = 0.16 * ia; cx.drawImage(brilhoSp, (p.x - rr) * dpr, (p.y - rr) * dpr, rr * 2 * dpr, rr * 2 * dpr);
+          soma += ia * Math.max(0, 1 - Math.hypot(lcx - p.x, lcy - p.y) / (rr * 1.1));
+        }
+        cx.globalCompositeOperation = "source-over"; cx.globalAlpha = 1;
+        setLuz(soma);
         for (i = foguetes.length - 1; i >= 0; i--) {
           p = foguetes[i]; p.t += dt; var q = Math.min(1, p.t / p.dur), e = 1 - Math.pow(1 - q, 2);
           var x = p.x + (p.ax - p.x) * e, y = p.y + (p.ay - p.y) * e, lado = 11 * esc;
@@ -77,8 +99,8 @@
       function passo(ts) {
         var dt = Math.min(0.05, antes ? (ts - antes) / 1000 : 0.016); antes = ts;
         quadro(dt);
-        if (foguetes.length || parts.length) requestAnimationFrame(passo);
-        else { rodando = false; cx.clearRect(0, 0, cv.width, cv.height); }
+        if (foguetes.length || parts.length || luzes.length) requestAnimationFrame(passo);
+        else { rodando = false; cx.clearRect(0, 0, cv.width, cv.height); setLuz(0); }
       }
       function movimento() { if (!rodando) { rodando = true; antes = 0; requestAnimationFrame(passo); } }
       function ciclo() {
@@ -101,7 +123,11 @@
   html.any-logo #sn-marca-botao img { content: url("/ano-novo/logo-dourada-menu.webp") !important; }
   html.any-logo #sn-tema { right: calc(var(--pad) + var(--h) * 900 / 346 + 14px); }
   html.any-logo .sn-brilho { display: none; }
+  /* a logo acende quando um fogo estoura perto (--any-luz vai de 0 a 1, ajustado pelo script) */
+  html.any-logo #sn-marca-botao img { filter: brightness(calc(1 + var(--any-luz, 0) * 0.6)) saturate(calc(1 + var(--any-luz, 0) * 0.35)); }
   /* fogos: caixa fixa no canto, atrás da logo (a logo fica z-index 120) e sem pegar clique */
-  #any-fogos { position: fixed; right: 0; top: 0; width: min(560px, 100vw); height: min(440px, 72vh); z-index: 119; pointer-events: none; }
+  #any-fogos { position: fixed; right: 0; top: 0; width: min(560px, 100vw); height: min(440px, 72vh); z-index: 119; pointer-events: none;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 110px), linear-gradient(to bottom, #000 calc(100% - 110px), transparent 100%); -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right, transparent 0, #000 110px), linear-gradient(to bottom, #000 calc(100% - 110px), transparent 100%); mask-composite: intersect; }
   .sn-menu-aberto #any-fogos { opacity: 0.25; }
 </style>
