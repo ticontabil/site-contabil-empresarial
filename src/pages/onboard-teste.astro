@@ -6,10 +6,11 @@
 import "@fontsource-variable/montserrat";
 import Foto from "../components/apresentacao/Foto.astro";
 import CenaTeste from "../components/apresentacao/CenaTeste.astro";
+import CenaSetor from "../components/apresentacao/CenaSetor.astro";
 import PessoaLado from "../components/apresentacao/PessoaLado.astro";
 import { icones } from "../data/onboard-icones.ts";
 import { abertura, tutorial, clientes, capa, boasVindas, escritorio, departamentos, encerramento } from "../data/onboard.ts";
-import { conteudoResumoBase, canaisResumo, blocos, quemFazOQue, regimeEmUmMinuto, seuMes, listas, quadros, ferramentas, honorarios, retiradas, lucro, comQuemFalo, naoEContabilidade, testeRapido, combinadosTela, equipe, atributos } from "../data/onboard-blocos.ts";
+import { conteudoResumoBase, canaisResumo, blocos, quemFazOQue, regimeEmUmMinuto, seuMes, listas, quadros, ferramentas, honorarios, retiradas, lucro, comQuemFalo, naoEContabilidade, testeRapido, combinadosTela, telasDeSetor, equipe, atributos } from "../data/onboard-blocos.ts";
 import type { Item, Regras } from "../data/onboard-blocos.ts";
 import { contato } from "../data/site.ts";
 import "../styles/onboard-teste.css";
@@ -29,7 +30,6 @@ const emReais = (v: string) => Number(v.replace(/\D/g, ""));
 const parteDasVendas = (l: { valor: string; regimes?: string[] }) => (emReais(l.valor) / emReais(lucro.linhas.find((x) => x.nome === "Vendas" && x.regimes!.includes(l.regimes![0] as never))!.valor)).toFixed(3);
 const negrito = (s: string) => s.replace(/\{(.+?)\}/g, "<strong>$1</strong>");
 const total = 4 + departamentos.length;
-const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
 ---
 <!doctype html>
 <html lang="pt-BR">
@@ -381,21 +381,17 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
 
       <!-- 4 a 8 · departamentos e atendimento -->
       {departamentos.map((d) => (
-        <section class:list={["slide", "dep", d.chave]} aria-label={d.nome} data-contrata={d.chave === "pessoal" ? "sim" : undefined}>
-          <div class="dep-fundo" aria-hidden="true"><Foto arquivo={d.fundo} descricao="" alt="" larguras={[1280, 1920]} tamanho="(min-width: 2400px) 1920px, 1280px" /></div>
+        <section class:list={["slide", "novo", "com-foto", "dep", d.chave]} aria-label={d.nome} data-contrata={d.chave === "pessoal" ? "sim" : undefined}>
           <p class="rotulo topo e" style="--d:.1s">{d.rotulo}</p>
           <div class="dep-texto">
-            <h2 class="e" style="--d:.2s">{d.nome}</h2>
-            <p class="dep-chamada e" style="--d:.35s">{d.chamada}</p>
-            <p class="dep-paragrafo e" style="--d:.45s">{d.texto}</p>
-            <div class="dep-lista e" style="--d:.55s">
-              <h3>{d.tituloLista}</h3>
-              <ul>{d.lista.map((item, i) => <li class="e" style={`--d:${0.65 + i * 0.1}s`}>{item}</li>)}</ul>
-            </div>
+            <h2 class="nv-titulo e" style="--d:.15s">{d.nome}</h2>
+            <p class="nv-chamada e" style="--d:.25s">{d.chamada}</p>
           </div>
-          <figure class="gestora e" style="--d:.4s" data-quem-atende={d.chave}>
+          <ul class="dep-cartoes">{(telasDeSetor[d.chave].textos ?? d.lista).map((texto, k) => <li class="e" style={`--d:${0.35 + k * 0.08}s`}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icones[telasDeSetor[d.chave].icones[k]]} /><span>{texto}</span></li>)}</ul>
+          <CenaSetor setor={d.chave} />
+          <figure class="gestora" data-quem-atende={d.chave}>
             <div class="gestora-foto" style={`--enquadrar:${d.gestora.enquadrar}`}>
-              <Foto arquivo={d.gestora.foto} descricao={`${d.gestora.nome}, gestora responsável`} larguras={[450, 900]} tamanho={TAM_GESTORA} />
+              <Foto arquivo={d.gestora.foto} descricao={`${d.gestora.nome}, gestora responsável`} larguras={[600, 1050]} tamanho="1050px" carregar="eager" />
             </div>
             <figcaption><span>Gestora responsável</span><strong>{d.gestora.nome}</strong></figcaption>
           </figure>
@@ -534,7 +530,7 @@ const TAM_GESTORA = "(min-width: 2400px) 900px, 450px";
       <div id="pessoas" hidden>
         {Object.values(equipe).map((p) => (
           <figure data-pessoa={p.nome} style={`--enquadrar:${p.enquadrar}`}>
-            <Foto arquivo={p.foto} descricao={p.nome} larguras={[160, 320]} tamanho="160px" />
+            <Foto arquivo={p.foto} descricao={p.nome} larguras={[450, 900]} tamanho="900px" />
             <figcaption>{p.nome}</figcaption>
           </figure>
         ))}

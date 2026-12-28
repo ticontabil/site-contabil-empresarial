@@ -341,7 +341,10 @@ function preencherPessoa(slot: HTMLElement) {
 
 // tela de cada setor: a gestora é o padrão; se outra pessoa vai no lugar, entram a foto, o nome e o cargo dela (nunca "gestora responsável")
 const gestoras = new Map<HTMLElement, Node[]>();
-palco.querySelectorAll<HTMLElement>("[data-quem-atende]").forEach((g) => gestoras.set(g, Array.from(g.childNodes).map((n) => n.cloneNode(true))));
+palco.querySelectorAll<HTMLElement>("[data-quem-atende]").forEach((g) => {
+  g.querySelectorAll("img").forEach((i) => (i.decoding = "sync")); // a tela recebe uma cópia ao abrir: com "async" a foto podia aparecer em branco
+  gestoras.set(g, Array.from(g.childNodes).map((n) => n.cloneNode(true)));
+});
 function preencherSetor(g: HTMLElement, f: Ficha | null) {
   const dep = g.dataset.quemAtende as Departamento;
   g.replaceChildren(...gestoras.get(g)!.map((n) => n.cloneNode(true)));
@@ -499,7 +502,7 @@ function ir(n: number) {
   s.classList.add("ativa");
   html.classList.toggle("na-capa", n === 0);
   html.classList.toggle("no-fim", n === slides.length - 1);
-  html.classList.toggle("fundo-laranja", slides[n].matches(".boas, .dep"));
+  html.classList.toggle("fundo-laranja", slides[n].matches(".boas"));
   s.querySelectorAll(".palpite").forEach((b) => b.classList.remove("palpite"));
   s.classList.remove("mostrar"); // teste rápido: a resposta volta a ficar escondida
   if (fichaAtual) chegouNa(s, n);

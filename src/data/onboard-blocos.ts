@@ -398,3 +398,13 @@ export const canaisResumo = (telefone: string) => [
   "Portal: portal.contabilempresarial.com.br",
   "Site: contabilempresarial.com.br",
 ];
+
+/** telas dos departamentos no teste: um ícone por entrega (na ordem de departamentos[].lista, em onboard.ts);
+ *  `textos` troca a lista quando a original é longa demais para ler na TV */
+export const telasDeSetor: Record<string, { icones: Icone[]; textos?: string[] }> = {
+  legalizacao: { icones: ["predio", "contrato", "chave", "extrato", "dinheiro", "cadeado"] },
+  fiscal: { icones: ["boleto", "nota", "calendario"] },
+  pessoal: { icones: ["email", "extrato", "pessoas"] },
+  contabil: { icones: ["extrato", "subir", "calendario"] },
+  atendimento: { icones: ["pessoas", "extrato", "conversa", "telefone"], textos: ["Seu pedido vai para a pessoa certa", "Tudo registrado e acompanhado", "Você não fica sem resposta", "Seguimos perto depois de contratar"] },
+};

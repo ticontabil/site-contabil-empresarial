@@ -220,55 +220,31 @@ html.tem-logo .capa-contabil, html.tem-logo .capa-mais { display: none; }
 .esc-numeros strong { display: block; font-size: 58px; color: var(--laranja); letter-spacing: -.02em; line-height: 1; }
 .esc-numeros span { display: block; margin-top: 10px; font-size: 27px; line-height: 1.35; color: #e9e9e9; }
 
-/* 4 a 8 · departamentos */
-.dep { background: radial-gradient(1200px 900px at 100% 100%, rgba(251, 93, 2, .16), transparent 65%), var(--fundo); }
-.dep-texto { position: absolute; left: 120px; top: 170px; width: 1060px; }
-.dep-texto h2 { font-size: 132px; font-weight: 700; letter-spacing: -.035em; line-height: 1; }
-.dep.pessoal .dep-texto h2 { font-size: 104px; }
-.dep-chamada { margin-top: 26px; font-size: 38px; font-weight: 700; color: var(--laranja); }
-.dep-paragrafo { margin-top: 22px; font-size: 30px; line-height: 1.45; color: #e4e4e4; }
-.dep-lista { margin-top: 44px; width: 860px; border-radius: 22px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .1); overflow: hidden; }
-.dep-lista h3 { padding: 18px 30px; font-size: 26px; font-weight: 700; background: var(--laranja); }
-.dep-lista ul { list-style: none; }
-.dep-lista li { padding: 15px 30px; font-size: 25px; line-height: 1.3; border-top: 1px solid rgba(255, 255, 255, .08); }
-.dep-lista li:first-child { border-top: 0; }
-.dep-lista li.e { transform: translateX(-18px); }
-.slide.ativa .dep-lista li.e { transform: none; }
-.dep.legalizacao .dep-lista ul { display: grid; grid-template-columns: 1fr 1fr; }
-.dep.legalizacao .dep-lista li:nth-child(2) { border-top: 0; }
-.dep.atendimento .dep-lista li { font-size: 23px; padding: 13px 30px; }
-.gestora { position: absolute; right: 150px; top: 230px; width: 450px; }
-.gestora-foto { width: 450px; height: 540px; border-radius: 28px; overflow: hidden; background: #151515; }
+/* 4 a 8 · departamentos: mesmo visual claro das telas de ensino. À esquerda, as entregas em cartões e um desenho do setor;
+   à direita, a foto inteira da gestora (ou de quem vai no lugar dela) */
+.dep-texto { position: absolute; left: 110px; top: 144px; width: 1240px; }
+.dep-texto h2 { font-size: 112px; white-space: nowrap; }
+.dep.pessoal .dep-texto h2 { font-size: 94px; }
+.dep-texto .nv-chamada { margin-top: 24px; font-size: 46px; letter-spacing: -.02em; white-space: nowrap; }
+.dep .rotulo { left: 110px; color: var(--laranja-texto); }
+.dep-cartoes { position: absolute; left: 110px; top: 440px; width: 680px; list-style: none; display: grid; gap: 12px; }
+.dep-cartoes li { display: flex; align-items: center; gap: 24px; min-height: 84px; padding: 14px 28px; border-radius: 24px; background: #f3f3f3; font-size: 40px; font-weight: 500; line-height: 1.12; letter-spacing: -.015em; }
+.dep.legalizacao .dep-cartoes { top: 392px; }
+.dep:not(.legalizacao) .dep-cartoes { gap: 20px; }
+.dep:not(.legalizacao) .dep-cartoes li { min-height: 124px; }
+.dep-cartoes svg { flex: none; width: 58px; height: 58px; fill: none; stroke: var(--laranja); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.dep .cena { left: 800px; top: 440px; width: 540px; height: 524px; }
+.cena .c-laranja-texto { fill: #fb5d02; }
+.dep .sobe { opacity: 0; transform: translateY(34px); transition: opacity .2s, transform .2s; }
+.dep.ativa .sobe { opacity: 1; transform: none; transition: opacity .5s var(--entrada), transform .8s var(--entrada); transition-delay: var(--a); }
+.gestora { position: absolute; right: 0; top: 0; width: 570px; height: 1080px; overflow: hidden; background: #151515; color: #fff; }
+.gestora-foto { position: absolute; inset: 0; }
 .gestora-foto img, .gestora-foto picture { width: 100%; height: 100%; object-fit: cover; object-position: var(--enquadrar, 50% 30%); }
-.gestora figcaption { margin-top: 22px; text-align: center; }
-.gestora figcaption span { display: block; color: var(--cinza); font-size: 22px; font-weight: 600; letter-spacing: .04em; }
-.gestora figcaption strong { display: block; margin-top: 4px; font-size: 40px; }
-.gestora figcaption span { letter-spacing: .01em; white-space: nowrap; } /* o cargo mais comprido cabe numa linha */
-.gestora figcaption strong.longo { font-size: 34px; letter-spacing: -.01em; }
-
-/* departamentos no fundo laranja, como no Figma (09/12/2026) */
-.dep { background: var(--laranja); }
-/* foto de fundo de cada departamento, como no Figma: aparece à esquerda, por baixo do texto, e some no laranja */
-.dep-fundo { position: absolute; inset: 0; overflow: hidden; }
-.dep-fundo picture, .dep-fundo img { width: 100%; height: 100%; object-fit: cover; object-position: 30% 50%; }
-.dep-fundo::after { content: ""; position: absolute; inset: 0;
-  background: linear-gradient(90deg, rgba(251, 93, 2, .5) 0%, rgba(251, 93, 2, .66) 30%, rgba(251, 93, 2, .9) 52%, var(--laranja) 66%); }
-.dep-texto, .gestora { z-index: 1; }
-.dep .rotulo { color: #fff; opacity: .9; z-index: 1; }
-.dep-chamada { color: #fff; }
-.dep-paragrafo { color: #fff; }
-/* painel "liquid glass": vidro fosco que deixa passar a foto e o laranja, com brilho na borda de cima e luz por dentro.
-   O desfoque é um só, fixo (não anima), para o PC da sala aguentar; se pesar, trocar por `backdrop-filter: none`. */
-.dep-lista {
-  background: linear-gradient(135deg, rgba(255, 255, 255, .3) 0%, rgba(255, 255, 255, .09) 42%, rgba(255, 255, 255, .17) 100%);
-  border: 1px solid rgba(255, 255, 255, .5);
-  -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6);
-  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .75), inset 0 -1px 0 rgba(255, 255, 255, .2), inset 0 0 36px rgba(255, 255, 255, .1), 0 24px 56px rgba(0, 0, 0, .2);
-}
-.dep-lista h3 { background: rgba(0, 0, 0, .34); color: #fff; border-bottom: 1px solid rgba(255, 255, 255, .25); text-shadow: 0 1px 2px rgba(0, 0, 0, .25); }
-.dep-lista li { border-top-color: rgba(255, 255, 255, .28); text-shadow: 0 1px 2px rgba(0, 0, 0, .22); }
-.gestora-foto { box-shadow: 0 24px 60px rgba(0, 0, 0, .22); }
-.gestora figcaption span { color: rgba(255, 255, 255, .85); }
+.gestora::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 52%, rgba(0, 0, 0, .72) 76%, #0b0b0b 88%); }
+.gestora figcaption { position: absolute; left: 44px; right: 30px; bottom: 190px; z-index: 1; display: flex; flex-direction: column-reverse; }
+.gestora figcaption span { margin-top: 4px; font-size: 34px; font-weight: 600; line-height: 1.15; }
+.gestora figcaption strong { font-size: 52px; letter-spacing: -.02em; line-height: 1.1; }
+.gestora figcaption strong.longo { font-size: 42px; }
 
 /* 9 · encerramento (laranja, como no Figma) */
 .fim { background: var(--laranja); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
@@ -296,7 +272,7 @@ html:not(.tem-logo) .fim h2 { margin-top: 90px; font-size: 110px; }
 .novo strong, .novo b { font-weight: 700; } /* o navegador engrossa além de 700 quando o texto em volta já é grosso */
 .novo { --laranja-texto: #d94f00; --linha: #dcdcdc; background: #fff; color: #111; } /* laranja-texto: o laranja que dá para ler em letra menor no branco */
 .nv-titulo { font-size: 92px; font-weight: 700; letter-spacing: -.035em; line-height: 1.02; text-wrap: balance; }
-.nv-chamada { font-size: 46px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; color: var(--laranja-texto); }
+.nv-chamada { font-size: 52px; font-weight: 700; line-height: 1.18; letter-spacing: -.015em; color: var(--laranja-texto); }
 .nv-aviso { font-size: 36px; font-weight: 600; color: #666; }
 .cq-foto img { transform: scale(1.45); transform-origin: var(--enquadrar, 50% 25%); }
 .nv-rodape { margin-top: auto; padding-top: 20px; max-width: 1440px; font-size: 44px; line-height: 1.25; font-weight: 600; color: #333; } /* não passa por baixo da logo do canto */
@@ -343,7 +319,7 @@ html.apresentando:has(.teste.ativa.mostrar) .progresso-barra { background: #fff;
 .duo .nv-titulo { grid-area: 1 / 1; padding: 96px 60px 0 110px; }
 .lado { grid-row: 2; position: relative; padding: 52px 50px 0 110px; }
 .lado.cor { grid-column: 2; padding: 52px 70px 0 80px; color: #fff; }
-.lado h3 { font-size: 58px; font-weight: 700; letter-spacing: -.025em; line-height: 1.1; margin-bottom: 34px; color: var(--laranja-texto); }
+.lado h3 { font-size: 66px; font-weight: 700; letter-spacing: -.03em; line-height: 1.08; margin-bottom: 34px; color: var(--laranja-texto); }
 .lado.cor h3 { color: #fff; }
 .lado ul { list-style: none; }
 .lado li { position: relative; padding: 17px 0 17px 42px; font-size: 44px; font-weight: 500; line-height: 1.2; border-top: 2px solid var(--linha); overflow-wrap: anywhere; }

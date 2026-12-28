@@ -1,0 +1,46 @@
+---
+// Desenho de cada tela de departamento do /onboard-teste, no mesmo traço do CenaTeste. O que é `.sobe` entra em sequência.
+interface Props { setor: string }
+const { setor } = Astro.props;
+---
+<svg class="cena e" style="--d:.35s" viewBox="0 0 660 640" aria-hidden="true">
+  <circle class="c-fundo" cx="330" cy="320" r="310" />
+  {setor === "legalizacao" && (
+    <Fragment>
+      <path class="c-preto" d="M110 210h360v260a20 20 0 0 1-20 20H130a20 20 0 0 1-20-20z" /><path class="c-laranja" d="M130 100h320l46 94a37 37 0 0 1-69 19 37 37 0 0 1-69 0 37 37 0 0 1-68 0 37 37 0 0 1-69 0 37 37 0 0 1-69 0 37 37 0 0 1-69-19z" /><rect class="c-branco" x="156" y="300" width="96" height="190" rx="10" />
+      <g class="sobe" style="--a:.6s"><rect class="c-branco c-borda" x="290" y="270" width="300" height="270" rx="26" /><text class="c-justo" x="440" y="336">Alvará</text><path class="c-linha" d="M330 376h220M330 418h220M330 460h110" /></g>
+      <g class="sobe" style="--a:1s"><circle class="c-laranja" cx="554" cy="506" r="62" /><path class="c-traco-branco" d="M526 506l20 20 38-44" /></g>
+    </Fragment>
+  )}
+  {setor === "fiscal" && (
+    <Fragment>
+      <g class="sobe" style="--a:.45s"><rect class="c-branco c-borda" x="70" y="150" width="420" height="340" rx="30" /><text class="c-esq c-justo" x="110" y="222">Guia do mês</text><text class="c-esq c-enorme c-laranja-texto" x="108" y="366">R$</text><path class="c-linha" d="M110 410v46M132 410v46M148 410v46M176 410v46M196 410v46M224 410v46M240 410v46M268 410v46M290 410v46M306 410v46M334 410v46M356 410v46M384 410v46M400 410v46M428 410v46" /></g>
+      <g class="sobe" style="--a:.8s"><rect class="c-preto" x="370" y="300" width="230" height="220" rx="30" /><path class="c-laranja" d="M370 374v-44a30 30 0 0 1 30-30h170a30 30 0 0 1 30 30v44z" /><path class="c-traco-branco" d="M430 444l36 36 68-76" /></g>
+      <g class="sobe" style="--a:1.1s"><rect class="c-laranja" x="120" y="526" width="300" height="78" rx="39" /><text class="c-inverso" x="270" y="580">No prazo</text></g>
+    </Fragment>
+  )}
+  {setor === "pessoal" && (
+    <Fragment>
+      <g class="sobe" style="--a:.45s"><rect class="c-branco c-borda" x="160" y="70" width="340" height="350" rx="30" /><text class="c-justo" x="330" y="140">Holerite</text><path class="c-linha" d="M205 188h150M430 188h28M205 236h150M430 236h28M205 284h150M430 284h28" /><rect class="c-laranja" x="200" y="326" width="260" height="56" rx="18" /></g>
+      {[150, 330, 510].map((x, i) => (
+        <g class="sobe" style={`--a:${0.8 + i * 0.18}s`}><circle class={i === 1 ? "c-laranja" : "c-preto"} cx={x} cy="450" r="50" /><path class={i === 1 ? "c-laranja" : "c-preto"} d={`M${x - 78} 590c6-62 40-82 78-82s72 20 78 82z`} /></g>
+      ))}
+    </Fragment>
+  )}
+  {setor === "contabil" && (
+    <Fragment>
+      <rect class="c-branco c-borda" x="100" y="90" width="460" height="450" rx="32" /><text class="c-esq c-justo" x="140" y="162">Resultado</text>
+      {[120, 180, 150, 270].map((h, i) => (
+        <g class="sobe" style={`--a:${0.45 + i * 0.16}s`}><rect class={i === 3 ? "c-laranja" : "c-preto"} x={150 + i * 96} y={490 - h} width="70" height={h} rx="14" /></g>
+      ))}
+      <g class="sobe" style="--a:1.2s"><path class="c-seta" d="M150 320l96-66 96 30 130-112" /><path class="c-seta" d="M420 168l54 2-6 54" /></g>
+    </Fragment>
+  )}
+  {setor === "atendimento" && (
+    <Fragment>
+      <g class="sobe" style="--a:.45s"><rect class="c-preto" x="60" y="110" width="420" height="140" rx="44" /><path class="c-preto" d="M110 240v62l66-62z" /><text class="c-inverso" x="270" y="196">Preciso disso</text></g>
+      <g class="sobe" style="--a:.9s"><rect class="c-laranja" x="160" y="340" width="440" height="140" rx="44" /><path class="c-laranja" d="M550 470v60l-64-60z" /><text class="c-inverso" x="380" y="426">Deixa comigo</text></g>
+      <g class="sobe" style="--a:1.35s"><circle class="c-branco c-borda" cx="170" cy="490" r="72" /><path class="c-seta" d="M138 492l22 22 42-48" /></g>
+    </Fragment>
+  )}
+</svg>
