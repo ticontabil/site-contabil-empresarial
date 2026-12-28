@@ -254,6 +254,18 @@ try {
       const blocos = [...s.querySelectorAll(":scope > :not(.pessoa, .teste-resposta, .teste-dica), .lado > *")].filter((e) => e.offsetHeight);
       for (let i = 1; i < blocos.length; i++) { const a = blocos[i - 1].getBoundingClientRect(), b = blocos[i].getBoundingClientRect(); if (blocos[i - 1].parentElement === blocos[i].parentElement && a.left < b.right - 2 && b.left < a.right - 2 && a.top < b.bottom - 2 && b.top < a.bottom - 2) maus.add(`${s.dataset.tela}: ${blocos[i - 1].className} cruza com ${blocos[i].className}`); }
     }
+    // respiro e linhas: subtítulo longe do conteúdo, pé longe do conteúdo, nenhuma linha em cima do primeiro item, nada mais grosso que 700
+    for (const s of document.querySelectorAll("#palco .slide.no-roteiro.novo")) {
+      const z = s.getBoundingClientRect().height / 1080, t = s.dataset.tela;
+      const filhos = [...s.querySelectorAll(":scope > :not(.pessoa, .lado, .teste-resposta, .teste-dica, .cena, .teste-passo, .teste-opcoes)")].filter((e) => e.offsetHeight);
+      for (let i = 1; i < filhos.length; i++) {
+        const a = filhos[i - 1], b = filhos[i], pe = b.matches(".nv-rodape") ? 20 * z : 0, vao = (b.getBoundingClientRect().top + pe - a.getBoundingClientRect().bottom) / z;
+        const min = b.matches("ul") ? (a.matches("ul") ? 36 : 44) : b.matches(".nv-rodape") ? 42 : 0;
+        if (vao < min) maus.add(`${t}: ${a.className} a só ${Math.round(vao)}px de ${b.className}`);
+      }
+      s.querySelectorAll("ul > li:first-child").forEach((e) => { if (parseFloat(getComputedStyle(e).borderTopWidth)) maus.add(`${t}: linha em cima do primeiro item`); });
+      s.querySelectorAll("*").forEach((e) => { if (e.textContent.trim() && getComputedStyle(e).fontWeight > 700) maus.add(`${t}: letra mais grossa que 700 em ${e.tagName}`); });
+    }
     parado.remove();
     return [...maus];
   });

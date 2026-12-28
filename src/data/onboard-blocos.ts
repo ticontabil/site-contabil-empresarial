@@ -106,19 +106,19 @@ export const regimeEmUmMinuto = {
       "Os impostos principais vêm reunidos numa guia por mês",
       "O valor depende do faturamento e da atividade da empresa",
       "Existe um limite de faturamento por ano",
-      "Os sócios retiram por pró-labore ou distribuição de lucros",
+      "Os sócios retiram por pró-labore ou lucro",
     ] },
     presumido: { nome: "Lucro Presumido", itens: [
       "Cada imposto tem a sua guia e o seu prazo",
       "O cálculo parte de uma presunção de lucro sobre o faturamento",
       "Exige mais organização e mais obrigações que o Simples",
-      "Os sócios retiram por pró-labore ou distribuição de lucros",
+      "Os sócios retiram por pró-labore ou lucro",
     ] },
     real: { nome: "Lucro Real", itens: [
       "O imposto é calculado sobre o lucro de verdade da empresa",
       "A contabilidade completa é a base de tudo: prazos mais rígidos",
       "Cada imposto tem a sua guia e o seu prazo",
-      "Os sócios retiram por pró-labore ou distribuição de lucros",
+      "Os sócios retiram por pró-labore ou lucro",
     ] },
   } as Record<Regime, { nome: string; itens: string[] }>,
 };
