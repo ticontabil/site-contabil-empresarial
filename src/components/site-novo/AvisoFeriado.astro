@@ -17,11 +17,14 @@
     if (!a) return;
     var t18 = Date.parse("2026-12-30T18:00:00-03:00"), t02 = Date.parse("2027-01-02T00:00:00-03:00"), t04 = Date.parse("2027-01-04T00:00:00-03:00");
     var previa = /[?&]previa=ano-novo-arte(&|$)/.test(location.search);
+    var previaAviso = /[?&]previa=ano-novo-aviso(&|$)/.test(location.search);
+    var liberado = false; /* trocar por true na hora de abrir para todo mundo */
     function atualizar() {
       var agora = Date.now();
       if (agora >= t04) { a.remove(); return; }
       a.classList.toggle("af-so-volta", agora >= t02);
-      a.hidden = previa || (agora >= t18 && agora < t02);
+      if (previaAviso) { a.hidden = false; a.classList.remove("af-so-volta"); return; }
+      a.hidden = previa || !liberado || (agora >= t18 && agora < t02);
       if (previa) return;
       var prox = agora < t18 ? t18 : agora < t02 ? t02 : t04;
       if (prox - agora < 2147483000) setTimeout(atualizar, prox - agora);
@@ -52,6 +55,6 @@
     .sn-hero .af p { font-size: 13.5px; margin-bottom: 6px; }
     .sn-hero .af .af-fim { margin-top: 8px; }
     /* com o comunicado aberto, o slogan sai de baixo dele (os botões continuam); ao fechar no ×, volta */
-    .sn-hero:has(.af) .sn-hero-texto > :not(.sn-botoes) { visibility: hidden; }
+    .sn-hero:has(.af:not([hidden])) .sn-hero-texto > :not(.sn-botoes) { visibility: hidden; }
   }
 </style>

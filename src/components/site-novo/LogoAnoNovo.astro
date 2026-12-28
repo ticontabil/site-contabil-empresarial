@@ -9,7 +9,8 @@
     var html = document.documentElement;
     var fim = Date.parse("2027-01-04T00:00:00-03:00");
     var previa = /[?&]previa=ano-novo-logo(&|$)/.test(location.search);
-    if (!previa && Date.now() >= fim) return;
+    var liberado = false; /* trocar por true na hora de abrir para todo mundo */
+    if (!previa && (!liberado || Date.now() >= fim)) return;
     html.classList.add("any-logo");
     var tira = (fim - Date.now());
     if (!previa && tira < 2147483000) setTimeout(function () { html.classList.remove("any-logo"); var c = document.getElementById("any-fogos"); if (c) c.remove(); }, tira);

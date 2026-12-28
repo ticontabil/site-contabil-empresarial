@@ -35,6 +35,7 @@
     if (!a) return;
     var ini = Date.parse("2026-12-30T18:00:00-03:00"), fim = Date.parse("2027-01-02T00:00:00-03:00");
     var previa = /[?&]previa=ano-novo-arte(&|$)/.test(location.search);
+    var liberado = false; /* trocar por true na hora de abrir para todo mundo */
 
     // Brilhos: poeira dourada subindo devagar e algumas estrelinhas que acendem e apagam. Só anda enquanto a arte está à mostra.
     var cv = a.querySelector(".any-brilho"), cx = cv && cv.getContext("2d");
@@ -125,7 +126,7 @@
     function atualizar() {
       var agora = Date.now();
       if (agora >= fim) { a.remove(); marcar(); return; }
-      a.hidden = !(previa || agora >= ini);
+      a.hidden = !(previa || (liberado && agora >= ini));
       marcar();
       if (!a.hidden) brilhar();
       if (previa) return;
