@@ -617,6 +617,79 @@ body.amb-ruim{--a1:#ff3b2f;--a2:#ff8a3d;--a3:#c2134a}
 .card{padding:26px 30px}
 /* gráficos dos indicadores somem aos poucos nas bordas, sem corte seco no canto curvo */
 .kc-g,.kc-bars{-webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(180deg,#000 50%,transparent 100%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(180deg,#000 50%,transparent 100%);mask-composite:intersect}
+/* ---- modo simples: escala pronta, o que mudou e corrigir sozinho ---- */
+body.simples #trilho,body.simples #subnav,body.simples #medidor{display:none}
+.modo{display:inline-flex;padding:3px;border-radius:999px;border:1px solid var(--edge);background:rgba(255,255,255,.06)}
+.modo button{border:0;background:none;padding:7px 14px;font-size:13px}
+.modo button[aria-pressed="true"]{background:rgba(255,255,255,.94);color:var(--ink-dark);font-weight:600}
+.sp-st{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.sp-ic{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--ok-soft);color:var(--ok)}
+.sp-ic svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sp-ic.warn{background:var(--warn-soft);color:var(--warn)}
+.sp-tx{flex:1;min-width:260px}
+.sp-tx h2{font-size:clamp(22px,2.6vw,30px);line-height:1.2}
+.sp-tx p{color:var(--muted);margin-top:4px;font-size:15px}
+.sp-ac{display:flex;gap:8px;flex-wrap:wrap}
+.sp-list{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.sp-list li{padding:12px 14px;border-radius:14px;background:rgba(12,32,45,.45);border:1px solid var(--edge-2);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.sp-list li b{font-weight:600}
+.sp-list li>span{flex:1;min-width:240px}
+.sp-list li small{display:block;color:var(--muted)}
+.sp-q{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:900px){.sp-q{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sp-q button{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;border-radius:20px;padding:18px;background:rgba(255,255,255,.07)}
+.sp-q button:hover{background:rgba(255,255,255,.15)}
+.sp-q svg{width:26px;height:26px;fill:none;stroke:var(--accent-2);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:6px}
+.sp-q b{font-weight:600;font-size:16px}
+.sp-q small{color:var(--muted);font-size:13px;line-height:1.35}
+.sp-aus{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center;font-size:13px;color:var(--muted)}
+.sp-aus span{display:inline-flex;gap:8px;align-items:center;padding:5px 6px 5px 12px;border-radius:999px;border:1px solid var(--edge);color:var(--ink)}
+.sp-aus button{padding:3px 10px;font-size:12px}
+.sp-mes{display:flex;align-items:center;gap:8px}
+.sp-mes button{width:36px;height:36px;padding:0;font-size:18px;line-height:1}
+.sp-fil{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sp-fil .field{flex-direction:row;align-items:center;gap:10px}
+.sp-sem{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.sp-dia{border:1px solid var(--edge-2);border-radius:18px;padding:12px 10px;background:rgba(12,32,45,.32);min-width:0;display:flex;flex-direction:column;gap:8px}
+.sp-dia.fora{opacity:.35}
+.sp-dia.fech{background:transparent;border-style:dashed}
+.sp-dia.falta{border-color:var(--warn)}
+.sp-dia header{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--muted)}
+.sp-dia header b{font-size:20px;font-weight:500;color:var(--ink);font-family:var(--f-head)}
+.sp-dia .cap{font-size:11.5px;color:var(--muted)}
+.sp-dia .av2{font-size:12px;color:var(--warn);font-weight:600;line-height:1.35}
+.sp-dia ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.sp-dia li button{width:100%;display:flex;gap:7px;align-items:center;padding:3px 6px 3px 3px;border:0;background:none;border-radius:999px;font-size:12.5px;text-align:left;min-width:0}
+.sp-dia li button:hover{background:rgba(255,255,255,.12)}
+.sp-dia li button>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-dia li .av{width:24px;height:24px;font-size:9px}
+.sp-dia li.aus{padding:3px 6px 3px 3px;display:flex;gap:7px;align-items:center;font-size:12.5px;color:var(--muted)}
+@media (max-width:900px){.sp-sem{grid-template-columns:1fr}.sp-dia.fora{display:none}}
+/* janela de perguntas */
+.dlg .field{margin-bottom:14px}
+.dlg .sel{display:flex;width:100%}
+.dlg .lista{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:6px;max-height:38vh;overflow:auto;scrollbar-width:none}
+.dlg .lista::-webkit-scrollbar{display:none}
+.dlg .lista li{padding:10px 12px;border-radius:12px;background:rgba(12,32,45,.45);font-size:14px}
+.dlg .lista li b{font-weight:600}
+.dlg .res{padding:12px 14px;border-radius:14px;font-size:14px;margin-bottom:16px;border:1px solid var(--edge-2)}
+.dlg .res.ok{background:var(--ok-soft);color:var(--ok)} .dlg .res.warn{background:var(--warn-soft);color:var(--warn)}
+.dlg .erro{color:var(--bad);font-size:13px;min-height:20px;margin-bottom:8px}
+.dlg .chips{margin-bottom:16px}
+.dlg h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:500}
+.dlg .duas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dlg .duas .dt,.dlg .duas input{width:100%}
+/* dica do "?" */
+.lt{display:inline-flex;align-items:center;gap:7px}
+.dq{width:20px;height:20px;padding:0;display:inline-grid;place-items:center;font-size:12px;font-weight:600;line-height:1;flex:none;vertical-align:middle;color:var(--accent-2);border-color:var(--accent-2);background:none;position:relative}
+.dq::after{content:"";position:absolute;inset:-8px}
+.dq[aria-expanded="true"]{background:var(--accent-2);color:var(--ink-dark)}
+.dica-p{position:fixed;z-index:62;width:320px;max-width:calc(100vw - 24px);padding:14px 16px;border-radius:18px;background:#173a4d;border:1px solid rgba(255,255,255,.26);box-shadow:0 24px 60px -20px rgba(0,0,0,.7);font-size:14px;line-height:1.5;color:var(--ink)}
+.dica-p b{display:block;font-weight:600;margin-bottom:4px}
+.dica-p small{display:block;margin-top:8px;color:var(--accent-2);font-size:13px}
+/* ausência na tabela completa */
+.c.A{background:rgba(195,155,255,.2);border-color:rgba(195,155,255,.5);color:#dcc6ff}
+.toast[hidden]{display:none}
 </style>
 
 <div id="fundo" aria-hidden="true"><div class="img"></div><i class="bl"></i><i class="bl"></i><i class="bl"></i></div>
@@ -649,6 +722,8 @@ body.amb-ruim{--a1:#ff3b2f;--a2:#ff8a3d;--a3:#c2134a}
   <input type="file" id="arq-fundo" accept="image/*" hidden>
   <input type="file" id="arq-planilha" accept=".xlsx,.xls,.xlsm,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden>
 </section>
+<div class="cfg-fundo" id="dlg-fundo" hidden></div>
+<section class="cfg dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-tit" hidden></section>
 <div class="wrap">
   <header class="top">
     <div class="brand">
@@ -657,6 +732,7 @@ body.amb-ruim{--a1:#ff3b2f;--a2:#ff8a3d;--a3:#c2134a}
     </div>
     <div class="controls">
       <span class="top-mes" id="top-mes"></span>
+      <div class="modo" role="group" aria-label="Modo da tela"><button type="button" data-sp="modo" data-k="simples">Simples</button><button type="button" data-sp="modo" data-k="completo">Completo</button></div>
       <button type="button" class="top-b cfg-b" id="b-cfg" aria-haspopup="dialog" aria-expanded="false" aria-controls="cfg"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Configurações</span></button>
     </div>
   </header>
@@ -764,12 +840,13 @@ const EXEMPLO = () => ({
   fotos:{},
   feriadoAbre:{}, feriadosExtras:[],
   regras:{folgas:2, maxSeguidos:6, domingoCada:3, domingoCadaArt386:2, compensacao:false},
-  ajustes:{}, viuAjuda:false
+  ajustes:{}, ausencias:[], viuAjuda:false
 });
 let S;
 try { S = JSON.parse(localStorage.getItem(CHAVE)) || EXEMPLO(); } catch(e){ S = EXEMPLO(); }
 if (!REGIMES[S.empresa.regime]) S.empresa.regime = "presumido";
 if (!S.fotos || typeof S.fotos !== "object") S.fotos = {};
+if (!Array.isArray(S.ausencias)) S.ausencias = [];
 S.horario.forEach(h => { if (h.intIni === undefined){ const longo = paraMin(h.fecha) - paraMin(h.abre) > 360; h.intIni = longo ? "12:00" : ""; h.intFim = longo ? "14:00" : ""; } });
 const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch(e){} };
 const celular = () => window.innerWidth < 760;
@@ -843,6 +920,8 @@ function carregarFoto(id, file){
 }
 
 /* ============ gerador ============ */
+/* férias, atestado e falta: a pessoa não conta como trabalho nem como folga ("A") */
+const ausenciaEm = (id, iso) => S.ausencias.find(a => a.e === id && iso >= a.de && iso <= a.ate);
 function combinacoes(arr,k){ const out=[]; const rec=(s,cur)=>{ if(cur.length===k){out.push(cur.slice());return;} for(let i=s;i<arr.length;i++){cur.push(arr[i]);rec(i+1,cur);cur.pop();} }; rec(0,[]); return out; }
 function gerar(extras = []){
   const R = S.regras, dias = montarDias(), emps = [...S.equipe, ...extras];
@@ -854,11 +933,12 @@ function gerar(extras = []){
     const idx = [0,1,2,3,4,5,6].map(k => w*7+k);
     const opcoes = emps.map((e,i) => {
       const forcadas = idx.filter(d => dias[d].fechadoRegular).length;
-      const livres = idx.filter(d => dias[d].aberto);
+      const fora = new Set(idx.filter(d => dias[d].aberto && ausenciaEm(e.id, dias[d].iso)));
+      const livres = idx.filter(d => dias[d].aberto && !fora.has(d));
       const k = Math.min(Math.max(0, +R.folgas - forcadas), livres.length);
       return combinacoes(livres,k).map(c => {
         const off = new Set(c);
-        const pat = idx.map(d => dias[d].aberto ? (off.has(d) ? "F" : "T") : (dias[d].fechadoRegular ? "F" : "FER"));
+        const pat = idx.map(d => dias[d].aberto ? (fora.has(d) ? "A" : off.has(d) ? "F" : "T") : (dias[d].fechadoRegular ? "F" : "FER"));
         let r = seq[i], viol = 0;
         for (const p of pat){ if (p === "T"){ r++; if (r > +R.maxSeguidos) viol++; } else r = 0; }
         const domingoTrab = pat[6] === "T";
@@ -898,7 +978,7 @@ function gerar(extras = []){
   return {dias, emps, plano};
 }
 function aplicarAjustes(res){
-  res.emps.forEach((e,i) => res.dias.forEach((d,j) => { const a = S.ajustes[e.id+"|"+d.iso]; if (a && d.aberto) res.plano[i][j] = a; }));
+  res.emps.forEach((e,i) => res.dias.forEach((d,j) => { const a = S.ajustes[e.id+"|"+d.iso]; if (a && d.aberto && res.plano[i][j] !== "A") res.plano[i][j] = a; }));
   return res;
 }
 
@@ -917,14 +997,14 @@ function analisar(res){
   const leis = [], feriados = [], erroCel = new Set(), jornadaAv = [];
   const JD = S.horario.map(jornadaDia);
   JD.forEach((j, wd) => {
-    j.erros.forEach(t => leis.push({txt:`<b>${DIA[wd]}</b>: ${t}.`, dica:`ajuste o horário ou o intervalo de ${DIA[wd].toLowerCase()} no passo Horários.`}));
-    j.avisos.forEach(t => jornadaAv.push({txt:`<b>${DIA[wd]}</b>: ${t}.`, dica:`confira no passo Horários.`}));
+    j.erros.forEach(t => leis.push({tipo:"horario", txt:`<b>${DIA[wd]}</b>: ${t}.`, dica:`ajuste o horário ou o intervalo de ${DIA[wd].toLowerCase()} no passo Horários.`}));
+    j.avisos.forEach(t => jornadaAv.push({tipo:"dia", txt:`<b>${DIA[wd]}</b>: ${t}.`, dica:`confira no passo Horários.`}));
   });
   let custoTotal = 0, feriadoExtra = 0;
   emps.forEach((e,i) => {
     const hDia = (+e.carga) / diasTrab, nome = `<b>${esc(e.nome)}</b>`;
     const maxDia = jornadaMaxDia();
-    if (hDia > maxDia + 1e-9) leis.push({txt:`${nome} faria ${hmin(hDia*60)} por dia, em média (${e.carga}h em ${diasTrab} dias). O limite é ${maxDia}h por dia${comCompensacao() ? " mesmo com acordo de compensação" : ""}.`, dica: comCompensacao() ? `baixe as horas semanais de ${esc(e.nome)} para até ${maxDia*diasTrab}h no passo Equipe.` : `baixe as horas semanais de ${esc(e.nome)} para até ${JORNADA_DIARIA_MAX*diasTrab}h no passo Equipe, ou marque no passo Horários que há acordo de compensação de horas (ou liminar do STF).`});
+    if (hDia > maxDia + 1e-9) leis.push({tipo:"horas", txt:`${nome} faria ${hmin(hDia*60)} por dia, em média (${e.carga}h em ${diasTrab} dias). O limite é ${maxDia}h por dia${comCompensacao() ? " mesmo com acordo de compensação" : ""}.`, dica: comCompensacao() ? `baixe as horas semanais de ${esc(e.nome)} para até ${maxDia*diasTrab}h no passo Equipe.` : `baixe as horas semanais de ${esc(e.nome)} para até ${JORNADA_DIARIA_MAX*diasTrab}h no passo Equipe, ou marque no passo Horários que há acordo de compensação de horas (ou liminar do STF).`});
     let seq = 0, domSeg = 0, avisou = false;
     const lim = e.art386 ? +R.domingoCadaArt386 : +R.domingoCada;
     dias.forEach((d,j) => {
@@ -934,28 +1014,30 @@ function analisar(res){
         if (d.aberto && plano[i][j] === "T"){ domSeg++; if (domSeg >= lim && d.noMes){ erroCel.add(i+"|"+j); leis.push({txt:`${nome} trabalharia ${domSeg} domingos seguidos (até ${dm(d.iso)}).`, dica:`dê folga a ${esc(e.nome)} no domingo ${dm(d.iso)}. A folga precisa cair no domingo ao menos a cada ${lim} semanas.`}); } }
         else domSeg = 0;
       }
-      if (d.noMes && d.fer && d.aberto && plano[i][j] === "T"){ feriadoExtra += (+e.salario/30) * (1 + REGIMES[E.regime].encargos(E)); feriados.push({txt:`${nome} trabalha no feriado de ${dm(d.iso)} (${esc(d.fer.nome)}).`, dica:`pague o dia em dobro ou dê uma folga compensatória.`}); }
+      if (d.noMes && d.fer && d.aberto && plano[i][j] === "T"){ feriadoExtra += (+e.salario/30) * (1 + REGIMES[E.regime].encargos(E)); feriados.push({iso:d.iso, txt:`${nome} trabalha no feriado de ${dm(d.iso)} (${esc(d.fer.nome)}).`, dica:`pague o dia em dobro ou dê uma folga compensatória.`}); }
     });
     for (let w=0; w<dias.length/7; w++){
       const sem = dias.slice(w*7, w*7+7); if (!sem.some(d => d.noMes)) continue;
       const pat = plano[i].slice(w*7, w*7+7);
       const folgas = pat.filter(p => p === "F").length;
-      if (folgas < +R.folgas){ leis.push({txt:`${nome} tem só ${folgas} folga${folgas===1?"":"s"} na semana de ${dm(sem[0].iso)} a ${dm(sem[6].iso)}.`, dica:`toque num dia de trabalho de ${esc(e.nome)} nessa semana para virar folga.`}); pat.forEach((p,k)=>{ if(p==="T" && sem[k].noMes) erroCel.add(i+"|"+(w*7+k)); }); }
+      /* na semana com férias ou falta, só se cobra folga dos dias que sobraram */
+      const ausente = pat.includes("A"), exig = ausente ? Math.min(+R.folgas, folgas + pat.filter(p => p === "T").length) : +R.folgas;
+      if (folgas < exig){ leis.push({txt:`${nome} tem só ${folgas} folga${folgas===1?"":"s"} na semana de ${dm(sem[0].iso)} a ${dm(sem[6].iso)}.`, dica:`toque num dia de trabalho de ${esc(e.nome)} nessa semana para virar folga.`}); pat.forEach((p,k)=>{ if(p==="T" && sem[k].noMes) erroCel.add(i+"|"+(w*7+k)); }); }
       const horas = pat.filter(p => p === "T").length * hDia, limite = limiteEm(sem[0].iso);
-      if (horas > limite + 1e-9 && folgas >= +R.folgas) leis.push({txt:`${nome} soma ${hm(horas)} na semana de ${dm(sem[0].iso)}, acima do limite de ${limite}h.`, dica:`reduza as horas semanais de ${esc(e.nome)}.`});
+      if (horas > limite + 1e-9 && folgas >= exig) leis.push({tipo:"semana", txt:`${nome} soma ${hm(horas)} na semana de ${dm(sem[0].iso)}, acima do limite de ${limite}h.`, dica:`reduza as horas semanais de ${esc(e.nome)}.`});
     }
     /* horas de verdade na semana: soma da jornada (já sem o intervalo) dos dias em que a pessoa trabalha */
     const difs = [];
     for (let w=0; w<dias.length/7; w++){
-      const sem = dias.slice(w*7, w*7+7); if (!sem.every(d => d.noMes)) continue;
+      const sem = dias.slice(w*7, w*7+7); if (!sem.every(d => d.noMes) || plano[i].slice(w*7, w*7+7).includes("A")) continue;
       const min = sem.reduce((t, d, k) => t + (plano[i][w*7+k] === "T" || plano[i][w*7+k] === "FER" ? JD[d.wd].jornada : 0), 0);
-      if (min / 60 > limiteEm(sem[0].iso) + 1e-9) leis.push({txt:`${nome} trabalharia ${hmin(min)} na semana de ${dm(sem[0].iso)}, contando o horário da empresa sem o intervalo. O limite é ${limiteEm(sem[0].iso)}h.`, dica:`diminua o horário de algum dia ou dê mais uma folga a ${esc(e.nome)} nessa semana.`});
+      if (min / 60 > limiteEm(sem[0].iso) + 1e-9) leis.push({tipo: plano[i].slice(w*7, w*7+7).filter(p => p === "F").length < +R.folgas ? "eco" : "semana", txt:`${nome} trabalharia ${hmin(min)} na semana de ${dm(sem[0].iso)}, contando o horário da empresa sem o intervalo. O limite é ${limiteEm(sem[0].iso)}h.`, dica:`diminua o horário de algum dia ou dê mais uma folga a ${esc(e.nome)} nessa semana.`});
       else if (Math.abs(min - (+e.carga)*60) >= 1) difs.push({sem: sem[0].iso, min});
     }
     if (difs.length){
       const acima = difs.filter(d => d.min > e.carga*60);
       const t = difs.map(d => `${dm(d.sem)}: ${hmin(d.min)}`).join(", ");
-      jornadaAv.push({txt:`${nome} tem contrato de ${e.carga}h, mas a escala dá ${t}.`, dica: acima.length ? "o que passar do contrato é hora extra; confira se há banco de horas ou acordo de compensação." : "a semana fica abaixo do contrato; confira se a diferença é compensada em outro dia."});
+      jornadaAv.push({tipo:"contrato", txt:`${nome} tem contrato de ${e.carga}h, mas a escala dá ${t}.`, dica: acima.length ? "o que passar do contrato é hora extra; confira se há banco de horas ou acordo de compensação." : "a semana fica abaixo do contrato; confira se a diferença é compensada em outro dia."});
     }
     custoTotal += custoMensal(+e.salario, E);
   });
@@ -1018,11 +1100,16 @@ function animarNumeros(){
 }
 function render(){
   fecharDetalhe();
+  if (ui.tab !== "escala" && simples()) ui.tab = "escala";
+  document.body.classList.toggle("simples", simples());
+  document.querySelectorAll("[data-sp=modo]").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.k === "simples") === simples())));
+  fecharDica();
   renderTopo();
   const v = $("#view");
-  v.innerHTML = ({escala:viewEscala, loja:viewLoja, horarios:viewHorarios, equipe:viewEquipe, setores:viewSetores, regras:viewRegras, ajuda:viewAjuda}[ui.tab] || viewEscala)();
-  v.classList.toggle("anim", ui.ultimaAba !== ui.tab);
-  ui.ultimaAba = ui.tab;
+  v.innerHTML = ({escala: simples() ? viewSimples : viewEscala, loja:viewLoja, horarios:viewHorarios, equipe:viewEquipe, setores:viewSetores, regras:viewRegras, ajuda:viewAjuda}[ui.tab] || viewEscala)();
+  const aba = simples() ? "simples" : ui.tab;
+  v.classList.toggle("anim", ui.ultimaAba !== aba);
+  ui.ultimaAba = aba;
   animarNumeros();
   realcarSelects(); realcarDatas(); animarSlideSetor();
   atualizarAmbiente();
@@ -1652,7 +1739,7 @@ let ultimo = null;
 /* a escala só é recalculada quando os dados mudam (antes era refeita a cada redesenho da tela) */
 const CALC = {k:"", v:null};
 function calcular(){
-  const k = JSON.stringify([S.empresa, S.cargos, S.horario, S.equipe, S.feriadoAbre, S.feriadosExtras, S.regras, S.ajustes]);
+  const k = JSON.stringify([S.empresa, S.cargos, S.horario, S.equipe, S.feriadoAbre, S.feriadosExtras, S.regras, S.ajustes, S.ausencias]);
   if (k !== CALC.k || !CALC.v){ const res = aplicarAjustes(gerar()); CALC.v = {res, an: analisar(res)}; CALC.k = k; }
   return CALC.v;
 }
@@ -1793,7 +1880,7 @@ function viewEscala(){
       <div class="legend">
         <span><i class="c T"></i>Trabalha</span><span><i class="c F">F</i>Folga</span>
         <span><i class="c FER"></i>Feriado, fechado</span><span><i class="c X"></i>Empresa fechada</span>
-        <span><i class="c T err"></i>Quebra regra</span>
+        <span><i class="c T err"></i>Quebra regra</span>${S.ausencias.length ? `<span><i class="c A">–</i>Férias ou falta</span>` : ""}
       </div>
       <div class="gridfoot">
         <button data-act="copiar">Copiar para Excel</button>
@@ -1825,8 +1912,8 @@ function grade(res, an){
       celulas += `<div class="gr">${cols.map(([d,j]) => {
         const v = plano[i][j], man = S.ajustes[e.id+"|"+d.iso], err = an.erroCel.has(i+"|"+j);
         const cls = d.fechadoRegular ? "X" : v;
-        const estado = d.fechadoRegular ? "empresa fechada" : v==="FER" ? "feriado" : v==="F" ? "folga" : "trabalha";
-        return `<button class="c ${cls}${man?" man":""}${err?" err":""}${ui.pop === e.id+"|"+d.iso ? " pop" : ""}"${d.aberto?"":"disabled"} data-act="cel" data-e="${esc(e.id)}" data-iso="${d.iso}" data-v="${v}" title="${esc(e.nome)} · ${DIA[d.wd]} ${dm(d.iso)} · ${estado}" aria-label="${esc(e.nome)}, ${DIA[d.wd]} ${d.dia}: ${estado}">${v==="F" && !d.fechadoRegular ? "F" : ""}</button>`;
+        const estado = d.fechadoRegular ? "empresa fechada" : v==="FER" ? "feriado" : v==="A" ? (ausenciaEm(e.id, d.iso)?.tipo || "ausente").toLowerCase() : v==="F" ? "folga" : "trabalha";
+        return `<button class="c ${cls}${man?" man":""}${err?" err":""}${ui.pop === e.id+"|"+d.iso ? " pop" : ""}"${d.aberto && v!=="A" ? "" : "disabled"} data-act="cel" data-e="${esc(e.id)}" data-iso="${d.iso}" data-v="${v}" title="${esc(e.nome)} · ${DIA[d.wd]} ${dm(d.iso)} · ${estado}" aria-label="${esc(e.nome)}, ${DIA[d.wd]} ${d.dia}: ${estado}">${v==="F" && !d.fechadoRegular ? "F" : v==="A" ? "–" : ""}</button>`;
       }).join("")}</div>`;
     });
     nomes += `<div class="gr cov"><span class="covlabel">Gente suficiente?</span></div>`;
@@ -1861,13 +1948,14 @@ function viewLoja(){
   return `<div class="row"><section class="card">
     <div class="card-head"><h2>Sua empresa</h2><p>O regime tributário muda quanto cada funcionário custa. Se não souber, pergunte ao seu contador.</p></div>
     <div class="form"><label class="field">Nome da empresa ${inp("empresa.nome",E.nome,"text",'maxlength="60"')}</label></div>
-    <p class="field" style="margin:18px 0 8px">Regime tributário</p>
+    <p class="field" style="margin:18px 0 8px">${lt("Regime tributário","regime")}</p>
     <div class="choices">${Object.entries(REGIMES).map(([k,r]) => `<label class="choice"><input type="radio" name="regime" id="reg-${k}" data-bind="empresa.regime" data-type="txt" value="${k}" ${E.regime===k?"checked":""}><span><b>${r.nome}</b><small>${r.sub}</small></span></label>`).join("")}</div>
     <div class="costline">Cada <b>R$ 1.000</b> de salário custa <b>${brl(custoMensal(1000,E))}</b> por mês para a empresa, com 13º, férias, FGTS e ${E.regime==="simples"?"a multa do FGTS provisionada":"INSS da empresa"}.</div>
-    ${E.regime==="simples" ? "" : `<details><summary>Dados avançados (o contador preenche)</summary>
+    ${E.regime==="simples" ? "" : `<details><summary>Dados do contador (só mudam o cálculo do custo)</summary>
+      <p class="note" style="margin:12px 0">Não conhece estes números? <button type="button" class="btn-link" data-sp="naosei">Usar valores de estimativa</button> A escala funciona do mesmo jeito.</p>
       <div class="form" style="margin-top:12px">
-        <label class="field">RAT (%) ${inp("empresa.rat",E.rat,"number",'min="1" max="3" step="1"')}</label>
-        ${E.regime==="presumido" ? `<label class="field">FAP ${inp("empresa.fap",E.fap,"number",'min="0.5" max="2" step="0.0001"')}</label><label class="field">Terceiros (%) ${inp("empresa.terceiros",E.terceiros,"number",'min="0" max="6" step="0.1"')}</label>` : ""}
+        <label class="field">${lt("Seguro de acidente de trabalho (RAT, %)","rat")} ${inp("empresa.rat",E.rat,"number",'min="1" max="3" step="1"')}</label>
+        ${E.regime==="presumido" ? `<label class="field">${lt("Fator de acidentes (FAP)","fap")} ${inp("empresa.fap",E.fap,"number",'min="0.5" max="2" step="0.0001"')}</label><label class="field">${lt("Sesc, Senac, Sebrae e outros (Terceiros, %)","terceiros")} ${inp("empresa.terceiros",E.terceiros,"number",'min="0" max="6" step="0.1"')}</label>` : ""}
       </div></details>`}
   </section>${nextbar(null,"horarios","Próximo: horários")}</div>`;
 }
@@ -1878,8 +1966,8 @@ function viewHorarios(){
   const fer = [...nac.map(([iso,n])=>({data:iso,nome:n,nac:true})), ...S.feriadosExtras.map((f,i)=>({...f,i}))].sort((a,b)=>a.data<b.data?-1:1);
   return `<div class="row">
   <section class="card">
-    <div class="card-head"><h2>Quando a empresa abre e quantas pessoas precisam estar lá</h2><p>Informe o horário, o intervalo de almoço (intrajornada) e o mínimo de pessoas de cada setor em cada dia. A jornada é o horário da empresa menos o intervalo. Pela CLT, quem trabalha mais de 6h precisa de 1h a 2h de intervalo, e de 4h a 6h, de 15 min.</p></div>
-    ${`<label class="check" style="margin-top:14px">${chk("regras.compensacao",S.regras.compensacao)}<span>Há acordo de compensação de horas (ou a empresa segue a liminar do STF)<small>Permite passar de 8h por dia para compensar outro dia, até 10h, sem passar do limite da semana. Ex.: segunda a quinta 8h30 e sexta 8h = 42h.</small></span></label>`}
+    <div class="card-head"><h2>Quando a empresa abre e quantas pessoas precisam estar lá</h2><p>Informe o horário, o intervalo de almoço ${dica("intervalo")} e o mínimo de pessoas ${dica("minimo")} de cada setor em cada dia. A jornada é o horário da empresa menos o intervalo. Pela CLT, quem trabalha mais de 6h precisa de 1h a 2h de intervalo, e de 4h a 6h, de 15 min.</p></div>
+    ${`<label class="check" style="margin-top:14px">${chk("regras.compensacao",S.regras.compensacao)}<span>Há acordo de compensação de horas (ou a empresa segue a liminar do STF) ${dica("compensacao")}<small>Permite passar de 8h por dia para compensar outro dia, até 10h, sem passar do limite da semana. Ex.: segunda a quinta 8h30 e sexta 8h = 42h.</small></span></label>`}
     <div class="days-list">${S.horario.map((h,wd) => `
       <div class="dayrow ${h.aberto?"":"off"}">
         <span class="dname">${DIA[wd]}</span>
@@ -1892,7 +1980,7 @@ function viewHorarios(){
       </div>`).join("")}</div>
   </section>
   <section class="card">
-    <div class="card-head"><h2>Feriados</h2><p>Marque os feriados em que a empresa abre. Quem trabalhar no feriado recebe em dobro ou ganha outra folga. Confira se a convenção coletiva da sua categoria tem alguma regra para feriados.</p></div>
+    <div class="card-head"><h2>Feriados</h2><p>Marque os feriados em que a empresa abre. Quem trabalhar no feriado recebe em dobro ou ganha outra folga. ${dica("feriado")} Confira se a convenção coletiva da sua categoria tem alguma regra para feriados.</p></div>
     <div class="scroll"><table class="f"><tr><th>Data</th><th>Feriado</th><th>A empresa abre?</th><th></th></tr>
     ${fer.map(f => `<tr><td class="num">${DIA3[(new Date(f.data+"T12:00").getDay()+6)%7]} ${dm(f.data)}/${f.data.slice(0,4)}</td><td>${esc(f.nome)}${f.nac?"":` <span class="muted">(local)</span>`}</td><td><label class="toggle">${chk(`feriadoAbre.${f.data}`,!!S.feriadoAbre[f.data])} ${S.feriadoAbre[f.data]?"Abre":"Fechada"}</label></td><td>${f.nac?"":`<button class="btn-link" data-act="delfer" data-i="${f.i}">Remover</button>`}</td></tr>`).join("")}
     </table></div>
@@ -1921,8 +2009,8 @@ function viewEquipe(){
           <label class="field">Setor ${sel(`equipe.${i}.cargo`,e.cargo,S.cargos.map(c=>[c.id,c.nome]))}</label>
           <label class="field">Salário (R$) ${inp(`equipe.${i}.salario`,e.salario,"number",'min="0" step="50"')}</label>
         </div>
-        <label class="field">Jornada ${sel(`equipe.${i}.carga`,e.carga,horasOpts,"num")}</label>
-        <label class="check">${chk(`equipe.${i}.art386`,e.art386)}<span>Folga em domingo a cada 15 dias<small>Regra da CLT (art. 386) para mulheres</small></span></label>
+        <label class="field">${lt("Horas por semana","jornada")} ${sel(`equipe.${i}.carga`,e.carga,horasOpts,"num")}</label>
+        <label class="check">${chk(`equipe.${i}.art386`,e.art386)}<span>Domingo de folga a cada 15 dias ${dica("art386")}<small>Para mulheres (CLT, art. 386)</small></span></label>
         <span class="cost">Custo para a empresa: <b>${brl(custoMensal(+e.salario,S.empresa))}</b> por mês</span>
       </div>`).join("")}
       <button class="person addcard" data-act="addemp" data-c="${esc(c.id)}">+ Adicionar pessoa em ${esc(c.nome)}</button>
@@ -1931,7 +2019,7 @@ function viewEquipe(){
   <section class="card">
     <details style="border:0;padding:0;margin:0"><summary>Setores e piso salarial (${S.cargos.length})</summary>
       <p class="note" style="margin:10px 0">O piso é usado para calcular o custo de quem a gente sugere contratar.</p>
-      <div class="scroll"><table class="f"><tr><th>Setor</th><th>Piso da convenção (R$)</th><th></th></tr>
+      <div class="scroll"><table class="f"><tr><th>Setor</th><th>${lt("Menor salário da categoria (piso, R$)","piso")}</th><th></th></tr>
       ${S.cargos.map((c,i) => `<tr><td>${inp(`cargos.${i}.nome`,c.nome,"text",'maxlength="30"')}</td><td>${inp(`cargos.${i}.piso`,c.piso,"number",'min="0" step="50"')}</td><td><button class="btn-link" data-act="delcargo" data-i="${i}">Remover</button></td></tr>`).join("")}
       </table></div>
       <button style="margin-top:12px" data-act="addcargo">+ Adicionar setor</button>
@@ -2039,10 +2127,10 @@ function viewRegras(){
     <div class="card-head"><h2>Regras da lei usadas na escala</h2><p>Já vêm configuradas conforme a lei. Só mude com orientação do seu contador ou do sindicato.</p></div>
     <div class="form">
       <label class="field">Folgas por semana ${inp("regras.folgas",R.folgas,"number",'min="1" max="3"')}</label>
-      <label class="field">Máximo de dias seguidos de trabalho ${inp("regras.maxSeguidos",R.maxSeguidos,"number",'min="1" max="6"')}</label>
+      <label class="field">${lt("Máximo de dias seguidos de trabalho","seguidos")} ${inp("regras.maxSeguidos",R.maxSeguidos,"number",'min="1" max="6"')}</label>
       <label class="field">Folga no domingo pelo menos a cada (semanas) ${inp("regras.domingoCada",R.domingoCada,"number",'min="1" max="3"')}</label>
-      <label class="field">Domingo a cada 15 dias: a cada (semanas) ${inp("regras.domingoCadaArt386",R.domingoCadaArt386,"number",'min="1" max="2"')}</label>
-      <label class="check" style="margin-top:14px">${chk("regras.compensacao",R.compensacao)}<span>Há acordo de compensação de horas (ou a empresa segue a liminar do STF)<small>Permite passar de 8h por dia para compensar outro dia, até 10h, sem passar do limite da semana. Ex.: segunda a quinta 8h30 e sexta 8h = 42h.</small></span></label>
+      <label class="field">${lt("Folga no domingo para mulheres a cada (semanas)","art386")} ${inp("regras.domingoCadaArt386",R.domingoCadaArt386,"number",'min="1" max="2"')}</label>
+      <label class="check" style="margin-top:14px">${chk("regras.compensacao",R.compensacao)}<span>Há acordo de compensação de horas (ou a empresa segue a liminar do STF) ${dica("compensacao")}<small>Permite passar de 8h por dia para compensar outro dia, até 10h, sem passar do limite da semana. Ex.: segunda a quinta 8h30 e sexta 8h = 42h.</small></span></label>
     </div>
     <h3 style="margin:20px 0 8px">Limite de horas por semana</h3>
     <table class="f"><tr><th>Período</th><th>Limite</th></tr><tr><td>até 15/12/2026</td><td>44h</td></tr><tr><td>de 16/12/2026 a 15/12/2027</td><td>42h</td></tr><tr><td>a partir de 16/12/2027</td><td>40h</td></tr></table>
@@ -2065,11 +2153,428 @@ function viewAjuda(){
     <div style="display:flex;flex-direction:column;gap:12px;max-width:75ch">
       <p><b>O que é:</b> um protótipo para testar o montador de escala da Contábil Empresarial antes do sistema definitivo.</p>
       <p><b>Seus dados:</b> tudo é calculado neste navegador. Nada é enviado a servidor, e os dados ficam salvos só aqui.</p>
-      <p><b>O que ainda não faz:</b> turnos e horário de almoço, histórico do mês anterior (a primeira semana supõe folgas em dia), férias, atestados, app do funcionário, WhatsApp e ligação com o ponto. Isso tudo entra no sistema definitivo.</p>
+      <p><b>O que ainda não faz:</b> turnos, histórico do mês anterior (a primeira semana supõe folgas em dia), app do funcionário, WhatsApp e ligação com o ponto. Isso tudo entra no sistema definitivo.</p>
     </div>
     <div style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap"><button class="desk-only btn-main" data-act="tour">Ver o tutorial da tela</button><button data-act="verajuda">Mostrar o “Como usar” de novo</button><button data-act="reset">Apagar meus dados e voltar ao exemplo</button></div>
   </section>${nextbar(null,"escala","Voltar para a escala")}</div>`;
 }
+
+/* ============ dicas do "?" ============ */
+/* t: nome · d: o que é · f: o que fazer */
+const DICAS = {
+  regime:{t:"Regime tributário", d:"É a forma como a empresa paga impostos. Muda só o cálculo do custo de cada pessoa, não a escala.", f:"Não sabe? Pergunte ao contador ou deixe como está."},
+  rat:{t:"Seguro de acidente de trabalho (RAT)", d:"Contribuição que a empresa paga para cobrir acidentes. Vai de 1% a 3%, conforme o risco da atividade.", f:"Não sabe? Use 2, que é o meio da faixa."},
+  fap:{t:"Fator de acidentes (FAP)", d:"Multiplica o RAT: empresa com menos acidentes paga menos. Vai de 0,5 a 2 e é atualizado todo ano.", f:"Não sabe? Use 1, que não muda nada."},
+  terceiros:{t:"Contribuição para Terceiros", d:"Valor pago junto com o INSS para entidades como Sesc, Senac, Sebrae e para o salário-educação.", f:"Não sabe? Use 5,8, o valor mais comum."},
+  compensacao:{t:"Acordo de compensação de horas", d:"É trabalhar um pouco mais em um dia para sair mais cedo ou folgar em outro, sem receber hora extra. Precisa estar combinado em acordo.", f:"Só marque se o acordo existir. Na dúvida, pergunte ao DP."},
+  art386:{t:"Domingo de folga a cada 15 dias", d:"O artigo 386 da CLT dá às mulheres que trabalham aos domingos uma folga no domingo a cada 15 dias.", f:"Marque para mulheres, se a empresa abre aos domingos."},
+  intervalo:{t:"Intervalo para almoço ou descanso", d:"No DP o nome é intervalo intrajornada. Quem trabalha mais de 6h no dia precisa de pelo menos 1h. De 4h a 6h, 15 minutos.", f:"Informe a hora em que o almoço começa e termina."},
+  jornada:{t:"Horas por semana", d:"Quantas horas a pessoa trabalha por semana, sem contar o almoço.", f:"Está no contrato de trabalho."},
+  minimo:{t:"Mínimo de pessoas", d:"Com quantas pessoas o setor consegue funcionar naquele dia. A escala evita dar folga abaixo disso.", f:"Pense no menor número que ainda dá conta do trabalho."},
+  piso:{t:"Piso da convenção", d:"O menor salário que a categoria pode receber, combinado entre o sindicato e as empresas.", f:"Não sabe? Pergunte ao DP. Aqui ele só serve para estimar o custo."},
+  feriado:{t:"Trabalho no feriado", d:"Quem trabalha no feriado recebe o dia em dobro ou ganha outra folga.", f:"Confirme com o DP qual das duas a empresa usa."},
+  seguidos:{t:"Dias seguidos de trabalho", d:"A lei pede um descanso toda semana. Por isso a escala não passa de 6 dias seguidos.", f:"Deixe em 6, a não ser que o DP peça menos."},
+};
+const dica = k => `<button type="button" class="dq" data-dica="${k}" aria-expanded="false" aria-label="O que é: ${esc(DICAS[k].t)}">?</button>`;
+const lt = (txt, k) => `<span class="lt">${txt} ${dica(k)}</span>`;
+const DQ = {pop:null, btn:null};
+function fecharDica(){ if (DQ.pop) DQ.pop.remove(); if (DQ.btn) DQ.btn.setAttribute("aria-expanded","false"); DQ.pop = DQ.btn = null; }
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-dica]"), era = DQ.btn;
+  if (!b){ if (DQ.pop && !DQ.pop.contains(e.target)) fecharDica(); return; }
+  e.preventDefault(); fecharDica(); if (era === b) return;
+  const x = DICAS[b.dataset.dica], p = document.createElement("div");
+  p.className = "dica-p"; p.setAttribute("role","status");
+  document.body.append(p); p.innerHTML = `<b>${esc(x.t)}</b>${esc(x.d)}<small>${esc(x.f)}</small>`;
+  const r = b.getBoundingClientRect(), M = 12;
+  p.style.left = Math.min(Math.max(M, r.left - 20), innerWidth - p.offsetWidth - M) + "px";
+  p.style.top = (r.bottom + 8 + p.offsetHeight > innerHeight - M ? Math.max(M, r.top - 8 - p.offsetHeight) : r.bottom + 8) + "px";
+  b.setAttribute("aria-expanded","true"); DQ.pop = p; DQ.btn = b;
+});
+window.addEventListener("scroll", fecharDica, true);
+window.addEventListener("resize", fecharDica);
+window.addEventListener("keydown", e => { if (e.key === "Escape" && DQ.pop){ e.stopPropagation(); e.preventDefault(); const b = DQ.btn; fecharDica(); b.focus(); } }, true);
+
+/* ============ modo simples ============ */
+const simples = () => S.modo !== "completo";
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+const nomeDe = id => (S.equipe.find(e => e.id === id) || {}).nome || "";
+const diaTxt = iso => `${DIA[(new Date(iso+"T12:00").getDay()+6)%7].toLowerCase()} ${dm(iso)}`;
+/* guarda e devolve o que as mudanças mexem (sem as fotos, que são pesadas) */
+const PARTES = ["equipe","ajustes","ausencias","feriadoAbre","feriadosExtras","regras","horario","cargos"];
+const guardar = () => JSON.stringify(PARTES.map(k => S[k]));
+const voltar = txt => JSON.parse(txt).forEach((v,i) => { S[PARTES[i]] = v; });
+/* faz a mudança de mentira, calcula e desfaz: é o que a prévia mostra */
+function simular(mudar){
+  const antes = calcular(), foto = guardar();
+  try { mudar(); const depois = calcular(); return {antes, depois}; } finally { voltar(foto); }
+}
+/* o que já passou e a semana atual ficam como estavam: a escala nova vale da próxima segunda em diante.
+   Falta de gente nesta semana aparece no resumo e o "Corrigir para mim" só mexe de hoje em diante. */
+const jaPassou = iso => iso < isoOf(new Date());
+function semMexerNoPassado(mudar){
+  const antes = calcular().res; mudar(); const base = gerar(), h = new Date(), domingo = isoOf(new Date(h.getFullYear(), h.getMonth(), h.getDate() + 6 - (h.getDay()+6)%7));
+  base.emps.forEach((e,i) => { const ia = antes.emps.findIndex(x => x.id === e.id); if (ia < 0) return;
+    base.dias.forEach((d,j) => { const era = antes.plano[ia][j], v = era === "FER" ? "T" : era, novo = base.plano[i][j]; if (d.iso > domingo || !d.aberto || novo === "A" || (v !== "F" && v !== "T")) return;
+      const k = e.id+"|"+d.iso; if (novo === v) delete S.ajustes[k]; else S.ajustes[k] = v; }); });
+}
+/* folgas que mudam de dia, pessoa por pessoa e semana por semana */
+function trocasEntre(a, b){
+  const out = [];
+  b.emps.forEach((e,i) => {
+    const ia = a.emps.findIndex(x => x.id === e.id); if (ia < 0) return;
+    for (let w=0; w<b.dias.length/7; w++){
+      const sai = [], entra = [];
+      for (let k=0;k<7;k++){ const j = w*7+k, d = b.dias[j]; if (!d.noMes) continue; const x = a.plano[ia][j], y = b.plano[i][j]; if (x === y) continue; if (x === "F" && !d.fechadoRegular) sai.push(d.iso); if (y === "F" && !d.fechadoRegular) entra.push(d.iso); }
+      if (sai.length || entra.length) out.push({id:e.id, nome:e.nome, sai, entra});
+    }
+  });
+  return out;
+}
+/* uma linha por pessoa, mesmo quando muda em várias semanas */
+function trocasHtml(ts){
+  const g = new Map(); ts.forEach(t => g.set(t.id, [...(g.get(t.id) || []), t]));
+  return [...g.values()].map(v => `<li><b>${esc(v[0].nome)}</b> ${v.every(t => !t.sai.length) ? `passa a folgar ${v.flatMap(t => t.entra).map(diaTxt).join(", ")}` : v.map(trocaTxt).join("; ")}</li>`).join("");
+}
+function trocaTxt(t){
+  const L = v => v.map(diaTxt).join(" e ");
+  return `${t.sai.length && t.entra.length ? `troca a folga de ${L(t.sai)} para ${L(t.entra)}` : t.entra.length ? `passa a folgar ${L(t.entra)}` : `deixa de folgar ${L(t.sai)}`}`;
+}
+const diasFalta = an => new Set(an.faltas.map(f => f.iso)).size;
+/* conta o que a pessoa precisa resolver: um por funcionário com regra quebrada, um por dia com falta de gente
+   e uma pergunta só para "passa de 8h por dia", mesmo que valha para a equipe toda */
+const quemLei = l => (/<b>(.*?)<\/b>/.exec(l.txt) || [,l.txt])[1];
+const leisDeFolga = an => an.leis.filter(l => !l.tipo);
+const nProblemas = an => {
+  const de = t => an.leis.filter(l => l.tipo === t), dif = v => new Set(v.map(quemLei)).size;
+  const h = de("horas").length;
+  return dif(leisDeFolga(an)) + (de("semana").length ? 1 : 0) + de("horario").length + (comCompensacao() ? h : h ? 1 : 0) + diasFalta(an);
+};
+function resultadoHtml(antes, depois){
+  const n = nProblemas(depois);
+  if (!n) return `<p class="res ok">Com isso, a escala fica certa.</p>`;
+  const novas = depois.faltas.filter(f => !antes.faltas.some(g => g.iso === f.iso && g.cargo === f.cargo && g.falta >= f.falta));
+  const leis = depois.leis.filter(l => !antes.leis.some(m => m.txt === l.txt));
+  if (!novas.length && !leis.length) return `<p class="res ${n < nProblemas(antes) ? "ok" : "warn"}">${n < nProblemas(antes) ? `Melhora: de ${nProblemas(antes)} para ${plural(n,"ajuste","ajustes")}.` : `Não cria problema novo. Continua com ${plural(n,"ajuste","ajustes")} de antes.`}</p>`;
+  const linhas = [...leis.map(l => l.txt), ...novas.map(f => `${diaTxt(f.iso)}: ${f.falta === 1 ? "falta 1 pessoa" : `faltam ${f.falta} pessoas`} em ${esc(nomeCargo(f.cargo))}.`)];
+  return `<div class="res warn">Atenção, isto cria ${plural(linhas.length,"problema","problemas")}:<br>${linhas.slice(0,4).join("<br>")}${linhas.length > 4 ? `<br>e mais ${linhas.length-4}` : ""}</div>`;
+}
+
+/* ---- corrigir sozinho: só troca folgas de dia, dentro da mesma semana ---- */
+function procurarCorrecao(){
+  const {res} = calcular(), {dias, emps} = res, plano = res.plano.map(p => p.slice()), fim = performance.now() + 900;
+  const nota = () => { const an = analisar({dias, emps, plano}); return {an, v: an.leis.length*1000 + an.faltas.reduce((s,f) => s + f.falta, 0)}; };
+  let atual = nota();
+  for (let volta=0; volta<60 && atual.v > 0 && performance.now() < fim; volta++){
+    let melhor = null;
+    const testar = (i, muda) => {
+      const velho = plano[i].slice(); muda(plano[i]);
+      const n = nota(); plano[i].forEach((v,j) => { if (v !== velho[j]) n.dif = (n.dif||0) + 1; });
+      if (n.v < atual.v && (!melhor || n.v < melhor.n.v || (n.v === melhor.n.v && n.dif < melhor.n.dif))) melhor = {n, i, linha: plano[i].slice()};
+      plano[i] = velho;
+    };
+    /* 1º a lei: refaz a semana de quem está com regra quebrada */
+    const semanas = new Set();
+    atual.an.erroCel.forEach(k => { const [i,j] = k.split("|").map(Number), w = Math.floor(j/7); semanas.add(i+"|"+w); if (w) semanas.add(i+"|"+(w-1)); });
+    for (const s of semanas){
+      if (performance.now() > fim) break;
+      const [i,w] = s.split("|").map(Number), idx = [0,1,2,3,4,5,6].map(k => w*7+k);
+      const livres = idx.filter(j => dias[j].noMes && dias[j].aberto && plano[i][j] !== "A" && !jaPassou(dias[j].iso));
+      const fixas = idx.filter(j => !livres.includes(j) && plano[i][j] === "F").length;
+      combinacoes(livres, Math.min(livres.length, Math.max(0, +S.regras.folgas - fixas))).forEach(c => testar(i, l => livres.forEach(j => { l[j] = c.includes(j) ? "F" : "T"; })));
+    }
+    /* 2º a cobertura: quem folga no dia que falta gente passa a folga para outro dia da semana */
+    if (!melhor) for (const f of atual.an.faltas){
+      if (performance.now() > fim || melhor) break;
+      if (jaPassou(f.iso)) continue;
+      const j = dias.findIndex(d => d.iso === f.iso), w = Math.floor(j/7);
+      emps.forEach((e,i) => { if (e.cargo !== f.cargo || plano[i][j] !== "F") return;
+        for (let k=w*7;k<w*7+7;k++) if (dias[k].noMes && plano[i][k] === "T" && !jaPassou(dias[k].iso)) testar(i, l => { l[j] = "T"; l[k] = "F"; }); });
+    }
+    if (!melhor) break;
+    plano[melhor.i] = melhor.linha; atual = melhor.n;
+  }
+  return {plano, dias, emps, an: atual.an};
+}
+function gravarPlano(p){
+  const base = gerar();
+  p.emps.forEach((e,i) => p.dias.forEach((d,j) => { const v = p.plano[i][j]; if (!d.noMes || !d.aberto || (v !== "F" && v !== "T")) return; const k = e.id+"|"+d.iso; if (base.plano[i][j] === v) delete S.ajustes[k]; else S.ajustes[k] = v; }));
+}
+
+/* ---- o que confirmar com o DP ---- */
+function confirmarDP(an){
+  const L = [];
+  if (S.dpCompensacao === "naosei" && !comCompensacao()) L.push("Se existe acordo de compensação de horas (trabalhar mais em um dia para compensar em outro).");
+  const contrato = (an.jornadaAv || []).filter(a => a.tipo === "contrato").length, dia = (an.jornadaAv || []).filter(a => a.tipo === "dia");
+  if (contrato) L.push(`As horas da escala não batem com o contrato de ${plural(contrato,"pessoa","pessoas")}. Ver se a diferença é hora extra ou se é compensada.`);
+  const oito = dia.filter(a => /passa de 8h/.test(a.txt)), nomes = oito.map(a => (/<b>(.*?)<\/b>/.exec(a.txt) || [])[1].toLowerCase());
+  if (oito.length) L.push(`O horário da empresa dá mais de 8h de trabalho por dia (${nomes.join(", ")}). Ver se é hora extra ou se existe acordo.`);
+  dia.filter(a => !oito.includes(a)).forEach(a => L.push(a.txt.replace(/<[^>]+>/g, "")));
+  const fer = [...new Set(an.feriados.map(f => f.iso))];
+  fer.forEach(iso => L.push(`${plural(an.feriados.filter(f => f.iso === iso).length,"pessoa trabalha","pessoas trabalham")} no feriado de ${dm(iso)}: pagar o dia em dobro ou dar outra folga.`));
+  return L;
+}
+
+const IC = {
+  ok:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  at:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v7.5M12 17.6v.2"/></svg>',
+  ferias:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15h6"/></svg>',
+  troca:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h15M15.5 5 19 8.5 15.5 12M20 15.5H5M8.500 12 5 15.500 8.500 19"/></svg>',
+  gente:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3.500 20c.6-4 3.200-6 6.500-6 1.600 0 3 .5 4.100 1.400M18 14v6M15 17h6"/></svg>',
+  porta:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6"/></svg>',
+};
+
+function viewSimples(){
+  const [y, m] = S.empresa.periodo.split("-").map(Number);
+  if (!S.equipe.length) return `<div class="row"><section class="card"><h2>Quem trabalha na empresa?</h2><p class="muted" style="margin:8px 0 16px">Adicione as pessoas ou traga a lista de uma planilha. A escala é montada sozinha.</p><div class="sp-ac"><button class="btn-main" data-sp="pessoa">Adicionar pessoa</button><button data-sp="planilha">Usar uma planilha</button></div></section></div>`;
+  const {res, an} = calcular(); ultimo = {res, an};
+  const n = nProblemas(an), dp = confirmarDP(an);
+  /* mais de 8h por dia só se resolve com uma resposta, não trocando folga */
+  const horas = an.leis.filter(l => l.tipo === "horas"), config = an.leis.filter(l => l.tipo === "horario"), semana = [...new Map(an.leis.filter(l => l.tipo === "semana").map(l => [quemLei(l), l])).values()], porPessoa = new Map();
+  leisDeFolga(an).forEach(l => porPessoa.set(quemLei(l), [...(porPessoa.get(quemLei(l)) || []), l]));
+  const folga = [...porPessoa.values()].map(v => v[0].txt + (v.length > 1 ? ` <small>E mais ${plural(v.length-1,"ponto","pontos")} com a mesma pessoa.</small>` : ""));
+  const perguntar = horas.length && !comCompensacao();
+  const itens = [];
+  if (perguntar) itens.push(`<li><span>${plural(horas.length,"pessoa passa","pessoas passam")} de 8h por dia. <b>Existe um acordo assinado</b> para trabalhar mais em um dia e compensar em outro?&nbsp;${dica("compensacao")}${S.dpCompensacao ? `<small>${S.dpCompensacao === "naosei" ? "Anotado para confirmar com o DP." : "Sem acordo, é preciso diminuir as horas dessas pessoas. Fale com o DP."}</small>` : ""}</span><span class="sp-ac" style="flex:none;min-width:0"><button data-sp="comp" data-k="sim">Sim, existe</button><button data-sp="comp" data-k="nao">Não</button><button data-sp="comp" data-k="naosei">Não sei</button></span></li>`);
+  else horas.slice(0,3).forEach(l => itens.push(`<li><span>${l.txt}</span></li>`));
+  config.forEach(l => itens.push(`<li><span>${l.txt}</span><button data-sp="completo" data-k="horarios">Mudar o horário</button></li>`));
+  if (semana.length) itens.push(`<li><span>${semana.length === 1 ? semana[0].txt : `<b>${semana.length} pessoas</b> passariam do limite de ${limiteEm(S.empresa.periodo + "-28")}h por semana com o horário de hoje.`}<small>Diminua o horário de algum dia ou aumente o almoço.</small></span><button data-sp="completo" data-k="horarios">Mudar o horário</button></li>`);
+  folga.slice(0,4).forEach(t => itens.push(`<li><span>${t}</span></li>`));
+  if (folga.length > 4) itens.push(`<li><span>E mais ${plural(folga.length-4,"pessoa com folga para acertar","pessoas com folga para acertar")}.</span></li>`);
+  const porDia = [...new Set(an.faltas.map(f => f.iso))];
+  porDia.slice(0,4).forEach(iso => itens.push(`<li><span><b>${diaTxt(iso)}</b>: ${an.faltas.filter(f => f.iso === iso).map(f => `${f.falta === 1 ? "falta 1 pessoa" : `faltam ${f.falta} pessoas`} em ${esc(nomeCargo(f.cargo))}`).join(", ")}.</span></li>`));
+  if (porDia.length > 4) itens.push(`<li><span>E mais ${plural(porDia.length-4,"dia","dias")} com falta de gente.</span></li>`);
+  const podeCorrigir = folga.length || porDia.length;
+
+  const sems = semanasDoMes(res.dias), hoje = isoOf(new Date());
+  if (ui.semSp == null || !sems.some(s => s.w === ui.semSp)){ const j = res.dias.findIndex(d => d.iso === hoje && d.noMes); ui.semSp = j < 0 ? sems[0].w : Math.floor(j/7); }
+  const cargoOk = S.cargos.some(c => c.id === ui.setorSp) ? ui.setorSp : "";
+  const cols = res.dias.map((d,j) => [d,j]).slice(ui.semSp*7, ui.semSp*7+7);
+  const aus = S.ausencias.map((a,i) => ({...a,i})).filter(a => nomeDe(a.e) && a.de <= res.dias[res.dias.length-1].iso && a.ate >= res.dias[0].iso);
+  return `<div class="row">
+    <section class="card"><div class="sp-st">
+      <span class="sp-ic ${n ? "warn" : ""}">${n ? IC.at : IC.ok}</span>
+      <div class="sp-tx"><h2>${n ? `${n === 1 ? "Falta 1 ajuste" : `Faltam ${n} ajustes`} na escala de ${MES[m-1]}` : `Tudo certo, pode usar a escala de ${MES[m-1]}`}</h2>
+      <p>${n ? (podeCorrigir ? "O programa tenta resolver trocando folgas de dia. Você vê tudo antes de confirmar." : "Responda abaixo para a escala ficar pronta.") : "Todo mundo tem as folgas da lei e nenhum setor fica sem gente."}</p></div>
+      <div class="sp-ac">${podeCorrigir ? `<button class="btn-accent" data-sp="corrigir">Corrigir para mim</button>` : ""}${n ? "" : `<button class="btn-main" data-act="copiar">Copiar para o Excel</button>`}</div></div>
+      ${itens.length ? `<ul class="sp-list">${itens.join("")}</ul>` : ""}
+    </section>
+    <section class="card"><div class="card-head"><h2>Mudou alguma coisa?</h2><p>Escolha o que aconteceu. A escala se ajusta e mostra o que muda antes de gravar.</p></div>
+      <div class="sp-q">
+        <button data-sp="ausencia">${IC.ferias}<b>Férias ou falta</b><small>Alguém não vem por um ou mais dias</small></button>
+        <button data-sp="troca">${IC.troca}<b>Trocar uma folga</b><small>Alguém quer folgar em outro dia</small></button>
+        <button data-sp="pessoa">${IC.gente}<b>Entrou ou saiu alguém</b><small>Atualizar quem trabalha na empresa</small></button>
+        <button data-sp="feriado">${IC.porta}<b>Feriado ou dia fechado</b><small>A empresa vai abrir ou fechar diferente</small></button>
+      </div>
+      ${aus.length ? `<div class="sp-aus">Fora neste mês: ${aus.map(a => `<span>${esc(nomeDe(a.e))} · ${esc(a.tipo)} · ${a.de === a.ate ? dm(a.de) : `${dm(a.de)} a ${dm(a.ate)}`}<button data-sp="tirarausencia" data-i="${a.i}" aria-label="Tirar a ausência de ${esc(nomeDe(a.e))}">Tirar</button></span>`).join("")}</div>` : ""}
+    </section>
+    <section class="card">
+      <div class="gridhead"><div class="sp-mes"><button data-sp="mes" data-k="-1" aria-label="Mês anterior" ${S.empresa.periodo <= "2026-11" ? "disabled" : ""}>‹</button><h2>Quem folga em ${MES[m-1]} de ${y}</h2><button data-sp="mes" data-k="1" aria-label="Próximo mês" ${S.empresa.periodo >= "2027-12" ? "disabled" : ""}>›</button></div>
+        <div class="chips" role="group" aria-label="Semana">${sems.map(s => `<button data-sp="semana" data-k="${s.w}" aria-pressed="${s.w === ui.semSp}">${s.de === s.ate ? s.de : `${s.de} a ${s.ate}`}</button>`).join("")}</div></div>
+      <div class="sp-fil"><label class="field">Setor <select id="sp-setor"><option value="">Todos os setores</option>${S.cargos.filter(c => S.equipe.some(e => e.cargo === c.id)).map(c => `<option value="${esc(c.id)}" ${c.id === cargoOk ? "selected" : ""}>${esc(c.nome)}</option>`).join("")}</select></label><span class="muted">Clique em um nome para trocar a folga.</span></div>
+      <div class="sp-sem">${cols.map(([d,j]) => {
+        const gente = res.emps.map((e,i) => [e,i]).filter(([e]) => !cargoOk || e.cargo === cargoOk);
+        const f = gente.filter(([,i]) => res.plano[i][j] === "F"), a = gente.filter(([,i]) => res.plano[i][j] === "A"), t = gente.filter(([,i]) => res.plano[i][j] === "T").length;
+        const falta = an.faltas.filter(x => x.iso === d.iso && (!cargoOk || x.cargo === cargoOk));
+        const corpo = !d.aberto ? `<span class="cap">${d.fer ? esc(d.fer.nome) : "Fechado"}</span>` : `<span class="cap">${plural(t,"trabalha","trabalham")}</span>
+          ${falta.map(x => `<span class="av2">${x.falta === 1 ? "Falta 1" : `Faltam ${x.falta}`} em ${esc(nomeCargo(x.cargo))}</span>`).join("")}
+          <span class="cap">${f.length ? `Folga (${f.length})` : "Ninguém folga"}</span>
+          <ul>${(ui.todosSp === d.iso || f.length <= 9 ? f : f.slice(0,8)).map(([e]) => `<li><button data-sp="troca" data-e="${esc(e.id)}" data-iso="${d.iso}" ${d.noMes ? "" : "disabled"} title="Trocar a folga de ${esc(e.nome)}">${avatar(e)}<span>${esc(e.nome)}</span></button></li>`).join("")}
+          ${f.length > 9 ? `<li><button data-sp="todos" data-k="${ui.todosSp === d.iso ? "" : d.iso}"><span style="padding:4px 8px;text-decoration:underline;text-underline-offset:3px">${ui.todosSp === d.iso ? "Mostrar menos" : `Mais ${f.length-8} pessoas`}</span></button></li>` : ""}
+          ${a.map(([e]) => `<li class="aus">${avatar(e)}<span>${esc(e.nome)}<br>${esc(ausenciaEm(e.id, d.iso)?.tipo || "ausente")}</span></li>`).join("")}</ul>`;
+        return `<div class="sp-dia ${d.noMes ? "" : "fora"} ${d.aberto ? "" : "fech"} ${falta.length ? "falta" : ""}"><header>${DIA3[d.wd]}<b>${d.dia}</b></header>${corpo}</div>`; }).join("")}</div>
+      <div class="gridfoot"><button data-act="copiar">Copiar para o Excel</button><button data-sp="completo" data-k="escala">Ver a tabela do mês inteiro</button>${Object.keys(S.ajustes).length ? `<button data-act="limpar">Desfazer todas as trocas</button>` : ""}</div>
+    </section>
+    ${dp.length ? `<section class="card"><div class="card-head"><h2>Confirmar com o DP</h2><p>Isto não impede de usar a escala, mas alguém do Departamento Pessoal precisa olhar.</p></div><ul class="sp-list" style="margin-top:0">${dp.map(t => `<li><span>${esc(t)}</span></li>`).join("")}</ul><div class="gridfoot"><button data-sp="copiardp">Copiar para mandar ao DP</button></div></section>` : ""}
+  </div>`;
+}
+
+/* ---- janela de perguntas ---- */
+const DLG = {tipo:"", mudar:null, msg:"", volta:null, d:{}};
+function abrirDlg(tipo, d = {}){
+  fecharSel(); fecharDt(); fecharDica();
+  if ($("#dlg").hidden) DLG.volta = document.activeElement;
+  DLG.tipo = tipo; DLG.d = d; DLG.mudar = null;
+  $("#dlg").hidden = false; $("#dlg-fundo").hidden = false;
+  desenharDlg();
+}
+function fecharDlg(){
+  if ($("#dlg").hidden) return;
+  fecharSel(); fecharDt(); fecharDica();
+  $("#dlg").hidden = true; $("#dlg-fundo").hidden = true; DLG.mudar = null;
+  if (DLG.volta && DLG.volta.isConnected) DLG.volta.focus({preventScroll:true});
+}
+const opPessoas = id => `<option value="">Escolha a pessoa</option>` + S.cargos.map(c => { const g = S.equipe.filter(e => e.cargo === c.id); return g.map(e => `<option value="${esc(e.id)}" ${e.id === id ? "selected" : ""}>${esc(e.nome)} · ${esc(c.nome)}</option>`).join(""); }).join("");
+const TIT = {ausencia:"Férias ou falta", troca:"Trocar uma folga", pessoa:"Entrou ou saiu alguém", feriado:"Feriado ou dia fechado", corrigir:"Corrigir a escala"};
+const bts = (principal, extra = "") => `<div class="cfg-bt"><button type="button" class="main" data-dlg="ver">${principal}</button>${extra}<button type="button" data-dlg="fechar">Cancelar</button></div>`;
+function desenharDlg(corpo){
+  const d = DLG.d, el = $("#dlg");
+  if (corpo === undefined){
+    const {res} = calcular(), doMes = res.dias.filter(x => x.noMes);
+    if (DLG.tipo === "ausencia") corpo = `
+      <label class="field">Quem? <select id="d-e">${opPessoas(d.e)}</select></label>
+      <h3>Por quê?</h3><div class="chips">${["Férias","Atestado","Falta","Outro"].map(t => `<button type="button" data-dlg="tipo" data-k="${t}" aria-pressed="${(d.tipo || "Férias") === t}">${t}</button>`).join("")}</div>
+      <div class="duas"><label class="field">Primeiro dia fora <input type="date" id="d-de" value="${d.de || ""}"></label><label class="field">Último dia fora <input type="date" id="d-ate" value="${d.ate || ""}"></label></div>
+      <p class="erro" role="alert"></p>${bts("Ver como fica")}`;
+    else if (DLG.tipo === "troca"){
+      const i = res.emps.findIndex(e => e.id === d.e);
+      const folgas = i < 0 ? [] : res.dias.map((x,j) => [x,j]).filter(([x,j]) => x.noMes && x.aberto && res.plano[i][j] === "F");
+      if (!folgas.some(([x]) => x.iso === d.iso)) d.iso = "";
+      const w = d.iso ? Math.floor(res.dias.findIndex(x => x.iso === d.iso)/7) : -1;
+      const para = w < 0 ? [] : res.dias.map((x,j) => [x,j]).filter(([x,j]) => Math.floor(j/7) === w && x.noMes && res.plano[i][j] === "T");
+      if (!para.some(([x]) => x.iso === d.para)) d.para = "";
+      corpo = `<label class="field">Quem? <select id="d-e">${opPessoas(d.e)}</select></label>
+        ${d.e ? `<h3>Qual folga sai?</h3><div class="chips">${folgas.map(([x]) => `<button type="button" data-dlg="iso" data-k="${x.iso}" aria-pressed="${x.iso === d.iso}">${diaTxt(x.iso)}</button>`).join("") || "<span class='muted'>Esta pessoa não tem folga para trocar neste mês.</span>"}</div>` : ""}
+        ${d.iso ? `<h3>Para qual dia da mesma semana?</h3><div class="chips">${para.map(([x]) => `<button type="button" data-dlg="para" data-k="${x.iso}" aria-pressed="${x.iso === d.para}">${diaTxt(x.iso)}</button>`).join("") || "<span class='muted'>Não há outro dia de trabalho nessa semana.</span>"}</div>` : ""}
+        <p class="erro" role="alert"></p>${bts("Ver como fica")}`;
+    } else if (DLG.tipo === "pessoa"){
+      const saiu = d.op === "saiu";
+      corpo = `<div class="chips"><button type="button" data-dlg="op" data-k="entrou" aria-pressed="${!saiu}">Entrou alguém</button><button type="button" data-dlg="op" data-k="saiu" aria-pressed="${saiu}">Saiu alguém</button></div>
+        ${saiu ? `<label class="field">Quem saiu? <select id="d-e">${opPessoas(d.e)}</select></label>` : `
+        <label class="field">Nome <input type="text" id="d-nome" maxlength="40" value="${esc(d.nome || "")}" placeholder="Só o primeiro nome já basta"></label>
+        <label class="field">Setor <select id="d-c">${S.cargos.map(c => `<option value="${esc(c.id)}" ${c.id === d.c ? "selected" : ""}>${esc(c.nome)}</option>`).join("")}</select></label>
+        <label class="field">${lt("Horas por semana","jornada")}<select id="d-h">${[44,42,40,36,30,25,20].map(h => `<option value="${h}" ${h === +(d.h || 40) ? "selected" : ""}>${h}h por semana</option>`).join("")}</select></label>
+        ${S.horario[6].aberto ? `<label class="check" style="margin-bottom:14px"><input type="checkbox" id="d-386" ${d.a386 ? "checked" : ""}><span>É mulher: folga no domingo a cada 15 dias ${dica("art386")}</span></label>` : ""}`}
+        <p class="erro" role="alert"></p>${bts("Ver como fica")}`;
+    } else if (DLG.tipo === "feriado"){
+      const fs = doMes.filter(x => x.fer);
+      corpo = `<h3>Feriados do mês</h3>${fs.length ? `<ul class="lista">${fs.map(x => `<li><label class="toggle"><input type="checkbox" data-fer="${x.iso}" ${(d.abre?.[x.iso] ?? !!S.feriadoAbre[x.iso]) ? "checked" : ""} ${x.fechadoRegular ? "disabled" : ""}> <span><b>${diaTxt(x.iso)}</b> · ${esc(x.fer.nome)}<br><span class="muted">${x.fechadoRegular ? "A empresa já não abre neste dia da semana" : "Marque se a empresa vai abrir"}</span></span></label></li>`).join("")}</ul>` : `<p class="muted" style="margin-bottom:14px">Este mês não tem feriado cadastrado.</p>`}
+        <h3>Vai fechar em outro dia? ${dica("feriado")}</h3>
+        <div class="duas"><label class="field">Dia <input type="date" id="d-de" value="${d.de || ""}"></label><label class="field">Motivo <input type="text" id="d-nome" maxlength="60" value="${esc(d.nome || "")}" placeholder="Ex.: aniversário da cidade"></label></div>
+        <p class="erro" role="alert"></p>${bts("Ver como fica")}`;
+    }
+  }
+  el.innerHTML = `<header class="cfg-cab"><h2 id="dlg-tit">${TIT[DLG.tipo]}</h2><button type="button" class="cfg-x" data-dlg="fechar" aria-label="Fechar">✕</button></header><div style="padding-top:12px">${corpo}</div>`;
+  realcarSelects(); realcarDatas();
+  (el.querySelector(DLG.foco || ".sel-b, input:not([type=checkbox]), [data-dlg=gravar]") || el.querySelector(".cfg-x")).focus({preventScroll:true});
+  DLG.foco = "";
+}
+/* guarda o que já foi digitado antes de redesenhar */
+function lerDlg(){
+  const d = DLG.d, v = id => { const x = document.getElementById(id); return x ? x.value.trim() : undefined; };
+  const pares = {e:"d-e", de:"d-de", ate:"d-ate", nome:"d-nome", c:"d-c", h:"d-h"};
+  Object.entries(pares).forEach(([k,id]) => { const x = v(id); if (x !== undefined) d[k] = x; });
+  const m = document.getElementById("d-386"); if (m) d.a386 = m.checked;
+  document.querySelectorAll("#dlg [data-fer]").forEach(x => { (d.abre = d.abre || {})[x.dataset.fer] = x.checked; });
+}
+function previaDlg(mudarSo, msg){
+  const mudar = DLG.tipo === "troca" ? mudarSo : () => semMexerNoPassado(mudarSo);
+  const {antes, depois} = simular(mudar), t = trocasEntre(antes.res, depois.res).filter(x => !(DLG.tipo === "ausencia" && x.id === DLG.d.e));
+  DLG.mudar = mudar; DLG.msg = msg;
+  desenharDlg(`<p style="margin-bottom:12px;font-size:15px;color:var(--ink)">${esc(msg)}.</p>
+    ${t.length ? `<h3>Folgas que mudam de ${plural(new Set(t.map(x => x.id)).size,"pessoa","pessoas")}</h3><ul class="lista">${trocasHtml(t)}</ul>` : `<p class="muted" style="margin-bottom:14px">Nenhuma folga de outra pessoa muda.</p>`}
+    ${resultadoHtml(antes.an, depois.an)}
+    <div class="cfg-bt"><button type="button" class="main" data-dlg="gravar">Confirmar</button><button type="button" data-dlg="voltar">Voltar</button></div>`);
+}
+function verDlg(){
+  lerDlg();
+  const d = {...DLG.d}, erro = t => { $("#dlg .erro").textContent = t; };
+  if (DLG.tipo === "ausencia"){
+    if (!d.e) return erro("Escolha a pessoa.");
+    if (!d.de) return erro("Informe o primeiro dia fora.");
+    if (!d.ate) d.ate = d.de;
+    if (d.ate < d.de) return erro("O último dia precisa ser depois do primeiro.");
+    const tipo = d.tipo || "Férias";
+    return previaDlg(() => {
+      S.ausencias.push({e:d.e, de:d.de, ate:d.ate, tipo});
+      Object.keys(S.ajustes).forEach(k => { const [e, iso] = k.split("|"); if (e === d.e && iso >= d.de && iso <= d.ate) delete S.ajustes[k]; });
+    }, `${nomeDe(d.e)}: ${tipo.toLowerCase()} ${d.de === d.ate ? `em ${dm(d.de)}` : `de ${dm(d.de)} a ${dm(d.ate)}`}`);
+  }
+  if (DLG.tipo === "troca"){
+    if (!d.e) return erro("Escolha a pessoa.");
+    if (!d.iso) return erro("Escolha a folga que sai.");
+    if (!d.para) return erro("Escolha o novo dia de folga.");
+    return previaDlg(() => { const b = gerar(), i = b.emps.findIndex(e => e.id === d.e);
+      [[d.iso,"T"],[d.para,"F"]].forEach(([iso,v]) => { const k = d.e+"|"+iso; if (b.plano[i][b.dias.findIndex(x => x.iso === iso)] === v) delete S.ajustes[k]; else S.ajustes[k] = v; });
+    }, `${nomeDe(d.e)} folga ${diaTxt(d.para)} em vez de ${diaTxt(d.iso)}`);
+  }
+  if (DLG.tipo === "pessoa"){
+    if (d.op === "saiu"){
+      if (!d.e) return erro("Escolha quem saiu.");
+      return previaDlg(() => {
+        S.equipe = S.equipe.filter(e => e.id !== d.e); S.ausencias = S.ausencias.filter(a => a.e !== d.e);
+        Object.keys(S.ajustes).forEach(k => { if (k.startsWith(d.e+"|")) delete S.ajustes[k]; });
+      }, `${nomeDe(d.e)} sai da equipe`);
+    }
+    if (!d.nome) return erro("Escreva o nome da pessoa.");
+    const c = S.cargos.find(x => x.id === d.c) || S.cargos[0], id = "e"+Date.now().toString(36);
+    return previaDlg(() => { S.equipe.push({id, nome:d.nome, cargo:c.id, salario:+c.piso, carga:+(d.h || 40), art386:!!d.a386}); }, `${d.nome} entra em ${c.nome}`);
+  }
+  if (DLG.tipo === "feriado"){
+    const muda = Object.entries(d.abre || {}).filter(([iso,v]) => v !== !!S.feriadoAbre[iso]);
+    if (d.nome && !d.de) return erro("Informe o dia em que a empresa vai fechar.");
+    if (!muda.length && !d.de) return erro("Nada mudou ainda. Marque um feriado ou informe um dia.");
+    if (d.de && feriadoDe(d.de) && !feriadoDe(d.de).abre) return erro("Esse dia já está marcado como fechado.");
+    const partes = muda.map(([iso,v]) => `${v ? "abre" : "fecha"} no feriado de ${dm(iso)}`);
+    if (d.de) partes.push(`fecha em ${dm(d.de)}`);
+    return previaDlg(() => {
+      muda.forEach(([iso,v]) => { S.feriadoAbre[iso] = v; });
+      if (d.de){ if (feriadoDe(d.de)) S.feriadoAbre[d.de] = false; else S.feriadosExtras.push({data:d.de, nome:(d.nome || "Empresa fechada").slice(0,60)}); }
+    }, `A empresa ${partes.join(" e ")}`);
+  }
+}
+function abrirCorrecao(){
+  abrirDlg("corrigir");
+  const antes = calcular(), p = procurarCorrecao(), t = trocasEntre(antes.res, p), n = nProblemas(p.an);
+  if (!t.length){
+    desenharDlg(`<p style="margin-bottom:14px;font-size:15px;color:var(--ink)">Já tentei trocar as folgas e não encontrei uma combinação melhor com a equipe de hoje. Dias que já passaram não mudam.</p>
+      <p class="muted" style="margin-bottom:16px">O caminho é chamar mais alguém nesses dias, aceitar menos gente no setor ou contratar.</p>
+      <div class="cfg-bt"><button type="button" class="main" data-dlg="fechar">Entendi</button><button type="button" data-dlg="completo">Ver opções no modo completo</button></div>`);
+    return;
+  }
+  DLG.mudar = () => gravarPlano(p); DLG.msg = n ? "Escala melhorada" : "Escala corrigida";
+  desenharDlg(`<h3>O que vai mudar para ${plural(new Set(t.map(x => x.id)).size,"pessoa","pessoas")}</h3><ul class="lista">${trocasHtml(t)}</ul>
+    ${n ? `<p class="res warn">Resolve parte: ${n === 1 ? "ainda fica 1 ajuste" : `ainda ficam ${n} ajustes`} que trocar folga daqui para a frente não resolve.</p>` : `<p class="res ok">Com isso, a escala fica certa.</p>`}
+    <div class="cfg-bt"><button type="button" class="main" data-dlg="gravar">Aplicar</button><button type="button" data-dlg="fechar">Não mudar</button></div>`);
+}
+$("#dlg-fundo").addEventListener("click", fecharDlg);
+$("#dlg").addEventListener("click", e => {
+  const b = e.target.closest("[data-dlg]"); if (!b) return;
+  const a = b.dataset.dlg, k = b.dataset.k;
+  if (a === "fechar") fecharDlg();
+  else if (a === "ver") verDlg();
+  else if (a === "voltar"){ DLG.mudar = null; desenharDlg(); }
+  else if (a === "gravar"){ if (!DLG.mudar) return; const mudar = DLG.mudar, msg = DLG.msg; ui.desfazer = {estado: guardar()}; mudar(); fecharDlg(); salvar(); render(); toast(msg, true); }
+  else if (a === "completo"){ fecharDlg(); irModo("completo", "escala"); }
+  else { lerDlg(); DLG.d[a] = k; DLG.foco = `[data-dlg="${a}"][data-k="${k}"]`; desenharDlg(); }
+});
+$("#dlg").addEventListener("change", e => { const er = $("#dlg .erro"); if (er) er.textContent = ""; if (e.target.id === "d-e" && DLG.tipo === "troca"){ lerDlg(); DLG.d.iso = DLG.d.para = ""; DLG.foco = ".sel-b"; desenharDlg(); } });
+document.addEventListener("keydown", e => {
+  if ($("#dlg").hidden) return;
+  if (e.key === "Escape" && !SEL.lista && !DT.pop){ e.preventDefault(); fecharDlg(); }
+  else if (e.key === "Enter" && e.target.matches && e.target.matches("#dlg input[type=text]")){ e.preventDefault(); verDlg(); }
+  else if (e.key === "Tab"){
+    const f = [...$("#dlg").querySelectorAll("button:not(:disabled),input")].filter(x => x.offsetParent && x.tabIndex >= 0); if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]){ e.preventDefault(); f[f.length-1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length-1]){ e.preventDefault(); f[0].focus(); }
+  }
+});
+function irModo(modo, aba){
+  S.modo = modo; ui.tab = aba || "escala"; salvar(); render(); window.scrollTo({top:0});
+  if (modo === "completo" && !aba && desktop() && !S.viuTour) setTimeout(iniciarTour, 400);
+}
+function copiarTexto(txt, ok){
+  const reserva = () => { const t = document.createElement("textarea"); t.value = txt; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); toast(ok); } catch(_) { toast("Não deu para copiar neste navegador"); } t.remove(); };
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => toast(ok), reserva); else reserva();
+}
+document.addEventListener("change", e => { if (e.target.id === "sp-setor"){ ui.setorSp = e.target.value; render(); } });
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-sp]"); if (!b) return;
+  const a = b.dataset.sp, k = b.dataset.k;
+  if (a === "modo") irModo(k);
+  else if (a === "completo") irModo("completo", k);
+  else if (a === "corrigir") abrirCorrecao();
+  else if (a === "troca") abrirDlg("troca", {e:b.dataset.e || "", iso:b.dataset.iso || ""});
+  else if (["ausencia","pessoa","feriado"].includes(a)) abrirDlg(a);
+  else if (a === "planilha") $("#arq-planilha").click();
+  else if (a === "todos"){ ui.todosSp = k; render(); }
+  else if (a === "semana"){ ui.semSp = +k; render(); }
+  else if (a === "mes"){ const [y,m] = S.empresa.periodo.split("-").map(Number), n = new Date(y, m-1 + +k, 1); S.empresa.periodo = `${n.getFullYear()}-${pad(n.getMonth()+1)}`; ui.semSp = null; ui.semana = null; salvar(); render(); }
+  else if (a === "tirarausencia"){ ui.desfazer = {estado: guardar()}; S.ausencias.splice(+b.dataset.i, 1); salvar(); render(); toast("Ausência retirada", true); }
+  else if (a === "comp"){ ui.desfazer = {estado: guardar()}; S.dpCompensacao = k; S.regras.compensacao = k === "sim"; salvar(); render(); toast(k === "sim" ? "Acordo de compensação marcado" : k === "nao" ? "Certo, sem acordo" : "Anotado para confirmar com o DP"); }
+  else if (a === "copiardp") copiarTexto(`Escala de ${MES[+S.empresa.periodo.slice(5)-1]}, para confirmar:\n` + confirmarDP(calcular().an).map(t => "- "+t).join("\n"), "Lista copiada. Cole na conversa com o DP.");
+  else if (a === "naosei"){ S.empresa.rat = 2; S.empresa.fap = 1; S.empresa.terceiros = 5.8; salvar(); render(); document.querySelector("#view details")?.setAttribute("open",""); toast("Valores de estimativa. O contador confirma depois."); }
+});
 
 /* ============ eventos ============ */
 const LIMITES_CAMPOS = {"regras.folgas":[1,3],"regras.maxSeguidos":[1,6],"regras.domingoCada":[1,3],"regras.domingoCadaArt386":[1,2],"empresa.rat":[1,3],"empresa.fap":[0.5,2],"empresa.terceiros":[0,6]};
@@ -2216,7 +2721,7 @@ document.addEventListener("click", ev => {
     if (b.dataset.v === "F") abrirDetalhe(b); else trocarCelula(b.dataset.e, b.dataset.iso, b.dataset.v);
     return;
   }
-  if (a === "undo"){ const u = ui.desfazer; if (!u) return; u.multi.forEach(([k,p]) => { if (p === undefined) delete S.ajustes[k]; else S.ajustes[k] = p; }); ui.desfazer = null; ui.pop = u.multi[u.multi.length-1][0]; salvar(); render(); toast("Mudança desfeita"); return; }
+  if (a === "undo"){ const u = ui.desfazer; if (!u) return; if (u.estado){ voltar(u.estado); ui.desfazer = null; salvar(); render(); toast("Mudança desfeita"); return; } u.multi.forEach(([k,p]) => { if (p === undefined) delete S.ajustes[k]; else S.ajustes[k] = p; }); ui.desfazer = null; ui.pop = u.multi[u.multi.length-1][0]; salvar(); render(); toast("Mudança desfeita"); return; }
   if (a === "det-trabalhar"){ fecharDetalhe(); trocarCelula(b.dataset.e, b.dataset.iso, "F"); return; }
   if (a === "det-fechar"){ fecharDetalhe(); return; }
   if (a === "limpar"){ S.ajustes = {}; salvar(); render(); toast("Voltamos para a escala sugerida"); return; }
@@ -2237,7 +2742,7 @@ document.addEventListener("click", ev => {
   if (a === "copiar"){
     if (!ultimo) return; const {res} = ultimo; const cols = res.dias.map((d,j)=>[d,j]).filter(([d])=>d.noMes);
     const linhas = [["Nome","Cargo",...cols.map(([d])=>`${DIA3[d.wd]} ${dm(d.iso)}`)].join("\t")];
-    res.emps.forEach((e,i) => linhas.push([e.nome, nomeCargo(e.cargo), ...cols.map(([d,j]) => d.fechadoRegular ? "Fechado" : res.plano[i][j]==="FER" ? "Feriado" : res.plano[i][j]==="F" ? "Folga" : textoHorarioDia(S.horario[d.wd]))].join("\t")));
+    res.emps.forEach((e,i) => linhas.push([e.nome, nomeCargo(e.cargo), ...cols.map(([d,j]) => d.fechadoRegular ? "Fechado" : res.plano[i][j]==="FER" ? "Feriado" : res.plano[i][j]==="A" ? (ausenciaEm(e.id, d.iso)?.tipo || "Ausente") : res.plano[i][j]==="F" ? "Folga" : textoHorarioDia(S.horario[d.wd]))].join("\t")));
     const txt = linhas.join("\n");
     const fallback = () => { const t = document.createElement("textarea"); t.value = txt; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); toast("Escala copiada. Abra o Excel e cole."); } catch(e){ toast("Não deu para copiar neste navegador"); } t.remove(); };
     if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => toast("Escala copiada. Abra o Excel e cole."), fallback); else fallback();
@@ -2245,7 +2750,7 @@ document.addEventListener("click", ev => {
   }
   if (a === "addemp"){ const c = S.cargos.find(x => x.id === b.dataset.c) || S.cargos[0]; const id = "e"+Date.now().toString(36); ui.novos = [id]; S.equipe.push({id, nome:"Pessoa "+(S.equipe.length+1), cargo:c.id, salario:+c.piso, carga:40, art386:false}); salvar(); render(); const inN = document.getElementById(fid(`equipe.${S.equipe.length-1}.nome`)); if (inN){ inN.focus(); inN.select(); } return; }
   if (a === "delfoto"){ delete S.fotos[b.dataset.e]; salvar(); render(); toast("Foto enviada removida"); return; }
-  if (a === "delemp"){ const e = S.equipe[+b.dataset.i]; S.equipe.splice(+b.dataset.i,1); delete S.fotos[e.id]; Object.keys(S.ajustes).forEach(k => { if (k.startsWith(e.id+"|")) delete S.ajustes[k]; }); salvar(); render(); toast(`${e.nome} saiu da equipe`); return; }
+  if (a === "delemp"){ const e = S.equipe[+b.dataset.i]; S.equipe.splice(+b.dataset.i,1); delete S.fotos[e.id]; S.ausencias = S.ausencias.filter(a => a.e !== e.id); Object.keys(S.ajustes).forEach(k => { if (k.startsWith(e.id+"|")) delete S.ajustes[k]; }); salvar(); render(); toast(`${e.nome} saiu da equipe`); return; }
   if (a === "addcargo"){ const id = "c"+Date.now().toString(36); S.cargos.push({id, nome:"Novo setor", piso:2000}); S.horario.forEach(h => h.min[id] = 0); salvar(); render(); document.querySelector("details")?.setAttribute("open",""); return; }
   if (a === "delcargo"){ const c = S.cargos[+b.dataset.i]; if (S.cargos.length === 1){ toast("Mantenha ao menos um setor"); return; } if (S.equipe.some(e => e.cargo === c.id)){ toast("Mude o setor das pessoas antes de remover"); return; } S.cargos.splice(+b.dataset.i,1); salvar(); render(); return; }
   if (a === "addfer"){ const d = $("#nf-data").value, n = $("#nf-nome").value.trim().slice(0,60); if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !n){ toast("Informe a data e o nome do feriado"); return; } S.feriadosExtras.push({data:d, nome:n}); salvar(); render(); toast("Feriado adicionado"); return; }
@@ -2269,7 +2774,7 @@ let tour = null;
 function iniciarTour(){
   if (!desktop()) return;
   fecharTour(true);
-  ui.tab = "escala"; render();
+  S.modo = "completo"; ui.tab = "escala"; render();
   const block = document.createElement("div"); block.className = "tour-block";
   const spot = document.createElement("div"); spot.className = "tour-spot";
   const tip = document.createElement("div"); tip.className = "tour-tip"; tip.tabIndex = -1;
@@ -2334,5 +2839,5 @@ function fecharTour(silencioso){
 }
 
 render();
-if (desktop() && !S.viuTour) setTimeout(iniciarTour, 500);
+if (!simples() && desktop() && !S.viuTour) setTimeout(iniciarTour, 500);
 </script>
