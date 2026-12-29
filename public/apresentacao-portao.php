@@ -1,7 +1,7 @@
 <?php
 /**
  * Portão da apresentação (Hostgator / Apache + PHP).
- * O .htaccess manda para este arquivo os pedidos de /comercial (Pedro), /integracao e /escala (RH) e /apresentacao*. Sem a senha, nada da
+ * O .htaccess manda para este arquivo os pedidos de /comercial (Pedro), /integracao (RH) e /apresentacao*. Sem a senha, nada da
  * apresentação sai do servidor: nem a página, nem os vídeos, nem o modo apresentador ou a configuração.
  * Com a senha certa, o aparelho recebe um cookie assinado que vale 30 dias (e a apresentação continua
  * funcionando sem internet pelo cache do próprio aparelho).
@@ -84,7 +84,7 @@ function limparTentativas(): void { @unlink(arquivoTentativas()); }
 $pedido = (string) ($_GET['arquivo'] ?? 'apresentacao');
 $pedido = trim(str_replace('\\', '/', $pedido), '/');
 // /novo = versão nova do site em construção (mesma senha da apresentação até virar a página principal)
-if ($pedido === '' || strpos($pedido, '..') !== false || !preg_match('#^(apresentacao|novo|integracao|comercial|escala)[A-Za-z0-9/_.\-]*$#', $pedido)) {
+if ($pedido === '' || strpos($pedido, '..') !== false || !preg_match('#^(apresentacao|novo|integracao|comercial)[A-Za-z0-9/_.\-]*$#', $pedido)) {
   http_response_code(404);
   exit;
 }
@@ -92,7 +92,7 @@ if ($pedido === '' || strpos($pedido, '..') !== false || !preg_match('#^(apresen
 // sair (bloquear este aparelho)
 if (isset($_GET['sair'])) {
   gravarCookie('', time() - 3600, $https);
-  header('Location: ' . (strpos($pedido, 'novo') === 0 ? '/novo' : (strpos($pedido, 'integracao') === 0 ? '/integracao' : (strpos($pedido, 'escala') === 0 ? (stripos((string) ($_SERVER['HTTP_HOST'] ?? ''), 'escala.') === 0 ? '/' : '/escala') : (stripos((string) ($_SERVER['HTTP_HOST'] ?? ''), 'apresentacao.') === 0 ? '/' : '/comercial')))), true, 303);
+  header('Location: ' . (strpos($pedido, 'novo') === 0 ? '/novo' : (strpos($pedido, 'integracao') === 0 ? '/integracao' : (stripos((string) ($_SERVER['HTTP_HOST'] ?? ''), 'apresentacao.') === 0 ? '/' : '/comercial'))), true, 303);
   exit;
 }
 
@@ -111,8 +111,7 @@ if (!$semSenha && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_PO
     // volta para a página que pediu a senha (só endereços das apresentações)
     $volta = (string) ($_SERVER['REQUEST_URI'] ?? '/comercial');
     $noApresentacao = stripos((string) ($_SERVER['HTTP_HOST'] ?? ''), 'apresentacao.') === 0; // apresentacao.contabilempresarial.com.br
-    $noEscala = stripos((string) ($_SERVER['HTTP_HOST'] ?? ''), 'escala.') === 0; // escala.contabilempresarial.com.br (página na raiz)
-    if (!preg_match('#^/(comercial|integracao|escala|apresentacao|novo)([/?.\#]|$)#', $volta) && !($noApresentacao && preg_match('#^/((configurar|apresentador)/?)?([?\#]|$)#', $volta)) && !($noEscala && preg_match('#^/([?\#]|$)#', $volta))) $volta = ($noApresentacao || $noEscala) ? '/' : '/comercial';
+    if (!preg_match('#^/(comercial|integracao|apresentacao|novo)([/?.\#]|$)#', $volta) && !($noApresentacao && preg_match('#^/((configurar|apresentador)/?)?([?\#]|$)#', $volta))) $volta = $noApresentacao ? '/' : '/comercial';
     header('Location: ' . $volta, true, 303);
     exit;
   } else {
@@ -125,7 +124,7 @@ if (!$semSenha && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_PO
 if (!liberado()) {
   cabecalhosBase();
   header('Cache-Control: no-store');
-  $ehPagina = strpos((string) ($_SERVER['HTTP_ACCEPT'] ?? ''), 'text/html') !== false || preg_match('#^(comercial(/configurar|/apresentador)?|novo|integracao|escala)(.html)?$#', $pedido);
+  $ehPagina = strpos((string) ($_SERVER['HTTP_ACCEPT'] ?? ''), 'text/html') !== false || preg_match('#^(comercial(/configurar|/apresentador)?|novo|integracao)(.html)?$#', $pedido);
   if (!$ehPagina) { http_response_code(401); exit; }
   http_response_code(401);
   mostrarPortao($erro);
@@ -186,7 +185,6 @@ exit;
 // ---------- página da senha ----------
 function mostrarPortao(string $erro): void {
   $erroHtml = $erro !== '' ? '<p class="erro" role="alert">' . htmlspecialchars($erro, ENT_QUOTES, 'UTF-8') . '</p>' : '';
-  $natal = stripos((string) ($_SERVER['HTTP_HOST'] ?? ''), 'escala.') === 0 ? 'natal' : 'logo';
   echo <<<HTML
 <!doctype html>
 <html lang="pt-BR">
@@ -213,23 +211,12 @@ function mostrarPortao(string $erro): void {
   button{font:700 17px inherit;padding:18px;border-radius:999px;border:0;background:#fb5d02;color:#fff;cursor:pointer}
   .erro{color:#ff6b5a;font-size:15px;font-weight:600}
   small{color:#6a6a6a;font-size:13px;line-height:1.5}
-  /* NATAL (dez/2026): gorro na logo, só em escala.contabilempresarial.com.br (igual a src/styles/natal.css). Para tirar: apagar este bloco e a classe natal */
-  .natal{position:relative;display:block;line-height:0;margin-top:64px}
-  .natal::before{content:"";position:absolute;z-index:2;pointer-events:none;left:57.9%;bottom:81.5%;translate:-50% 0;aspect-ratio:300/230;height:111%;
-    background:url("/natal/gorro.webp") center/contain no-repeat;transform-origin:40% 88%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35));
-    opacity:0;animation:natal-cai 1s cubic-bezier(.3,0,.3,1) .4s forwards,natal-balanca 7s ease-in-out 3s infinite}
-  .natal:hover::before{animation:natal-pulo .6s cubic-bezier(.34,1.56,.64,1);opacity:1}
-  @keyframes natal-cai{0%{opacity:0;transform:translateY(-70%) rotate(-18deg)}35%{opacity:1}60%{transform:translateY(4%) rotate(3deg) scale(1.04,.94)}78%{transform:translateY(-6%) rotate(-2deg) scale(.98,1.03)}100%{opacity:1;transform:none}}
-  @keyframes natal-balanca{0%,82%,100%{transform:none}87%{transform:rotate(-5deg)}92%{transform:rotate(3deg)}96%{transform:rotate(-1deg)}}
-  @keyframes natal-pulo{0%{transform:none}40%{transform:translateY(-14%) rotate(-7deg)}100%{transform:none}}
-  @media (prefers-reduced-motion:reduce){.natal::before{animation:none!important;opacity:1}}
 </style>
-  <script src="/natal/gorro-fim.js"></script>
 </head>
 <body>
 <div class="luz"></div>
 <main>
-  <span class="{$natal}"><img src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229"></span>
+  <span class="logo"><img src="/logo-negative.png" alt="Contábil Empresarial" width="568" height="229"></span>
   <h1>Acesso restrito</h1>
   {$erroHtml}
   <form method="post" autocomplete="off">

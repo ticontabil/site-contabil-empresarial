@@ -57,9 +57,9 @@ RewriteCond %{HTTP_HOST} ^apresentacao\.contabilempresarial\.com\.br$ [NC]
 RewriteRule ^$ apresentacao-portao.php?arquivo=comercial [L,QSA]
 RewriteCond %{HTTP_HOST} ^apresentacao\.contabilempresarial\.com\.br$ [NC]
 RewriteRule ^(configurar|apresentador)/?$ apresentacao-portao.php?arquivo=comercial/$1 [L,QSA,B]
-# escala do RH (18/12/2026): mesma senha do /integracao (tem nomes e salários)
+# escala do RH e dos gestores: portão próprio, cada pessoa com a sua senha (29/12/2026)
 RewriteCond %{HTTP_HOST} ^escala\.contabilempresarial\.com\.br$ [NC]
-RewriteRule ^$ apresentacao-portao.php?arquivo=escala [L,QSA]
+RewriteRule ^$ escala-portao.php [L,QSA]
 RewriteCond %{HTTP_HOST} ^onboard\.contabilempresarial\.com\.br$ [NC]
 RewriteRule ^$ onboard-portao.php [L,QSA]
 # versão nova do onboard (em teste), nos endereços onboard-teste (nome escolhido em 28/12/2026) e onboard2.0; o /onboard-teste continua abrindo a mesma página
@@ -88,7 +88,7 @@ RewriteRule ^ - [S=14]
 RewriteRule ^calendario/?$ https://calendario.contabilempresarial.com.br/ [R=301,L]
 RewriteRule ^pedidos/?$ https://pedidos.contabilempresarial.com.br/ [R=301,L]
 RewriteRule ^painel/?$ https://painel.contabilempresarial.com.br/ [R=301,L]
-RewriteRule ^escala(?:\.html)?/?$ https://escala.contabilempresarial.com.br/ [R=301,L]
+RewriteRule ^escala(?:\.html)?/?$ https://escala.contabilempresarial.com.br/ [NC,R=301,L]
 RewriteRule ^comercial(?:\.html)?/?$ https://apresentacao.contabilempresarial.com.br/ [R=301,L]
 RewriteRule ^comercial/(configurar|apresentador)(?:\.html)?/?$ https://apresentacao.contabilempresarial.com.br/$1 [R=301,L]
 RewriteRule ^onboard(?:\.html)?/?$ https://onboard.contabilempresarial.com.br/ [R=301,L]
@@ -126,8 +126,10 @@ RewriteRule ^(apresentacao.*)$ apresentacao-portao.php?arquivo=$1 [L,QSA,B]
 # /comercial (apresentação do Pedro) e /integracao (RH): mesma senha, pelo mesmo portão
 RewriteRule ^(comercial(?:/(?:configurar|apresentador))?(?:\.html)?)/?$ apresentacao-portao.php?arquivo=$1 [L,QSA,B]
 RewriteRule ^(integracao(?:\.html)?)/?$ apresentacao-portao.php?arquivo=$1 [L,QSA,B]
-# /escala (ferramenta de escala do RH, em teste): tem nomes e salários, então passa pela mesma senha
-RewriteRule ^(escala(?:\.html)?)/?$ apresentacao-portao.php?arquivo=$1 [L,QSA,B]
+# /escala (escala de trabalho): portão próprio, com senha por pessoa (escala-portao.php; contas e dados em api/_escala.php).
+# O escala.html nunca é entregue direto, em nenhum endereço (maiúsculas, barra dobrada ou caminho depois do nome)
+RewriteRule ^escala-portao\.php$ - [L]
+RewriteRule ^/*escala(?:\.html)?(?:/.*)?$ escala-portao.php [NC,L]
 # ---- /onboard (10/12/2026): senha PRÓPRIA (ONBOARD_PIN), separada da senha das apresentações ----
 RewriteRule ^onboard-portao\.php$ - [L]
 RewriteRule ^onboard-config\.php$ - [F,L]
