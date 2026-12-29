@@ -9,7 +9,7 @@
     var html = document.documentElement;
     var fim = Date.parse("2027-01-04T00:00:00-03:00");
     var previa = /[?&]previa=ano-novo-logo(&|$)/.test(location.search);
-    var liberado = false; /* trocar por true na hora de abrir para todo mundo */
+    var liberado = true; /* trocar por true na hora de abrir para todo mundo */
     // Enquanto a capa de Ano Novo está no ar (30/12 às 18:00 até 02/01 às 00:00) o site fica só na versão branca e o botão de trocar some.
     // Para ver antes: ?previa=ano-novo-arte (a mesma prévia da capa).
     var b0 = Date.parse("2026-12-30T18:00:00-03:00"), b1 = Date.parse("2027-01-02T00:00:00-03:00");
