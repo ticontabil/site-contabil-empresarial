@@ -1,0 +1,64 @@
+# Autoavaliação da equipe: projeto
+
+Aprovado pelo Hiago na conversa de 29 e 30/12/2026.
+
+## Para que serve
+A gestora do Geral envia um questionário de autoanálise, cada colaborador responde pelo celular e ela usa as respostas,
+junto com as próprias anotações, para dar o feedback pessoalmente a cada um.
+
+## Objetivos
+- Colaborador responde em cerca de 5 minutos, sem criar conta nem senha.
+- A gestora vê quem respondeu, compara a nota da pessoa com a dela, anota e sai com um roteiro de conversa pronto.
+- Os combinados ficam guardados e aparecem na rodada seguinte.
+
+## Fora do escopo
+- Mostrar o feedback ao colaborador pelo site: a conversa é pessoal.
+- Enviar WhatsApp ou e-mail sozinho: a página abre o WhatsApp com a mensagem pronta e a gestora envia.
+- Ranking ou comparação entre colegas.
+
+## O que não pode acontecer
+- Anotação, nota da gestora ou resposta de outra pessoa chegar ao colaborador.
+- Página ou dados no Google, ou nomes e respostas no repositório (é público).
+- Painel aberto na internet sem senha.
+
+## Caminhos considerados
+1. **PHP + SQLite no servidor atual (escolhido):** igual ao calendário e ao onboard; dados fora da pasta pública.
+2. Google Forms + planilha: rápido, mas sem ficha, comparação, histórico nem a identidade da empresa.
+3. Artes para imprimir: nada fica guardado ou comparável.
+
+## Colaborador (`/r/<código>`)
+- Link pessoal com código aleatório de 32 caracteres hexadecimais por pessoa e por rodada.
+- Abertura com o primeiro nome, o prazo e o aviso: "Só a sua gestora vai ler".
+- Notas de 1 a 5 e perguntas abertas, uma etapa por vez. O rascunho é salvo no servidor; dá para continuar depois.
+- Revisão e envio. Depois do envio não edita; a gestora pode reabrir.
+- Rodada encerrada: o link avisa que o prazo terminou.
+
+## Gestora (`/`)
+- **Rodada:** título, prazo, perguntas (modelo pronto, editável) e quem recebe. Depois da primeira resposta, as perguntas travam.
+- **Lista:** situação (não abriu, abriu, respondendo, respondeu), data da conversa, copiar link e abrir WhatsApp.
+- **Ficha:** Respostas | Minhas anotações | Feedback. Nota dela ao lado da nota da pessoa; diferença de 1 ou mais vira assunto da conversa.
+- **Feedback:** pontos fortes, pontos a desenvolver, combinados com prazo e situação, data da conversa, marcar como conversado. Imprime sem as anotações privadas.
+- **Histórico:** notas da rodada anterior e combinados em aberto.
+- **Equipe:** incluir, editar e desativar pessoas (nome, cargo, setor, WhatsApp opcional).
+
+## Modelo inicial
+Notas: prazos, qualidade, comunicação, organização, trabalho em equipe, proatividade.
+Abertas: O que eu faço bem? O que preciso melhorar? O que vou fazer para evoluir? De que apoio eu preciso?
+
+## Acesso
+- Nesta fase não há senha, a pedido do Hiago. Por isso o painel só abre no servidor local de desenvolvimento
+  (variável `AUTOAVALIACAO_TESTE` e endereço 127.0.0.1). Em qualquer outro lugar responde 403.
+- Senha da gestora: próxima etapa, obrigatória antes de publicar.
+- Quem administra o servidor tecnicamente alcança o banco. A gestora precisa saber disso.
+
+## Dados
+`autoavaliacao.sqlite` na pasta de dados do servidor. A equipe real é cadastrada pelo painel ou importada de arquivo local,
+nunca do git. Exemplos e testes usam gente fictícia.
+
+## Visual
+Laranja e preto da marca, limpo; títulos no máximo em Bold; sem barra de rolagem aparente; sem faixa lateral colorida.
+Celular primeiro no questionário; computador primeiro no painel.
+
+## Publicação (depois)
+`autoavaliacao.contabilempresarial.com.br`, criado pelo Renan, com raiz em `/home/hiago/public_html`; regras no `.htaccess`,
+`noindex` e `robots.txt`. Compatível com PHP 7.4.
