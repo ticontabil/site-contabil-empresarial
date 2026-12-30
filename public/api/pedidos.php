@@ -4,7 +4,8 @@
  * responder quando o marketing pede mais informação. Gravação por POST com JSON e o cabeçalho X-Requested-With: fetch
  * (formulário de outro site não consegue mandar esse cabeçalho). Robôs: campo escondido, tempo mínimo de preenchimento e
  * limite de pedidos por endereço (ver _pedidos.php). A lista e o andamento ficam no /calendario, com senha.
- * "lembretes" é chamado de hora em hora pelo cron do cPanel: manda ao Hiago os avisos de prazo que faltam (a partir das 8h, uma vez cada).
+ * "lembretes" é chamado de hora em hora pelo cron do cPanel: manda ao Hiago os avisos de prazo que faltam (a partir das 8h, uma vez cada)
+ * e, a cada um, o lembrete do dia com os posts aprovados que falta publicar.
  * Não mostra nada e repetir não faz mal, por isso não pede o cabeçalho.
  */
 declare(strict_types=1);
@@ -50,6 +51,9 @@ try {
   switch ($acao) {
     case 'lembretes':
       osEnviarLembretes($db);
+      pushEnviarLembretesPublicar($db);
+      // o mesmo relógio manda os avisos do Painel Geral; uma falha lá não atrapalha os pedidos
+      try { require_once __DIR__ . '/_autoavaliacao.php'; aaPushEnviar(); } catch (Throwable $e) { error_log('painelgeral push: ' . $e->getMessage()); }
       osResponder(['ok' => true]);
     case 'ver':
       osEnviarLembretes($db, true);

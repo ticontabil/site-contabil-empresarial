@@ -29,7 +29,8 @@ const CAL_PROJETO_PADRAO = 'Contábil Empresarial';
 const CAL_PAPEIS = ['master', 'equipe'];
 // papel => etapa de origem => etapas de destino
 const CAL_TRANSICOES = [
-  'equipe' => ['rascunho' => ['para_aprovar'], 'ajustes' => ['para_aprovar'], 'para_aprovar' => ['rascunho'], 'aprovado' => ['publicado']],
+  // aprovado → rascunho é o "Corrigir" da Yasmin (pedido de 30/12/2026): a aprovação cai e o Hiago é avisado
+  'equipe' => ['rascunho' => ['para_aprovar'], 'ajustes' => ['para_aprovar'], 'para_aprovar' => ['rascunho'], 'aprovado' => ['publicado', 'rascunho']],
   'master' => [
     'rascunho' => ['para_aprovar', 'aprovado'], 'ajustes' => ['para_aprovar', 'aprovado', 'rascunho'],
     'para_aprovar' => ['aprovado', 'ajustes', 'rascunho'], 'aprovado' => ['publicado', 'para_aprovar', 'rascunho'], 'publicado' => ['aprovado', 'rascunho'],
@@ -70,6 +71,8 @@ function calBanco(?string $arquivo = null): PDO {
   )");
   // quando cada um abriu os avisos pela última vez (o sino conta o que chegou depois)
   $db->exec('CREATE TABLE IF NOT EXISTS vistos (papel TEXT PRIMARY KEY, ts INTEGER NOT NULL)');
+  // lembrete de publicar: no máximo um por dia para cada um (a linha é a marca de que o de hoje já saiu)
+  $db->exec('CREATE TABLE IF NOT EXISTS lembretes (papel TEXT NOT NULL, dia TEXT NOT NULL, em INTEGER NOT NULL, PRIMARY KEY (papel, dia))');
   // aparelhos que pediram notificação no celular (Web Push). Só o endereço do serviço de push e as chaves do aparelho.
   $db->exec("CREATE TABLE IF NOT EXISTS push_inscricoes (
     id INTEGER PRIMARY KEY AUTOINCREMENT, papel TEXT NOT NULL, endpoint TEXT NOT NULL UNIQUE,
@@ -434,10 +437,14 @@ function calListar(PDO $db, string $papel = 'master'): array {
     $por[$c['post_id']][] = $c;
   }
   // quando o post entrou na etapa em que está (o sino da Yasmin conta aprovados e ajustes que chegaram depois da última olhada)
-  $etapaEm = [];
-  foreach ($db->query("SELECT post_id, MAX(ts) AS ts FROM eventos WHERE acao = 'etapa' GROUP BY post_id")->fetchAll() as $e) $etapaEm[(int) $e['post_id']] = (int) $e['ts'];
+  $etapaEm = []; $corrigindo = []; // corrigindo: a Yasmin tirou da aprovação para corrigir e ainda não mandou de novo
+  foreach ($db->query("SELECT post_id, ts, usuario, detalhe FROM eventos WHERE id IN (SELECT MAX(id) FROM eventos WHERE acao = 'etapa' GROUP BY post_id)")->fetchAll() as $e) {
+    $etapaEm[(int) $e['post_id']] = (int) $e['ts'];
+    $d = json_decode((string) $e['detalhe'], true);
+    if ($e['usuario'] === 'equipe' && ($d['de'] ?? '') === 'aprovado' && ($d['para'] ?? '') === 'rascunho') $corrigindo[(int) $e['post_id']] = true;
+  }
   $obsNovas = calObsNovas($db, $papel);
-  foreach ($posts as &$p) { $p['comentarios'] = $por[$p['id']] ?? []; $p['etapa_em'] = $etapaEm[$p['id']] ?? $p['criado_em']; $p['obs_novo'] = $obsNovas[$p['id']]['n'] ?? 0; $p['obs_novo_texto'] = $obsNovas[$p['id']]['texto'] ?? ''; }
+  foreach ($posts as &$p) { $p['comentarios'] = $por[$p['id']] ?? []; $p['etapa_em'] = $etapaEm[$p['id']] ?? $p['criado_em']; $p['corrigindo'] = $p['estado'] === 'rascunho' && isset($corrigindo[$p['id']]); $p['obs_novo'] = $obsNovas[$p['id']]['n'] ?? 0; $p['obs_novo_texto'] = $obsNovas[$p['id']]['texto'] ?? ''; }
   return $posts;
 }
 

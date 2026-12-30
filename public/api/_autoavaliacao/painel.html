@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow"><title>Painel Geral | Contábil Empresarial</title><link rel="icon" href="/favicon.ico"><link rel="manifest" href="/painelgeral.webmanifest"><link rel="apple-touch-icon" href="/aa/icone-180.png"><meta name="theme-color" content="#E9EDF2"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Painel Geral">
+<script>try{var t=localStorage.getItem("aa-tema")}catch(e){}document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")</script>
+<link rel="stylesheet" href="/aa/base.css"><link rel="stylesheet" href="/aa/central.css">
+<style>
+  .cab{position:sticky;top:0;z-index:40;background:var(--acr);backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border-bottom:1px solid var(--acr-borda)}
+  .cab>div,main{max-width:1200px;margin:0 auto;padding-inline:24px}.cab>div{display:flex;align-items:center;gap:14px;padding-block:12px}
+  .cab .logo-ce{flex:none}.cab nav{display:flex;gap:10px;margin-left:auto;margin-right:6px}.cab .chip{text-decoration:none;color:inherit}.cab .chip[aria-current=page]{box-shadow:var(--in-sm);color:var(--acento-t)}
+  main{padding-block:32px 90px;display:grid;gap:28px}h1{font-size:30px}h1:focus{outline:none}h2{font-size:19px}h3{font-size:15.5px}
+  .linha{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.linha>.fim{margin-left:auto}.suave{color:var(--suave)}.peq{font-size:13.5px}
+  .titulo{display:flex;align-items:center;gap:20px;flex-wrap:wrap}.titulo>div:first-child{flex:1;min-width:260px}.titulo p{margin-top:4px;color:var(--suave)}
+  .ft{width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:50% 30%;flex:none;display:grid;place-items:center;background:var(--bg);box-shadow:var(--out-sm);font-weight:700;color:var(--acento-t);font-size:19px}
+  /* quem respondeu sai do fundo; quem falta fica afundado */
+  .gente{display:grid;grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:24px}
+  .pessoa{display:flex;flex-direction:column;gap:16px;border-radius:22px;padding:20px;background:var(--bg);box-shadow:var(--in);transition:transform var(--t-medio) var(--ease-mola),box-shadow var(--t-lento) var(--ease-suave)}
+  .pessoa.saiu{box-shadow:var(--out-lg)}.pessoa.saiu:hover{transform:translateY(-3px)}.pessoa:not(.saiu) .ft{box-shadow:none;filter:grayscale(1);opacity:.75}
+  .pessoa .quem{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;border-radius:14px}.pessoa .quem b{display:block;font-size:16px;line-height:1.3}.pessoa .quem div span{font-size:13.5px;color:var(--suave);display:block}
+  .pessoa .pe{display:flex;align-items:center;gap:10px;margin-top:auto;min-height:38px}.pessoa .pe .fim{margin-left:auto;display:flex;gap:10px}
+  .sit{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600}.sit .ico{width:17px;height:17px}.sit.ok{color:var(--ok)}.sit.meio{color:var(--alerta)}.sit.nada{color:var(--suave)}
+  .barra{height:14px;border-radius:99px;box-shadow:var(--in-sm);padding:3px;flex:1;min-width:160px;max-width:420px}.barra i{display:block;height:100%;border-radius:99px;min-width:8px;background:linear-gradient(90deg,var(--acento-2),var(--acento));transform-origin:left;animation:cresce 900ms var(--ease-suave) 150ms backwards}@keyframes cresce{from{transform:scaleX(0)}}
+  .chip small{font-size:12px;color:var(--suave)}
+  .vazio{text-align:center;display:grid;gap:14px;justify-items:center;padding:56px 24px}.vazio p{max-width:48ch;color:var(--suave)}
+  /* ficha */
+  .ficha{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}.col{display:grid;gap:24px}
+  .comp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;align-items:center;padding:15px 0;border-bottom:1px solid var(--linha)}.comp:last-child{border:0;padding-bottom:0}
+  .comp .dif{font-size:13px;color:var(--suave)}.comp .dif.sim{color:var(--acento-t);font-weight:600}
+  .trilho{display:flex;gap:9px}.trilho button{width:40px;height:40px;border:0;border-radius:50%;background:var(--bg);box-shadow:var(--in-sm);font-weight:600;color:var(--suave);transition:transform var(--t-medio) var(--ease-mola),box-shadow var(--t-medio) var(--ease-suave);position:relative}
+  .trilho button:hover{transform:translateY(-2px)}.trilho button:active{transform:scale(.92)}.trilho .p{background:linear-gradient(145deg,var(--acento-2),var(--acento));color:#fff;box-shadow:3px 3px 8px var(--acento-sombra)}
+  .trilho .v::before{content:"";position:absolute;inset:-5px;border:3px solid var(--texto);border-radius:50%;animation:pop var(--t-medio) var(--ease-mola)}@keyframes pop{from{transform:scale(.5);opacity:0}}
+  .leg{display:flex;gap:18px;flex-wrap:wrap;font-size:13.5px;color:var(--suave);margin-top:6px}.leg span{display:inline-flex;align-items:center;gap:8px}.leg i{width:15px;height:15px;border-radius:50%;background:var(--acento)}.leg .eu{background:none;border:3px solid var(--texto)}
+  .resp{display:grid;gap:8px;padding:16px 0;border-bottom:1px solid var(--linha)}.resp:first-of-type{padding-top:10px}.resp:last-child{border:0;padding-bottom:0}.resp p{white-space:pre-wrap;overflow-wrap:anywhere;max-width:70ch}
+  .marcas{display:flex;flex-wrap:wrap;gap:8px}.marcas span{padding:5px 12px;border-radius:99px;box-shadow:var(--in-sm);font-size:13.5px;font-weight:600}
+  .abas{display:grid;grid-template-columns:1fr 1fr;padding:5px;border-radius:16px;box-shadow:var(--in);position:relative}.abas button{position:relative;z-index:1;border:0;background:none;min-height:42px;border-radius:12px;font-weight:600;color:var(--suave);transition:color var(--t-medio)}.abas button[aria-selected=true]{color:#fff}
+  .abas::before{content:"";position:absolute;inset:5px 50% 5px 5px;border-radius:12px;background:linear-gradient(145deg,var(--acento-2),var(--acento));box-shadow:3px 3px 8px var(--acento-sombra);transition:transform var(--t-lento) var(--ease-mola)}.abas.dois::before{transform:translateX(100%)}
+  .campo{display:grid;gap:8px}.campo>label,.campo>.rot{font-weight:600}.campo .peq{font-weight:400}
+  .conv{margin:0;padding:0;list-style:none;display:grid;gap:10px}.conv li{padding-left:20px;position:relative}.conv li::before{content:"";position:absolute;left:2px;top:9px;width:7px;height:7px;border-radius:50%;background:var(--acento)}
+  .comb{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--linha);animation:sobe var(--t-medio) var(--ease-suave)}.comb div{flex:1;min-width:0;overflow-wrap:anywhere}.comb.feito div b{text-decoration:line-through;color:var(--suave)}.comb b{font-weight:600;display:block;line-height:1.35}
+  .novo-comb{display:grid;grid-template-columns:minmax(0,1fr) 160px auto;gap:10px}
+  /* formulários */
+  .dois{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:20px}.selec{display:flex;flex-wrap:wrap;gap:12px}.selec .chip{padding:6px 16px 6px 6px}.selec .ft{width:32px;height:32px;font-size:13px}.selec .chip[aria-pressed=false]{opacity:.65}
+  .perg{display:grid;gap:12px;padding:20px 0;border-bottom:1px solid var(--linha)}.perg .linha{gap:10px}.perg textarea{min-height:84px}
+  .pe-form{display:flex;gap:12px;justify-content:flex-end}
+  .lista{display:grid}.lista .item{display:flex;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--linha)}.lista .item:last-child{border:0}.lista .item>div{flex:1;min-width:0}.lista .fora{opacity:.6}
+  dialog{border:0;padding:0;background:none;color:inherit;width:min(480px,calc(100vw - 32px));margin:auto}dialog::backdrop{background:rgba(10,14,20,.4);backdrop-filter:blur(6px)}dialog[open]>form{animation:dialogoEntra var(--t-lento) var(--ease-suave)}dialog form{display:grid;gap:16px;padding:26px;border-radius:24px;background:var(--bg)}
+  #impresso{display:none}
+  @media (max-width:960px){.ficha{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:1140px){.cab>div{flex-wrap:wrap}.cab nav{order:3;width:calc(100% + 32px);margin:0 -16px;padding:4px 16px 8px;overflow-x:auto}.cab nav .chip{flex:none}.cab #sino{margin-left:auto}}
+  @media (max-width:640px){.cab>div,main{padding-inline:16px}.cab>div{gap:10px;flex-wrap:wrap}.cab .logo-ce{height:40px;padding:6px 10px}main{padding-block:24px 70px}h1{font-size:25px}.bloco{padding:18px}.gente{grid-template-columns:minmax(0,1fr);gap:18px}.comp{grid-template-columns:minmax(0,1fr)}.dois,.novo-comb{grid-template-columns:minmax(0,1fr)}}
+  @media print{@page{margin:16mm}body{background:#fff!important;color:#000}body>:not(#impresso){display:none!important}#impresso{display:block;font-size:11.5pt}#impresso h1{font-size:20pt}#impresso h2{font-size:13pt;margin:16pt 0 5pt;border-bottom:1.5pt solid #FB5D02;padding-bottom:3pt;break-after:avoid}#impresso p{white-space:pre-wrap}#impresso table{width:100%;border-collapse:collapse}#impresso td,#impresso th{text-align:left;padding:4pt 6pt 4pt 0;border-bottom:.5pt solid #bbb}#impresso li{margin:3pt 0}#impresso .ass{display:flex;gap:30pt;margin-top:44pt;break-inside:avoid}#impresso .ass span{flex:1;border-top:1pt solid #000;padding-top:4pt}}
+</style>
+<link rel="stylesheet" href="/aa/app.css">
+</head>
+<body>
+<header class="cab"><div><span class="logo-ce"><img src="/aa/logo.png" alt="Contábil Empresarial"></span><nav aria-label="Páginas"><a class="chip" href="#/" data-ico="casa">Início</a><a class="chip" href="#/calendario" data-ico="data">Calendário</a><a class="chip" href="#/os" data-ico="os">O.S.</a><a class="chip" href="#/ferias" data-ico="mala">Férias</a><a class="chip" href="#/anotacoes" data-ico="nota">Anotações</a><a class="chip" href="#/avaliacoes" data-ico="prancheta">Avaliações</a><a class="chip" href="#/equipe" data-ico="gente">Equipe</a><button class="chip" id="btnSis" type="button" popovertarget="menuSis" aria-expanded="false" data-ico="grade">Sistema</button></nav><button class="btn fantasma icone" id="sino" aria-label="Avisos"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.500V11a6 6 0 0112 0v5.500l1.500 1.500h-15zM10 20.500h4"/></svg><i hidden></i></button><form method="post" action="?" class="sair"><input type="hidden" name="acao" value="sair"><button class="btn fantasma icone" aria-label="Sair" title="Sair"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4.500H6.500a2 2 0 00-2 2v11a2 2 0 002 2H10M14.500 8l4 4-4 4M18 12H9.500"/></svg></button></form><button class="interruptor" id="tema" role="switch" aria-label="Tema escuro"></button></div></header>
+<main id="tela"></main>
+<div id="menuSis" popover aria-label="Sistemas da empresa"></div>
+<nav class="barra-b" aria-label="Menu"><a href="#/" data-ico="casa">Início</a><a href="#/calendario" data-ico="data">Calendário</a><a href="#/os" data-ico="os">O.S.</a><a href="#/anotacoes" data-ico="nota">Anotações</a><button type="button" id="bMais" data-ico="grade">Mais</button></nav>
+<dialog id="dlg"></dialog><div id="impresso"></div>
+<script src="/aa/base.js"></script><script src="/aa/central.js"></script><script src="/aa/app.js"></script>
+<script>
+ligarTema($("#tema")); ligarApp(); $$("nav [data-ico]").forEach((a) => a.insertAdjacentHTML("afterbegin", ico(a.dataset.ico)));
+const tela = $("#tela"); let I, vez = 0, guardar = null;
+const obj = (x) => Array.isArray(x) || !x ? {} : x, primeiro = (n) => n.split(" ")[0];
+const foto = (p) => p.foto ? `<img class="ft" src="/equipe/fotos/${esc(p.foto)}" alt="" onerror="this.outerHTML='<span class=ft>${esc(p.nome[0])}</span>'">` : `<span class="ft">${esc(p.nome[0])}</span>`;
+const linkDe = (e) => location.origin + "/r/" + e.token;
+const mensagem = (e, r) => `Olá, ${primeiro(e.nome)}! Preparei a sua autoavaliação (${r.titulo}). São uns 5 minutos, pelo celular mesmo, e só eu vou ler. Responda até ${dataBr(r.prazo)}: ${linkDe(e)}`;
+const zap = (e, r) => `https://wa.me/${e.whatsapp ? "55" + e.whatsapp : ""}?text=${encodeURIComponent(mensagem(e, r))}`;
+async function copiar(t) { try { await navigator.clipboard.writeText(t); aviso("Link copiado"); } catch { prompt("Copie o link:", t); } }
+const tenta = (f) => async (ev) => { const b = ev?.currentTarget; if (b?.tagName === "BUTTON") b.disabled = true; try { await f(ev); } catch (e) { aviso(e.message, true); } finally { if (b?.tagName === "BUTTON") b.disabled = false; } };
+
+/* ---------- lista da rodada ---------- */
+const SIT = { novo: ["Não abriu", "nada", "relogio"], aberto: ["Só abriu", "meio", "relogio"], respondendo: ["Respondendo", "meio", "lapis"], respondido: ["Respondeu", "ok", "check"] };
+const FIL = { todos: ["Todos", () => 1], falta: ["Faltam", (e) => e.estado !== "respondido"], conversar: ["Para conversar", (e) => e.estado === "respondido" && !e.conversado], feito: ["Conversados", (e) => e.conversado] };
+let filtro = "todos";
+function cartao(e, r) {
+  const ok = e.estado === "respondido", [t, c, i] = e.conversado ? ["Conversa feita", "ok", "check"] : ok && e.conversa_em ? ["Conversa " + dataBr(e.conversa_em).slice(0, 5), "ok", "data"] : SIT[e.estado];
+  return `<article class="pessoa ${ok ? "saiu" : ""}" data-id="${e.id}"><a class="quem" href="#/ficha/${e.id}">${foto(e)}<div><b>${esc(e.nome)}</b><span>${esc(e.cargo || e.setor)}</span></div></a><div class="pe"><span class="sit ${c}">${ico(i)}${t}</span><span class="fim">${ok ? `<a class="btn fantasma icone pequeno" href="#/ficha/${e.id}" aria-label="Abrir a ficha de ${esc(e.nome)}">${ico("ir")}</a>` : r.fechada ? "" : `<button class="btn fantasma icone pequeno" data-link="${e.id}" title="Copiar link" aria-label="Copiar o link de ${esc(e.nome)}">${ico("link")}</button><a class="btn fantasma icone pequeno" href="${esc(zap(e, r))}" target="_blank" rel="noopener" title="Enviar no WhatsApp" aria-label="Enviar para ${esc(e.nome)} no WhatsApp">${ico("zap")}</a>`}</span></div></article>`;
+}
+async function verLista(id) {
+  if (!I.rodadas.length) {
+    tela.innerHTML = `<section class="bloco vazio"><h1 tabindex="-1">Crie a primeira autoavaliação</h1><p>Escolha quem vai responder e o prazo. As perguntas já vêm prontas, e você muda o que quiser. Cada pessoa recebe um link só dela.</p><a class="btn" href="#/nova">${ico("mais")}Nova autoavaliação</a></section>`; return emergir([$(".bloco")]);
+  }
+  const r = await api("rodada&id=" + (id || I.rodadas[0].id)), n = r.envios.filter((e) => e.estado === "respondido").length;
+  return () => {
+    tela.innerHTML = `<div class="titulo"><div><h1 tabindex="-1">${esc(r.titulo)}</h1><p>${r.encerrada ? "Encerrada" : r.fechada ? "O prazo terminou em " + dataBr(r.prazo) : "Respostas até " + dataLonga(r.prazo)}</p></div>${I.rodadas.length > 1 ? `<div><label class="so-leitor" for="qual">Ver outra autoavaliação</label><select id="qual">${I.rodadas.map((x) => `<option value="${x.id}" ${x.id === r.id ? "selected" : ""}>${esc(x.titulo)}</option>`).join("")}</select></div>` : ""}<a class="btn fantasma" href="#/editar/${r.id}">${ico("lapis")}Editar</a><a class="btn" href="#/nova">${ico("mais")}Nova</a></div>
+      <div class="linha"><b>${n} de ${r.envios.length} responderam</b><div class="barra" role="img" aria-label="${n} de ${r.envios.length}">${n ? `<i style="width:${100 * n / r.envios.length}%"></i>` : ""}</div></div>
+      <div class="linha" id="fil" role="group" aria-label="Mostrar"></div><section class="gente" id="gente" aria-label="Equipe"></section>`;
+    const g = $("#gente"), liga = () => $$("[data-link]", g).forEach((b) => b.onclick = () => copiar(linkDe(r.envios.find((e) => e.id === +b.dataset.link))));
+    const passa = () => r.envios.filter(FIL[filtro][1]);
+    const pinta = () => { g.innerHTML = passa().map((e) => cartao(e, r)).join("") || `<p class="suave">Ninguém aqui por enquanto.</p>`; liga(); };
+    const filtros = () => { $("#fil").innerHTML = Object.entries(FIL).map(([k, [t, f]]) => `<button class="chip" data-f="${k}" aria-pressed="${k === filtro}">${t} <small>${r.envios.filter(f).length}</small></button>`).join(""); };
+    let trocando = false;
+    $("#fil").onclick = async (ev) => {
+      const b = ev.target.closest("[data-f]"); if (!b || trocando || b.dataset.f === filtro) return; trocando = true;
+      const antes = new Set($$(".pessoa", g).map((x) => x.dataset.id)); filtro = b.dataset.f; filtros(); const fica = new Set(passa().map((e) => String(e.id)));
+      await afundar($$(".pessoa", g).filter((x) => !fica.has(x.dataset.id))); if (!g.isConnected) return; pinta(); trocando = false; emergir($$(".pessoa", g).filter((x) => !antes.has(x.dataset.id)));
+    };
+    filtros(); pinta(); if ($("#qual")) $("#qual").onchange = (e) => location.hash = "#/rodada/" + e.target.value; emergir([...$$(".chip", tela), ...$$(".pessoa")]);
+  };
+}
+
+/* ---------- ficha ---------- */
+async function verFicha(id) {
+  const f = await api("ficha&id=" + id); f.notas = obj(f.notas); const R = f.respostas && obj(f.respostas), P = f.rodada.perguntas, N = P.filter((p) => p.tipo === "nota"), T = P.filter((p) => p.tipo === "texto"), nome = primeiro(f.nome);
+  const A = f.anterior && { ...f.anterior, respostas: obj(f.anterior.respostas) }; let aba = 0;
+  /* gravação: junta o que mudou e manda um pedido por vez */
+  let fila = {}, t, indo = null;
+  const estado = (x, erro) => { const s = $("#salvo"); if (s) { s.textContent = x; s.style.color = erro ? "var(--perigo)" : ""; } };
+  const mexe = (k, v) => { if (k === "notas") fila.notas = { ...fila.notas, ...v }; else fila[k] = v; estado("Salvando"); clearTimeout(t); t = setTimeout(grava, 600); };
+  const grava = async (vivo) => {
+    clearTimeout(t); if (indo && vivo !== true) await indo; if (!Object.keys(fila).length) return; const m = fila; fila = {};
+    indo = api("ficha&id=" + id, m, vivo === true).then(() => { if (!Object.keys(fila).length) estado("Tudo salvo"); }, (e) => { fila = { ...m, ...fila, ...(m.notas || fila.notas ? { notas: { ...m.notas, ...fila.notas } } : {}) }; estado("Não salvou. " + e.message, true); if (e.status === 0) t = setTimeout(grava, 4000); }).finally(() => { indo = null; });
+    return indo;
+  };
+  const assuntos = () => [
+    ...N.filter((p) => R?.[p.id] && f.notas[p.id] && R[p.id] !== f.notas[p.id]).sort((a, b) => Math.abs(R[b.id] - f.notas[b.id]) - Math.abs(R[a.id] - f.notas[a.id])).map((p) => `${p.texto}: ${nome} se deu ${R[p.id]}, você deu ${f.notas[p.id]}`),
+    ...f.pendentes.map((c) => `Combinado anterior em aberto: ${c.texto}`)];
+  const comp = (p) => { const a = R?.[p.id], v = f.notas[p.id], d = a && v ? a - v : 0;
+    return `<div class="comp" data-q="${esc(p.id)}"><div><h3>${esc(p.texto)}</h3><span class="dif ${d ? "sim" : ""}">${!v ? "Dê a sua nota" : !a ? "Sua nota: " + v : !d ? "Vocês concordam" : `${nome} se deu ${Math.abs(d)} ${Math.abs(d) > 1 ? "pontos" : "ponto"} a ${d > 0 ? "mais" : "menos"}`}${A?.respostas[p.id] ? `. Antes: ${A.respostas[p.id]}` : ""}</span></div><div class="trilho" role="group" aria-label="Sua nota para ${esc(p.texto)}">${[1, 2, 3, 4, 5].map((x) => `<button data-v="${x}" class="${x === a ? "p" : ""} ${x === v ? "v" : ""}" aria-pressed="${x === v}" title="${ESCALA[x]}" aria-label="${x}${x === a ? `, nota de ${esc(nome)}` : ""}">${x}</button>`).join("")}</div></div>`; };
+  const itemC = (c, velho) => `<div class="comb ${c.feito ? "feito" : ""}" data-c="${c.id}"><input type="checkbox" ${c.feito ? "checked" : ""} aria-label="Cumprido: ${esc(c.texto)}"><div><b>${esc(c.texto)}</b>${c.prazo ? `<span class="peq suave">até ${dataBr(c.prazo)}</span>` : ""}</div>${velho ? "" : `<button class="btn fantasma icone pequeno" data-tira aria-label="Excluir: ${esc(c.texto)}">${ico("x")}</button>`}</div>`;
+  function direita() {
+    const d = $("#dir");
+    d.innerHTML = aba === 0 ? `<div class="campo"><label for="anot">O que você observa em ${esc(nome)}</label><span class="peq suave">Só você vê. Não aparece no questionário nem na folha impressa.</span><textarea id="anot" data-k="anotacoes" rows="14" maxlength="10000" placeholder="Situações, datas, exemplos concretos">${esc(f.anotacoes)}</textarea></div>`
+      : `<div class="campo"><span class="rot">Assuntos da conversa</span>${assuntos().length ? `<ul class="conv">${assuntos().map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="peq suave">Dê a sua nota ao lado das respostas. O que for diferente aparece aqui.</p>`}</div>
+        <div class="campo"><label for="fo">Pontos fortes</label><textarea id="fo" data-k="fortes" rows="3" maxlength="10000">${esc(f.fortes)}</textarea></div><div class="campo"><label for="de">Pontos a desenvolver</label><textarea id="de" data-k="desenvolver" rows="3" maxlength="10000">${esc(f.desenvolver)}</textarea></div>
+        ${f.pendentes.length ? `<div class="campo"><span class="rot">Combinados anteriores em aberto</span><div>${f.pendentes.map((c) => itemC(c, 1)).join("")}</div></div>` : ""}
+        <div class="campo"><span class="rot">Combinados</span><div id="combs">${f.combinados.map((c) => itemC(c)).join("")}</div><form class="novo-comb"><input name="texto" maxlength="300" placeholder="O que ficou combinado" aria-label="Novo combinado"><input name="prazo" type="date" aria-label="Prazo do combinado"><button class="btn fantasma icone" aria-label="Incluir combinado">${ico("mais")}</button></form></div>
+        <div class="campo"><label for="dc">Data da conversa</label><input id="dc" type="date" data-k="conversa_em" value="${esc(f.conversa_em)}"></div>
+        <div class="linha"><button class="interruptor" role="switch" id="feita" aria-checked="${f.conversado}" aria-labelledby="lf"></button><span id="lf">Conversa feita</span><button class="btn fantasma fim" id="imp">${ico("imprimir")}Imprimir roteiro</button></div>`;
+    $$("[data-k]", d).forEach((x) => x.oninput = () => { f[x.dataset.k] = x.value; mexe(x.dataset.k, x.value); });
+    if (!aba) return;
+    $("#feita").onclick = (e) => { f.conversado = !f.conversado; e.currentTarget.setAttribute("aria-checked", f.conversado); mexe("conversado", f.conversado); };
+    $("#imp").onclick = () => imprimir(f, assuntos());
+    $(".novo-comb").onsubmit = async (e) => { e.preventDefault(); const F = e.target, b = $("button", F); if (b.disabled) return; b.disabled = true; try { f.combinados.push(await api("combinado", { envio_id: f.id, texto: F.texto.value, prazo: F.prazo.value })); direita(); $(".novo-comb input").focus(); } catch (x) { aviso(x.message, true); b.disabled = false; } };
+    $$("[data-c]", d).forEach((x) => { const cid = +x.dataset.c, c = [...f.combinados, ...f.pendentes].find((y) => y.id === cid);
+      $("input", x).onchange = async (e) => { const v = e.target.checked; try { await api("combinado", { id: cid, feito: v }); c.feito = v; x.classList.toggle("feito", v); } catch (y) { e.target.checked = !v; aviso(y.message, true); } };
+      const tira = $("[data-tira]", x); if (tira) tira.onclick = tenta(async () => { if (!confirm("Excluir este combinado?")) return; await api("combinado-excluir&id=" + cid, {}); f.combinados = f.combinados.filter((y) => y.id !== cid); direita(); }); });
+  }
+  return () => {
+    guardar = () => grava(true);
+    tela.innerHTML = `<div class="titulo"><a class="btn fantasma icone" href="#/rodada/${f.rodada.id}" aria-label="Voltar para a lista">${ico("voltar")}</a>${foto(f)}<div><h1 tabindex="-1">${esc(f.nome)}</h1><p>${esc([f.cargo, f.rodada.titulo].filter(Boolean).join(", "))}</p></div><span class="peq suave" id="salvo" role="status"></span></div>
+      <div class="ficha"><div class="col"><section class="bloco"><h2>Notas</h2><div class="leg">${R ? `<span><i></i>Nota de ${esc(nome)}</span>` : ""}<span><i class="eu"></i>Sua nota</span></div><div id="notas">${N.map(comp).join("") || `<p class="suave">Esta autoavaliação não tem perguntas de nota.</p>`}</div></section>
+      <section class="bloco"><h2>Respostas</h2>${R ? T.map((p) => { const v = R[p.id]; return `<div class="resp"><h3>${esc(p.texto)}</h3>${v?.m.length ? `<div class="marcas">${v.m.map((m) => `<span>${esc(m)}</span>`).join("")}</div>` : ""}${v?.t.trim() ? `<p>${esc(v.t)}</p>` : v ? "" : `<p class="suave">Deixou em branco.</p>`}</div>`; }).join("") + `<div class="linha" style="margin-top:18px"><span class="peq suave">Respondeu em ${dataBr(f.enviado_em)}</span><button class="btn fantasma pequeno fim" id="reabrir">Pedir para refazer</button></div>`
+        : `<p class="suave" style="margin:8px 0 18px">${f.estado === "respondendo" ? `${esc(nome)} começou, mas ainda não enviou.` : `${esc(nome)} ainda não respondeu.`} As respostas aparecem aqui depois do envio.</p><div class="linha"><a class="btn" href="${esc(zap(f, f.rodada))}" target="_blank" rel="noopener">${ico("zap")}Enviar no WhatsApp</a><button class="btn fantasma" id="cop">${ico("link")}Copiar link</button></div>`}</section></div>
+      <section class="bloco col"><div class="abas" role="tablist"><button role="tab" aria-selected="true">Minhas anotações</button><button role="tab" aria-selected="false">Feedback</button></div><div class="col" id="dir" role="tabpanel"></div></section></div>`;
+    $("#notas").onclick = (e) => { const b = e.target.closest("[data-v]"); if (!b) return; const q = b.closest("[data-q]").dataset.q, v = +b.dataset.v, novo = f.notas[q] === v ? null : v; if (novo) f.notas[q] = novo; else delete f.notas[q]; const l = b.closest(".comp"); l.outerHTML = comp(N.find((p) => p.id === q)); $(`[data-q="${q}"] [data-v="${v}"]`).focus(); mexe("notas", { [q]: novo }); if (aba) direita(); };
+    $$(".abas button").forEach((b, i) => b.onclick = () => { if (aba === i) return; aba = i; $(".abas").classList.toggle("dois", !!i); $$(".abas button").forEach((x, j) => x.setAttribute("aria-selected", i === j)); direita(); $("#dir").animate?.([{ opacity: 0, transform: `translateX(${i ? 28 : -28}px)` }, { opacity: 1, transform: "none" }], { duration: menosMovimento() ? 1 : 420, easing: "cubic-bezier(.22,.8,.24,1)" }); });
+    if ($("#cop")) $("#cop").onclick = () => copiar(linkDe(f));
+    if ($("#reabrir")) $("#reabrir").onclick = tenta(async () => { if (!confirm(`${nome} vai poder mudar as respostas pelo mesmo link. Até enviar de novo, elas somem daqui. Continuar?`)) return; await grava(); await api("reabrir&id=" + id, {}); rota(); });
+    direita(); emergir($$(".bloco"));
+  };
+}
+function imprimir(f, assuntos) {
+  const R = obj(f.respostas), N = f.rodada.perguntas.filter((p) => p.tipo === "nota"), bloco = (t, x) => x.trim() ? `<h2>${t}</h2><p>${esc(x)}</p>` : "";
+  $("#impresso").innerHTML = `<h1>Feedback de ${esc(f.nome)}</h1><p>${esc([f.cargo, f.rodada.titulo, f.conversa_em ? "conversa em " + dataBr(f.conversa_em) : ""].filter(Boolean).join(", "))}</p>
+    ${N.length ? `<h2>Notas (1 a 5)</h2><table><tr><th></th><th>${esc(primeiro(f.nome))}</th><th>${esc(I.gestora)}</th></tr>${N.map((p) => `<tr><td>${esc(p.texto)}</td><td>${R[p.id] ?? ""}</td><td>${f.notas[p.id] ?? ""}</td></tr>`).join("")}</table>` : ""}
+    ${bloco("Pontos fortes", f.fortes)}${bloco("Pontos a desenvolver", f.desenvolver)}${assuntos.length ? `<h2>Assuntos da conversa</h2><ul>${assuntos.map((a) => `<li>${esc(a.replace("você deu", I.gestora + " deu"))}</li>`).join("")}</ul>` : ""}
+    <h2>Combinados</h2>${f.combinados.length ? `<table>${f.combinados.map((c) => `<tr><td>${esc(c.texto)}</td><td>${c.prazo ? "até " + dataBr(c.prazo) : ""}</td></tr>`).join("")}</table>` : "<p>\n\n</p>"}<div class="ass"><span>${esc(f.nome)}</span><span>${esc(I.gestora)}</span></div>`;
+  print();
+}
+
+/* ---------- criar e editar ---------- */
+async function verForm(id) {
+  const r = id ? await api("rodada&id=" + id) : null, trava = r?.travada; let P = structuredClone(r ? r.perguntas : I.modelo);
+  const dentro = new Map((r?.envios || []).map((e) => [e.pessoa_id, e])), gente = I.pessoas.filter((p) => p.ativo || dentro.has(p.id)), marc = new Set(r ? dentro.keys() : gente.map((p) => p.id));
+  const em15 = new Date(I.hoje + "T12:00:00"); em15.setDate(em15.getDate() + 10);
+  const mes = new Date(I.hoje + "T12:00:00").toLocaleDateString("pt-BR", { month: "long", year: "numeric" }).replace(" de ", " ");
+  const perg = (p, i) => `<div class="perg" data-i="${i}"><div class="linha"><span class="peq suave">${p.tipo === "nota" ? "Nota de 1 a 5" : "Resposta escrita"}</span><span class="fim linha"><button type="button" class="btn fantasma icone pequeno" data-m="-1" ${i ? "" : "disabled"} aria-label="Subir pergunta">${ico("sobe")}</button><button type="button" class="btn fantasma icone pequeno" data-m="1" ${i < P.length - 1 ? "" : "disabled"} aria-label="Descer pergunta">${ico("desce")}</button><button type="button" class="btn fantasma icone pequeno" data-x aria-label="Tirar pergunta">${ico("x")}</button></span></div>
+    <input data-c="texto" maxlength="160" value="${esc(p.texto)}" placeholder="Pergunta" aria-label="Pergunta"><input data-c="ajuda" maxlength="240" value="${esc(p.ajuda)}" placeholder="Explicação curta (opcional)" aria-label="Explicação">${p.tipo === "texto" ? `<textarea data-c="opcoes" placeholder="Opções para marcar, uma por linha (opcional)" aria-label="Opções, uma por linha">${esc(p.opcoes.join("\n"))}</textarea>` : ""}<label class="linha"><input type="checkbox" data-c="obrigatoria" ${p.obrigatoria ? "checked" : ""}>Precisa responder</label></div>`;
+  return () => {
+    tela.innerHTML = `<div class="titulo"><a class="btn fantasma icone" href="#/${r ? "rodada/" + r.id : "avaliacoes"}" aria-label="Voltar">${ico("voltar")}</a><div><h1 tabindex="-1">${r ? "Editar autoavaliação" : "Nova autoavaliação"}</h1></div></div>
+      <form class="col" id="form" novalidate><section class="bloco dois"><div class="campo"><label for="ti">Nome</label><input id="ti" maxlength="80" value="${esc(r ? r.titulo : mes[0].toUpperCase() + mes.slice(1))}"></div><div class="campo"><label for="pz">Responder até</label><input id="pz" type="date" min="${I.hoje}" value="${r ? r.prazo : em15.toISOString().slice(0, 10)}"></div></section>
+      <section class="bloco col"><div class="linha"><h2>Quem responde</h2><span class="suave" id="qt"></span></div>${gente.length ? `<div class="selec">${gente.map((p) => `<button type="button" class="chip" data-p="${p.id}" aria-pressed="${marc.has(p.id)}">${foto(p)}${esc(p.nome)}</button>`).join("")}</div>` : `<p class="suave">Cadastre a equipe primeiro, na página <a href="#/equipe">Equipe</a>.</p>`}</section>
+      <section class="bloco"><h2>Perguntas</h2>${trava ? `<p class="suave" style="margin-top:8px">Já há respostas ou notas nesta autoavaliação, então as perguntas não mudam mais.</p><ul class="conv" style="margin-top:14px">${P.map((p) => `<li>${esc(p.texto)}</li>`).join("")}</ul>` : `<div id="pgs"></div><div class="linha" style="margin-top:20px"><button type="button" class="btn fantasma pequeno" data-n="nota">${ico("mais")}Pergunta de nota</button><button type="button" class="btn fantasma pequeno" data-n="texto">${ico("mais")}Pergunta escrita</button></div>`}</section>
+      <div class="pe-form">${r ? `<button type="button" class="btn fantasma" id="enc">${r.encerrada ? "Abrir de novo" : "Encerrar respostas"}</button>` : ""}<button class="btn">${r ? "Salvar" : "Criar autoavaliação"}</button></div></form>`;
+    const qt = () => $("#qt").textContent = marc.size === 1 ? "1 pessoa" : marc.size + " pessoas"; qt();
+    $$("[data-p]").forEach((b) => b.onclick = () => { const p = +b.dataset.p, on = !marc.has(p); if (!on && ["respondendo", "respondido"].includes(dentro.get(p)?.estado)) return aviso("Essa pessoa já começou a responder.", true); on ? marc.add(p) : marc.delete(p); b.setAttribute("aria-pressed", on); qt(); });
+    const pg = $("#pgs");
+    if (pg) {
+      const pinta = () => { pg.innerHTML = P.map(perg).join(""); }; pinta();
+      pg.oninput = (e) => { const c = e.target.dataset.c, p = P[+e.target.closest("[data-i]").dataset.i]; p[c] = c === "opcoes" ? e.target.value.split("\n").map((x) => x.trim()).filter(Boolean) : c === "obrigatoria" ? e.target.checked : e.target.value; };
+      pg.onclick = (e) => { const b = e.target.closest("button"); if (!b) return; const i = +b.closest("[data-i]").dataset.i; if (b.dataset.m) { const j = i + +b.dataset.m; [P[i], P[j]] = [P[j], P[i]]; } else P.splice(i, 1); pinta(); };
+      $$("[data-n]").forEach((b) => b.onclick = () => { P.push({ tipo: b.dataset.n, texto: "", ajuda: "", opcoes: [], obrigatoria: true }); pinta(); const u = pg.lastElementChild; u.scrollIntoView({ block: "center" }); $("[data-c=texto]", u).focus(); emergir([u]); });
+    }
+    if ($("#enc")) $("#enc").onclick = tenta(async () => { await api("rodada&id=" + r.id, { encerrada: !r.encerrada }); aviso(r.encerrada ? "Aberta de novo" : "Respostas encerradas"); location.hash = "#/rodada/" + r.id; });
+    $("#form").onsubmit = async (e) => {
+      e.preventDefault(); const b = $(".pe-form .btn:last-child"); if (b.disabled) return; b.disabled = true;
+      try {
+        if (!marc.size) throw new Error("Escolha quem vai responder.");
+        const d = { titulo: $("#ti").value, prazo: $("#pz").value, ...(trava ? {} : { perguntas: P }) }; let nova;
+        if (r) { await api("rodada&id=" + r.id, d); for (const p of marc) if (!dentro.has(p)) { const x = await api("incluir&id=" + r.id, { pessoa: p }); dentro.set(p, x.envios.find((y) => y.pessoa_id === p)); } for (const [p, v] of [...dentro]) if (!marc.has(p)) { await api("tirar&id=" + v.id, {}); dentro.delete(p); } nova = r; } else nova = await api("rodada-criar", { ...d, pessoas: [...marc] });
+        filtro = "todos"; aviso(r ? "Salvo" : "Criada. Agora envie os links"); location.hash = "#/rodada/" + nova.id;
+      } catch (x) { aviso(x.message, true); b.disabled = false; }
+    };
+    emergir($$(".bloco"));
+  };
+}
+
+/* ---------- equipe ---------- */
+async function verEquipe() {
+  return () => {
+    const setores = [...new Set(I.pessoas.map((p) => p.setor))].sort((a, b) => (b === "Geral") - (a === "Geral") || !a - !b || a.localeCompare(b, "pt-BR")), fone = (w) => w ? `(${w.slice(0, 2)}) ${w.slice(2, -4)}-${w.slice(-4)}` : "Sem WhatsApp";
+    tela.innerHTML = `<div class="titulo"><div><h1 tabindex="-1">Equipe</h1><p>O aniversário entra no calendário. O WhatsApp já abre na conversa certa.</p></div><button class="btn" id="add">${ico("mais")}Incluir pessoa</button></div>${setores.map((s) => `<section class="bloco lista"><div class="linha"><h2>${esc(s || "Sem setor")}</h2><span class="suave peq">${plural(I.pessoas.filter((p) => p.setor === s).length, "pessoa", "pessoas")}</span></div>${I.pessoas.filter((p) => p.setor === s).map((p) => `<div class="item ${p.ativo ? "" : "fora"}">${foto(p)}<div><b>${esc(p.nome)}</b><br><span class="peq suave">${esc(p.cargo)}${p.ativo ? "" : " (fora das próximas)"}</span></div><span class="peq suave" style="text-align:right">${p.aniversario ? p.aniversario.split("-").reverse().join("/") : "Sem aniversário"}<br>${fone(p.whatsapp)}</span><button class="btn fantasma icone pequeno" data-e="${p.id}" aria-label="Editar ${esc(p.nome)}">${ico("lapis")}</button></div>`).join("")}</section>`).join("") || `<section class="bloco"><p class="suave">Ninguém cadastrado ainda.</p></section>`}`;
+    const abre = (p = { nome: "", cargo: "", setor: "Geral", whatsapp: "", aniversario: "", ativo: true }) => {
+      const d = $("#dlg"), c = (k, t, x = "") => `<div class="campo"><label for="d-${k}">${t}</label><input id="d-${k}" name="${k}" value="${esc(p[k])}" ${x}></div>`;
+      d.innerHTML = `<form novalidate><h2>${p.id ? "Editar pessoa" : "Incluir pessoa"}</h2>${c("nome", "Nome", 'maxlength="80"')}${c("cargo", "Cargo", 'maxlength="80"')}${c("setor", "Setor", 'maxlength="60"')}${c("whatsapp", "WhatsApp com DDD", 'inputmode="tel" maxlength="20"')}<div class="campo"><label for="d-an">Aniversário (dia/mês)</label><input id="d-an" name="aniversario" inputmode="numeric" maxlength="5" placeholder="05/09" value="${p.aniversario ? p.aniversario.split("-").reverse().join("/") : ""}"></div>${p.id ? `<label class="linha"><input type="checkbox" name="ativo" ${p.ativo ? "checked" : ""}>Participa das próximas autoavaliações</label>` : ""}<div class="pe-form"><button type="button" class="btn fantasma">Cancelar</button><button class="btn">Salvar</button></div></form>`;
+      $(".fantasma", d).onclick = () => d.close(); $("#d-an").oninput = (e) => { const x = e.target; if (/^\d{4}$/.test(x.value)) x.value = x.value.slice(0, 2) + "/" + x.value.slice(2); };
+      $("form", d).onsubmit = async (e) => { e.preventDefault(); const F = e.target, b = $(".btn:last-child", F); if (b.disabled) return; b.disabled = true; try { await api("pessoa", { ...(p.id ? { id: p.id, ativo: F.ativo.checked } : {}), nome: F.nome.value, cargo: F.cargo.value, setor: F.setor.value, whatsapp: F.whatsapp.value, aniversario: F.aniversario.value }); d.close(); aviso("Salvo"); rota(); } catch (x) { b.disabled = false; aviso(x.message, true); d.append($("#aviso")); } };
+      d.showModal();
+    };
+    $("#add").onclick = () => abre(); $$("[data-e]").forEach((b) => b.onclick = () => abre(I.pessoas.find((p) => p.id === +b.dataset.e))); emergir($$(".bloco"));
+  };
+}
+
+/* ---------- caminho ---------- */
+async function rota(fica) {
+  if (location.hash === "#/avisos") { history.replaceState(null, "", "#/"); await rota(); return I && abrirAvisos(); }
+  fica = fica === true; const eu = ++vez, y = scrollY, [, pg = "", id] = location.hash.split("/"); if (guardar) { const g = guardar; guardar = null; await g(); }
+  if ($("#dlg").open) $("#dlg").close();
+  $$("nav a").forEach((a) => a.toggleAttribute("aria-current", false)); { const a = $(`nav a[href="#/${!pg || ["calendario", "os", "ferias", "anotacoes", "equipe"].includes(pg) ? pg : "avaliacoes"}"]`), n = a.parentElement; $$(`nav a[href="${a.getAttribute("href")}"]`).forEach((x) => x.setAttribute("aria-current", "page")); $("#bMais").toggleAttribute("aria-current", false); if (!$(".barra-b a[aria-current]")) $("#bMais").setAttribute("aria-current", "page"); n.scrollLeft = a.offsetLeft - n.offsetLeft - (n.clientWidth - a.offsetWidth) / 2; }
+  try {
+    I = await api("inicio"); pintaSino(); tocar(); $("#sino").onclick = abrirAvisos; const f = await ({ "": verInicio, calendario: verCalendario, os: verOs, ferias: verFerias, anotacoes: verAnotacoes, ficha: verFicha, equipe: verEquipe, nova: () => verForm(), editar: verForm }[pg] || verLista)(+id || 0, id);
+    if (eu !== vez) return; if (f) { if (!fica) await afundar($$(".bloco,.pessoa,.pap", tela).slice(0, 12)); if (eu !== vez) return; f(); }
+  } catch (e) { if (eu !== vez) return; tela.innerHTML = `<section class="bloco vazio"><h1 tabindex="-1">Não deu para abrir</h1><p>${esc(e.message)}</p><a class="btn" href="#/">Ir para o início</a></section>`; }
+  if (fica) return scrollTo(0, y); scrollTo(0, 0); $("h1", tela)?.focus({ preventScroll: true });
+}
+addEventListener("hashchange", () => rota()); addEventListener("pagehide", () => guardar?.()); rota();
+/* a lista se atualiza quando a gestora volta para a aba */
+document.addEventListener("visibilitychange", () => { if (!document.hidden && /^(#\/?(os|avaliacoes|rodada\/\d+)?)?$/.test(location.hash) && !$("#dlg").open) rota(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+/* O.S., cartões de prazo, menu Sistema e o painel como app no celular */
+.abre{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px 34px;align-items:center}.abre .titulo{grid-column:1/-1;grid-row:2}
+.trem{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x proximity;padding:24px;margin:-24px;scroll-padding-inline:24px;overscroll-behavior-x:contain;-webkit-mask:linear-gradient(90deg,transparent,#000 24px calc(100% - 24px),transparent);mask:linear-gradient(90deg,transparent,#000 24px calc(100% - 24px),transparent)}.trem:focus{outline:none}
+.cartao{flex:0 0 min(330px,86%);display:flex;align-items:center;gap:16px;min-height:112px;padding:16px 18px;border:0;border-radius:20px;background:var(--bg);box-shadow:var(--out);text-align:left;scroll-snap-align:start;transition:transform var(--t-medio) var(--ease-mola),box-shadow var(--t-medio) var(--ease-suave)}
+.cartao:hover{transform:translateY(-3px)}.cartao:active{transform:scale(.98);box-shadow:var(--in-sm)}.cartao .cx{flex:1;min-width:0;display:grid;gap:2px}
+.cartao strong{font-size:19px;font-weight:700;line-height:1.2;color:var(--acento-t)}.cartao b{font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.cartao small{font-size:13.5px;color:var(--suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cartao .bola{display:grid;place-items:center;width:56px;height:56px;flex:none;border-radius:18px;box-shadow:var(--in-sm);color:var(--acento-t)}.cartao .bola .ico{width:26px;height:26px}.cartao.ja .bola{color:#fff;box-shadow:none;background:linear-gradient(145deg,var(--acento-2),var(--acento))}
+.cartoes{min-width:0}.rodape{position:relative;display:flex;align-items:center;gap:12px;margin-top:12px}.pts{display:flex;gap:7px;flex-wrap:wrap}.pts i{width:8px;height:8px;border-radius:9px;background:var(--suave);opacity:.35;transition:width var(--t-medio) var(--ease-suave),opacity var(--t-medio)}.pts i.on{width:24px;opacity:1;background:var(--acento)}
+.ctl{display:grid;place-items:center;width:36px;height:36px;margin-left:auto;border:0;border-radius:12px;background:var(--bg);box-shadow:var(--out-sm);color:var(--suave)}.ctl:active{box-shadow:var(--in-sm)}.ctl .ico{width:16px;height:16px}
+.os .topo{display:flex;justify-content:space-between;align-items:center;gap:10px}.os .tx b{font-weight:600;font-size:16px}.os .meta .ft{width:26px;height:26px;font-size:12px}.urg{padding:3px 11px;border-radius:99px;font-size:13px;font-weight:600;color:var(--perigo);box-shadow:var(--in-sm)}
+.op{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:8px 12px;border:0;border-radius:14px;background:none;color:inherit;text-align:left;text-decoration:none;transition:box-shadow var(--t-medio) var(--ease-suave)}.op:hover{box-shadow:var(--in-sm)}.op>span{flex:1;min-width:0}.op b{display:block;font-weight:600;line-height:1.3}.op small{font-size:13.5px;color:var(--suave)}.op>.ico:first-child{color:var(--acento-t)}.op>.ico:last-child:not(:first-child){width:16px;height:16px;color:var(--suave)}
+#menuSis{position:fixed;inset:auto;margin:0;width:300px;padding:10px;border:0;border-radius:20px;background:var(--bg);color:inherit;box-shadow:var(--out-lg)}#menuSis:popover-open{display:grid;gap:4px;animation:dialogoEntra var(--t-medio) var(--ease-suave)}
+.cab nav button.chip[aria-expanded=true]{box-shadow:var(--in-sm);color:var(--acento-t)}
+.barra-b{display:none}.inst{display:flex;align-items:center;gap:14px}.inst img{border-radius:14px;flex:none}.inst>div{flex:1;min-width:0}.passos{margin:0;padding-left:22px;display:grid;gap:8px}.mais-f .ops{display:grid}.mais-f h3{margin-top:4px}
+.cab{padding-top:env(safe-area-inset-top)}
+@media (max-width:1400px) and (min-width:761px){.cab>div{flex-wrap:wrap}.cab nav{order:3;width:calc(100% + 32px);margin:0 -16px;padding:4px 16px 8px;overflow-x:auto}.cab nav .chip{flex:none}.cab #sino{margin-left:auto}}
+@media (max-width:760px){
+  .abre{grid-template-columns:minmax(0,1fr);gap:18px}.abre .titulo{grid-row:auto}.retrato{justify-self:center}.saudacao{text-align:center}
+  .saudacao>div:first-child{flex:1 1 100%}.saudacao{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.saudacao>div:first-child{grid-column:1/-1}.saudacao .btn{flex-direction:column;gap:6px;min-height:76px;padding:10px 6px;border-radius:18px;font-size:14px}.saudacao .btn .ico{width:24px;height:24px}
+  .trem{padding-inline:16px;margin-inline:-16px;scroll-padding-inline:16px;-webkit-mask:none;mask:none}
+  .cab nav,.cab .sair{display:none}.cab #sino{margin-left:auto}.cab>div{flex-wrap:nowrap}
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}main{padding-bottom:28px;gap:22px}
+  .barra-b{position:fixed;inset:auto 0 0;z-index:45;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:var(--acr);backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border-top:1px solid var(--acr-borda)}
+  .barra-b>*{display:grid;justify-items:center;align-content:center;gap:3px;min-height:54px;padding:4px 0;border:0;border-radius:16px;background:none;color:var(--suave);font-size:12.5px;font-weight:600;line-height:1.2;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:box-shadow var(--t-medio) var(--ease-suave),color var(--t-medio)}.barra-b .ico{width:23px;height:23px}.barra-b [aria-current=page]{color:var(--acento-t);box-shadow:var(--in-sm)}.barra-b>*:active{transform:scale(.95)}
+  /* janelas sobem de baixo, ao alcance do polegar */
+  dialog{width:100%!important;max-width:100%;margin:auto 0 0;max-height:calc(100dvh - 28px - env(safe-area-inset-top));border-radius:26px 26px 0 0}dialog form{border-radius:26px 26px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))!important}
+  input:not([type=checkbox]),select,textarea{font-size:16px}#aviso{bottom:calc(88px + env(safe-area-inset-bottom))}dialog #aviso{bottom:calc(24px + env(safe-area-inset-bottom))}
+}
+@media print{.barra-b{display:none!important}}
+@media (min-width:1401px){.cab nav{gap:8px}.cab nav .chip{padding-inline:11px}}
+dialog .campo{min-width:0;grid-template-columns:minmax(0,1fr)}dialog .campo>*{min-width:0;max-width:100%}
