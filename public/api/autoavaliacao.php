@@ -38,7 +38,7 @@ try {
   } else {
     switch ($acao) {
       case 'responder': $r = aaAbrir((string) ($_GET['c'] ?? '')); break;
-      case 'inicio': aaSemear(); $r = ['pessoas' => aaPessoas(), 'rodadas' => aaRodadas(), 'modelo' => aaModelo(), 'hoje' => aaHoje(), 'gestora' => AA_GESTORA] + aaCentral(); break;
+      case 'inicio': aaSemear(); $r = ['pessoas' => aaPessoas(), 'rodadas' => aaRodadas(), 'modelo' => aaModelo(), 'hoje' => aaHoje(), 'gestora' => AA_GESTORA, 'gestoraFoto' => aaCadastro()[AA_GESTORA]['foto'] ?? ''] + aaCentral(); break;
       case 'avisos': $r = aaAvisos(substr(aaAgora(), 0, 16)); break;
       case 'rodada': $r = aaRodada($id); break;
       case 'ficha': $r = aaFicha($id); break;
