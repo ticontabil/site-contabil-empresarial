@@ -17,6 +17,11 @@ class EscErro extends RuntimeException {
   public function __construct(string $msg, int $http = 422, array $extra = []) { parent::__construct($msg); $this->http = $http; $this->extra = $extra; }
 }
 
+/**
+ * Fase de teste (pedido do Hiago, 30/12/2026: ainda sem salários de verdade): o dono também entra com a senha do onboard.
+ * ANTES de cadastrar salários, trocar para false: volta a valer só a senha dele e caem as sessões do dono abertas até ali.
+ */
+const ESC_FASE_TESTE = true;
 const ESC_COOKIE = 'ce_escala';
 const ESC_VALIDADE = 2592000;          // sessão: 30 dias
 const ESC_CODIGO_VALIDADE = 604800;    // código do primeiro acesso: 7 dias
@@ -196,7 +201,7 @@ function escUsuarioSaida(array $u): array {
 
 /** Muda quando a senha muda: sessões antigas deixam de valer. */
 function escSelo(array $u): string {
-  if ($u['papel'] === 'master') { $c = calConfig()['master']; return $c ? hash('sha256', 'escala|' . $c['sal'] . '|' . $c['hash']) : ''; }
+  if ($u['papel'] === 'master') { $c = calConfig()['master']; return $c ? hash('sha256', 'escala|' . $c['sal'] . '|' . $c['hash'] . (ESC_FASE_TESTE ? '|teste' : '')) : ''; }
   return $u['senha'] === '' ? '' : hash('sha256', 'escala|' . $u['senha']);
 }
 
@@ -303,14 +308,15 @@ function escSenhaSemControle(string $senha): void {
   if (preg_match('/[\x00-\x1F\x7F]/', $senha)) throw new EscErro('A senha tem um caractere que não pode ser usado. Digite de novo, sem colar.', 422);
 }
 
-/** A senha do dono é igual à das apresentações ou à do onboard? Muita gente conhece essas duas: com ela ninguém entra como dono (veria os salários). */
+/** A senha confere com a deste arquivo de senha (só números, sal + HMAC)? */
+function escSenhaDoArquivo(string $senha, string $arquivo): bool {
+  $f = (calPastaTeste() ?? dirname(__DIR__)) . '/' . $arquivo;
+  $c = is_file($f) ? include $f : null;
+  return is_array($c) && hash_equals((string) ($c['hash'] ?? ''), hash_hmac('sha256', (string) preg_replace('/\D/', '', $senha), (string) ($c['sal'] ?? '')));
+}
+/** A senha do dono é igual à das apresentações ou à do onboard? Muita gente conhece essas duas: fora da fase de teste, com ela ninguém entra como dono (veria os salários). */
 function escSenhaRepartida(string $senha): bool {
-  $pin = (string) preg_replace('/\D/', '', $senha); $raiz = calPastaTeste() ?? dirname(__DIR__);
-  foreach (['apresentacao-portao-config.php', 'onboard-config.php'] as $a) {
-    $c = is_file("$raiz/$a") ? include "$raiz/$a" : null;
-    if (is_array($c) && hash_equals((string) ($c['hash'] ?? ''), hash_hmac('sha256', $pin, (string) ($c['sal'] ?? '')))) return true;
-  }
-  return false;
+  return escSenhaDoArquivo($senha, 'apresentacao-portao-config.php') || escSenhaDoArquivo($senha, 'onboard-config.php');
 }
 
 /** Confere nome e senha. O erro é sempre o mesmo (e leva o mesmo tempo): não conta a ninguém quem tem acesso. */
@@ -325,9 +331,11 @@ function escEntrar(PDO $db, string $nome, string $senha, string $ip): array {
   $feitas = escContarTentativa($db, ($ap !== null ? ["a|$ap" => ESC_TENT_APARELHO] : ["pi|$busca|$ip" => ESC_TENT_PESSOA_IP, "p|$busca" => ESC_TENT_PESSOA]) + ["i|$ip" => ESC_TENT_IP]);
   $master = $u && $u['papel'] === 'master';
   $confere = password_verify(substr($senha, 0, 200), $u && !$master && $u['senha'] !== '' ? $u['senha'] : escHashFalso($db));
-  $certo = $master ? preg_match('/^\s*\d{4,30}\s*$/D', $senha) === 1 && calPapelPorSenha($senha, 'master') === 'master' : ($u && $u['senha'] !== '' && $confere);
+  $numeros = $master && preg_match('/^\s*\d{4,30}\s*$/D', $senha) === 1;
+  $doOnboard = ESC_FASE_TESTE && $numeros && escSenhaDoArquivo($senha, 'onboard-config.php');
+  $certo = $master ? $doOnboard || ($numeros && calPapelPorSenha($senha, 'master') === 'master') : ($u && $u['senha'] !== '' && $confere);
   if (!$certo) { usleep(300000); throw new EscErro('Nome ou senha incorretos. Confira os dois e tente de novo.', 401); }
-  if ($master && escSenhaRepartida($senha)) throw new EscErro('Esta entrada está bloqueada por segurança. A senha do dono precisa ser trocada.', 403);
+  if ($master && !$doOnboard && escSenhaRepartida($senha)) throw new EscErro('Esta entrada está bloqueada por segurança. A senha do dono precisa ser trocada.', 403);
   escAcertou($db, $feitas);
   if (!$master && password_needs_rehash($u['senha'], PASSWORD_DEFAULT)) { // o PHP do servidor passou a usar um hash mais forte
     $u['senha'] = (string) password_hash($senha, PASSWORD_DEFAULT);

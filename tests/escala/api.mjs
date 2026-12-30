@@ -492,11 +492,24 @@ r = await api(M, "POST", "acesso_codigo", { id: idA }); ok(r.c === 422, "sem có
 await api(M, "POST", "acesso_mudar", { id: idA, ativo: true }); r = await entrar("José Ângelo", "folga na sexta"); ok(r.ck, "ligada de novo, entra");
 const c2 = (await api(M, "POST", "acesso_codigo", { id: idA })).j.codigo; ok((await api(r.ck, "GET", "eu")).c === 200, "gerar código não derruba quem está usando"); await form({ acao: "criar_senha", codigo: c2, senha: "senha trocada" }); ok((await api(r.ck, "GET", "eu")).c === 401, "trocar a senha derruba as sessões antigas");
 await srv.codigo("$db->exec('UPDATE sessoes SET expira = 1000 WHERE usuario_id = " + idF + "');"); ok((await api(F, "GET", "eu")).c === 401, "sessão vencida: 401");
-// senha do dono igual à das apresentações ou à do onboard: ninguém entra como dono com ela
-for (const a of ["apresentacao-portao-config.php", "onboard-config.php"]) for (const igual of [true, false]) {
-  const sal = "s".repeat(32), hash = createHmac("sha256", sal).update(igual ? PIN : PIN + "9").digest("hex"), arq = path.join(dados, a);
-  writeFileSync(arq, `<?php return ["sal" => "${sal}", "hash" => "${hash}"];`); r = await entrar("Hiago", PIN, { ip: "10.44.0.1" });
-  ok(igual ? !r.ck && r.c === 403 && r.t.includes("bloqueada por segurança") : !!r.ck, `${a} com senha ${igual ? "igual: dono não entra" : "diferente: dono entra"}`, r.c); rmSync(arq);
+// senha do dono igual à das apresentações: ninguém entra com ela. A do onboard abre só a conta do dono, e só na fase de teste
+const gravarSenha = (a, pin) => { const sal = "s".repeat(32); writeFileSync(path.join(dados, a), `<?php return ["sal" => "${sal}", "hash" => "${createHmac("sha256", sal).update(pin).digest("hex")}"];`); };
+for (const igual of [true, false]) {
+  const a = "apresentacao-portao-config.php"; gravarSenha(a, igual ? PIN : PIN + "9"); r = await entrar("Hiago", PIN, { ip: "10.44.0.1" });
+  ok(igual ? !r.ck && r.c === 403 && r.t.includes("bloqueada por segurança") : !!r.ck, `${a} com senha ${igual ? "igual: dono não entra" : "diferente: dono entra"}`, r.c); rmSync(path.join(dados, a));
+}
+{
+  const TESTE = /const ESC_FASE_TESTE = true;/.test(readFileSync(path.join(RAIZ, "public/api/_escala.php"), "utf8")), OB = "4321";
+  r = await entrar("Hiago", OB, { ip: "10.44.0.2" }); ok(r.c === 401 && !r.ck, "sem a senha do onboard no servidor, ela não entra", r.c);
+  gravarSenha("onboard-config.php", OB);
+  r = await entrar("Hiago", OB, { ip: "10.44.0.2" }); ok(TESTE ? !!r.ck : r.c === 401 && !r.ck, "senha do onboard abre a conta do dono só na fase de teste", r.c);
+  if (r.ck) ok((await api(r.ck, "GET", "eu")).c === 200, "e a sessão funciona");
+  r = await entrar("Hiago", OB + "x", { ip: "10.44.0.2" }); ok(r.c === 401 && !r.ck, "com letra junto não entra", r.c);
+  r = await entrar("Hiago", "43210", { ip: "10.44.0.2" }); ok(r.c === 401 && !r.ck, "senha errada não entra", r.c);
+  r = await entrar("José Ângelo", OB, { ip: "10.44.0.3" }); ok(r.c === 401 && !r.ck, "nas outras contas a senha do onboard não entra", r.c);
+  r = await entrar("Hiago", PIN, { ip: "10.44.0.4" }); ok(!!r.ck, "a senha do calendário continua entrando", r.c);
+  gravarSenha("onboard-config.php", PIN); r = await entrar("Hiago", PIN, { ip: "10.44.0.5" }); ok(TESTE ? !!r.ck : r.c === 403, "calendário e onboard com a mesma senha", r.c);
+  rmSync(path.join(dados, "onboard-config.php"));
 }
 gravarConfig(dados, "555444"); ok((await api(M, "GET", "eu")).c === 401, "trocar a senha do calendário derruba a sessão do master");
 
