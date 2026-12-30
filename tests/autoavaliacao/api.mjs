@@ -40,7 +40,7 @@ try {
   ok((await pag({ acao: "codigo", codigo: "codigo-um-2026", senha: S, repete: S }, { origin: "https://outro.com" })).status === 403, "pedido de outro site");
   writeFileSync(path.join(pasta, "colaboradores.json"), JSON.stringify([["Vanessa", "Geral"], ["Um", "Geral"], ["Dois", "TI"], ["Três", "Marketing"], ["Fora", "Fiscal"]].map(([nome, setor]) => ({ nome, setor, cargo: "C", foto: "/x/a.webp" }))));
   ok((await cria("codigo-um-2026")).status === 303 && await ini2() === 200, "cria a senha e entra");
-  const gente = (await (await fetch(B + "/api/autoavaliacao.php?acao=inicio", { headers: { cookie: ck } })).json()).pessoas; ok(gente.map((g) => g.nome).sort().join() === "Um" && gente.every((g) => g.foto === "a.webp"), "traz a equipe uma vez, com foto, só o Geral e sem a gestora"); const c1 = ck; ok(/central\.js/.test(await (await pag()).text()), "entrega o painel");
+  const gente = (await (await fetch(B + "/api/autoavaliacao.php?acao=inicio", { headers: { cookie: ck } })).json()).pessoas; ok(gente.map((g) => g.nome).sort().join() === "Dois,Três,Um" && gente.every((g) => g.foto === "a.webp"), "traz a equipe uma vez, com foto, só os setores dela e sem a gestora"); const c1 = ck; ok(/central\.js/.test(await (await pag()).text()), "entrega o painel");
   ck = ""; ok((await cria("codigo-um-2026", "outra senha 123")).status === 401, "código não vale de novo");
   const r = await entra({ acao: "entrar", senha: S }); ok(r.status === 303 && /httponly/i.test(r.headers.get("set-cookie")) && await ini2() === 200, "entra com a senha");
   await pag({ acao: "sair" }); ok(await ini2() === 401 && await ini2(c1) === 200, "sair encerra só esta sessão"); ck = "";
