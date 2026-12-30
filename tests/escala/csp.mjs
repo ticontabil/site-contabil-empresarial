@@ -3,7 +3,7 @@
 // Sem --internet, a biblioteca de planilhas é uma imitação servida no endereço dela (prova que o endereço está liberado);
 // com --internet, baixa a de verdade do cdnjs.
 import { spawn } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -60,6 +60,14 @@ try {
   await p.waitForFunction(() => !SRV.fila.length && !SRV.indo); ok(!!(await (await c.request.get(U + "/api/escala.php?acao=itens")).json()).itens["fotos/p0"], "e chega ao servidor");
   await p.setInputFiles("#arq-fundo", arq); await p.waitForFunction(() => getComputedStyle(document.documentElement).getPropertyValue("--fundo-img").includes("data:image/jpeg"), null, { timeout: 10000 }).catch(() => {});
   ok(await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--fundo-img").includes("data:image/jpeg")), "a imagem de fundo é trocada"); limpo("fotos e fundo");
+
+  // folha da pessoa, com a foto, em JPG e PDF
+  await p.evaluate(() => { abrirPerfil("p0"); document.querySelector("[data-dlg=pf-folha]").click(); });
+  for (const [k, ini] of [["jpg", "ffd8ff"], ["pdf", "255044462d"]]) {
+    await p.waitForSelector(`[data-dlg=fl-${k}]:not(:disabled)`); const [fl] = await Promise.all([p.waitForEvent("download", { timeout: 20000 }).catch(() => null), p.click(`[data-dlg=fl-${k}]`)]);
+    ok(fl && new RegExp(`^escala-pessoa-0-.*\\.${k}$`).test(fl.suggestedFilename()) && readFileSync(await fl.path()).toString("hex", 0, 5).startsWith(ini), "a folha é baixada em " + k, fl?.suggestedFilename());
+  }
+  await p.waitForFunction(() => !SRV.fila.length && !SRV.indo); await p.evaluate(() => fecharDlg()); limpo("folha da pessoa");
 
   // planilha: importar e baixar
   await p.setInputFiles("#arq-planilha", { name: "equipe.csv", mimeType: "text/csv", buffer: Buffer.from("Nome,Setor,Cargo\nPessoa 0,Atendimento,Recepcionista\nPessoa Nova,Fiscal,Analista\n") });

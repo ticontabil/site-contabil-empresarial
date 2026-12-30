@@ -1021,6 +1021,9 @@ table.f.mem tfoot td{padding-top:16px;border:0;font-size:17px;font-weight:700;co
 }
 @media (max-width:760px){.card{padding:20px 18px}.jor .hl{width:52px}.dayrow{padding:12px 10px}.hours .dt input{padding-left:10px;padding-right:34px}.logo-ce{height:42px;padding:6px 10px}.top{position:relative}html{scroll-padding-top:0}.sp-q{gap:14px}}
 .mem-n{display:block;font-size:12px;color:var(--muted)}
+/* folha da pessoa em JPG e PDF */
+.fl-ops{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 20px;margin-bottom:14px} .fl-ops .field{flex:1;min-width:200px;margin:0} .fl-ops .chk{margin:0;min-height:44px;display:flex;align-items:center;gap:10px}
+.fl-prev{display:block;width:auto;max-width:100%;height:min(54vh,560px);aspect-ratio:1240/1754;margin:0 auto 16px;border-radius:10px;background:#fff;object-fit:contain;box-shadow:0 0 0 1px var(--pop-borda),0 14px 30px -14px var(--sombra)}
 /* perfil e fotos */
 :root:not([data-theme="dark"]) #dlg .res.warn{color:#6f4300}
 button.who,button.who:hover{border:0;background:none;box-shadow:none;border-radius:12px;padding:0 8px 0 0;font-weight:400;text-align:left;color:var(--ink);transform:none!important}
@@ -4404,10 +4407,145 @@ JANELAS.perfil = d => {
     <dl class="pf-dados"><div><dt>Horas por semana</dt><dd>${esc(String(e.carga).replace(".", ","))}h</dd></div>${verCusto() ? `<div><dt>Salário</dt><dd>${+e.salario ? brl(+e.salario) : "Não informado"}</dd></div>` : ""}</dl>
     ${fora ? "" : `<h3>Próximas folgas</h3>${folgas.length ? li(folgas.slice(0,4).map(x => `<li>${esc(Maius(diaTxt(x)))}</li>`)) : `<p class="muted pf-nada">Nenhuma folga marcada neste mês e no próximo, fora os dias em que a empresa fecha.</p>`}`}
     <h3>Férias e faltas</h3>${aus.length ? li(aus.map(a => `<li><b>${esc(a.tipo)}</b> · ${a.de === a.ate ? dmA(a.de) : `${dmA(a.de)} a ${dmA(a.ate)}`}</li>`)) : `<p class="muted pf-nada">Nada marcado daqui para a frente.</p>`}
-    <div class="cfg-bt">${fora ? "" : `<button type="button" class="main" data-dlg="pf-troca">Trocar uma folga</button><button type="button" data-dlg="pf-aus">Marcar férias ou falta</button>`}<button type="button" data-dlg="fechar">Fechar</button></div>`;
+    <div class="cfg-bt">${fora ? "" : `<button type="button" class="main" data-dlg="pf-troca">Trocar uma folga</button><button type="button" data-dlg="pf-aus">Marcar férias ou falta</button>`}<button type="button" data-dlg="pf-folha">Baixar folha</button><button type="button" data-dlg="fechar">Fechar</button></div>`;
 };
 function abrirPerfil(id){ fecharDetalhe(); DLG.tit = "Perfil"; DLG.foco = ".cfg-x"; abrirDlg("perfil", {e:id}); }
 function redesenharPerfil(id){ if (!$("#dlg").hidden && DLG.tipo === "perfil" && DLG.d.e === id){ DLG.foco = "[data-dlg=pf-foto]"; desenharDlg(); } }
+
+/* ============ folha da pessoa: o mês e a conta das horas, em JPG ou PDF ============ */
+/* faz a conta sem mexer no mês que está na tela */
+function dadosFolha(id, mes){
+  const p = S.empresa.periodo;
+  try {
+    S.empresa.periodo = mes;
+    const {res} = calcular(), i = res.emps.findIndex(e => e.id === id), e = S.equipe.find(x => x.id === id);
+    if (!e || i < 0 || !diasNaEmpresa(e, res.dias)) return null;
+    const JD = S.horario.map(jornadaDia);
+    const dias = res.dias.map((d, j) => {
+      const v = res.plano[i][j], a = ausenciaEm(id, d.iso), fora = !!a && ehFora(a);
+      const tipo = !d.noMes || fora ? "" : d.fechadoRegular ? "fechado" : v === "FER" ? "feriado" : v === "A" ? "ausente" : v === "F" ? "folga" : "trab";
+      return {iso:d.iso, dia:d.dia, noMes:d.noMes, tipo, min: tipo === "trab" ? JD[d.wd].jornada : 0,
+        txt: {fechado:"Fechado", feriado:"Feriado", folga:"Folga", ausente:(a && a.tipo) || "Ausente", trab:"Trabalha"}[tipo] || ""};
+    });
+    const sem = semanasDoMes(res.dias).map(w => { const ds = dias.slice(w.w*7, w.w*7+7), n = t => ds.filter(d => d.tipo === t).length;
+      return {w:w.w, de:w.de, ate:w.ate, trab:n("trab"), folga:n("folga"), min:ds.reduce((t, d) => t + d.min, 0)}; });
+    return {e, res, dias, sem, trab:sem.reduce((t, x) => t + x.trab, 0), folga:sem.reduce((t, x) => t + x.folga, 0), min:sem.reduce((t, x) => t + x.min, 0)};
+  } finally { S.empresa.periodo = p; }
+}
+const abrirImg = src => new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+const podeCusto = e => verCusto() && +e.salario > 0;
+/* uma folha A4 em pé: 1240 x 1754 pontos de desenho, com mais pontos na imagem para a impressão ficar nítida */
+async function desenharFolha(id, mes, custo){
+  const D = dadosFolha(id, mes); if (!D) return null;
+  const {e} = D, [logo, foto] = await Promise.all([abrirImg(document.querySelector(".logo-ce img")?.src), abrirImg(fotoDe(e))]);
+  const c = document.createElement("canvas"), z = 1.5; c.width = 1240*z; c.height = 1754*z;
+  const x = c.getContext("2d"), fam = getComputedStyle(document.body).fontFamily, INK = "#26303a", MUT = "#5b6672", LAR = "#fb5d02", LIN = "#dbe0e6", M = 70, L = 1240 - 2*M;
+  x.scale(z, z); x.imageSmoothingQuality = "high"; x.textBaseline = "alphabetic";
+  const cx = (X, Y, W, H, r, cor, borda) => { x.beginPath(); x.roundRect(X, Y, W, H, r); if (cor){ x.fillStyle = cor; x.fill(); } if (borda){ x.strokeStyle = borda; x.lineWidth = 1.5; x.stroke(); } };
+  /* texto que não cabe diminui um pouco e, em último caso, termina em reticências */
+  const tx = (t, X, Y, tam, {peso = 400, cor = INK, al = "left", max = 0} = {}) => {
+    t = String(t ?? ""); x.textAlign = al; x.fillStyle = cor;
+    const f = k => { x.font = `${peso} ${k}px ${fam}`; }; let k = tam; f(k);
+    if (max){ while (k > tam*0.7 && x.measureText(t).width > max) f(--k); if (x.measureText(t).width > max){ while (t && x.measureText(t + "…").width > max) t = t.slice(0, -1); t = t.trimEnd() + "…"; } }
+    x.fillText(t, X, Y);
+  };
+  x.fillStyle = "#fff"; x.fillRect(0, 0, 1240, 1754);
+  const nomeMes = `${MES[+mes.slice(5)-1]} de ${mes.slice(0,4)}`;
+  if (logo){ const h = 58, w = Math.min(260, h*logo.naturalWidth/logo.naturalHeight); cx(M, 56, w + 36, h + 24, 16, LAR); x.drawImage(logo, M + 18, 68, w, h); }
+  else tx(S.empresa.nome, M, 106, 28, {peso:700, max:420});
+  tx("Folha de escala", M + L, 88, 20, {al:"right", cor:MUT}); tx(Maius(nomeMes), M + L, 126, 34, {peso:700, al:"right", max:620});
+  x.fillStyle = LIN; x.fillRect(M, 164, L, 1.5);
+  /* quem é */
+  const R = 56, py = 190;
+  x.save(); x.beginPath(); x.arc(M + R, py + R, R, 0, 7); x.clip();
+  if (foto){ const l = Math.min(foto.naturalWidth, foto.naturalHeight); x.drawImage(foto, (foto.naturalWidth - l)/2, (foto.naturalHeight - l)/2, l, l, M, py, 2*R, 2*R); }
+  else { x.fillStyle = "#ffe3d1"; x.fillRect(M, py, 2*R, 2*R); tx(iniciais(e.nome), M + R, py + R + 14, 40, {peso:700, cor:"#a63c00", al:"center"}); }
+  x.restore();
+  tx(e.nome, M + 140, py + 42, 34, {peso:700, max:L - 140});
+  tx([e.funcao, nomeCargo(e.cargo)].filter((v, k, a) => v && a.indexOf(v) === k).join(" · "), M + 140, py + 74, 21, {cor:MUT, max:L - 140});
+  tx(`Contrato de ${String(e.carga).replace(".", ",")}h por semana`, M + 140, py + 104, 21, {cor:MUT});
+  /* calendário */
+  const y0 = 338, cw = L/7, hs = D.sem.length > 5 ? 92 : 104, COR = {trab:["#f3f5f8", INK], folga:[LAR, "#fff"], fechado:["#fff", MUT], feriado:["#fff1d6", "#7a4b00"], ausente:["#e2ecfb", "#1f4c8f"]};
+  DIA.forEach((d, k) => tx(d, M + k*cw + cw/2, y0 + 18, 18, {peso:600, cor:MUT, al:"center"}));
+  D.sem.forEach((w, l) => D.dias.slice(w.w*7, w.w*7+7).forEach((d, k) => {
+    if (!d.noMes) return;
+    const X = M + k*cw + 4, Y = y0 + 32 + l*hs, W = cw - 8, [fundo, cor] = COR[d.tipo] || ["#fff", "#9aa3ad"];
+    cx(X, Y, W, hs - 8, 12, fundo, ["fechado",""].includes(d.tipo) ? LIN : "");
+    tx(d.dia, X + 14, Y + 32, 24, {peso:700, cor}); tx(d.txt, X + 14, Y + hs - 24, 18, {peso: d.tipo === "folga" ? 700 : 400, cor, max:W - 26});
+    if (d.min) tx(hmin(d.min), X + W - 14, Y + 31, 18, {cor:MUT, al:"right"});
+  }));
+  let y = y0 + 32 + D.sem.length*hs + 20;
+  tx("Horário", M, y + 18, 19, {peso:700}); tx(resumoHorarios(), M + 84, y + 18, 18, {cor:MUT, max:L - 84}); y += 54;
+  /* contas: horas à esquerda e, se o RH pediu, salário e custo à direita */
+  const E = S.empresa, comCusto = custo && podeCusto(e), larg = comCusto ? L/2 - 16 : L;
+  const tabela = (X, W, tit, cab, linhas, fim) => {
+    const col = cab.map((_, k) => k ? X + W - 14 - (cab.length - 1 - k)*(W*(cab.length > 2 ? 0.22 : 0)) : X + 14); let Y = y;
+    const lin = (v, o) => v.forEach((t, k) => tx(t, col[k], Y + 26, o.tam || 19, {...o, al: k ? "right" : "left", max: cab.length > 2 ? (k ? W*0.21 : W*0.33) : W*(k ? 0.36 : 0.58)}));
+    tx(tit, X, Y + 20, 23, {peso:700}); Y += 34;
+    if (cab.length > 2){ lin(cab, {cor:MUT, tam:17}); Y += 36; }
+    linhas.forEach(v => { x.fillStyle = LIN; x.fillRect(X, Y, W, 1.2); lin(v, {}); Y += 38; });
+    cx(X, Y, W, 42, 10, "#fff0e6"); Y += 2; lin(fim, {peso:700}); return Y + 50;
+  };
+  const fimH = tabela(M, larg, "Conta das horas", ["Dias do mês", "Trabalho", "Folgas", "Horas"], D.sem.map(w => [w.de === w.ate ? `Dia ${w.de}` : `${w.de} a ${w.ate}`, w.trab, w.folga, hmin(w.min)]), ["Total", D.trab, D.folga, hmin(D.min)]);
+  let fimC = 0;
+  if (comCusto){ const p = custoPartes(+e.salario, E);
+    fimC = tabela(M + L/2 + 16, larg, "Salário e custo no mês", ["", ""], COL_MEM.slice(0, -1).map(([n, f]) => [n === "Salário" ? "Salário bruto" : n === "Multa do FGTS" ? "Reserva da multa do FGTS" : n, f(p)]).filter(v => v[1]).map(([n, v]) => [n, brlC(v)]), ["Custo para a empresa", brlC(somaPartes(p))]); }
+  y = Math.max(fimH, fimC) + 8;
+  tx("Horas previstas na escala, já sem o intervalo. Não substitui o controle de ponto.", M, y + 14, 17, {cor:MUT, max:L});
+  if (comCusto) tx("O custo é uma estimativa do mês inteiro. Não é holerite nem cálculo de rescisão.", M, y + 40, 17, {cor:MUT, max:L});
+  tx(S.empresa.nome, M, 1712, 16, {cor:MUT}); tx(`Gerado em ${dm(hojeIso())}/${hojeIso().slice(0,4)}`, M + L, 1712, 16, {cor:MUT, al:"right"});
+  return {c, D, alt:`Folha de ${e.nome}, ${nomeMes}: ${plural(D.trab, "dia", "dias")} de trabalho, ${plural(D.folga, "folga", "folgas")}, ${hmin(D.min)} previstas`};
+}
+/* PDF de uma página A4 com a imagem dentro, montado aqui mesmo, sem biblioteca */
+function pdfDeJpg(jpg, w, h){
+  const enc = new TextEncoder(), partes = [], pos = []; let n = 0;
+  const por = v => { const b = typeof v === "string" ? enc.encode(v) : v; partes.push(b); n += b.length; }, obj = (k, ...v) => { pos[k] = n; por(`${k} 0 obj\n`); v.forEach(por); por("\nendobj\n"); };
+  const pg = "q 595.28 0 0 841.89 0 0 cm /Im0 Do Q";
+  por("%PDF-1.4\n"); por(new Uint8Array([37, 226, 227, 207, 211, 10]));
+  obj(1, "<</Type/Catalog/Pages 2 0 R>>"); obj(2, "<</Type/Pages/Kids[3 0 R]/Count 1>>");
+  obj(3, "<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>");
+  obj(4, `<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`, jpg, "\nendstream");
+  obj(5, `<</Length ${pg.length}>>\nstream\n${pg}\nendstream`);
+  const xr = n; por(`xref\n0 6\n0000000000 65535 f \n${pos.slice(1).map(v => String(v).padStart(10, "0") + " 00000 n \n").join("")}trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF\n`);
+  return new Blob(partes, {type:"application/pdf"});
+}
+const jpgDe = c => new Promise((ok, erro) => c.toBlob(b => b ? ok(b) : erro(new Error("vazia")), "image/jpeg", 0.92));
+function baixarArq(blob, nome){ const a = document.createElement("a"), u = URL.createObjectURL(blob); a.href = u; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
+JANELAS.folha = d => {
+  const e = S.equipe.find(x => x.id === d.e); if (!e) return `<p class="muted">Esta pessoa não está mais na equipe.</p>`;
+  setTimeout(mostrarFolha, 0);
+  return `<div class="fl-ops"><label class="field">Mês <select id="fl-mes">${mesesDoPrograma().map(m => `<option value="${m}" ${m === d.mes ? "selected" : ""}>${Maius(MES[+m.slice(5)-1])} de ${m.slice(0,4)}</option>`).join("")}</select></label>
+    ${podeCusto(e) ? `<label class="chk"><input type="checkbox" id="fl-custo" ${d.custo ? "checked" : ""}> Mostrar salário e custo</label>` : ""}</div>
+    <img class="fl-prev" id="fl-img" alt="Preparando a folha" hidden>
+    <p class="erro" id="dlg-erro" role="alert"></p>
+    <div class="cfg-bt"><button type="button" class="main" data-dlg="fl-pdf" disabled>Baixar PDF</button><button type="button" data-dlg="fl-jpg" disabled>Baixar JPG</button><button type="button" data-dlg="perfil" data-k="${esc(e.id)}">Voltar</button></div>`;
+};
+async function mostrarFolha(){
+  const d = DLG.d, vez = d.vez = (d.vez || 0) + 1, atual = () => DLG.d === d && DLG.tipo === "folha" && d.vez === vez && !$("#dlg").hidden && $("#fl-img");
+  if (!atual()) return;
+  const bts = [...$("#dlg").querySelectorAll("[data-dlg^=fl-]")]; bts.forEach(b => { b.disabled = true; });
+  let f = null, falhou = false; try { f = await desenharFolha(d.e, d.mes, d.custo); } catch(_) { falhou = true; }
+  if (!atual()) return;
+  const im = $("#fl-img"); im.hidden = !f; $("#dlg-erro").textContent = f ? "" : falhou ? "Não deu para montar a folha. Feche a janela e tente de novo." : "Esta pessoa não estava na empresa neste mês. Escolha outro mês.";
+  if (f){ im.src = f.c.toDataURL("image/jpeg", 0.85); im.alt = f.alt; bts.forEach(b => { b.disabled = false; }); }
+}
+async function baixarFolha(pdf){
+  const d = DLG.d, {e:id, mes, custo} = d;
+  try {
+    const f = await desenharFolha(id, mes, custo); if (!f) return mostrarFolha();
+    const j = await jpgDe(f.c), nome = `escala-${slugP(f.D.e.nome) || "pessoa"}-${mes}`;
+    baixarArq(pdf ? pdfDeJpg(new Uint8Array(await j.arrayBuffer()), f.c.width, f.c.height) : j, `${nome}.${pdf ? "pdf" : "jpg"}`);
+    /* o que foi entregue fica combinado, como na mensagem do WhatsApp: mudanças em outras pessoas não mexem mais nestes dias */
+    const n = Object.keys(S.ajustes).length; fixar(f.D.res, (p, dia) => p.id === id && dia.noMes);
+    if (Object.keys(S.ajustes).length !== n) salvar(`Baixou a folha de ${f.D.e.nome}`);
+    toast(pdf ? "PDF baixado" : "JPG baixado");
+  } catch(_) { const er = $("#dlg-erro"); if (er) er.textContent = "Não deu para baixar a folha. Tente de novo."; }
+}
+$("#dlg").addEventListener("change", ev => {
+  if (DLG.tipo !== "folha") return;
+  if (ev.target.id === "fl-mes") DLG.d.mes = ev.target.value; else if (ev.target.id === "fl-custo") DLG.d.custo = ev.target.checked; else return;
+  mostrarFolha();
+});
 
 /* ============ várias fotos de uma vez: liga cada arquivo à pessoa pelo nome ============ */
 const palavras = t => NORM(t).replace(/[^a-z]+/g, " ").trim().split(" ").filter(Boolean);
@@ -4529,6 +4667,9 @@ Object.assign(CLIQUES, {
   perfil(b){ abrirPerfil(b.dataset.k); },
   "pf-troca"(){ const e = DLG.d.e; DLG.tit = ""; abrirDlg("troca", {e}); },
   "pf-aus"(){ const e = DLG.d.e; DLG.tit = ""; abrirDlg("ausencia", {e}); },
+  "pf-folha"(){ const e = DLG.d.e; DLG.tit = "Folha para o funcionário"; DLG.foco = ".cfg-x"; abrirDlg("folha", {e, mes:noPrograma(S.empresa.periodo), custo:false}); },
+  "fl-pdf"(){ baixarFolha(true); },
+  "fl-jpg"(){ baixarFolha(false); },
   "pf-foto"(){ const id = DLG.d.e; escolherArquivos({accept:"image/jpeg,image/png,image/webp"}, v => carregarFoto(id, v[0])); },
   "pf-semfoto"(){ const id = DLG.d.e; delete S.fotos[id]; const ok = salvar(`Tirou a foto de ${nomeDe(id)}`); render(); redesenharPerfil(id); if (ok) toast(semRede() ? "A foto sai quando a internet voltar. Não feche esta página." : "Foto retirada"); },
   "ft-arq"(){ const d = DLG.d; escolherArquivos({multiple:true, accept:"image/*"}, v => { if (DLG.d === d && !$("#dlg").hidden) lerFotos(d, v); }); },
