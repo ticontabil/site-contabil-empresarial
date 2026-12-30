@@ -18,7 +18,7 @@
     var t18 = Date.parse("2026-12-30T18:00:00-03:00"), t02 = Date.parse("2027-01-02T00:00:00-03:00"), t04 = Date.parse("2027-01-04T00:00:00-03:00");
     var previa = /[?&]previa=ano-novo-arte(&|$)/.test(location.search);
     var previaAviso = /[?&]previa=ano-novo-aviso(&|$)/.test(location.search);
-    var liberado = false; /* trocar por true na hora de abrir para todo mundo */
+    var liberado = true; /* trocar por true na hora de abrir para todo mundo */
     function atualizar() {
       var agora = Date.now();
       if (agora >= t04) { a.remove(); return; }

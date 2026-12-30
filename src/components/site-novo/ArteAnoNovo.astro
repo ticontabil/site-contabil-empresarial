@@ -34,7 +34,7 @@
     if (!a) return;
     var ini = Date.parse("2026-12-30T18:00:00-03:00"), fim = Date.parse("2027-01-02T00:00:00-03:00");
     var previa = /[?&]previa=ano-novo-arte(&|$)/.test(location.search);
-    var liberado = false; /* trocar por true na hora de abrir para todo mundo */
+    var liberado = true; /* trocar por true na hora de abrir para todo mundo */
 
     // A arte é clara: enquanto ela está sob o topo (ou sob a base) da tela, os degradês das bordas ficam creme (e não pretos)
     // e os botões do topo e o trilho lateral ficam escuros (na versão preta do site eles são brancos). Vale em qualquer rolagem.
