@@ -100,7 +100,7 @@ ok($e['estado'] === 'ajustes', 'equipe edita em ajustes e continua em ajustes');
 $e = calMudarEtapa($db, 'equipe', $p['id'], 5, 'para_aprovar');
 $e = calMudarEtapa($db, 'master', $p['id'], $e['versao'], 'aprovado');
 ok($e['estado'] === 'aprovado', 'master aprova');
-erro(fn() => calMudarEtapa($db, 'equipe', $p['id'], $e['versao'], 'rascunho'), 403, 'equipe nao desfaz aprovacao');
+erro(fn() => calMudarEtapa($db, 'equipe', $p['id'], $e['versao'], 'para_aprovar'), 403, 'equipe nao devolve o aprovado para a fila: ou publica, ou Corrige (volta a rascunho)');
 erro(fn() => calMudarEtapa($db, 'equipe', $p['id'], $e['versao'], 'ajustes', 'x'), 422, 'aprovado nao vai para ajustes');
 $e = calMudarEtapa($db, 'equipe', $p['id'], $e['versao'], 'publicado');
 ok($e['estado'] === 'publicado', 'equipe publica o aprovado');

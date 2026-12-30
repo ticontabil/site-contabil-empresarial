@@ -164,9 +164,15 @@ function pushCorta(string $t, int $max): string {
 /**
  * Monta o aviso de uma mudança de etapa e diz para quem vai. null = ninguém precisa saber.
  * Yasmin manda para aprovação → Hiago. Hiago aprova ou pede ajustes → Yasmin.
+ * Yasmin tira um post já aprovado para corrigir ($de = 'aprovado') → Hiago.
  */
-function pushMensagemEtapa(string $papel, string $para, array $posts, string $motivo = ''): ?array {
+function pushMensagemEtapa(string $papel, string $para, array $posts, string $motivo = '', string $de = ''): ?array {
   if (!$posts) return null;
+  if ($papel === 'equipe' && $para === 'rascunho' && $de === 'aprovado') {
+    $p = $posts[0];
+    return ['destino' => 'master', 'msg' => ['titulo' => CAL_NOMES['equipe'] . ' vai corrigir: ' . pushCorta($p['titulo'], 60),
+      'corpo' => 'A aprovação caiu. O post volta para você quando ficar pronto.', 'url' => CAL_ENDERECO . '?post=' . $p['id'], 'tag' => 'cal-corrigir-' . $p['id']]];
+  }
   if ($papel === 'equipe' && $para === 'para_aprovar') $destino = 'master';
   elseif ($papel === 'master' && ($para === 'aprovado' || $para === 'ajustes')) $destino = 'equipe';
   else return null;
@@ -203,6 +209,56 @@ function pushMensagemObs(string $papel, array $post, string $texto, string $tipo
   if (!calVisivelPara($destino, $post)) return null;
   $tit = CAL_NOMES[$papel] . ($tipo === 'comentario' ? ' comentou' : ' escreveu uma observação') . ': ' . pushCorta((string) $post['titulo'], 60);
   return ['destino' => $destino, 'msg' => ['titulo' => $tit, 'corpo' => pushCorta($texto, 140), 'url' => CAL_ENDERECO . '?post=' . $post['id'], 'tag' => 'cal-obs-' . $post['id']]];
+}
+
+const PUSH_ATRASO_DIAS = 7; // post esquecido há mais tempo que isso continua com o selo na tela, mas não gera lembrete todo dia
+
+/**
+ * Lembrete de publicar, a partir das 8h de Brasília e no máximo um por dia para cada um: os posts aprovados de hoje e os
+ * atrasados que quem recebe criou (a Yasmin não fica sabendo dos posts do Hiago). Sem nada para publicar, não avisa.
+ * Marca o dia antes de devolver, então dois acessos ao mesmo tempo não avisam duas vezes.
+ */
+function pushLembretesPublicar(PDO $db, int $agora): array {
+  $d = (new DateTime('@' . $agora))->setTimezone(new DateTimeZone('America/Sao_Paulo'));
+  if ((int) $d->format('G') < 8) return [];
+  $hoje = $d->format('Y-m-d'); $desde = (clone $d)->modify('-' . PUSH_ATRASO_DIAS . ' days')->format('Y-m-d');
+  $avisos = [];
+  foreach (CAL_PAPEIS as $papel) {
+    $st = $db->prepare("SELECT * FROM posts WHERE apagado = 0 AND estado = 'aprovado' AND data BETWEEN ? AND ? AND criado_por " . ($papel === 'master' ? '=' : '<>') . " 'master' ORDER BY data, hora, id");
+    $st->execute([$desde, $hoje]);
+    $posts = $st->fetchAll();
+    if (!$posts) continue;
+    $marca = $db->prepare('INSERT OR IGNORE INTO lembretes (papel, dia, em) VALUES (?, ?, ?)');
+    $marca->execute([$papel, $hoje, $agora]);
+    if ($marca->rowCount() !== 1) continue;
+    $deHoje = array_values(array_filter($posts, function ($p) use ($hoje) { return $p['data'] === $hoje; }));
+    $nH = count($deHoje); $nA = count($posts) - $nH;
+    $atras = $nA === 0 ? '' : ($nA === 1 ? '1 atrasado' : $nA . ' atrasados');
+    if ($nH === 1) {
+      $p = $deHoje[0];
+      $tit = 'Publicar hoje: ' . pushCorta($p['titulo'], 60);
+      $corpo = implode(' · ', array_filter([$p['hora'] !== '' ? 'às ' . $p['hora'] : '', $p['formato'] === 'Video' ? 'Vídeo' : $p['formato'], $atras !== '' ? 'e mais ' . $atras : '']));
+    } elseif ($nH > 1) {
+      $tit = 'Publicar hoje: ' . $nH . ' posts';
+      $corpo = pushCorta(implode(', ', array_column($deHoje, 'titulo')), 120) . ($atras !== '' ? ' · e mais ' . $atras : '');
+    } else {
+      $tit = $nA === 1 ? 'Atrasado: ' . pushCorta($posts[0]['titulo'], 60) : $nA . ' posts atrasados';
+      $corpo = ($nA === 1 ? 'Era para ' . pushDataCurta($posts[0]['data']) . '. ' : '') . 'Publique ou marque como publicado.';
+    }
+    $avisos[] = ['destino' => $papel, 'msg' => ['titulo' => $tit, 'corpo' => $corpo, 'url' => CAL_ENDERECO . (count($posts) === 1 ? '?post=' . (int) $posts[0]['id'] : '?avisos=1'), 'tag' => 'cal-publicar']];
+  }
+  return $avisos;
+}
+
+/** Manda os lembretes de publicar que faltam. $depois: entrega só depois de responder à tela. Nunca derruba quem chamou. */
+function pushEnviarLembretesPublicar(PDO $db, bool $depois = false): int {
+  try { $avisos = pushLembretesPublicar($db, time()); }
+  catch (Throwable $e) { error_log('calendario: lembrete de publicar falhou: ' . $e->getMessage()); return 0; }
+  foreach ($avisos as $a) {
+    if ($depois) { pushDepoisDeResponder($db, $a); continue; }
+    try { pushEnviarPara($db, $a['destino'], $a['msg']); } catch (Throwable $e) { error_log('calendario: lembrete de publicar não saiu: ' . $e->getMessage()); }
+  }
+  return count($avisos);
 }
 
 /** Entrega o aviso depois de responder à tela (quem clicou não espera o serviço de push). */
