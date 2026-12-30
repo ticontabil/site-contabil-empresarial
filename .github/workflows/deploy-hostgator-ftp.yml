@@ -101,6 +101,10 @@ jobs:
           if [ -z "$CODIGO" ]; then
             echo "::warning::Sem PAINEL_GERAL_CODIGO: o Painel Geral fica fechado até alguém criar a senha."; exit 0
           fi
+          # código curto: só o Painel Geral fica fechado; o resto do site publica normalmente
+          if [ "$(printf %s "$CODIGO" | tr -d "[:space:]" | wc -m)" -lt 8 ]; then
+            echo "::warning::PAINEL_GERAL_CODIGO precisa ter pelo menos 8 caracteres: o Painel Geral fica fechado."; exit 0
+          fi
           # sal fixo para o mesmo código: publicar de novo não reabre um código já usado
           node -e 'const c=require("crypto");const v=process.env.CODIGO.trim();if(v.length<8){console.error("PAINEL_GERAL_CODIGO precisa ter pelo menos 8 caracteres");process.exit(1)}const sal=c.createHash("sha256").update("ce-painelgeral-sal|"+v).digest("hex").slice(0,32);const h=c.createHmac("sha256",sal).update(v).digest("hex");require("fs").writeFileSync("dist/painelgeral-config.php","<?php return [\"sal\" => \""+sal+"\", \"hash\" => \""+h+"\"];"+String.fromCharCode(10));'
           echo "Código do Painel Geral configurado."

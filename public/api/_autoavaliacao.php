@@ -162,8 +162,8 @@ function aaCadastro(): array {
   foreach ((is_file($a) ? json_decode((string) file_get_contents($a), true) : null) ?: [] as $c) if (is_array($c) && is_string($c['nome'] ?? null)) $o[$c['nome']] = ['nome' => $c['nome'], 'cargo' => (string) ($c['cargo'] ?? ''), 'setor' => (string) ($c['setor'] ?? ''), 'foto' => basename((string) ($c['foto'] ?? ''))];
   return $o;
 }
-/** Primeiro acesso: traz os setores da gestora, com foto. Só uma vez: quem ela tirar ou mudar depois não volta. */
-const AA_SETORES = ['Geral', 'TI', 'Marketing'];
+/** Primeiro acesso: traz o setor da gestora, com foto. Só uma vez: quem ela tirar ou mudar depois não volta. */
+const AA_SETORES = ['Geral'];
 function aaSemear(): void {
   if (aaConfig('equipe_trazida') !== '' || !($c = aaCadastro())) return;
   aaJunto(function () use ($c): void {
