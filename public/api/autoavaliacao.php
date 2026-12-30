@@ -3,10 +3,11 @@
 declare(strict_types=1);
 require __DIR__ . '/_autoavaliacao.php';
 
-if (!aaLiberado()) { responderJson(['erro' => 'Acesso ainda não configurado.'], 403); exit; }
 $acao = is_string($_GET['acao'] ?? null) ? $_GET['acao'] : '';
 $id = (int) ($_GET['id'] ?? 0);
 try {
+  // só o questionário (com o código do link) abre sem a senha da gestora
+  if ($acao !== 'responder' && !aaLiberado()) { responderJson(['erro' => 'Sua entrada venceu. Recarregue a página e digite a senha.'], 401); exit; }
   if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     // cabeçalho próprio: outro site não consegue mandar este pedido pelo navegador da pessoa
     if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') !== 'fetch') { responderJson(['erro' => 'Pedido recusado.'], 403); exit; }

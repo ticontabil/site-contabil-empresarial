@@ -27,3 +27,4 @@ dialog{width:min(560px,calc(100vw - 32px))!important;max-height:calc(100dvh - 32
 .dia .longe .ft{color:#fff;background:linear-gradient(145deg,var(--acento-2),var(--acento))}
 @media (max-width:760px){.dia{position:relative}.dia.tem::after{content:"";position:absolute;bottom:5px;width:5px;height:5px;border-radius:50%;background:var(--acento)}}
 @media (max-width:560px){.cfg{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.cfg select{padding-left:12px;padding-right:6px}}
+.cab .sair{margin:0;display:flex}

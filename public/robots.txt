@@ -12,6 +12,7 @@ Disallow: /calendario
 Disallow: /pedidos
 Disallow: /fotos-confra/
 Disallow: /painel
+Disallow: /autoavaliacao
 Disallow: /api/
 
 Sitemap: https://contabilempresarial.com.br/sitemap-index.xml

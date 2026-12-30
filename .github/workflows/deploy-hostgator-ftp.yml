@@ -12,6 +12,8 @@
 #                     Na tela de acesso a pessoa escolhe quem é. Vão como sal + HMAC em calendario-config.php. Sem nenhuma senha: "Acesso ainda não configurado".
 #   PAINEL_PIN        (opcional; senha só do /painel de acessos e da aba "Ao vivo" do Painel de Marketing; só números,
 #                     no mínimo 6). Vai como sal + HMAC em painel-config.php. Sem ele, o /painel usa a APRESENTACAO_PIN.
+#   PAINEL_GERAL_CODIGO  (código de primeiro acesso do painelgeral.; mínimo 8 caracteres). Serve UMA vez: com ele a gestora cria a senha
+#                     dela, que fica só no servidor. Para criar outra senha (esqueceu), trocar este código e publicar de novo.
 #
 # Modo "simular" (padrão): conecta no FTP e só LISTA o que seria enviado, sem gravar nada.
 # Modo "enviar": grava os arquivos. Exige digitar PUBLICAR.
@@ -92,6 +94,16 @@ jobs:
           # sal fixo para a mesma senha: quem já entrou continua entrando (só cai se a senha mudar)
           node -e 'const c=require("crypto");const pin=process.env.PIN.replace(/[^0-9]/g,"");if(pin.length<6){console.error("PAINEL_PIN precisa ter pelo menos 6 números");process.exit(1)}const sal=c.createHash("sha256").update("ce-painel-sal|"+pin).digest("hex").slice(0,32);const h=c.createHmac("sha256",sal).update(pin).digest("hex");require("fs").writeFileSync("dist/painel-config.php","<?php return [\"sal\" => \""+sal+"\", \"hash\" => \""+h+"\"];"+String.fromCharCode(10));'
           echo "Senha do painel configurada."
+      - name: Código de primeiro acesso do Painel Geral (gera painelgeral-config.php a partir do secret)
+        env:
+          CODIGO: ${{ secrets.PAINEL_GERAL_CODIGO }}
+        run: |
+          if [ -z "$CODIGO" ]; then
+            echo "::warning::Sem PAINEL_GERAL_CODIGO: o Painel Geral fica fechado até alguém criar a senha."; exit 0
+          fi
+          # sal fixo para o mesmo código: publicar de novo não reabre um código já usado
+          node -e 'const c=require("crypto");const v=process.env.CODIGO.trim();if(v.length<8){console.error("PAINEL_GERAL_CODIGO precisa ter pelo menos 8 caracteres");process.exit(1)}const sal=c.createHash("sha256").update("ce-painelgeral-sal|"+v).digest("hex").slice(0,32);const h=c.createHmac("sha256",sal).update(v).digest("hex");require("fs").writeFileSync("dist/painelgeral-config.php","<?php return [\"sal\" => \""+sal+"\", \"hash\" => \""+h+"\"];"+String.fromCharCode(10));'
+          echo "Código do Painel Geral configurado."
       - name: ${{ inputs.modo == 'enviar' && 'Enviar dist/ por FTP' || 'Simular envio (nada é gravado)' }}
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:

@@ -2,8 +2,9 @@
 /**
  * Autoavaliação da equipe (gestora do Geral): banco SQLite e regras.
  * Os dados ficam FORA da pasta pública (pastaDados(), autoavaliacao.sqlite) e nunca no repositório, que é público.
- * FASE DE DESENVOLVIMENTO: ainda não há senha. Por isso aaLiberado() só abre no servidor local
- * (variável AUTOAVALIACAO_TESTE + 127.0.0.1). Antes de publicar, trocar por um portão com senha. Compatível com PHP 7.4.
+ * Acesso: a gestora cria a própria senha com um código de uso único (secret PAINEL_GERAL_CODIGO → painelgeral-config.php, sal + HMAC).
+ * Trocar o código no secret e publicar permite criar outra senha. O colaborador entra só pelo link dele, sem senha.
+ * No servidor local (AUTOAVALIACAO_TESTE + 127.0.0.1) abre sem senha; com AUTOAVALIACAO_SENHA=1 pede senha também. Compatível com PHP 7.4.
  */
 declare(strict_types=1);
 
@@ -14,9 +15,13 @@ const AA_GESTORA = 'Vanessa'; // quem aplica e lê (aparece no questionário)
 class AaNaoAchei extends RuntimeException {}
 class AaFechado extends RuntimeException {}
 
-function aaLiberado(): bool {
+class AaAcesso extends RuntimeException {} // o código da exceção é o HTTP
+
+/** Painel aberto? Servidor local de desenvolvimento ou sessão válida. */
+function aaLiberado(): bool { return aaLocal() || aaLogado(); }
+function aaLocal(): bool {
   $t = getenv('AUTOAVALIACAO_TESTE');
-  if ($t === false || $t === '') return false;
+  if ($t === false || $t === '' || getenv('AUTOAVALIACAO_SENHA') === '1') return false;
   return in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)
     && preg_match('/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/', (string) ($_SERVER['HTTP_HOST'] ?? '')) === 1;
 }
@@ -26,6 +31,82 @@ function aaHoje(): string {
   return ($h !== false && $h !== '') ? $h : agoraBrasilia()->format('Y-m-d');
 }
 function aaAgora(): string { return agoraBrasilia()->format('Y-m-d H:i:s'); }
+
+// ---------- entrada ----------
+const AA_COOKIE = 'ce_painelgeral';
+const AA_VALIDADE = 604800; // 7 dias
+const AA_JANELA = 900; const AA_TENT_IP = 8; const AA_TENT_TOTAL = 200;
+
+/** Código de primeiro acesso (sal + HMAC) gravado na publicação; null = não configurado. */
+function aaCodigoConf(): ?array {
+  $t = getenv('AUTOAVALIACAO_TESTE');
+  $a = (($t !== false && $t !== '') ? $t : dirname(__DIR__)) . '/painelgeral-config.php';
+  $c = is_file($a) ? include $a : null;
+  return is_array($c) && is_string($c['sal'] ?? null) && is_string($c['hash'] ?? null) && strlen($c['hash']) === 64 ? $c : null;
+}
+function aaConfig(string $k): string { return (string) aaSql('SELECT valor FROM config WHERE chave=?', [$k])->fetchColumn(); }
+function aaConfigGravar(string $k, string $v): void { aaSql('INSERT OR REPLACE INTO config (chave, valor) VALUES (?,?)', [$k, $v]); }
+function aaTemSenha(): bool { return aaConfig('senha') !== ''; }
+/** Há um código publicado que ainda não foi usado? */
+function aaCodigoAberto(): bool { $c = aaCodigoConf(); return $c !== null && !hash_equals($c['hash'], aaConfig('codigo_usado')); }
+
+/** Conta a tentativa antes de conferir. No IPv6 vale a rede (/64). Devolve o id da linha. */
+function aaTentativa(string $ip): int {
+  $b = @inet_pton($ip); if ($b !== false && strlen($b) === 16 && substr($b, 0, 12) !== str_repeat("\0", 10) . "\xff\xff") $ip = bin2hex(substr($b, 0, 8));
+  $k = hash('sha256', 'painelgeral|' . $ip);
+  return aaJunto(function (PDO $db) use ($k): int {
+    aaSql('DELETE FROM tentativas WHERE ts<=?', [time() - AA_JANELA]);
+    if ((int) aaSql('SELECT COUNT(*) FROM tentativas WHERE chave=?', [$k])->fetchColumn() >= AA_TENT_IP || (int) aaSql('SELECT COUNT(*) FROM tentativas')->fetchColumn() >= AA_TENT_TOTAL)
+      throw new AaAcesso('Muitas tentativas. Espere 15 minutos e tente de novo.', 429);
+    aaSql('INSERT INTO tentativas (chave, ts) VALUES (?,?)', [$k, time()]);
+    return (int) $db->lastInsertId();
+  });
+}
+function aaEntrar(string $senha, string $ip): void {
+  if ($senha === '') throw new AaAcesso('Digite a sua senha.', 422);
+  $t = aaTentativa($ip); $h = aaConfig('senha');
+  if ($h === '' || strlen($senha) > 72 || !password_verify($senha, $h)) { usleep(300000); throw new AaAcesso('Senha incorreta. Confira e tente de novo.', 401); }
+  aaSql('DELETE FROM tentativas WHERE id=?', [$t]);
+  aaSessaoNova();
+}
+/** Primeiro acesso ou senha esquecida: confere o código, grava a senha, gasta o código e derruba as sessões antigas. */
+function aaCriarSenha(string $codigo, string $senha, string $repete, string $ip): void {
+  $t = aaTentativa($ip); $c = aaCodigoConf();
+  if ($c === null || !aaCodigoAberto() || !hash_equals($c['hash'], hash_hmac('sha256', trim($codigo), $c['sal']))) { usleep(300000); throw new AaAcesso('Este código não vale ou já foi usado. Confira ou peça um novo.', 401); }
+  aaSql('DELETE FROM tentativas WHERE id=?', [$t]);
+  $n = preg_match_all('/./us', $senha);
+  if (!$n || $n < 10) throw new AaAcesso('A senha precisa ter pelo menos 10 caracteres.', 422);
+  if (strlen($senha) > 72 || preg_match('/[\x00-\x1F\x7F]/', $senha)) throw new AaAcesso('Essa senha não pode ser usada. Escolha outra, com até 72 caracteres.', 422);
+  if (preg_match('/^(.)\1+$/us', $senha) || preg_match('/^(0?123456789|vanessa|painel ?geral|senha|contabil)[\d!@#. ]*$/i', $senha) || $senha === trim($codigo)) throw new AaAcesso('Essa senha é fácil de adivinhar. Escolha outra.', 422);
+  if ($senha !== $repete) throw new AaAcesso('As duas senhas não são iguais.', 422);
+  $h = (string) password_hash($senha, PASSWORD_DEFAULT);
+  aaJunto(function () use ($c, $h): void {
+    if (!aaCodigoAberto()) throw new AaAcesso('Este código já foi usado.', 401);
+    aaConfigGravar('senha', $h); aaConfigGravar('codigo_usado', $c['hash']); aaSql('DELETE FROM sessoes');
+  });
+  aaSessaoNova();
+}
+function aaCookie(string $v, int $expira): void {
+  if (PHP_SAPI === 'cli') return;
+  $s = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+  setcookie(AA_COOKIE, $v, ['expires' => $expira, 'path' => '/', 'secure' => $s, 'httponly' => true, 'samesite' => 'Lax']);
+}
+function aaSessaoNova(): void {
+  $t = bin2hex(random_bytes(32)); $ate = time() + AA_VALIDADE;
+  aaSql('DELETE FROM sessoes WHERE expira<=?', [time()]);
+  aaSql('INSERT INTO sessoes (token, expira) VALUES (?,?)', [hash('sha256', $t), $ate]);
+  $_COOKIE[AA_COOKIE] = $t; aaCookie($t, $ate);
+}
+function aaLogado(): bool {
+  $t = $_COOKIE[AA_COOKIE] ?? '';
+  if (!is_string($t) || !preg_match('/^[a-f0-9]{64}$/D', $t)) return false;
+  return (bool) aaSql('SELECT 1 FROM sessoes WHERE token=? AND expira>?', [hash('sha256', $t), time()])->fetchColumn();
+}
+function aaSair(): void {
+  $t = $_COOKIE[AA_COOKIE] ?? '';
+  if (is_string($t) && $t !== '') aaSql('DELETE FROM sessoes WHERE token=?', [hash('sha256', $t)]);
+  unset($_COOKIE[AA_COOKIE]); aaCookie('', 1);
+}
 
 function aaBanco(): PDO {
   static $db = null;
@@ -52,6 +133,8 @@ function aaBanco(): PDO {
   $db->exec("CREATE TABLE IF NOT EXISTS eventos (id INTEGER PRIMARY KEY AUTOINCREMENT, tipo TEXT NOT NULL, titulo TEXT NOT NULL DEFAULT '',
     pessoa_id INTEGER REFERENCES pessoas(id), dia TEXT NOT NULL, hora TEXT, obs TEXT NOT NULL DEFAULT '', aviso_dias INTEGER, aviso_hora TEXT)");
   $db->exec('CREATE TABLE IF NOT EXISTS avisos_vistos (chave TEXT PRIMARY KEY, visto_em TEXT NOT NULL)');
+  $db->exec('CREATE TABLE IF NOT EXISTS sessoes (token TEXT PRIMARY KEY, expira INTEGER NOT NULL)');
+  $db->exec('CREATE TABLE IF NOT EXISTS tentativas (id INTEGER PRIMARY KEY AUTOINCREMENT, chave TEXT NOT NULL, ts INTEGER NOT NULL)');
   $db->exec('CREATE TABLE IF NOT EXISTS config (chave TEXT PRIMARY KEY, valor TEXT NOT NULL)');
   foreach (['ferias', 'anotacoes'] as $t) if (!in_array('aviso_dias', array_column($db->query("PRAGMA table_info($t)")->fetchAll(), 'name'), true)) $db->exec("ALTER TABLE $t ADD COLUMN aviso_dias INTEGER; ALTER TABLE $t ADD COLUMN aviso_hora TEXT");
   // aniversário: só dia e mês (MM-DD); o ano não é necessário e não é guardado

@@ -72,3 +72,8 @@ A página virou uma central, a pedido do Hiago: Início, Calendário, Férias, A
 - Marcações: day off (exige pessoa; não repete nem cai nas férias dela), reunião, treinamento e outro.
 - Avisos: padrão por tipo e, em férias, marcações e anotações, um aviso próprio (dias antes e horário). Aparecem no sino e, se ela permitir, como notificação do navegador com a central aberta.
 - Aviso com a página fechada (push) depende de publicar com HTTPS e senha: ainda não existe.
+
+## Publicação como Painel Geral (30/12/2026)
+Endereço painelgeral.contabilempresarial.com.br (subdomínio com raiz em /home/hiago/public_html). A gestora cria a própria senha com o código
+de uso único do secret PAINEL_GERAL_CODIGO; trocar o código e publicar permite criar outra. Sem código, o painel fica fechado.
+A equipe e as fotos vão direto ao servidor, nunca pelo repositório.
