@@ -56,7 +56,9 @@ Abertas: O que eu faço bem? O que preciso melhorar? O que vou fazer para evolui
 nunca do git. Exemplos e testes usam gente fictícia.
 
 ## Visual
-Laranja e preto da marca, limpo; títulos no máximo em Bold; sem barra de rolagem aparente; sem faixa lateral colorida.
+Estilo e animações do Portal do Cliente, a pedido do Hiago (30/12/2026): relevo que emerge e afunda, molas, slide entre etapas,
+claro e escuro com troca em círculo. Na lista, quem respondeu fica em relevo e quem falta fica afundado.
+Títulos no máximo em Bold; sem barra de rolagem aparente; sem faixa lateral colorida.
 Celular primeiro no questionário; computador primeiro no painel.
 
 ## Publicação (depois)

@@ -1,0 +1,42 @@
+<?php
+/** API da autoavaliação. Painel: ?acao=... · Colaborador: ?acao=responder&c=<código>. Regras em _autoavaliacao.php. */
+declare(strict_types=1);
+require __DIR__ . '/_autoavaliacao.php';
+
+if (!aaLiberado()) { responderJson(['erro' => 'Acesso ainda não configurado.'], 403); exit; }
+$acao = is_string($_GET['acao'] ?? null) ? $_GET['acao'] : '';
+$id = (int) ($_GET['id'] ?? 0);
+try {
+  if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    // cabeçalho próprio: outro site não consegue mandar este pedido pelo navegador da pessoa
+    if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') !== 'fetch') { responderJson(['erro' => 'Pedido recusado.'], 403); exit; }
+    $bruto = (string) file_get_contents('php://input', false, null, 0, 300001);
+    $d = strlen($bruto) > 300000 ? null : json_decode($bruto, true);
+    if (!is_array($d)) throw new InvalidArgumentException('Pedido inválido.');
+    switch ($acao) {
+      case 'responder': $r = aaResponder((string) ($_GET['c'] ?? ''), is_array($d['respostas'] ?? null) ? $d['respostas'] : [], ($d['enviar'] ?? false) === true); break;
+      case 'pessoa': $r = aaPessoaSalvar($d); break;
+      case 'rodada-criar': $r = aaRodadaCriar($d); break;
+      case 'rodada': $r = aaRodadaSalvar($id, $d); break;
+      case 'incluir': aaIncluir($id, (int) ($d['pessoa'] ?? 0)); $r = aaRodada($id); break;
+      case 'tirar': aaTirar($id); $r = ['ok' => true]; break;
+      case 'ficha': aaFichaSalvar($id, $d); $r = ['ok' => true]; break;
+      case 'reabrir': aaReabrir($id); $r = aaFicha($id); break;
+      case 'combinado': $r = aaCombinadoSalvar($d); break;
+      case 'combinado-excluir': aaCombinadoExcluir($id); $r = ['ok' => true]; break;
+      default: throw new AaNaoAchei('Não encontrado.');
+    }
+  } else {
+    switch ($acao) {
+      case 'responder': $r = aaAbrir((string) ($_GET['c'] ?? '')); break;
+      case 'inicio': $r = ['pessoas' => aaPessoas(), 'rodadas' => aaRodadas(), 'modelo' => aaModelo(), 'hoje' => aaHoje(), 'gestora' => AA_GESTORA]; break;
+      case 'rodada': $r = aaRodada($id); break;
+      case 'ficha': $r = aaFicha($id); break;
+      default: throw new AaNaoAchei('Não encontrado.');
+    }
+  }
+  responderJson($r);
+} catch (InvalidArgumentException $e) { responderJson(['erro' => $e->getMessage()], 400);
+} catch (AaNaoAchei $e) { responderJson(['erro' => $e->getMessage()], 404);
+} catch (AaFechado $e) { responderJson(['erro' => $e->getMessage()], 409);
+} catch (Throwable $e) { error_log('autoavaliacao: ' . $e->getMessage()); responderJson(['erro' => 'Algo falhou no servidor. Tente de novo.'], 500); }
