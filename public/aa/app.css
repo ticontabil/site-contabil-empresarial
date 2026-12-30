@@ -27,3 +27,5 @@
   input:not([type=checkbox]),select,textarea{font-size:16px}#aviso{bottom:calc(88px + env(safe-area-inset-bottom))}dialog #aviso{bottom:calc(24px + env(safe-area-inset-bottom))}
 }
 @media print{.barra-b{display:none!important}}
+@media (min-width:1401px){.cab nav{gap:8px}.cab nav .chip{padding-inline:11px}}
+dialog .campo{min-width:0;grid-template-columns:minmax(0,1fr)}dialog .campo>*{min-width:0;max-width:100%}
