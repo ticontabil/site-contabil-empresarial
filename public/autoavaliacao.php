@@ -34,7 +34,7 @@ if ($tela === 'codigo' && !$aberto) $tela = 'entrar';
 $h = function (string $t): string { return htmlspecialchars($t, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); };
 ?>
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Painel Geral | Contábil Empresarial</title><link rel="icon" href="/favicon.ico">
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Painel Geral | Contábil Empresarial</title><link rel="icon" href="/favicon.ico"><link rel="manifest" href="/painelgeral.webmanifest"><link rel="apple-touch-icon" href="/aa/icone-180.png"><meta name="theme-color" content="#E9EDF2"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Painel Geral">
 <script>try{var t=localStorage.getItem("aa-tema")}catch(e){}document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")</script><link rel="stylesheet" href="/aa/base.css"><style>
 body{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px}.entra{width:min(420px,100%);display:grid;gap:20px;padding:32px;border-radius:26px;background:var(--bg);box-shadow:var(--out)}
 .entra .logo-ce{justify-self:start}.entra h1{font-size:28px;margin:0}.entra form{display:grid;gap:18px}.entra .erro{margin:0;color:var(--alerta);font-weight:600}.entra a{color:var(--acento-t);font-weight:600}.entra p{margin:0}@media (max-width:480px){.entra{padding:24px 20px}}

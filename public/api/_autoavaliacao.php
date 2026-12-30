@@ -132,6 +132,10 @@ function aaBanco(): PDO {
     dia TEXT, fixa INTEGER NOT NULL DEFAULT 0, feita INTEGER NOT NULL DEFAULT 0, criada_em TEXT NOT NULL)');
   $db->exec("CREATE TABLE IF NOT EXISTS eventos (id INTEGER PRIMARY KEY AUTOINCREMENT, tipo TEXT NOT NULL, titulo TEXT NOT NULL DEFAULT '',
     pessoa_id INTEGER REFERENCES pessoas(id), dia TEXT NOT NULL, hora TEXT, obs TEXT NOT NULL DEFAULT '', aviso_dias INTEGER, aviso_hora TEXT)");
+  $db->exec("CREATE TABLE IF NOT EXISTS os (id INTEGER PRIMARY KEY AUTOINCREMENT, titulo TEXT NOT NULL, detalhe TEXT NOT NULL DEFAULT '', pessoa_id INTEGER REFERENCES pessoas(id),
+    prazo TEXT, urgente INTEGER NOT NULL DEFAULT 0, estado TEXT NOT NULL DEFAULT 'aberta', criada_em TEXT NOT NULL, concluida_em TEXT, aviso_dias INTEGER, aviso_hora TEXT)");
+  $db->exec('CREATE TABLE IF NOT EXISTS push (id INTEGER PRIMARY KEY AUTOINCREMENT, endpoint TEXT NOT NULL UNIQUE, p256dh TEXT NOT NULL, auth TEXT NOT NULL)');
+  $db->exec('CREATE TABLE IF NOT EXISTS avisos_enviados (chave TEXT PRIMARY KEY, em TEXT NOT NULL)');
   $db->exec('CREATE TABLE IF NOT EXISTS avisos_vistos (chave TEXT PRIMARY KEY, visto_em TEXT NOT NULL)');
   $db->exec('CREATE TABLE IF NOT EXISTS sessoes (token TEXT PRIMARY KEY, expira INTEGER NOT NULL)');
   $db->exec('CREATE TABLE IF NOT EXISTS tentativas (id INTEGER PRIMARY KEY AUTOINCREMENT, chave TEXT NOT NULL, ts INTEGER NOT NULL)');
@@ -377,7 +381,7 @@ function aaCombinadoExcluir(int $id): void { aaSql('DELETE FROM combinados WHERE
 
 // ---------- central: avisos ----------
 // aviso_dias: nulo = o padrão do tipo; -1 = sem aviso; 0 = no dia; n = n dias antes
-const AA_AVISOS = ['aniversario' => [1, '08:00'], 'ferias' => [7, '08:00'], 'dayoff' => [1, '08:00'], 'evento' => [1, '08:00'], 'conversa' => [1, '08:00'], 'combinado' => [0, '08:00'], 'anotacao' => [0, '08:00']];
+const AA_AVISOS = ['os' => [2, '08:00'], 'aniversario' => [1, '08:00'], 'ferias' => [7, '08:00'], 'dayoff' => [1, '08:00'], 'evento' => [1, '08:00'], 'conversa' => [1, '08:00'], 'combinado' => [0, '08:00'], 'anotacao' => [0, '08:00']];
 function aaHora($v): ?string {
   if ($v === null || $v === '') return null;
   if (!is_string($v) || !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $v)) throw new InvalidArgumentException('Escolha um horário válido.');
@@ -421,6 +425,7 @@ function aaAvisos(string $agora): array {
   foreach (aaSql('SELECT e.id, e.conversa_em, p.nome FROM envios e JOIN pessoas p ON p.id=e.pessoa_id WHERE e.conversa_em IS NOT NULL AND e.conversado=0')->fetchAll() as $e) $c[] = ['conversa', $e['id'], $e['conversa_em'], 'Conversa de feedback com ' . $e['nome'], null, null, null];
   foreach (aaSql('SELECT c.*, p.nome FROM combinados c JOIN envios e ON e.id=c.envio_id JOIN pessoas p ON p.id=e.pessoa_id WHERE c.prazo IS NOT NULL AND c.feito=0')->fetchAll() as $x) $c[] = ['combinado', $x['id'], $x['prazo'], $x['nome'] . ': ' . $x['texto'], null, null, null];
   foreach (aaSql('SELECT * FROM anotacoes WHERE dia IS NOT NULL AND feita=0')->fetchAll() as $a) $c[] = ['anotacao', $a['id'], $a['dia'], aaLinha(explode("\n", $a['texto'])[0], 160), null, $a['aviso_dias'], $a['aviso_hora']];
+  foreach (aaSql("SELECT * FROM os WHERE prazo IS NOT NULL AND estado<>'concluida'")->fetchAll() as $x) $c[] = ['os', $x['id'], $x['prazo'], 'O.S. ' . $x['id'] . ': ' . $x['titulo'], null, $x['aviso_dias'], $x['aviso_hora']];
   $vistos = array_flip(aaSql('SELECT chave FROM avisos_vistos')->fetchAll(PDO::FETCH_COLUMN)); $limite = (new DateTime($hoje))->modify('-7 days')->format('Y-m-d'); $o = [];
   foreach ($c as [$tipo, $id, $dia, $texto, $hora, $ad, $ah]) {
     $dias = $ad === null ? $pad[$tipo]['dias'] : (int) $ad; if ($dias < 0 || $dia < $limite) continue;
@@ -433,6 +438,66 @@ function aaAvisos(string $agora): array {
 }
 function aaAvisoVisto(array $chaves): void {
   foreach (array_slice($chaves, 0, 500) as $k) if (is_string($k) && preg_match('/^[a-z]+:\d+:[\d-]{10}:[\d: -]{16}$/', $k)) aaSql('INSERT OR IGNORE INTO avisos_vistos (chave, visto_em) VALUES (?,?)', [$k, aaAgora()]);
+}
+
+// ---------- central: O.S. (ordens de serviço da gestora) ----------
+const AA_ESTADOS = ['aberta', 'andamento', 'concluida'];
+function aaOsSaida(array $o): array { return ['id' => (int) $o['id'], 'titulo' => $o['titulo'], 'detalhe' => $o['detalhe'], 'pessoa_id' => $o['pessoa_id'] === null ? null : (int) $o['pessoa_id'], 'prazo' => $o['prazo'], 'urgente' => (bool) $o['urgente'], 'estado' => $o['estado'], 'criada_em' => $o['criada_em'], 'concluida_em' => $o['concluida_em']] + aaAvisoSaida($o); }
+function aaOsSalvar(array $d): array {
+  $id = (int) ($d['id'] ?? 0);
+  $o = $id ? aaUm('SELECT * FROM os WHERE id=?', [$id]) : ['titulo' => '', 'detalhe' => '', 'pessoa_id' => null, 'prazo' => null, 'urgente' => 0, 'estado' => 'aberta', 'concluida_em' => null, 'aviso_dias' => null, 'aviso_hora' => null];
+  if (array_key_exists('titulo', $d)) $o['titulo'] = aaLinha($d['titulo'], 140);
+  if ($o['titulo'] === '') throw new InvalidArgumentException('Escreva o que precisa ser feito.');
+  if (array_key_exists('detalhe', $d)) $o['detalhe'] = trim(aaTexto($d['detalhe'], 5000));
+  if (array_key_exists('pessoa_id', $d)) $o['pessoa_id'] = $d['pessoa_id'] ? (int) aaUm('SELECT id FROM pessoas WHERE id=?', [(int) $d['pessoa_id']])['id'] : null;
+  if (array_key_exists('prazo', $d)) $o['prazo'] = aaData($d['prazo']);
+  if (array_key_exists('urgente', $d)) $o['urgente'] = $d['urgente'] ? 1 : 0;
+  if (array_key_exists('estado', $d)) {
+    if (!in_array($d['estado'], AA_ESTADOS, true)) throw new InvalidArgumentException('Situação inválida.');
+    if ($d['estado'] !== $o['estado']) $o['concluida_em'] = $d['estado'] === 'concluida' ? aaAgora() : null;
+    $o['estado'] = $d['estado'];
+  }
+  aaAvisoDe($o, $d);
+  $v = [$o['titulo'], $o['detalhe'], $o['pessoa_id'], $o['prazo'], $o['urgente'], $o['estado'], $o['concluida_em'], $o['aviso_dias'], $o['aviso_hora']];
+  if ($id) aaSql('UPDATE os SET titulo=?, detalhe=?, pessoa_id=?, prazo=?, urgente=?, estado=?, concluida_em=?, aviso_dias=?, aviso_hora=? WHERE id=?', array_merge($v, [$id]));
+  else { aaSql('INSERT INTO os (titulo, detalhe, pessoa_id, prazo, urgente, estado, concluida_em, aviso_dias, aviso_hora, criada_em) VALUES (?,?,?,?,?,?,?,?,?,?)', array_merge($v, [aaAgora()])); $id = (int) aaBanco()->lastInsertId(); }
+  return aaOsSaida(aaUm('SELECT * FROM os WHERE id=?', [$id]));
+}
+function aaOsExcluir(int $id): void { aaSql('DELETE FROM os WHERE id=?', [$id]); }
+
+// ---------- central: aviso no aparelho com a página fechada (Web Push, o mesmo do /calendario) ----------
+function aaPushInscrever(array $d): void {
+  require_once __DIR__ . '/_calendario_push.php';
+  $e = is_string($d['endpoint'] ?? null) ? $d['endpoint'] : ''; $k = is_array($d['keys'] ?? null) ? $d['keys'] : [];
+  $p = is_string($k['p256dh'] ?? null) ? $k['p256dh'] : ''; $a = is_string($k['auth'] ?? null) ? $k['auth'] : '';
+  if (!pushEnderecoValido($e) || strlen(pushDeB64($p)) !== 65 || strlen(pushDeB64($a)) < 16) throw new InvalidArgumentException('Este navegador não aceita as notificações do painel.');
+  $novo = !aaSql('SELECT 1 FROM push LIMIT 1')->fetchColumn();
+  aaSql('DELETE FROM push WHERE endpoint=?', [$e]); aaSql('INSERT INTO push (endpoint, p256dh, auth) VALUES (?,?,?)', [$e, $p, $a]);
+  aaSql('DELETE FROM push WHERE id NOT IN (SELECT id FROM push ORDER BY id DESC LIMIT 10)');
+  // primeiro aparelho: o que já está no sino não vira uma rajada de notificações
+  if ($novo) foreach (aaAvisos(substr(aaAgora(), 0, 16)) as $x) aaSql('INSERT OR IGNORE INTO avisos_enviados (chave, em) VALUES (?,?)', [$x['chave'], aaAgora()]);
+}
+/** Manda o que chegou a hora e ainda não foi mandado. Chamado de hora em hora (pedidos.php?acao=lembretes). $entregar: só nos testes. */
+function aaPushEnviar(?callable $entregar = null, ?string $agora = null): int {
+  if (!aaSql('SELECT 1 FROM push LIMIT 1')->fetchColumn()) return 0;
+  $l = [];
+  foreach (aaAvisos($agora ?? substr(aaAgora(), 0, 16)) as $x) if (aaSql('INSERT OR IGNORE INTO avisos_enviados (chave, em) VALUES (?,?)', [$x['chave'], aaAgora()])->rowCount()) $l[] = $x;
+  if (!$l) return 0;
+  $quando = function (array $x): string { $n = (int) (new DateTime(aaHoje()))->diff(new DateTime($x['dia']))->format('%r%a'); return ($n === 0 ? 'É hoje' : ($n === 1 ? 'É amanhã' : ($n < 0 ? 'Venceu em ' : 'Faltam ' . $n . ' dias, ') . substr($x['dia'], 8, 2) . '/' . substr($x['dia'], 5, 2))) . ($x['hora'] ? ', às ' . $x['hora'] : ''); };
+  $m = [];
+  if (count($l) > 3) $m[] = ['titulo' => count($l) . ' avisos no Painel Geral', 'corpo' => implode("\n", array_map(function ($x) { return $x['texto']; }, array_slice($l, 0, 4))), 'tag' => 'resumo', 'url' => '/#/avisos'];
+  else foreach ($l as $x) $m[] = ['titulo' => $x['texto'], 'corpo' => $quando($x), 'tag' => $x['chave'], 'url' => '/#/avisos'];
+  if ($entregar === null) {
+    require_once __DIR__ . '/_calendario_push.php';
+    $entregar = function (array $i, string $t): int { return pushEntregar($i['endpoint'], pushCifrar($t, $i['p256dh'], $i['auth'])); };
+  }
+  $n = 0;
+  foreach (aaSql('SELECT * FROM push')->fetchAll() as $i) foreach ($m as $x) {
+    try { $c = $entregar($i, aaJson($x)); } catch (Throwable $e) { error_log('painelgeral push: ' . $e->getMessage()); break; }
+    if ($c === 404 || $c === 410) { aaSql('DELETE FROM push WHERE id=?', [$i['id']]); break; }
+    if ($c >= 200 && $c < 300) $n++;
+  }
+  return $n;
 }
 
 // ---------- central: marcações do calendário ----------
@@ -509,7 +574,8 @@ function aaAnotacaoExcluir(int $id): void { aaSql('DELETE FROM anotacoes WHERE i
 
 function aaCentral(): array {
   $num = function (array $l): array { foreach (['envio_id', 'pessoa_id'] as $k) $l[$k] = (int) $l[$k]; return $l; };
-  return ['eventos' => array_map('aaEventoSaida', aaSql('SELECT * FROM eventos ORDER BY dia, hora')->fetchAll()), 'avisos' => aaAvisos(substr(aaAgora(), 0, 16)), 'avisosPadrao' => aaAvisosPadrao(),
+  return ['os' => array_map('aaOsSaida', aaSql("SELECT * FROM (SELECT * FROM os WHERE estado<>'concluida' UNION ALL SELECT * FROM (SELECT * FROM os WHERE estado='concluida' ORDER BY concluida_em DESC LIMIT 100)) ORDER BY id DESC")->fetchAll()),
+    'eventos' => array_map('aaEventoSaida', aaSql('SELECT * FROM eventos ORDER BY dia, hora')->fetchAll()), 'avisos' => aaAvisos(substr(aaAgora(), 0, 16)), 'avisosPadrao' => aaAvisosPadrao(),
     'ferias' => array_map('aaFeriasSaida', aaSql('SELECT * FROM ferias ORDER BY inicio')->fetchAll()),
     'anotacoes' => array_map('aaAnotacaoSaida', aaSql('SELECT * FROM anotacoes ORDER BY fixa DESC, id DESC')->fetchAll()),
     'conversas' => array_map($num, aaSql('SELECT id envio_id, pessoa_id, conversa_em dia FROM envios WHERE conversa_em IS NOT NULL AND conversado=0 ORDER BY conversa_em')->fetchAll()),

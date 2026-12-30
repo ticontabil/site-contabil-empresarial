@@ -27,6 +27,9 @@ try {
       case 'combinado-excluir': aaCombinadoExcluir($id); $r = ['ok' => true]; break;
       case 'ferias': $r = aaFeriasSalvar($d); break;
       case 'ferias-excluir': aaFeriasExcluir($id); $r = ['ok' => true]; break;
+      case 'os': $r = aaOsSalvar($d); break;
+      case 'os-excluir': aaOsExcluir($id); $r = ['ok' => true]; break;
+      case 'push': aaPushInscrever($d); $r = ['ok' => true]; break;
       case 'evento': $r = aaEventoSalvar($d); break;
       case 'evento-excluir': aaEventoExcluir($id); $r = ['ok' => true]; break;
       case 'avisos-padrao': $r = aaAvisosPadraoSalvar($d); break;
@@ -39,6 +42,7 @@ try {
     switch ($acao) {
       case 'responder': $r = aaAbrir((string) ($_GET['c'] ?? '')); break;
       case 'inicio': aaSemear(); $r = ['pessoas' => aaPessoas(), 'rodadas' => aaRodadas(), 'modelo' => aaModelo(), 'hoje' => aaHoje(), 'gestora' => AA_GESTORA, 'gestoraFoto' => aaCadastro()[AA_GESTORA]['foto'] ?? ''] + aaCentral(); break;
+      case 'push-chave': require_once __DIR__ . '/_calendario_push.php'; $r = ['chave' => pushChaves()['publica']]; break;
       case 'avisos': $r = aaAvisos(substr(aaAgora(), 0, 16)); break;
       case 'rodada': $r = aaRodada($id); break;
       case 'ficha': $r = aaFicha($id); break;

@@ -50,6 +50,8 @@ try {
   switch ($acao) {
     case 'lembretes':
       osEnviarLembretes($db);
+      // o mesmo relógio manda os avisos do Painel Geral; uma falha lá não atrapalha os pedidos
+      try { require_once __DIR__ . '/_autoavaliacao.php'; aaPushEnviar(); } catch (Throwable $e) { error_log('painelgeral push: ' . $e->getMessage()); }
       osResponder(['ok' => true]);
     case 'ver':
       osEnviarLembretes($db, true);

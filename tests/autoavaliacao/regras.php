@@ -130,6 +130,26 @@ aaAvisosPadraoSalvar(['aniversario' => ['dias' => 10, 'hora' => '09:00']]); ok((
 erro(fn() => aaAvisosPadraoSalvar(['aniversario' => ['dias' => 91, 'hora' => '09:00']]), 'InvalidArgumentException', 'antecedência demais');
 erro(fn() => aaAvisosPadraoSalvar(['ferias' => ['dias' => 1, 'hora' => '25:00']]), 'InvalidArgumentException', 'hora inválida');
 
+// ---------- O.S. e aviso no aparelho ----------
+erro(fn() => aaOsSalvar(['titulo' => ' ']), 'InvalidArgumentException', 'O.S. sem título');
+$o1 = aaOsSalvar(['titulo' => 'Trocar lâmpada', 'pessoa_id' => $beto['id'], 'prazo' => '2027-08-20', 'urgente' => true]);
+ok($o1['estado'] === 'aberta' && $o1['urgente'] && $o1['concluida_em'] === null, 'O.S. nova');
+erro(fn() => aaOsSalvar(['id' => $o1['id'], 'estado' => 'xx']), 'InvalidArgumentException', 'situação inválida');
+$so = fn(string $q) => array_values(array_filter(aaAvisos($q), fn($a) => $a['tipo'] === 'os'));
+ok(!$so('2027-08-18 07:59') && count($so('2027-08-18 08:00')) === 1, 'avisa 2 dias antes');
+ok(aaOsSalvar(['id' => $o1['id'], 'estado' => 'concluida'])['concluida_em'] !== null && !$so('2027-08-18 08:00'), 'concluída não avisa');
+ok(aaOsSalvar(['id' => $o1['id'], 'estado' => 'andamento'])['concluida_em'] === null && count(aaCentral()['os']) === 1, 'reabrir');
+$bom = ['endpoint' => 'https://fcm.googleapis.com/fcm/send/abc', 'keys' => ['p256dh' => rtrim(strtr(base64_encode(str_repeat('a', 65)), '+/', '-_'), '='), 'auth' => rtrim(strtr(base64_encode(str_repeat('b', 16)), '+/', '-_'), '=')]];
+erro(fn() => aaPushInscrever(['endpoint' => 'https://malvado.com/x'] + $bom), 'InvalidArgumentException', 'endereço de push desconhecido');
+$foi = []; $manda = function (array $i, string $t) use (&$foi): int { $foi[] = json_decode($t, true); return 201; };
+ok(aaPushEnviar($manda, '2027-08-18 08:00') === 0, 'sem aparelho não manda nem gasta o aviso');
+aaPushInscrever($bom); aaPushInscrever($bom); ok((int) aaSql('SELECT COUNT(*) FROM push')->fetchColumn() === 1, 'mesmo aparelho uma vez');
+putenv('AUTOAVALIACAO_HOJE=2027-08-18'); aaPushEnviar($manda, '2027-08-18 08:00');
+ok(count($foi) >= 1 && strpos(json_encode($foi), 'O.S. ') !== false && strpos(json_encode($foi, JSON_UNESCAPED_UNICODE), 'Trocar lâmpada') !== false, 'manda na hora'); $n0 = count($foi);
+aaPushEnviar($manda, '2027-08-18 09:00'); ok(count($foi) === $n0, 'não repete');
+aaOsSalvar(['id' => $o1['id'], 'prazo' => '2027-08-19']); aaPushEnviar(fn($i, $t) => 410, '2027-08-18 09:00'); ok(!aaSql('SELECT 1 FROM push')->fetchColumn(), 'aparelho que saiu é apagado');
+aaOsExcluir($o1['id']); ok(!aaCentral()['os'], 'excluir O.S.');
+
 $_SERVER = ['REMOTE_ADDR' => '127.0.0.1', 'HTTP_HOST' => 'localhost:8795']; ok(aaLiberado(), 'local liberado');
 $_SERVER['REMOTE_ADDR'] = '10.0.0.5'; ok(!aaLiberado(), 'outro aparelho bloqueado');
 $_SERVER = ['REMOTE_ADDR' => '127.0.0.1', 'HTTP_HOST' => 'autoavaliacao.contabilempresarial.com.br']; ok(!aaLiberado(), 'endereço público bloqueado');
