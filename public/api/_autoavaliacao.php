@@ -168,7 +168,7 @@ function aaSemear(): void {
   if (aaConfig('equipe_trazida') !== '' || !($c = aaCadastro())) return;
   aaJunto(function () use ($c): void {
     if (aaConfig('equipe_trazida') !== '') return;
-    if (!aaSql('SELECT 1 FROM pessoas LIMIT 1')->fetchColumn()) foreach ($c as $p) if (in_array($p['setor'], AA_SETORES, true) && $p['nome'] !== AA_GESTORA) aaPessoaSalvar($p);
+    if (!aaSql('SELECT 1 FROM pessoas LIMIT 1')->fetchColumn()) foreach ($c as $p) if (in_array($p['setor'], AA_SETORES, true) && $p['nome'] !== AA_GESTORA && !preg_match('/^gestora?\b/iu', $p['cargo'])) aaPessoaSalvar($p); // outros gestores não são da equipe dela
     aaConfigGravar('equipe_trazida', aaAgora());
   });
 }
