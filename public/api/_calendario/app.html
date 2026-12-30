@@ -379,6 +379,7 @@
   #toast{position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%) translateY(1rem);opacity:0;pointer-events:none;background:var(--vidro);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
     box-shadow:var(--sombra-g),inset 0 0 0 1px var(--linha);border-radius:14px;padding:.7rem 1.1rem;font-weight:600;font-size:.88rem;z-index:100;max-width:92vw;transition:opacity .2s,transform .2s}
   #toast.on{opacity:1;transform:translateX(-50%)}
+  body.movendo #toast,body.movendo #toast *{pointer-events:none!important} /* arrastando: dá para soltar no dia que está atrás do aviso */
   #toast.acao{pointer-events:auto;display:flex;align-items:center;gap:.9rem;padding-right:.5rem}
   #toast .desfaz{border:0;background:var(--acc-fundo);color:var(--acc-t);font-weight:700;font-size:.84rem;border-radius:9px;padding:.4rem .8rem;min-height:2rem}
   #toast .desfaz:hover{filter:brightness(1.1)}
@@ -1419,7 +1420,17 @@ function rodarDesfazer(){
   f();
 }
 
+/* gravações de post em andamento: a lista pedida antes de uma delas chega velha e mostraria o post de volta no dia ou na etapa antiga */
+var GRAVA = { n:0, vez:0, fila:[] };
+function semGravar(){ return GRAVA.n ? new Promise(function(ok){ GRAVA.fila.push(ok); }) : Promise.resolve(); }
 function api(acao, corpo){
+  if (corpo === undefined || acao.indexOf("nota_") === 0) return pedir(acao, corpo);
+  var fim = function(){ GRAVA.vez++; if (--GRAVA.n === 0) GRAVA.fila.splice(0).forEach(function(ok){ ok(); }); };
+  GRAVA.n++; GRAVA.vez++;
+  var r = pedir(acao, corpo); r.then(fim, fim);
+  return r;
+}
+function pedir(acao, corpo){
   var post = corpo !== undefined, deNota = acao.indexOf("nota_") === 0;
   if (deNota) S.notas.mexeu++;
   return fetch("/api/calendario.php?acao=" + acao, {
@@ -1795,7 +1806,9 @@ window.addEventListener("beforeunload", function(ev){ if ((NT && (NT.falhou || N
 
 /* ---------- carregar ---------- */
 function carregar(silencioso){
+  var vez = GRAVA.vez;
   return api("listar").then(function(j){
+    if (j.ok && (GRAVA.n || vez !== GRAVA.vez)) return semGravar().then(function(){ return carregar(silencioso); }); // gravei algo no meio: esta lista já é velha
     if (!j.ok) { S.erroPosts = j.erro || "Não consegui carregar."; if (!silencioso) aviso(S.erroPosts, true); return; }
     S.posts = j.posts; S.erroPosts = ""; S.falhou = false; desenhar();
   }).catch(function(e){ if (e.message === "sessao") return; S.erroPosts = "Sem conexão com o servidor."; if (!silencioso) aviso(S.erroPosts, true); });
@@ -2265,20 +2278,21 @@ function remarcar(id, k){
   if (!podeEditar(p)) { aviso("Este post não pode ser remarcado agora.", true); return; }
   var de = p.data, versao = p.versao;
   p.data = k; ordenarPosts(); chegou(id); desenhar();
-  api("editar", {id:id, versao:versao, data:k}).then(function(j){
-    if (!j.ok) { p.data = de; ordenarPosts(); desenhar(); aviso(j.erro || "Não consegui remarcar.", true); if (j.http === 409) carregar(true); return; }
-    guardar(j.post);
+  minhaAcao(id, api("editar", {id:id, versao:versao, data:k}).then(function(j){
+    if (!j.ok) { voltarData(p, de); ordenarPosts(); desenhar(); aviso(j.erro || "Não consegui remarcar.", true); if (j.http === 409) carregar(true); return; }
+    guardar(j.post); acompanhar(versao, j.post);
     aviso("Remarcado para " + fmtData(k) + ".", false, {rotulo:"Desfazer", fn:function(){ desfazerRemarcar(id, de); }});
-  }).catch(function(e){ if (e.message !== "sessao") { p.data = de; ordenarPosts(); desenhar(); aviso("Sem conexão com o servidor.", true); } });
+  }).catch(function(e){ if (e.message !== "sessao") { voltarData(p, de); ordenarPosts(); desenhar(); aviso("Sem conexão com o servidor.", true); } }));
 }
+function voltarData(p, data){ p.data = data; if (P && P.id === p.id && P.dados) P.dados.data = data; }
 function desfazerRemarcar(id, de){
   var p = achar(id); if (!p) { aviso("Esse post não existe mais.", true); return; }
   var k = p.data, versao = p.versao;
   p.data = de; ordenarPosts(); chegou(id); desenhar();
-  api("editar", {id:id, versao:versao, data:de}).then(function(j){
-    if (!j.ok) { p.data = k; ordenarPosts(); desenhar(); aviso(j.erro || "Não consegui desfazer.", true); if (j.http === 409) carregar(true); return; }
-    guardar(j.post); aviso("Voltou para " + fmtData(de) + ".");
-  }).catch(function(e){ if (e.message !== "sessao") { p.data = k; ordenarPosts(); desenhar(); aviso("Sem conexão com o servidor.", true); } });
+  minhaAcao(id, api("editar", {id:id, versao:versao, data:de}).then(function(j){
+    if (!j.ok) { voltarData(p, k); ordenarPosts(); desenhar(); aviso(j.erro || "Não consegui desfazer.", true); if (j.http === 409) carregar(true); return; }
+    guardar(j.post); acompanhar(versao, j.post); aviso("Voltou para " + fmtData(de) + ".");
+  }).catch(function(e){ if (e.message !== "sessao") { voltarData(p, k); ordenarPosts(); desenhar(); aviso("Sem conexão com o servidor.", true); } }));
 }
 
 /* ---------- baixar: imagem JPG do mês ou da semana, e cópia dos dados ---------- */
@@ -3388,6 +3402,26 @@ function recarregarPost(){
     var c = $("#painel .corpo"); if (c) c.scrollTop = 0;
   });
 }
+/* ações da própria pessoa (remarcar, mudar etapa) com o post já aberto: a janela acompanha a versão, senão pareceria que outra pessoa mexeu */
+var INDO = {}; // ações que o servidor ainda não respondeu, por post: Salvar espera por elas
+function minhaAcao(id, promessa){
+  var fim = function(){ if (INDO[id] === promessa) delete INDO[id]; };
+  INDO[id] = promessa; promessa.then(fim, fim);
+  return promessa;
+}
+function acompanhar(antes, post){ if (P && P.id === post.id && P.dados && P.dados.versao === antes) P.dados = copia(post); }
+/** depois de uma ação minha: mostra o post como ficou, sem jogar fora o que foi digitado enquanto o servidor respondia */
+function reabrir(id){
+  if (!P || P.id !== id) return;
+  var novo = achar(id), base = P.dados, t = $("#fTitulo");
+  if (!novo || !t || t.disabled || !mudou(base)) { abrir(id); return; }
+  if (!podeEditar(novo)) { erroPainel("Este post agora está em “" + ETAPAS[novo.estado] + "” e não pode ser editado. O que você escreveu depois não foi salvo: copie o que precisar antes de fechar."); return; }
+  if (novo.versao !== base.versao) { recarregarPost(); return; }
+  var meu = lerForm(), junto = copia(novo), recado = recadoDigitado(), foco = document.activeElement && document.activeElement.id;
+  Object.keys(CAMPOS).forEach(function(k){ if ((meu[k] || "") !== (base[k] || "")) junto[k] = meu[k]; });
+  P.dados = junto; desenharPainel(); P.dados = copia(novo); porRecado(recado);
+  var c = foco && document.getElementById(foco); if (c && !c.disabled) c.focus();
+}
 function guardar(post){
   var i, achou = false;
   for (i = 0; i < S.posts.length; i++) if (S.posts[i].id === post.id) { post.comentarios = post.comentarios || S.posts[i].comentarios || []; S.posts[i] = post; achou = true; }
@@ -3398,6 +3432,8 @@ function ocupado(on){ document.querySelectorAll("#painel .rodape .btn, #painel .
 
 /** Salva o que foi digitado (cria ou edita). Devolve uma promessa com o post salvo, ou null se deu erro. */
 function gravarForm(){
+  var id = P.id, indo = id && INDO[id];
+  if (indo) return indo.then(function(){ return P && P.id === id ? gravarForm() : null; });
   var f = lerForm();
   if (!P.id) return api("criar", f).then(function(j){ if (!j.ok) { erroPainel(j.erro); return null; } guardar(j.post); guardar_("cal-projeto-ultimo", j.post.projeto); return j.post; });
   // compara com o post de quando a janela abriu: a lista em memória se atualiza por baixo e faria o texto velho passar por cima do novo
@@ -3443,21 +3479,24 @@ function mudarEtapa(p, para){
   return passo.then(function(motivo){
     if (motivo === null) return;
     S.motivoSolto = motivo ? { id:p.id, texto:motivo } : null; // se não gravar, o motivo volta escrito na próxima tentativa
-    return api("etapa", {id:p.id, versao:p.versao, para:para, motivo:motivo}).then(function(j){
-      if (j.ok) S.motivoSolto = null;
+    return minhaAcao(p.id, api("etapa", {id:p.id, versao:p.versao, para:para, motivo:motivo}).then(function(j){
+      if (j.ok) { S.motivoSolto = null; guardar(j.post); acompanhar(p.versao, j.post); }
+      return j;
+    })).then(function(j){
       if (!j.ok) { if (P && P.id === p.id) erroPainel(j.erro, j.http === 409); else { aviso(j.erro, true); if (j.http === 409) carregar(true); } return; }
-      guardar(j.post); chegou(j.post.id); desenhar();
+      chegou(j.post.id); desenhar();
       aviso(para === "aprovado" ? "Post aprovado." : para === "ajustes" ? "Ajustes pedidos." : para === "publicado" ? "Marcado como publicado." : para === "para_aprovar" ? "Enviado para aprovação." : "Post voltou a rascunho.");
       // recarrega a lista: o motivo dos ajustes entra como comentário no servidor
-      return carregar(true).then(function(){ if (P && P.id === p.id) abrir(p.id); });
+      return carregar(true).then(function(){ reabrir(p.id); });
     });
   }).catch(function(e){ if (e.message !== "sessao") aviso("Sem conexão com o servidor.", true); });
 }
 function acaoEtapa(para){
   ocupado(true);
   gravarForm().then(function(p){
-    ocupado(false); if (!p) return;
-    return mudarEtapa(p, para);
+    if (!p) { ocupado(false); return; }
+    var antes = $("#painel .rodape"); // os botões só voltam se a janela não foi redesenhada (recusou ou desistiu)
+    return mudarEtapa(p, para).then(function(){ if ($("#painel .rodape") === antes) ocupado(false); });
   }).catch(function(e){ ocupado(false); if (e.message !== "sessao") erroPainel("Sem conexão com o servidor."); });
 }
 function apagar(){
@@ -3640,14 +3679,14 @@ function etapaLote(lista, para){
     document.querySelectorAll("#painelLista .btn").forEach(function(b){ b.disabled = true; });
     return api("etapa_lote", { itens: lista.map(function(p){ return { id:p.id, versao:p.versao }; }), para:para, motivo:motivo }).then(function(j){
       if (!j.ok) { aviso(j.erro, true); return carregar(true).then(function(){ redesenharLista(); }); }
-      j.posts.forEach(guardar);
+      j.posts.forEach(function(x){ guardar(x); acompanhar(x.versao - 1, x); });
       var n = j.posts.length;
       aviso(para === "aprovado" ? (n === 1 ? "Aprovado. A Yasmin foi avisada." : n + " aprovados. A Yasmin foi avisada.") :
         para === "ajustes" ? (n === 1 ? "Ajustes pedidos." : "Ajustes pedidos nos " + n + ".") :
         para === "publicado" ? (n === 1 ? "Marcado como publicado." : n + " marcados como publicados.") :
         para === "para_aprovar" ? (n === 1 ? "Enviado para aprovação." : n + " enviados para aprovação.") : "Pronto.");
       desenhar(); redesenharLista();
-      return carregar(true).then(function(){ redesenharLista(); }); // o motivo dos ajustes entra como comentário
+      return carregar(true).then(function(){ redesenharLista(); j.posts.forEach(function(x){ reabrir(x.id); }); }); // o motivo dos ajustes entra como comentário
     });
   }).catch(function(e){ if (e.message !== "sessao") { aviso("Sem conexão com o servidor.", true); redesenharLista(); } });
 }
