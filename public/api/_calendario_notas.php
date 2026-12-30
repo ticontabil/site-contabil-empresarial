@@ -3,6 +3,7 @@
  * Notas do calendário (aba "Notas"): cada pessoa (Hiago ou Yasmin) vê, cria, edita e apaga SÓ as suas.
  * O texto vem de um editor no navegador (HTML) e é limpo aqui, com lista de tags permitidas, antes de gravar.
  * Nota de outra pessoa responde 404, como se não existisse. Apagar só marca a linha (apagado = 1).
+ * Salvar com "versao" confere se a nota mudou em outro aparelho desde que foi aberta (409); sem "versao", grava direto.
  */
 declare(strict_types=1);
 
@@ -95,6 +96,7 @@ function notaDe(PDO $db, string $papel, int $id): array {
 
 /** Confere e limpa o que veio; campos que não vieram ficam como estavam (em $atual). */
 function notaValidar(array $d, array $atual): array {
+  calSemListas(array_intersect_key($d, $atual));
   $n = $atual;
   if (array_key_exists('titulo', $d)) {
     $n['titulo'] = trim((string) $d['titulo']);
@@ -124,11 +126,17 @@ function notaCriar(PDO $db, string $papel, array $d): array {
 
 function notaSalvar(PDO $db, string $papel, int $id, array $d): array {
   calPapelValido($papel);
-  $atual = notaDe($db, $papel, $id);
-  $n = notaValidar($d, $atual);
-  $db->prepare('UPDATE notas SET titulo = ?, corpo = ?, cor = ?, fixada = ?, versao = versao + 1, atualizado_em = ? WHERE id = ? AND papel = ?')
-     ->execute([$n['titulo'], $n['corpo'], $n['cor'], $n['fixada'], time(), $id, $papel]);
-  return notaFormatar(notaDe($db, $papel, $id));
+  $versao = $d['versao'] ?? null; // página aberta desde antes desta regra não manda
+  if ($versao !== null && !is_int($versao) && !(is_string($versao) && ctype_digit($versao))) throw new CalErro('Versão da nota inválida.', 422);
+  // numa transação só: a versão devolvida é a desta gravação, nunca a de outro aparelho que gravou logo depois
+  return calTransacao($db, function () use ($db, $papel, $id, $d, $versao) {
+    $atual = notaDe($db, $papel, $id);
+    $n = notaValidar($d, $atual);
+    $st = $db->prepare('UPDATE notas SET titulo = ?, corpo = ?, cor = ?, fixada = ?, versao = versao + 1, atualizado_em = ? WHERE id = ? AND papel = ? AND versao = ?');
+    $st->execute([$n['titulo'], $n['corpo'], $n['cor'], $n['fixada'], time(), $id, $papel, (int) ($versao ?? $atual['versao'])]);
+    if ($st->rowCount() !== 1) throw new CalErro('Esta nota foi alterada em outro aparelho ou em outra janela. O que você escreveu aqui ainda não foi salvo.', 409);
+    return notaFormatar(notaDe($db, $papel, $id));
+  });
 }
 
 function notaApagar(PDO $db, string $papel, int $id): void {

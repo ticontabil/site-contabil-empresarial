@@ -38,8 +38,7 @@ function osServico(string $id): ?array {
 
 function osData(string $v, string $nome): string {
   if ($v === '') return '';
-  $dt = DateTime::createFromFormat('!Y-m-d', $v);
-  if (!$dt || $dt->format('Y-m-d') !== $v) throw new CalErro("$nome inválida.", 422);
+  if (!calDataValida($v)) throw new CalErro("$nome inválida.", 422);
   return $v;
 }
 
@@ -54,6 +53,7 @@ function osLinks(string $v): string {
 
 /** Campos do pedido (página pública ou demanda criada pelo Hiago). */
 function osValidar(array $d, bool $interno): array {
+  calSemListas($d);
   $s = osServico((string) ($d['servico'] ?? ''));
   if (!$s) throw new CalErro('Escolha o serviço.', 422);
   $o = ['servico' => $s['id']];

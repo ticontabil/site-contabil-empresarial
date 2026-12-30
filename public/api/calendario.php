@@ -40,6 +40,7 @@ $in = [];
 if ($metodo === 'POST') {
   $in = json_decode((string) file_get_contents('php://input'), true);
   if (!is_array($in)) $in = [];
+  try { calSemListas($in, ['posts', 'itens', 'keys']); } catch (CalErro $e) { calResponder(['ok' => false, 'erro' => $e->getMessage()], $e->http); }
 }
 $id = (int) ($in['id'] ?? $_GET['id'] ?? 0);
 $versao = (int) ($in['versao'] ?? 0);

@@ -30,7 +30,7 @@ ok(/foreColor/.test(html) && /hiliteColor/.test(html), "cor do texto e destaque"
 ok(/addEventListener\("paste"[\s\S]{0,200}text\/plain/.test(html), "colar entra só como texto puro");
 ok(/setTimeout\(salvarNota, logo \? 0 : 700\)/.test(html), "salva sozinho 700 ms depois de parar de digitar");
 ok(/visibilitychange[\s\S]{0,120}salvarNota/.test(html), "grava ao trocar de aba ou bloquear o celular");
-ok(/function fecharNota[\s\S]{0,500}salvarNota/.test(html), "grava ao fechar");
+ok(/salvarNota\(nt\)/.test(html.slice(html.indexOf("function fecharNota"), html.indexOf("function apagarNota"))), "grava ao fechar");
 ok(/confirmar\([^)]*apagada[^)]*\)/.test(html), "apagar pede confirmação");
 ok(/api\("notas_listar"\)/.test(html) && /api\("nota_salvar"/.test(html) && /api\("nota_criar"/.test(html) && /api\("nota_apagar"/.test(html), "usa as quatro ações da API");
 

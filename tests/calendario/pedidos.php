@@ -27,6 +27,8 @@ ok(!isset($p['ip']), 'o endereço não sai na lista');
 ok(osCriar($db, null, pedido(), 'ip-b')['numero'] === "$ano-002", 'números seguem em ordem');
 erro(fn() => osCriar($db, null, pedido(['servico' => 'xyz']), 'ip-a'), 422, 'serviço que não existe');
 erro(fn() => osCriar($db, null, pedido(['nome' => '']), 'ip-a'), 422, 'sem nome');
+foreach (['prazo', 'grav_data'] as $k) foreach (["\0", "2026-12-22\0"] as $v) erro(fn() => osCriar($db, null, pedido([$k => $v]), 'ip-a'), 422, "$k com caractere nulo");
+foreach (['servico', 'nome', 'setor', 'descricao', 'prazo', 'links', 'grav_hora'] as $k) erro(fn() => osCriar($db, null, pedido([$k => ['a']]), 'ip-a'), 422, "lista no campo $k");
 erro(fn() => osCriar($db, null, pedido(['setor' => ' ']), 'ip-a'), 422, 'sem setor');
 erro(fn() => osCriar($db, null, pedido(['descricao' => '']), 'ip-a'), 422, 'sem descrição');
 erro(fn() => osCriar($db, null, pedido(['prazo' => '2026-02-31']), 'ip-a'), 422, 'data inválida');

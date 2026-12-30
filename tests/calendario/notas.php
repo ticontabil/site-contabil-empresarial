@@ -63,6 +63,23 @@ ok(!in_array($c['id'], array_column(notaListar($db, 'equipe'), 'id'), true), 'ap
 ok((int) $db->query('SELECT COUNT(*) FROM notas WHERE id = ' . (int) $c['id'])->fetchColumn() === 1, 'apagar não destrói a linha');
 erro(fn() => notaSalvar($db, 'equipe', $c['id'], ['titulo' => 'x']), 404, 'não salva nota apagada');
 
+// ---- a mesma nota aberta em dois aparelhos: quem está com a versão velha não apaga o texto do outro
+$z = notaCriar($db, 'equipe', ['titulo' => 'Dois', 'corpo' => '<p>base</p>']);
+$pc = notaSalvar($db, 'equipe', $z['id'], ['corpo' => '<p>escrito no computador</p>', 'versao' => 1]);
+ok($pc['versao'] === 2, 'versão certa: salva e a versão sobe');
+erro(fn() => notaSalvar($db, 'equipe', $z['id'], ['titulo' => 'Celular', 'corpo' => '<p>base</p>', 'versao' => 1]), 409, 'versão velha');
+$fica = array_column(notaListar($db, 'equipe'), null, 'id')[$z['id']];
+ok($fica['corpo'] === '<p>escrito no computador</p>' && $fica['titulo'] === 'Dois' && $fica['versao'] === 2, 'depois do 409 nada mudou na nota');
+erro(fn() => notaSalvar($db, 'equipe', $z['id'], ['corpo' => 'x', 'versao' => 3]), 409, 'versão que ainda não existe');
+erro(fn() => notaSalvar($db, 'equipe', $z['id'], ['corpo' => 'x', 'versao' => 'abc']), 422, 'versão que não é número');
+erro(fn() => notaSalvar($db, 'master', $z['id'], ['corpo' => 'x', 'versao' => 2]), 404, 'a versão certa não abre a nota da outra pessoa');
+ok(notaSalvar($db, 'equipe', $z['id'], ['titulo' => 'Celular', 'versao' => 2])['versao'] === 3, 'com a versão nova, salva');
+ok(notaSalvar($db, 'equipe', $z['id'], ['titulo' => 'Página antiga'])['versao'] === 4, 'sem versão (página aberta antes da publicação) aceita como antes');
+ok(notaSalvar($db, 'equipe', $z['id'], ['titulo' => 'Nula', 'versao' => null])['versao'] === 5, 'versão nula conta como sem versão');
+notaApagar($db, 'equipe', $z['id']); erro(fn() => notaSalvar($db, 'equipe', $z['id'], ['corpo' => 'x', 'versao' => 5]), 404, 'nota apagada no outro aparelho');
+erro(fn() => notaCriar($db, 'equipe', ['titulo' => ['x']]), 422, 'lista no lugar do título');
+erro(fn() => notaCriar($db, 'equipe', ['corpo' => ['x']]), 422, 'lista no lugar do texto');
+
 // ---- limpeza do texto
 $l = fn(string $h) => notaLimpar($h);
 ok($l('<p>ok</p><script>alert(1)</script>') === '<p>ok</p>', 'script some com o conteúdo');

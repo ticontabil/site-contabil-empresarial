@@ -379,6 +379,12 @@ $notaY = $j['nota']['id'];
 [$c] = api('POST', 'acao=nota_salvar', ['id' => $notaH, 'titulo' => 'invadida'], $ck); ok($c === 404, 'notas: a Yasmin não edita a nota do Hiago');
 [$c] = api('POST', 'acao=nota_apagar', ['id' => $notaY], $cmn); ok($c === 404, 'notas: o Hiago não apaga a nota da Yasmin');
 [$c, $j] = api('POST', 'acao=nota_salvar', ['id' => $notaY, 'titulo' => 'Mudou', 'fixada' => true, 'cor' => 'verde'], $ck); ok($c === 200 && $j['nota']['fixada'] === 1 && $j['nota']['cor'] === 'verde', 'notas: salvar pela API');
+[$c, $j] = api('POST', 'acao=nota_salvar', ['id' => $notaY, 'versao' => 1, 'titulo' => 'Velha'], $ck);
+ok($c === 409 && $j['ok'] === false && strpos($j['erro'], 'outro aparelho') !== false && array_keys($j) === ['ok', 'erro'], 'notas: versão velha responde 409 com ok e erro: ' . json_encode($j, JSON_UNESCAPED_UNICODE));
+[$c, $j] = api('POST', 'acao=nota_salvar', ['id' => $notaY, 'versao' => 2, 'titulo' => 'Mudou 2'], $ck); ok($c === 200 && $j['nota']['versao'] === 3, 'notas: versão certa salva');
+// lista no lugar de texto e caractere nulo: 422, nunca 500 nem "Array"
+foreach (['comentar' => ['id' => 1, 'texto' => ['a']], 'criar' => ['titulo' => ['a']], 'etapa' => ['id' => 1, 'versao' => 1, 'para' => ['a']], 'editar' => ['id' => [1], 'versao' => 1], 'os_acao' => ['id' => 1, 'versao' => 1, 'passo' => ['a']]] as $a => $corpo) { [$c, $j] = api('POST', "acao=$a", $corpo, $cmn); ok($c === 422 && $j['ok'] === false, "$a com lista no lugar de texto: 422 (veio $c)"); }
+[$c] = api('POST', 'acao=criar', ['titulo' => 'x', 'rede' => 'instagram', 'formato' => 'Feed', 'data' => "2026-12-20\0"], $ck); ok($c === 422, "criar com caractere nulo na data: 422 (veio $c)");
 [$c] = api('POST', 'acao=nota_salvar', ['id' => $notaY, 'titulo' => 'x'], $ck, false); ok($c === 403, 'notas: gravar exige o cabeçalho de segurança');
 [$c] = api('GET', 'acao=nota_criar', null, $ck); ok($c === 405, 'notas: criar só por POST');
 [$c] = api('POST', 'acao=nota_apagar', ['id' => $notaY], $ck); ok($c === 200, 'notas: a Yasmin apaga a dela');

@@ -30,35 +30,35 @@
   :root{
     --fonte:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI Variable","Segoe UI",Roboto,system-ui,sans-serif;
     /* visual do Portal do Cliente: relevo suave sobre cinza-azulado, laranja em degradê */
-    --neu-bg:#E9EDF2; --neu-light:#FFFFFF; --neu-dark:rgba(163,177,198,.62); --neu-dark-soft:rgba(163,177,198,.38);
+    --neu-bg:#E9EDF2; --neu-bg-h:#F1F4F8; --neu-light:#FFFFFF; --neu-dark:rgba(163,177,198,.62); --neu-dark-soft:rgba(163,177,198,.38);
     --neu-accent:#FB5D02; --neu-accent-2:#FF7A2E; --neu-accent-shadow:rgba(251,93,2,.32);
     --neu-out:6px 6px 14px var(--neu-dark),-6px -6px 14px var(--neu-light);
     --neu-out-lg:10px 10px 24px var(--neu-dark),-10px -10px 24px var(--neu-light);
     --neu-out-sm:3px 3px 7px var(--neu-dark),-3px -3px 7px var(--neu-light);
     --neu-in:inset 4px 4px 9px var(--neu-dark),inset -4px -4px 9px var(--neu-light);
     --neu-in-sm:inset 2px 2px 5px var(--neu-dark),inset -2px -2px 5px var(--neu-light);
-    --ease-soft:cubic-bezier(.22,.8,.24,1); --ease-spring:cubic-bezier(.34,1.4,.5,1); --t-fast:200ms; --t-med:380ms; --t-slow:620ms;
+    --ease-soft:cubic-bezier(.22,.8,.24,1); --ease-spring:cubic-bezier(.34,1.4,.5,1); --t-med:180ms; --t-slow:280ms;
     --bg:var(--neu-bg); --surf:var(--neu-bg); --surf2:rgba(163,177,198,.18); --surf3:rgba(163,177,198,.3);
     --txt:#3D4450; --mudo:#5F6773; --linha:rgba(163,177,198,.45); --linha2:rgba(120,134,156,.5);
-    --vidro:var(--neu-bg); --sombra:var(--neu-out-sm); --sombra-g:var(--neu-out-lg);
+    --vidro:var(--neu-bg); --sombra:var(--neu-out-sm); --sombra-g:0 24px 60px rgba(20,26,36,.35); --sombra-m:0 14px 36px -4px rgba(20,26,36,.28);
     --painel:var(--neu-bg); --campo:var(--neu-bg); --campo-f:var(--neu-bg); --chip-base:var(--neu-bg);
     --glass-painel:var(--neu-bg); --glass-tile:var(--neu-bg); --glass-tile-h:var(--neu-bg);
     --borda-vidro:transparent; --borda-tile:transparent; --sombra-vidro:var(--neu-out-lg);
     --fundo-img:none;
     --acc:#FB5D02; --acc-t:#B03D00; --acc-fundo:rgba(251,93,2,.12);
-    --acc-fill:#cc4a00; --sobre-acc:#fff; /* laranja de botão cheio: escurecido para o texto branco passar de 4,5:1 */
+    --acc-fill:#CC4A00; --acc-fill-2:#BF4500; --sobre-acc:#fff; /* laranja que leva texto branco: 4,6:1 e 5,2:1; o laranja vivo (--acc) fica nos detalhes sem texto */
+    --acc-grad:linear-gradient(145deg,var(--acc-fill),var(--acc-fill-2));
     --e-rascunho:#8e8e93; --e-para_aprovar:#ff9f0a; --e-ajustes:#ff3b30; --e-aprovado:#34c759; --e-publicado:#0a84ff;
     --et-rascunho:#636366; --et-para_aprovar:#8f5200; --et-ajustes:#d70015; --et-aprovado:#1a7f37; --et-publicado:#0060df;
     --perigo:#d70015;--perigo-t:#b8001a; --ok-fill:#1a7f37; --sobre-ok:#fff; --foco:#0a84ff;
     --veu:rgba(40,48,62,.38); --mix-tipo:45%; /* quanto da cor do tipo entra no texto: menos no claro, para passar de 4,5:1 */
   }
   :root[data-tema=escuro]{
-    --neu-bg:#23272E; --neu-light:rgba(255,255,255,.055); --neu-dark:rgba(0,0,0,.55); --neu-dark-soft:rgba(0,0,0,.35);
+    --neu-bg:#23272E; --neu-bg-h:#2A2F37; --neu-light:rgba(255,255,255,.055); --neu-dark:rgba(0,0,0,.55); --neu-dark-soft:rgba(0,0,0,.35);
     --neu-accent:#FF6A14; --neu-accent-2:#FF8740; --neu-accent-shadow:rgba(0,0,0,.5);
-    --surf2:rgba(0,0,0,.18); --surf3:rgba(0,0,0,.28);
+    --surf2:rgba(0,0,0,.18); --surf3:rgba(0,0,0,.28); --sombra-g:0 24px 60px -10px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.05); --sombra-m:var(--sombra-g);
     --txt:#E6E9EE; --mudo:#A3ACB8; --linha:rgba(255,255,255,.09); --linha2:rgba(255,255,255,.22);
     --acc:#FF6A14; --acc-t:#FF8A47; --acc-fundo:rgba(255,106,20,.18);
-    --acc-fill:#FF6A14; --sobre-acc:#000;
     --e-rascunho:#98989d; --e-para_aprovar:#ffb340; --e-ajustes:#ff6961; --e-aprovado:#32d74b; --e-publicado:#64a8ff;
     --et-rascunho:#aeaeb2; --et-para_aprovar:#ffb340; --et-ajustes:#ff6961; --et-aprovado:#32d74b; --et-publicado:#64a8ff;
     --perigo:#ff6961;--perigo-t:#ff6961; --ok-fill:#30d158; --sobre-ok:#000; --foco:#64a8ff;
@@ -148,11 +148,11 @@
   @keyframes entra-ant{from{opacity:0;transform:translateX(-1.4rem)}to{opacity:1;transform:none}}
   /* cartões do quadro e colunas da semana entram em cascata */
   .vista.anima .cartao,.vista.anima .sd{animation:entra .3s cubic-bezier(.2,.8,.2,1) both}
-  .vista.anima .col:nth-child(2) .cartao,.vista.anima .sd:nth-child(2){animation-delay:.04s}
-  .vista.anima .col:nth-child(3) .cartao,.vista.anima .sd:nth-child(3){animation-delay:.08s}
-  .vista.anima .col:nth-child(4) .cartao,.vista.anima .sd:nth-child(4){animation-delay:.12s}
-  .vista.anima .col:nth-child(5) .cartao,.vista.anima .sd:nth-child(5){animation-delay:.16s}
-  .vista.anima .sd:nth-child(6){animation-delay:.2s} .vista.anima .sd:nth-child(7){animation-delay:.24s}
+  .vista.anima .col:nth-child(2) .cartao,.vista.anima .sd:nth-child(2){animation-delay:.01s}
+  .vista.anima .col:nth-child(3) .cartao,.vista.anima .sd:nth-child(3){animation-delay:.02s}
+  .vista.anima .col:nth-child(4) .cartao,.vista.anima .sd:nth-child(4){animation-delay:.03s}
+  .vista.anima .col:nth-child(5) .cartao,.vista.anima .sd:nth-child(5){animation-delay:.04s}
+  .vista.anima .sd:nth-child(6){animation-delay:.05s} .vista.anima .sd:nth-child(7){animation-delay:.06s}
 
   /* título grande de cada visão + navegação */
   .mes-nav,.sem-topo{display:flex;align-items:center;gap:.6rem;margin:.2rem 0 1rem;flex-wrap:wrap}
@@ -477,7 +477,6 @@
   .lat-tit h3{font-size:1.15rem;font-weight:700}
   .lat-data{display:block;color:var(--mudo);font-size:.78rem;font-weight:600;margin-top:.1rem}
   .lat-lista{display:flex;flex-direction:column;gap:.55rem}
-  .lateral .ag-card,.lateral .hora-rot{animation:entra .28s cubic-bezier(.2,.8,.2,1) both}
   .hora-rot{font-size:.76rem;font-weight:700;color:var(--mudo);margin:.45rem 0 -.1rem;font-variant-numeric:tabular-nums}
   .hora-rot:first-child{margin-top:0}
   .ag-card{position:relative;background:var(--chip-base);border:1px solid var(--borda-tile);border-radius:18px;padding:1rem .95rem .8rem;display:flex;flex-direction:column;gap:.3rem;cursor:pointer;text-align:left;overflow:hidden;transition:transform .15s,border-color .15s,box-shadow .2s}
@@ -495,7 +494,6 @@
   .fazer{display:flex;flex-direction:column;gap:.55rem;margin-top:.4rem;padding-top:.9rem;border-top:1px solid var(--linha)}
   .fazer h3{font-size:1.02rem;font-weight:700;display:flex;align-items:center;gap:.45rem}
   .fazer h3 .n{font-size:.72rem;font-weight:700;background:var(--surf3);border-radius:999px;padding:.08rem .5rem}
-  .fazer.cel{display:none}
   .lateral.so-os>.fazer{margin-top:0;padding-top:0;border-top:0}
   .lateral.so-os>.fazer h3{font-size:1.15rem}
   /* inicial de quem criou o post (modo "Juntos") */
@@ -511,7 +509,7 @@
   #dlg .nav-post:disabled{opacity:.35;cursor:default}
   #dlg.cheia .nav-post.ant{left:.6rem}
   #dlg.cheia .nav-post.prox{right:.6rem}
-  .fz-card{position:relative;background:var(--chip-base);border:1px solid var(--borda-tile);border-radius:16px;padding:.85rem .85rem .7rem;display:flex;flex-direction:column;gap:.3rem;cursor:pointer;overflow:hidden;animation:entra .28s cubic-bezier(.2,.8,.2,1) both}
+  .fz-card{position:relative;background:var(--chip-base);border:1px solid var(--borda-tile);border-radius:16px;padding:.85rem .85rem .7rem;display:flex;flex-direction:column;gap:.3rem;cursor:pointer;overflow:hidden}
   .fz-card::before{content:"";position:absolute;left:.85rem;right:.85rem;top:0;height:.28rem;border-radius:0 0 99px 99px;background:var(--cor)}
   .fz-card:hover{border-color:var(--borda-vidro)}
   /* vence amanhã, hoje ou já passou: barra do topo e borda vermelhas (sem faixa lateral) */
@@ -635,7 +633,6 @@
     .barra{padding:.6rem .9rem .3rem;flex-direction:column;align-items:stretch}
     .mes-layout{display:block}
     .lateral{display:none}
-    .fazer.cel{display:flex;margin:1rem .2rem 0}
     .painel-mes{background:none;border:0;box-shadow:none;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none}
     .agenda .d{background:var(--glass-painel)}
     .eu .papel{display:none}
@@ -922,7 +919,7 @@
     .rd-bt{flex:1 1 0;justify-content:center;padding:.25rem .5rem;min-width:0}
     .rd-bt span{display:none}
   }
-  .obs-novo{flex:none;display:inline-grid;place-items:center;width:1rem;height:1rem;border-radius:50%;background:var(--acc);color:var(--sobre-acc,#fff);vertical-align:middle}
+  .obs-novo{flex:none;display:inline-grid;place-items:center;width:1rem;height:1rem;border-radius:50%;background:var(--acc-fill);color:var(--sobre-acc);vertical-align:middle}
   .obs-novo svg{width:.62rem;height:.62rem}
   .cartao .obs-novo,.sc-f .obs-novo{margin-left:.3rem}
   .av-obs{display:block;margin-top:.15rem;font-size:.78rem;font-weight:500;color:var(--mudo)}
@@ -997,24 +994,40 @@
   header.topo{border-bottom:0;box-shadow:0 6px 16px -10px var(--neu-dark);-webkit-backdrop-filter:none;backdrop-filter:none}
   /* cartões: saem do fundo */
   .painel-mes,.lateral,.programas,.agenda .d,.vazio,.menu-proj,#toast,.convite,.nt-pop,.painel{background:var(--neu-bg);border:0;box-shadow:var(--neu-out-lg);-webkit-backdrop-filter:none;backdrop-filter:none}
+  /* o que flutua por cima de outra coisa usa sombra comum: a luz branca do relevo só funciona sobre o fundo, em cima do resto vira halo */
+  .painel{box-shadow:var(--sombra-g)}
+  .menu-proj,#toast,.convite,.nt-pop{box-shadow:var(--sombra-m)}
+  .cuid-card,.rd-bt,.av-item,.os-item{background:var(--neu-bg);border:0;box-shadow:var(--neu-out-sm)}
+  .rd-bt:hover,.os-item:hover{background:var(--neu-bg-h)}
+  .av-resumo,.av-grupo,.st-item,.os-form,.os-recado{background:var(--neu-bg);box-shadow:var(--neu-in-sm)}
   .painel-mes,.lateral,.programas{border-radius:26px}
   .agenda .d,.vazio{border-radius:22px}
   .cel,.col,.cartao,.ag-card,.fz-card,.sc,.dia{border:0;background:var(--neu-bg);box-shadow:var(--neu-out-sm)}
   .col{box-shadow:var(--neu-in);border-radius:22px}
   .cartao,.ag-card,.fz-card{box-shadow:var(--neu-out-sm)}
   .cartao:hover,.ag-card:hover,.fz-card:hover{box-shadow:var(--neu-out);border:0}
+  .fz-card.vence,.fz-card.vence:hover{box-shadow:var(--neu-out-sm),inset 0 0 0 1px color-mix(in srgb,var(--perigo) 50%,transparent)}
   .sc{background:color-mix(in srgb,var(--tc) 14%,var(--neu-bg));box-shadow:var(--neu-out-sm)}
   .cel{box-shadow:var(--neu-in-sm)}
   .dia{box-shadow:var(--neu-out-sm)}
-  .dia:hover{background:var(--neu-bg);border:0;box-shadow:var(--neu-out)}
+  /* ao passar o mouse o dia só clareia: sombra maior que o vão da grade (.5rem) invade os vizinhos */
+  .dia:hover{background:var(--neu-bg-h);border:0}
   .dia.outro{background:transparent;box-shadow:none}
-  .dia.outro:hover{background:var(--neu-bg);box-shadow:var(--neu-out-sm)}
-  .dia.hoje{background:linear-gradient(145deg,var(--neu-accent-2),var(--neu-accent));border:0;box-shadow:5px 5px 12px var(--neu-accent-shadow),-5px -5px 12px var(--neu-light),inset 1px 1px 0 rgba(255,255,255,.28)}
-  .dia.hoje .chip{background:rgba(255,255,255,.9);color:#3D4450}
+  .dia.outro:hover{background:var(--neu-bg-h);box-shadow:var(--neu-out-sm)}
+  /* hoje: laranja mais fechado no canto do número, para o branco passar de 4,5:1 */
+  .dia.hoje{background:linear-gradient(145deg,var(--acc-fill) 0%,var(--acc-fill-2) 32%,var(--neu-accent) 100%);border:0;box-shadow:3px 3px 8px var(--neu-accent-shadow),-3px -3px 7px var(--neu-light)}
+  .dia.hoje.sel{outline:1.5px solid rgba(255,255,255,.92);outline-offset:-4px}
+  .dia.hoje .chip,.dia.hoje .mais,.dia.hoje .novo-dia{background:rgba(255,255,255,.92);color:#3D4450}
+  .dia.hoje .chip:hover,.dia.hoje .mais:hover,.dia.hoje .novo-dia:hover{background:#fff;color:#B03D00}
+  .dia.hoje .chip svg{color:#B03D00}
+  .dia.hoje .mais{align-self:flex-start;border-radius:9px;padding:.14rem .5rem}
   .dia.sel:not(.hoje){background:var(--neu-bg);box-shadow:var(--neu-in-sm);outline:2px solid var(--acc);outline-offset:-3px}
   .dia.sobre,.cel.sobre{background:var(--neu-bg);box-shadow:var(--neu-in),inset 0 0 0 2px var(--acc)}
-  .chip{background:color-mix(in srgb,var(--cor) 18%,var(--neu-bg));box-shadow:var(--neu-out-sm);border-radius:9px}
+  .chip{background:color-mix(in srgb,var(--cor) 18%,var(--neu-bg));border-radius:9px}
   .chip:hover{background:color-mix(in srgb,var(--cor) 28%,var(--neu-bg))}
+  /* o título é o que importa na etiqueta do mês: menos vão entre as marcas; em tela média saem logo e inicial (continuam na dica e no leitor de tela) */
+  @media (min-width:761px){.grade .chip{gap:.26rem;padding-inline:.34rem} .grade .chip .dono{margin-right:0}}
+  @media (min-width:761px) and (max-width:1000px){.grade .chip .pj,.grade .chip .dono{display:none}}
   .pg:hover{background:var(--surf2)}
   .esqueleto div{background:linear-gradient(90deg,var(--neu-bg) 25%,var(--surf2) 50%,var(--neu-bg) 75%);background-size:200% 100%;box-shadow:var(--neu-out-sm)}
   /* campos: afundados */
@@ -1022,43 +1035,62 @@
   select:focus,input:focus,textarea:focus,.busca:focus-within{background:var(--neu-bg);box-shadow:var(--neu-in),0 0 0 2px var(--neu-accent)}
   .busca{border-radius:999px}
   .busca input{box-shadow:none!important}
+  input[type=checkbox]:focus,input[type=radio]:focus{background:none;box-shadow:none} /* a sombra de campo lavava a caixinha marcada */
+  .os-check input:focus-visible{outline:2px solid var(--foco);outline-offset:2px}
+  ::placeholder{opacity:1}
+  .os-campo input,.os-campo select,.os-campo textarea{background:var(--neu-bg);border:0;border-radius:14px}
   .filtros select{background:var(--neu-bg);box-shadow:var(--neu-out-sm);border:0}
   .campo.destaque{background:transparent;box-shadow:var(--neu-in-sm)}
   .campo.destaque textarea{background:var(--neu-bg)}
   /* botões */
   .btn,.ch,.x,.cheia-btn,.aviso.sino,.aviso.sino.on,.aviso.sino.aj,#dlg .nav-post{background:var(--neu-bg);border:0;color:var(--txt);box-shadow:var(--neu-out-sm)}
   .btn:hover,.ch:hover,.x:hover,.cheia-btn:hover,.aviso.sino:hover{background:var(--neu-bg);color:var(--acc-t)}
+  .aviso.sino.on{color:var(--acc-t)}
   .btn:active,.ch:active,.x:active,.cheia-btn:active,.aviso.sino:active{box-shadow:var(--neu-in-sm);transform:none}
-  .btn.prim,.btn.ok{background:linear-gradient(145deg,var(--neu-accent-2),var(--neu-accent));color:#fff;box-shadow:5px 5px 12px var(--neu-accent-shadow),-5px -5px 12px var(--neu-light),inset 1px 1px 0 rgba(255,255,255,.28)}
-  :root[data-tema=escuro] .btn.prim{color:#fff}
-  .btn.ok{background:linear-gradient(145deg,color-mix(in srgb,var(--ok-fill) 80%,#fff),var(--ok-fill));box-shadow:4px 4px 10px var(--neu-dark),-4px -4px 10px var(--neu-light),inset 1px 1px 0 rgba(255,255,255,.28)}
-  .btn.prim:hover{background:linear-gradient(145deg,var(--neu-accent-2),var(--neu-accent));color:#fff;filter:brightness(1.06)}
+  .btn.prim,.btn.ok{background:var(--acc-grad);color:var(--sobre-acc);box-shadow:4px 4px 10px var(--neu-accent-shadow),inset 1px 1px 0 rgba(255,255,255,.28)}
+  .btn.ok{background:linear-gradient(145deg,var(--ok-fill),color-mix(in srgb,var(--ok-fill) 84%,#000));color:var(--sobre-ok);box-shadow:3px 3px 8px var(--neu-dark),inset 1px 1px 0 rgba(255,255,255,.28)}
+  .btn.prim:hover{background:var(--acc-grad);color:var(--sobre-acc);filter:brightness(.94)}
   .btn.prim:active{box-shadow:inset 3px 3px 7px rgba(0,0,0,.22),inset -2px -2px 6px rgba(255,255,255,.18)}
   .btn.dest{background:var(--neu-bg);color:var(--acc-t)}
   .btn.perigo{background:var(--neu-bg);color:var(--perigo-t)}
   .btn.plano{background:transparent;box-shadow:none;color:var(--acc-t)}
   .btn.plano:hover{background:var(--acc-fundo)}
-  .btn[disabled]{box-shadow:var(--neu-in-sm)}
+  .btn[disabled]{box-shadow:none}
+  /* botão neutro dentro de caixa colorida: sem a luz branca */
+  .os-urg .btn:not(.prim),.nota.erro .btn,.nota.alerta .btn{box-shadow:0 1px 4px var(--neu-dark)}
   .ch[aria-pressed=true],.pjmenu.ativo{background:var(--neu-bg);box-shadow:var(--neu-in-sm);color:var(--txt)}
-  .x{box-shadow:var(--neu-out-sm)}
-  #dlg .nav-post:hover:not(:disabled){background:linear-gradient(145deg,var(--neu-accent-2),var(--neu-accent));color:#fff}
-  .novo-dia{background:var(--neu-bg);border:0;box-shadow:var(--neu-out-sm)}
-  .novo-dia:hover{background:linear-gradient(145deg,var(--neu-accent-2),var(--neu-accent));color:#fff}
+  .pjmenu.ativo{box-shadow:var(--neu-in-sm),inset 0 0 0 1.5px var(--acc)}
+  #dlg .nav-post{box-shadow:0 4px 14px rgba(15,23,42,.3)}
+  #dlg .nav-post:hover:not(:disabled){background:var(--acc-grad);color:var(--sobre-acc)}
+  .novo-dia{background:var(--surf3);border:0} /* liso: relevo dentro do dia sujava o canto */
+  .novo-dia:hover{background:var(--acc-grad);color:var(--sobre-acc)}
   /* abas segmentadas: trilho afundado, pílula laranja */
   .abas{background:var(--neu-bg);border:0;box-shadow:var(--neu-in)}
-  .abas .pilula{background:linear-gradient(145deg,var(--neu-accent-2),var(--neu-accent));box-shadow:3px 3px 8px var(--neu-accent-shadow),inset 1px 1px 0 rgba(255,255,255,.28);transition:transform var(--t-med) var(--ease-spring),width var(--t-med) var(--ease-spring),scale .2s ease,box-shadow .2s ease}
+  .abas .pilula{background:var(--acc-grad);box-shadow:3px 3px 8px var(--neu-accent-shadow),inset 1px 1px 0 rgba(255,255,255,.28);transition:transform var(--t-med) var(--ease-spring),width var(--t-med) var(--ease-spring),scale .2s ease,box-shadow .2s ease}
   .abas.arrastando .pilula{box-shadow:5px 5px 14px var(--neu-accent-shadow),inset 1px 1px 0 rgba(255,255,255,.28)}
   .abas button[aria-selected=true],.abas button.sob{color:#fff}
+  .modo{background:var(--neu-bg);border-radius:999px;padding:3px;box-shadow:var(--neu-in-sm)}
+  .modo button{border-radius:999px}
+  .modo button[aria-checked=true]{background:var(--acc-grad);color:var(--sobre-acc);box-shadow:none}
+  .seg-os button{border:0;background:var(--neu-bg);box-shadow:var(--neu-out-sm)}
+  .seg-os button[aria-pressed=true]{background:var(--acc-grad);color:var(--sobre-acc);box-shadow:none}
+  .fab{background:var(--acc-grad)}
   /* janelas e menus */
   .painel{background-image:none;border-radius:28px 0 0 28px}
   dialog.centro .painel,#dlg .painel{border-radius:28px;border:0;background-color:var(--neu-bg);-webkit-backdrop-filter:none;backdrop-filter:none}
   #dlg.cheia .painel{border-radius:0}
   .painel header,.rodape{background:transparent;border-color:var(--neu-dark-soft)}
+  .nt-aviso{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .8rem;margin:.6rem 1rem 0}
+  .nt-aviso p{flex:1 1 16rem}
   .fluxo,.com,.nota{background:var(--neu-bg);box-shadow:var(--neu-in-sm);border-radius:18px}
   .fluxo{border-radius:0;box-shadow:var(--neu-in-sm)}
-  .menu-proj{border-radius:20px}
-  .op:hover,.op:focus-within{background:var(--neu-bg);box-shadow:var(--neu-in-sm)}
+  .nota.alerta,.nota.erro,.com.master{box-shadow:none}
+  .nota.erro{color:var(--perigo-t)} :root[data-tema=escuro] .nota.erro{color:#ff8a83} /* 4,5:1 sobre o fundo rosado */
+  dialog.centro.nota{padding:0;background:none;box-shadow:none} /* a janela da nota não é a caixa de recado .nota */
+  .menu-proj{border-radius:20px;overflow-y:auto;overscroll-behavior:contain}
+  .op:hover{background:var(--neu-bg);box-shadow:var(--neu-in-sm)}
   .op[aria-checked=true]{background:var(--neu-bg);box-shadow:var(--neu-in-sm);color:var(--acc-t)}
+  .op:focus-within,.op:focus-visible{background:var(--neu-bg);box-shadow:inset 0 0 0 2px var(--foco);outline:0}
   dialog::backdrop,#dlg::backdrop{background:var(--veu);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
   :root[data-tema=claro] #dlg::backdrop{background:var(--veu)}
   #toast{border-radius:18px}
@@ -1069,6 +1101,7 @@
   @keyframes ceRise{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:none}}
   @keyframes ceModalIn{0%{opacity:0;transform:translateY(18px) scale(.96)}100%{opacity:1;transform:none}}
   @keyframes ceSlideIn{0%{opacity:0;transform:translateX(28px)}100%{opacity:1;transform:none}}
+  @keyframes ceSlideVolta{0%{opacity:0;transform:translateX(-28px)}100%{opacity:1;transform:none}}
   @keyframes ceSlideOut{100%{opacity:0;transform:translateX(18px)}}
   @keyframes ceOut{100%{opacity:0;transform:translateY(8px) scale(.98)}}
   @keyframes cePopIn{0%{opacity:0;transform:translateY(-10px) scale(.94)}100%{opacity:1;transform:none}}
@@ -1076,28 +1109,49 @@
   @keyframes vtTema{0%{clip-path:circle(0 at var(--vt-x,90%) var(--vt-y,40px))}100%{clip-path:circle(150vmax at var(--vt-x,90%) var(--vt-y,40px))}}
   .vista.anima.fade{animation:ceRise var(--t-slow) var(--ease-soft) both}
   .vista.anima.prox{animation:ceSlideIn var(--t-slow) var(--ease-soft) both}
-  .vista.anima.ant{animation:ceRise var(--t-slow) var(--ease-soft) both}
-  .vista.anima .cartao,.vista.anima .sd,.lateral .ag-card,.lateral .hora-rot,.fz-card{animation:ceRise var(--t-slow) var(--ease-soft) backwards}
-  .grade .dia{animation:ceRise var(--t-slow) var(--ease-soft) backwards}
-  .grade .dia:nth-child(7n+9){animation-delay:.03s} .grade .dia:nth-child(7n+10){animation-delay:.06s} .grade .dia:nth-child(7n+11){animation-delay:.09s}
-  .grade .dia:nth-child(7n+12){animation-delay:.12s} .grade .dia:nth-child(7n+13){animation-delay:.15s} .grade .dia:nth-child(7n+14){animation-delay:.18s}
+  .vista.anima.ant{animation:ceSlideVolta var(--t-slow) var(--ease-soft) both}
+  /* sempre presas a .anima: a tela se redesenha sozinha a cada 25 s e não pode piscar */
+  .vista.anima .cartao,.vista.anima .sd,.vista.anima .ag-card,.vista.anima .hora-rot,.vista.anima .fz-card,.lateral.anima .ag-card,.lateral.anima .hora-rot,.lateral.anima .fz-card,.vista.anima.fade .dia{animation:ceRise var(--t-slow) var(--ease-soft) backwards}
+  .vista.anima .dia:nth-child(7n+9){animation-delay:.01s} .vista.anima .dia:nth-child(7n+10){animation-delay:.02s} .vista.anima .dia:nth-child(7n+11){animation-delay:.03s}
+  .vista.anima .dia:nth-child(7n+12){animation-delay:.04s} .vista.anima .dia:nth-child(7n+13){animation-delay:.05s} .vista.anima .dia:nth-child(7n+14){animation-delay:.06s}
   dialog[open]{animation:ceSlideIn var(--t-med) var(--ease-soft) both}
   dialog[open]::backdrop{animation:esmaece var(--t-med) var(--ease-soft) both}
-  dialog.saindo{animation:ceSlideOut .18s cubic-bezier(.4,0,1,1) both}
+  dialog.saindo{animation:ceSlideOut .15s cubic-bezier(.4,0,1,1) both}
+  dialog.saindo::backdrop{animation:some .15s ease both}
   dialog.centro[open],#dlg[open]{animation:ceModalIn var(--t-slow) var(--ease-soft) both}
-  dialog.centro.saindo,#dlg.saindo{animation:ceOut .18s cubic-bezier(.4,0,1,1) both}
+  dialog.centro.saindo,#dlg.saindo{animation:ceOut .15s cubic-bezier(.4,0,1,1) both}
   .menu-proj{animation:cePopIn var(--t-med) var(--ease-spring) both}
-  .menu-proj.saindo{animation:menu-sai .14s cubic-bezier(.4,0,1,1) both}
+  .menu-proj.saindo{animation:menu-sai .12s cubic-bezier(.4,0,1,1) both}
   .btn,.ch,.x,.cheia-btn,.aviso.sino,.novo-dia,.dia,.cartao,.cel,.ag-card,.fz-card,.chip{transition:box-shadow var(--t-med) var(--ease-soft),transform var(--t-med) var(--ease-spring),background-color var(--t-med) var(--ease-soft),color var(--t-med) var(--ease-soft),opacity var(--t-med) var(--ease-soft),filter var(--t-med) var(--ease-soft)}
   .btn:hover,.ch:hover,.aviso.sino:hover{transform:translateY(-1px)}
   .btn:active,.ch:active{transform:scale(.97)}
   body,header.topo,.painel-mes,.lateral,.programas,.painel,.menu-proj,select,input,textarea,.abas,.col,.sc{transition:background-color var(--t-slow) var(--ease-soft),color var(--t-med) var(--ease-soft),box-shadow var(--t-med) var(--ease-soft)}
   #toast{transition:opacity var(--t-med) var(--ease-soft),transform var(--t-med) var(--ease-spring)}
   ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
-  .vt-tema::view-transition-new(root){animation:vtTema 760ms var(--ease-soft) both}
+  .vt-tema::view-transition-new(root){animation:vtTema 350ms var(--ease-soft) both}
   .vt-tema::view-transition-old(root){animation:none}
 
-  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  /* celular: o bloco acima vem depois das regras de celular e as atropelava; aqui elas voltam, já no visual novo */
+  @media (max-width:760px){
+    .painel-mes{box-shadow:var(--neu-out)}
+    .lateral{background:none;border-radius:0;box-shadow:none}
+    /* dias lisos: só o número do dia escolhido tem círculo; hoje é o número laranja */
+    .dia,.dia:hover,.dia.outro:hover,.dia.hoje,.dia.sel:not(.hoje),.dia.hoje.sel{background:transparent;box-shadow:none;outline:0}
+    .dia:active{background:var(--surf2)}
+    .grade .dia .chip{background:var(--cor)}
+    /* folga para a sombra dos filtros não ser cortada pela rolagem lateral */
+    .filtros{width:calc(100% + 2rem);margin:-.5rem -1rem;padding:.5rem 1rem .7rem}
+    .fab{box-shadow:0 10px 24px -4px rgba(15,23,42,.4)}
+    /* a janela do post é uma folha que sobe de baixo */
+    #dlg .painel{border-radius:20px 20px 0 0}
+    #dlg[open]{animation:sobe .32s cubic-bezier(.32,.72,0,1) both}
+    #dlg.saindo{animation:sai-baixo .15s cubic-bezier(.4,0,1,1) both}
+  }
+
+  /* tela bem estreita: as seis abas cabem sem alargar a página */
+  @media (max-width:380px){.abas button{padding-inline:.15rem;font-size:clamp(.68rem,3.5vw,.86rem)}}
+
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after,*::backdrop{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -1346,6 +1400,7 @@ function fmtFormato(f){ return f === "Video" ? "Vídeo" : f; }
 function fmtData(s){ var d = dePartes(s); return DIAS[d.getDay()] + ", " + String(d.getDate()).padStart(2,"0") + "/" + String(d.getMonth()+1).padStart(2,"0"); }
 function fmtQuando(ts){ return new Date(ts*1000).toLocaleString("pt-BR", {day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}); }
 function seguro(u){ return /^https?:\/\/[^\s<>"']+$/i.test(u || ""); }
+function copia(o){ return JSON.parse(JSON.stringify(o)); }
 function achar(id){ for (var i = 0; i < S.posts.length; i++) if (S.posts[i].id === id) return S.posts[i]; return null; }
 function maiuscula(t){ return t.charAt(0).toUpperCase() + t.slice(1); }
 
@@ -1365,12 +1420,14 @@ function rodarDesfazer(){
 }
 
 function api(acao, corpo){
-  var post = corpo !== undefined;
+  var post = corpo !== undefined, deNota = acao.indexOf("nota_") === 0;
+  if (deNota) S.notas.mexeu++;
   return fetch("/api/calendario.php?acao=" + acao, {
     method: post ? "POST" : "GET", credentials: "same-origin", cache: "no-store",
     headers: post ? {"Content-Type":"application/json","X-Requested-With":"fetch"} : {"X-Requested-With":"fetch"},
     body: post ? JSON.stringify(corpo) : undefined
   }).then(function(r){
+    if (deNota) S.notas.mexeu++;
     if (r.status === 401) { location.reload(); throw new Error("sessao"); }
     return r.json().catch(function(){ return {ok:false, erro:"Resposta inesperada do servidor."}; }).then(function(j){ j.http = r.status; return j; });
   });
@@ -1385,19 +1442,32 @@ function aplicarTema(){
   $('meta[name=theme-color]').content = escuro ? "#23272E" : "#E9EDF2";
   var b = $("#btnTema"); b.textContent = ICO_TEMA[pref]; b.title = "Tema: " + ROT_TEMA[pref] + " (clique para mudar)"; b.setAttribute("aria-label", "Tema: " + ROT_TEMA[pref] + ". Clique para mudar.");
 }
+var trocaTema = null; // animação de tema em andamento
 $("#btnTema").onclick = function(){
   var pref = guardado("cal-tema","auto"), prox = TEMAS[(TEMAS.indexOf(pref)+1) % 3];
   guardar_("cal-tema", prox);
   /* troca de tema abre em círculo a partir do botão (como no portal); sem suporte ou com "reduzir movimento", troca direto */
   if (document.startViewTransition && !semMovimento.matches) {
-    var r = this.getBoundingClientRect(), rz = document.documentElement;
+    var r = (this.offsetWidth ? this : $("#btnMais")).getBoundingClientRect(), rz = document.documentElement; // no celular este botão fica escondido: o círculo parte do "..."
     rz.style.setProperty("--vt-x", Math.round(r.left + r.width/2) + "px"); rz.style.setProperty("--vt-y", Math.round(r.top + r.height/2) + "px");
     rz.classList.add("vt-tema");
-    var vt = document.startViewTransition(aplicarTema);
-    vt.finished.then(function(){ rz.classList.remove("vt-tema"); }, function(){ rz.classList.remove("vt-tema"); });
+    if (trocaTema) trocaTema.skipTransition(); // clicou de novo antes de acabar: começa a próxima já
+    var vt = trocaTema = document.startViewTransition(aplicarTema), fim = function(){ if (trocaTema === vt) { trocaTema = null; rz.classList.remove("vt-tema"); } };
+    vt.ready.catch(function(){}); vt.finished.then(fim, fim);
   } else aplicarTema();
   aviso("Tema: " + ROT_TEMA[prox]);
 };
+/* enquanto o círculo abre, a tela é uma foto e o navegador entrega o clique ao <html>: encerra a animação na hora e passa o clique ao que está naquele ponto */
+var naFoto = false;
+document.addEventListener("pointerdown", function(ev){ naFoto = !!trocaTema && ev.target === document.documentElement; if (trocaTema) trocaTema.skipTransition(); }, true);
+document.addEventListener("click", function(ev){
+  if (!naFoto || !ev.isTrusted) return;
+  naFoto = false; if (ev.target !== document.documentElement) return;
+  var el = document.elementFromPoint(ev.clientX, ev.clientY); if (!el || el === document.documentElement) return;
+  ev.stopImmediatePropagation();
+  var foco = el.closest("button,a[href],input,select,textarea,[contenteditable=true],[tabindex]"); if (foco) foco.focus({ preventScroll:true });
+  el.dispatchEvent(new MouseEvent("click", { bubbles:true, cancelable:true, view:window, clientX:ev.clientX, clientY:ev.clientY, detail:1 }));
+}, true);
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", aplicarTema);
 
 /* ---------- permissões (só para mostrar/esconder botões) ---------- */
@@ -1450,14 +1520,17 @@ var NOTA_CORES = { padrao:"", amarelo:"#f2b705", laranja:"#ff9500", verde:"#34c7
 var NOTA_NOMES = { padrao:"Sem cor", amarelo:"Amarelo", laranja:"Laranja", verde:"Verde", azul:"Azul", rosa:"Rosa", roxo:"Roxo" };
 var NOTA_TEXTO = ["#e03131", "#f08c00", "#2f9e44", "#1c7ed6", "#9c36b5"];
 var NOTA_DESTAQUE = ["#ffe066", "#ffd8a8", "#b2f2bb", "#a5d8ff", "#eebefa"];
-var NT = null; // nota aberta: { id, dados, timer, salvando, pend, sujo }
-S.notas = { itens:[], pronto:false, busca:"" };
+var NT = null; // nota aberta: { id, dados, titulo, corpo, timer, salvando, pend, sujo, fechada, falhou, conflito }
+S.notas = { itens:[], pronto:false, busca:"", mexeu:0, soltas:{} }; // soltas: notas já fechadas que ainda não terminaram de gravar
 function carregarNotas(){
+  var mexeu = S.notas.mexeu; S.notas.pedindo = true;
   return api("notas_listar").then(function(j){
+    S.notas.pedindo = false;
+    if (S.notas.pronto && mexeu !== S.notas.mexeu) return; // saiu antes de uma mudança feita aqui: chega com dados velhos
     if (!j.ok) { aviso(j.erro || "Não consegui carregar as notas.", true); return; }
     S.notas.itens = j.notas; S.notas.pronto = true;
     if (S.vista === "notas" && !NT) desenhar();
-  }).catch(function(e){ if (e.message !== "sessao") aviso("Sem conexão com o servidor.", true); });
+  }).catch(function(e){ S.notas.pedindo = false; if (e.message !== "sessao") aviso("Sem conexão com o servidor.", true); });
 }
 function ordenarNotas(){ S.notas.itens.sort(function(a, b){ return (b.fixada - a.fixada) || (b.atualizado_em - a.atualizado_em) || (b.id - a.id); }); }
 /** "14:32" se foi hoje; "18 dez." se foi neste ano; senão com o ano */
@@ -1472,7 +1545,7 @@ function cartaoNota(x){
   return h("div",{class:"nt-card"+(x.fixada ? " fixa" : ""),role:"button",tabindex:"0",style:cor ? "--nc:" + cor : null,title:x.titulo || "Nota sem título",onclick:function(){ abrirNota(x.id); },onkeydown:teclaBotao},
     h("div",{class:"nt-tt"}, h("b",{class:x.titulo ? "" : "sem",text:x.titulo || "Sem título"}), x.fixada ? h("span",{class:"nt-pin",title:"Fixada","aria-label":"Fixada"}, svgFixo(SVG_ALFINETE)) : null),
     h("p",{class:"nt-pv",text:x.previa || (x.titulo ? "" : "Nota vazia")}),
-    h("small",{class:"nt-dt",text:dataNota(x.atualizado_em)}));
+    h("small",{class:"nt-dt",text:S.notas.soltas[x.id] && S.notas.soltas[x.id].falhou ? "Ainda não salva" : dataNota(x.atualizado_em)}));
 }
 function desenharGradeNotas(){
   var g = $("#principal .nt-grade"); if (!g) return;
@@ -1497,7 +1570,7 @@ function desenharNotas(){
       h("button",{class:"btn prim",type:"button",onclick:novaNota},"+ Nova nota")),
     h("div",{class:"nt-grade"})));
   desenharGradeNotas();
-  if (!S.notas.pronto) carregarNotas();
+  if (!S.notas.pronto && !S.notas.pedindo) carregarNotas();
 }
 function novaNota(){
   api("nota_criar", {}).then(function(j){
@@ -1598,44 +1671,106 @@ function montarEditorNota(){
 }
 function abrirNota(id, nova){
   var n = S.notas.itens.filter(function(x){ return x.id === id; })[0]; if (!n) return;
-  NT = { id:id, dados:JSON.parse(JSON.stringify(n)), timer:0, salvando:false, pend:false, sujo:false, apagando:false };
+  var solta = S.notas.soltas[id];
+  if (solta) { NT = solta; NT.fechada = false; NT.dados.titulo = NT.titulo; NT.dados.corpo = NT.corpo; } // fechou e reabriu antes de gravar: continua de onde parou
+  else NT = { id:id, dados:copia(n), titulo:n.titulo, corpo:n.corpo, timer:0, salvando:false, pend:false, sujo:false, fechada:false, falhou:false, conflito:false, apagando:false };
   montarEditorNota();
+  if (solta && solta.falhou) agendarSalvarNota(true); else if (!solta && !nova) conferirNota(NT);
   var d = $("#dlgNota"); d.classList.remove("saindo"); if (!d.open) d.showModal();
   (nova || !n.titulo ? $("#dlgNota .nt-titulo") : edNota()).focus();
 }
+/** a lista pode ser antiga (aba aberta desde ontem): se já existe versão mais nova e nada foi digitado, mostra a nova */
+function conferirNota(nt){
+  api("notas_listar").then(function(j){
+    if (!j.ok || NT !== nt || nt.fechada || nt.sujo || nt.salvando) return;
+    var x = j.notas.filter(function(y){ return y.id === nt.id; })[0];
+    if (!x || x.versao <= nt.dados.versao) return;
+    trocarNotaNaLista(x); nt.dados = copia(x); nt.titulo = x.titulo; nt.corpo = x.corpo;
+    var foco = document.activeElement === edNota(); montarEditorNota(); if (foco) edNota().focus();
+  }).catch(function(){});
+}
+function trocarNotaNaLista(x){ var i = S.notas.itens.findIndex(function(y){ return y.id === x.id; }); if (i >= 0) S.notas.itens[i] = x; }
 function estadoNota(t){ var e = $("#dlgNota .nt-estado"); if (e) e.textContent = t; }
 function agendarSalvarNota(logo){
-  if (!NT) return; NT.sujo = true; estadoNota("Salvando…");
+  if (!NT) return; NT.sujo = true;
+  if (NT.conflito) return; // já avisou: só volta a gravar quando a pessoa decidir
+  estadoNota("Salvando…");
   clearTimeout(NT.timer); NT.timer = setTimeout(salvarNota, logo ? 0 : 700);
 }
-/** grava o que está na tela; se já há uma gravação em andamento, grava de novo logo depois */
-function salvarNota(){
-  if (!NT || NT.apagando) return Promise.resolve();
-  var nt = NT, t = $("#dlgNota .nt-titulo"), ed = edNota();
-  if (!t || !ed) return Promise.resolve();
+/** guarda em nt o que está na tela: a gravação usa esta cópia e por isso vale mesmo depois de a janela fechar */
+function lerNota(nt){
+  var t = $("#dlgNota .nt-titulo"), ed = edNota();
+  if (NT === nt && !nt.fechada && t && ed) { nt.titulo = t.value; nt.corpo = ed.innerHTML; }
+}
+/** grava a nota, uma gravação por vez, sempre com a versão devolvida pela anterior; o que mudar no meio vai na próxima */
+function salvarNota(alvo){
+  var nt = alvo || NT;
+  if (!nt || nt.apagando || nt.conflito) return Promise.resolve();
+  lerNota(nt);
   if (nt.salvando) { nt.pend = true; return nt.promessa; }
-  nt.sujo = false; nt.salvando = true; clearTimeout(nt.timer);
-  var corpo = { id:nt.id, titulo:t.value, corpo:ed.innerHTML, cor:nt.dados.cor, fixada:nt.dados.fixada };
-  nt.promessa = api("nota_salvar", corpo).then(function(j){
+  nt.sujo = false; nt.pend = false; nt.salvando = true; clearTimeout(nt.timer);
+  nt.promessa = api("nota_salvar", { id:nt.id, versao:nt.dados.versao, titulo:nt.titulo, corpo:nt.corpo, cor:nt.dados.cor, fixada:nt.dados.fixada }).then(function(j){
     nt.salvando = false;
-    if (!j.ok) { nt.sujo = true; estadoNota("Não salvou"); aviso(j.erro || "Não consegui salvar a nota.", true); return; }
-    var i = S.notas.itens.findIndex(function(x){ return x.id === nt.id; });
-    if (i >= 0) S.notas.itens[i] = j.nota;
-    if (NT === nt) { nt.dados.versao = j.nota.versao; estadoNota(nt.sujo || nt.pend ? "Salvando…" : "Salvo"); }
-    if (nt.pend) { nt.pend = false; return salvarNota(); }
-  }).catch(function(e){ nt.salvando = false; nt.sujo = true; if (e.message !== "sessao") { estadoNota("Sem conexão"); } });
+    if (j.http === 409 || j.http === 404) return conflitoNota(nt, j.http === 404);
+    if (!j.ok) { falhaNota(nt, j.erro || "Não consegui salvar a nota."); return; }
+    nt.dados.versao = j.nota.versao; nt.falhou = false; nt.avisou = ""; trocarNotaNaLista(j.nota);
+    if (nt.pend || (nt.fechada && nt.sujo)) return salvarNota(nt);
+    delete S.notas.soltas[nt.id];
+    if (NT === nt) estadoNota(nt.sujo ? "Salvando…" : "Salvo");
+  }).catch(function(e){ nt.salvando = false; if (e.message !== "sessao") falhaNota(nt, "Sem conexão com o servidor."); });
   return nt.promessa;
 }
+/** não gravou: com a janela aberta avisa no rodapé; já fechada, o texto fica guardado nesta aba até gravar */
+function falhaNota(nt, erro){
+  var onde = nt.fechada ? "fechada" : "aberta", repetido = nt.avisou === onde;
+  nt.sujo = true; nt.falhou = true; nt.avisou = onde; clearTimeout(nt.timer);
+  nt.timer = setTimeout(function(){ salvarNota(nt).then(depoisDaNota); }, 15000); // tenta de novo sozinha, sem repetir o aviso
+  if (!nt.fechada) { estadoNota("Não salvou"); if (!repetido) aviso(erro + " O texto continua na tela.", true); return; }
+  S.notas.soltas[nt.id] = nt;
+  if (!repetido) aviso("A nota “" + (nt.titulo || "Sem título") + "” ainda não foi salva. O texto está guardado: não feche esta aba.", true, { rotulo:"Tentar de novo", fn:function(){ nt.avisou = ""; salvarNota(nt).then(depoisDaNota); } });
+}
+/** a nota mudou (ou foi apagada) em outro aparelho: para de gravar sozinha e não perde nenhuma das duas versões */
+function conflitoNota(nt, apagada){
+  nt.conflito = true; nt.sujo = true; clearTimeout(nt.timer);
+  if (nt.fechada) return guardarCopiaNota(nt);
+  estadoNota("Não está salvando");
+  var barra = $("#painelNota .nt-barra");
+  if (barra) barra.after(h("div",{class:"nota alerta nt-aviso",role:"alert"}, h("p",{text:(apagada ? "Esta nota foi apagada" : "Esta nota foi mudada") + " em outro aparelho ou em outra janela. O que você escreveu continua aqui, mas parou de salvar sozinho."}),
+    h("button",{class:"btn peq",type:"button",onclick:function(ev){ var b = ev.currentTarget; b.disabled = true; lerNota(nt); guardarCopiaNota(nt).then(function(c){ b.disabled = false; if (c && NT === nt) abrirNota(apagada ? c.id : nt.id); }); }}, apagada ? "Guardar a minha em uma nota nova" : "Guardar a minha em uma cópia e ver a mais nova")));
+}
+function guardarCopiaNota(nt){
+  if (nt.copiando) return nt.copiando; // clicou em guardar e fechou a janela: uma cópia só
+  var titulo = (nt.titulo || "Sem título").slice(0, 105) + " (minha cópia)", copiaNova;
+  nt.copiando = api("nota_criar", { titulo:titulo, corpo:nt.corpo, cor:nt.dados.cor }).then(function(j){
+    if (!j.ok) throw new Error(j.erro || "erro");
+    copiaNova = j.nota; delete S.notas.soltas[nt.id]; S.notas.itens.unshift(j.nota);
+    aviso("A nota mudou em outro aparelho. O que você escreveu ficou em “" + titulo + "”.");
+    return carregarNotas();
+  }).then(function(){ depoisDaNota(); return copiaNova; }, function(e){
+    nt.copiando = null;
+    if (e.message === "sessao") return null;
+    if (nt.fechada) { nt.falhou = true; S.notas.soltas[nt.id] = nt; }
+    aviso("Não consegui guardar a sua versão da nota. O texto continua guardado: não feche esta aba.", true, { rotulo:"Tentar de novo", fn:function(){ guardarCopiaNota(nt); } });
+    return null;
+  });
+  return nt.copiando;
+}
+function depoisDaNota(){ ordenarNotas(); if (S.vista === "notas") desenharGradeNotas(); }
 function notaVazia(){ var t = $("#dlgNota .nt-titulo"), ed = edNota(); return t && ed && !t.value.trim() && !ed.textContent.trim() && !ed.querySelector("ul.tarefas li"); }
 function fecharNota(){
   var d = $("#dlgNota"); if (!NT || !d.open) return;
   var nt = NT;
   if (nt.apagando) { d.close(); return; }
-  var vazia = notaVazia(), p = vazia ? Promise.resolve() : (nt.sujo || nt.salvando ? salvarNota() : Promise.resolve());
+  var vazia = notaVazia() && !nt.conflito, p = Promise.resolve();
+  lerNota(nt);
+  if (vazia) { nt.apagando = true; clearTimeout(nt.timer); delete S.notas.soltas[nt.id]; }
+  else if (nt.conflito) { nt.fechada = true; p = notaVazia() ? p : guardarCopiaNota(nt); } // fechou sem decidir: a versão dela vira cópia
+  else if (nt.sujo || nt.salvando) { S.notas.soltas[nt.id] = nt; p = salvarNota(nt); }
+  nt.fechada = true;
   d.close();
   if (vazia) api("nota_apagar", { id:nt.id }).catch(function(){}); // nota que ficou em branco não vira card
   if (vazia) S.notas.itens = S.notas.itens.filter(function(x){ return x.id !== nt.id; });
-  Promise.resolve(p).then(function(){ ordenarNotas(); if (S.vista === "notas") desenharGradeNotas(); });
+  p.then(depoisDaNota);
 }
 function apagarNota(){
   if (!NT) return; var nt = NT;
@@ -1644,12 +1779,13 @@ function apagarNota(){
     nt.apagando = true; clearTimeout(nt.timer);
     api("nota_apagar", { id:nt.id }).then(function(j){
       if (!j.ok) { nt.apagando = false; aviso(j.erro || "Não consegui apagar.", true); return; }
-      S.notas.itens = S.notas.itens.filter(function(x){ return x.id !== nt.id; });
+      S.notas.itens = S.notas.itens.filter(function(x){ return x.id !== nt.id; }); delete S.notas.soltas[nt.id];
       $("#dlgNota").close(); aviso("Nota apagada."); if (S.vista === "notas") desenharGradeNotas();
     }).catch(function(e){ nt.apagando = false; if (e.message !== "sessao") aviso("Sem conexão com o servidor.", true); });
   });
 }
 document.addEventListener("visibilitychange", function(){ if (document.hidden && NT && NT.sujo) salvarNota(); }); // trocou de aba ou bloqueou o celular: grava já
+window.addEventListener("beforeunload", function(ev){ if ((NT && (NT.falhou || NT.conflito)) || Object.keys(S.notas.soltas).length) { ev.preventDefault(); ev.returnValue = ""; } }); // só quando há texto de nota que ainda não chegou ao servidor
 (function(){
   var d = $("#dlgNota");
   d.addEventListener("cancel", function(ev){ ev.preventDefault(); fecharNota(); });
@@ -1660,9 +1796,9 @@ document.addEventListener("visibilitychange", function(){ if (document.hidden &&
 /* ---------- carregar ---------- */
 function carregar(silencioso){
   return api("listar").then(function(j){
-    if (!j.ok) { if (!silencioso) aviso(j.erro || "Não consegui carregar.", true); return; }
-    S.posts = j.posts; desenhar();
-  }).catch(function(e){ if (e.message !== "sessao" && !silencioso) aviso("Sem conexão com o servidor.", true); });
+    if (!j.ok) { S.erroPosts = j.erro || "Não consegui carregar."; if (!silencioso) aviso(S.erroPosts, true); return; }
+    S.posts = j.posts; S.erroPosts = ""; S.falhou = false; desenhar();
+  }).catch(function(e){ if (e.message === "sessao") return; S.erroPosts = "Sem conexão com o servidor."; if (!silencioso) aviso(S.erroPosts, true); });
 }
 function carregarProgramas(){
   var mes = S.prog.mes;
@@ -2058,6 +2194,7 @@ function posicionarMenu(){
     var r = b.getBoundingClientRect();
     m.style.top = Math.round(r.bottom + 6) + "px";
     m.style.left = Math.round(Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 8))) + "px";
+    m.style.maxHeight = Math.max(160, Math.round(innerHeight - r.bottom - 16)) + "px"; // menu comprido em tela baixa: rola por dentro
   });
 }
 function fecharMenuProjetos(devolverFoco){
@@ -2372,7 +2509,7 @@ function baixarImagem(tipo){
 
 /* ---------- mês ---------- */
 function chip(p){
-  var tip = p.titulo + " · " + p.projeto + " · " + REDES[p.rede].nome + " · " + fmtFormato(p.formato) + " · " + ETAPAS[p.estado];
+  var tip = p.titulo + " · " + p.projeto + " · " + REDES[p.rede].nome + " · " + fmtFormato(p.formato) + " · " + ETAPAS[p.estado] + (papel() === "master" && !S.dono && NOMES[p.criado_por] ? " · criado por " + NOMES[p.criado_por] : "");
   return arrastavel(h("div",{class:"chip e-"+p.estado+(S.chegou === p.id ? " chegou" : ""),role:"button",tabindex:"0",style:"--cor:"+REDES[p.rede].cor,title:tip,"aria-label":tip,onclick:function(ev){ ev.stopPropagation(); abrir(p.id); },onkeydown:teclaBotao},
     p.hora ? h("span",{class:"hr",text:p.hora}) : null, inicialDono(p), etiquetaProjeto(p), h("span",{class:"tt",text:p.titulo}), selaObs(p), h("span",{class:"ponto"})), p);
 }
@@ -2451,7 +2588,7 @@ function cartaoLateral(p){
     h("div",{class:"ag-meta"}, h("span",{class:"estado"}, h("i"), ETAPAS[p.estado]), inicialDono(p), p.projeto ? marcaProjeto(p.projeto) : null)), p);
 }
 function lateralDia(k, mapa){
-  if (papel() === "master" && !estreito()) return h("aside",{class:"lateral so-os","aria-label":"Minhas O.S."}, blocoFazer(false)); // no celular fica a lista do dia (a grade só tem pontinhos)
+  if (papel() === "master" && !estreito()) return h("aside",{class:"lateral so-os","aria-label":"Minhas O.S."}, blocoFazer()); // no celular fica a lista do dia (a grade só tem pontinhos)
   var lista = agrupar(mapa[k] || []), rot = [], ult = null;
   lista.forEach(function(p){
     var hr = p.hora || "";
@@ -2464,7 +2601,7 @@ function lateralDia(k, mapa){
   osDoDia(k).forEach(function(o){ rot.push(h("div",{class:"hora-rot",text:o.grav_hora ? o.grav_hora + " · gravação" : "Gravação"}), cartaoOS(o)); });
   var corpo = rot.length ? h("div",{class:"lat-lista"}, rot)
     : h("div",{class:"lat-vazio"}, h("b",{text:"Nada agendado"}), "Este dia está livre.");
-  return h("aside",{class:"lateral","aria-label":"Posts do dia"}, topo, corpo, blocoFazer(false));
+  return h("aside",{class:"lateral","aria-label":"Posts do dia"}, topo, corpo, blocoFazer());
 }
 
 /* ---------- Para fazer: OS com o Hiago, urgentes e prazo mais perto primeiro ---------- */
@@ -2473,15 +2610,15 @@ function paraFazer(){
   return S.os.itens.filter(function(o){ return (o.estado === "producao" || o.estado === "revisao") && o.responsavel === "master" && !S.os.pendentes[o.id]; })
     .sort(function(a, b){ return (a.posicao || 999) - (b.posicao || 999); });
 }
-function blocoFazer(cel){
+function blocoFazer(){
   if (papel() !== "master") return null;
   var l = paraFazer();
-  return h("section",{class:"fazer" + (cel ? " cel" : ""),"aria-label":"Minhas O.S."},
+  return h("section",{class:"fazer","aria-label":"Minhas O.S."},
     h("h3",{}, "Minhas O.S.", l.length ? h("span",{class:"n",text:String(l.length)}) : null),
     l.length ? l.map(cartaoFazer) : h("p",{class:"fz-vazio",text:"Nada com você agora."}));
 }
 function redesenharFazer(){
-  document.querySelectorAll(".fazer").forEach(function(el){ var n = blocoFazer(el.classList.contains("cel")); if (n) el.replaceWith(n); });
+  document.querySelectorAll(".fazer").forEach(function(el){ var n = blocoFazer(); if (n) el.replaceWith(n); });
 }
 /* prazo que pede atenção já: amanhã, hoje ou atrasado (card vermelho) */
 function venceJa(p){ var am = new Date(); am.setDate(am.getDate() + 1); return !!p && p <= iso(am); }
@@ -2534,8 +2671,9 @@ function irDia(delta){
   var d = dePartes(S.diaSel || iso(new Date())); d.setDate(d.getDate() + delta);
   S.diaSel = iso(d);
   S.mes = new Date(d.getFullYear(), d.getMonth(), 1);
-  desenhar();
+  desenhar(); animarLateral();
 }
+function animarLateral(){ var l = $(".lateral"); if (l) l.classList.add("anima"); }
 /** muda o dia do painel sem refazer a grade (assim o duplo clique para criar post continua valendo) */
 function atualizarFab(){
   var t = $("#fabTxt"); if (!t) return;
@@ -2546,7 +2684,7 @@ function atualizarFab(){
 function selecionarDia(k){
   S.diaSel = k; atualizarFab();
   document.querySelectorAll(".grade .dia").forEach(function(c){ var s = c.getAttribute("data-k") === k; c.classList.toggle("sel", s); c.setAttribute("aria-selected", s ? "true" : "false"); });
-  var lat = $(".lateral"); if (lat) lat.replaceWith(lateralDia(k, porDia()));
+  var lat = $(".lateral"); if (lat) { lat.replaceWith(lateralDia(k, porDia())); animarLateral(); }
 }
 
 /** no celular, arrastar o dedo para o lado na grade troca de mês */
@@ -2600,7 +2738,7 @@ function desenharCalendario(){
   if (!tem) agenda.append(h("div",{class:"vazio"}, h("b",{text:"Nenhum post neste mês"}), "Toque em “+ Novo post” para começar."));
   var vazio = S.posts.length === 0 ? h("p",{class:"dica",text:"Dica: clique em um dia para ver os posts dele; dê dois cliques para criar um post."}) : null;
   deslizarMes(grade, y, m);
-  troca($("#principal"), h("div",{class:"vista"}, h("div",{class:"mes-layout"}, h("section",{class:"painel-mes"}, nav, grade), lateralDia(sel, mapa)), blocoFazer(true), agenda, legendaEtapas("cal"), vazio));
+  troca($("#principal"), h("div",{class:"vista"}, h("div",{class:"mes-layout"}, h("section",{class:"painel-mes"}, nav, grade), lateralDia(sel, mapa)), agenda, legendaEtapas("cal"), vazio));
   atualizarFab();
 }
 
@@ -2771,7 +2909,7 @@ function desenharQuadro(){
 var ultimaChave = "";
 function chaveVista(){ return S.vista + "|" + (S.vista === "cal" ? iso(S.mes) : S.vista === "semana" ? iso(S.semana) : S.vista === "prog" ? S.prog.mes : ""); }
 function desenhar(){
-  if (!S.eu) return;
+  if (!S.eu || S.falhou) return; // S.falhou: a lista ainda não veio, fica o aviso com "Tentar de novo"
   desenharTopo();
   if (S.vista === "met" && papel() !== "master") S.vista = "cal";
   if (S.vista === "cal") desenharCalendario(); else if (S.vista === "semana") desenharSemana(); else if (S.vista === "prog") desenharProgramas(); else if (S.vista === "met") desenharMetricas(); else if (S.vista === "ped") desenharPedidos(); else if (S.vista === "notas") desenharNotas(); else desenharQuadro();
@@ -2868,7 +3006,7 @@ var primeiraPilula = true;
 function irVista(v){
   S.vista = v; guardar_("cal-vista", v);
   if (v === "prog" && !S.prog.pronto) carregarProgramas();
-  if (v === "notas" && !S.notas.pronto) carregarNotas();
+  if (v === "notas") carregarNotas(); // sempre: pode ter mudado em outro aparelho
   desenhar();
 }
 
@@ -2879,13 +3017,16 @@ function abrir(id, dataNova, pre){
   var p = id ? achar(id) : null;
   if (id && !p) { aviso("Esse post não existe mais.", true); carregar(true); return; }
   pre = pre || {};
-  P = { id:id, dados:p ? JSON.parse(JSON.stringify(p)) : null, historico:null, dataNova:dataNova || iso(new Date()), pre:pre,
+  var recado = P && id && P.id === id ? recadoDigitado() : ""; // reabrir o mesmo post não joga fora o recado pela metade
+  P = { id:id, dados:p ? copia(p) : null, historico:null, dataNova:dataNova || iso(new Date()), pre:pre,
     modo: p ? (ehStory(p) ? "story" : "post") : (pre.modo === "story" || pre.formato === "Stories" ? "story" : "post") };
-  desenharPainel();
+  desenharPainel(); porRecado(recado);
   var d = $("#dlg"); d.classList.remove("saindo"); if (!d.open) d.showModal();
   if (id) marcarLido(p);
   if (id) api("historico&id="+id).then(function(j){ if (P && P.id === id && j.ok) { P.historico = j.eventos; desenharHistorico(); } });
 }
+function recadoDigitado(){ var c = $("#novoCom"); return c ? c.value : ""; }
+function porRecado(t){ if (t && $("#novoCom")) $("#novoCom").value = t; }
 function fechar(){ var d = $("#dlg"); if (d.open) d.close(); P = null; }
 /* setas nas laterais da janela do post: anterior e próximo na ordem de data e hora, só entre os que os filtros mostram */
 function vizinhosPost(id){
@@ -2920,7 +3061,7 @@ function sujo(){
   if (P && !P.id && P.modo === "story") return Array.prototype.some.call(document.querySelectorAll("#listaStories input, #listaStories textarea"), function(c){ return c.value.trim() !== ""; });
   if (!P || !$("#fTitulo") || $("#fTitulo").disabled) return false;
   var f = lerForm();
-  if (P.id) { var p = achar(P.id) || P.dados; return !!p && mudou(p); }
+  if (P.id) return mudou(P.dados);
   return !!(f.titulo || f.tipo || f.hora || f.copy || f.legenda || f.arte || f.obs);
 }
 /** fechar pelo ✕, "Fechar", Esc ou clique fora: pergunta antes de jogar fora o que foi digitado */
@@ -3217,8 +3358,35 @@ function erroPainel(msg, recarregar){
   troca(el, h("div",{class:"nota erro",role:"alert"}, msg + " ", recarregar ? h("button",{class:"btn peq",type:"button",onclick:function(){ recarregarPost(); }},"Recarregar post") : null));
   var c = el.closest(".corpo"); if (c) c.scrollTop = 0;
 }
+function valorCampo(k, v){
+  if (!v) return "vazio";
+  v = k === "rede" ? REDES[v].nome : k === "data" ? fmtData(v) : k === "formato" ? fmtFormato(v) : v;
+  return v.length > 240 ? v.slice(0, 240) + "…" : v;
+}
+/** o post mudou em outro lugar com a janela aberta: traz a versão nova sem perder o que foi digitado aqui.
+    Campo em que a pessoa não mexeu fica com o valor novo; o que ela digitou continua, e ela confere antes de salvar de novo. */
 function recarregarPost(){
-  var id = P && P.id; carregar(true).then(function(){ if (id && achar(id)) abrir(id); else fechar(); });
+  var id = P && P.id, base = P && P.dados; if (!id) return Promise.resolve();
+  return carregar(true).then(function(){
+    if (!P || P.id !== id) return;
+    var novo = achar(id), titulo = $("#fTitulo"), meu = titulo && !titulo.disabled && mudou(base) ? lerForm() : null, recado = recadoDigitado(), iguais = [];
+    if (novo && novo.versao === base.versao) { erroPainel("Este post mudou em outro lugar, mas não consegui buscar a versão nova. O que você escreveu continua aqui.", true); return; }
+    if (!meu && !novo) { fechar(); aviso("Esse post não existe mais.", true); return; }
+    if (!meu) { abrir(id); return; }
+    if (!novo) { erroPainel("Este post foi apagado em outro lugar. O que você escreveu continua aqui: copie o que precisar antes de fechar."); return; }
+    if (!podeEditar(novo)) { erroPainel("Este post mudou de etapa em outro lugar (" + ETAPAS[novo.estado] + ") e não pode ser editado agora. O que você escreveu continua aqui: copie o que precisar antes de fechar."); return; }
+    var junto = copia(novo);
+    Object.keys(CAMPOS).forEach(function(k){
+      var eu = meu[k] || "", era = base[k] || "", la = novo[k] || "";
+      if (eu === era) return;
+      junto[k] = eu;
+      if (la !== era && la !== eu) iguais.push(h("p",{text:"Na outra versão, " + CAMPOS[k] + ": “" + valorCampo(k, la) + "”"}));
+    });
+    P.dados = junto; desenharPainel(); P.dados = copia(novo); porRecado(recado);
+    troca($("#erroPainel"), h("div",{class:"nota alerta",role:"alert"}, h("p",{text:"Este post foi alterado em outro lugar enquanto você editava. Ainda não salvei: o que você escreveu está aqui e o resto já é a versão nova. Confira e clique em Salvar."}), iguais,
+      h("button",{class:"btn peq",type:"button",onclick:function(){ abrir(id); }},"Descartar o meu e ver a versão nova")));
+    var c = $("#painel .corpo"); if (c) c.scrollTop = 0;
+  });
 }
 function guardar(post){
   var i, achou = false;
@@ -3232,10 +3400,15 @@ function ocupado(on){ document.querySelectorAll("#painel .rodape .btn, #painel .
 function gravarForm(){
   var f = lerForm();
   if (!P.id) return api("criar", f).then(function(j){ if (!j.ok) { erroPainel(j.erro); return null; } guardar(j.post); guardar_("cal-projeto-ultimo", j.post.projeto); return j.post; });
-  var atual = achar(P.id);
-  if (!mudou(atual)) return Promise.resolve(atual);
-  f.id = atual.id; f.versao = atual.versao;
-  return api("editar", f).then(function(j){ if (!j.ok) { erroPainel(j.erro, j.http === 409); return null; } guardar(j.post); return j.post; });
+  // compara com o post de quando a janela abriu: a lista em memória se atualiza por baixo e faria o texto velho passar por cima do novo
+  var base = P.dados;
+  if (!mudou(base)) return Promise.resolve(base);
+  f.id = base.id; f.versao = base.versao;
+  return api("editar", f).then(function(j){
+    if (!j.ok) { if (j.http === 409) return recarregarPost().then(function(){ return null; }); erroPainel(j.erro); return null; }
+    guardar(j.post); if (P && P.id === base.id) P.dados = copia(j.post);
+    return j.post;
+  });
 }
 function salvar(){
   ocupado(true);
@@ -3247,9 +3420,9 @@ function salvar(){
   }).catch(function(e){ ocupado(false); if (e.message !== "sessao") erroPainel("Sem conexão com o servidor."); });
 }
 
-function pedirMotivo(){
+function pedirMotivo(texto){
   return new Promise(function(res){
-    var d = $("#dlgMotivo"), t = $("#motivoTexto"); t.value = ""; $("#erroMotivo").replaceChildren();
+    var d = $("#dlgMotivo"), t = $("#motivoTexto"); t.value = texto || ""; $("#erroMotivo").replaceChildren();
     var fim = function(v){ d.onclose = null; $("#motivoCancela").onclick = null; res(v); };
     $("#motivoCancela").onclick = function(){ d.close(); };
     d.onclose = function(){ if (d.open) return; /* evento atrasado de um fechamento anterior */ var v = d.returnValue === "ok" ? t.value.trim() : null; d.returnValue = ""; fim(v || null); };
@@ -3266,10 +3439,12 @@ function confirmar(texto, titulo, rotulo){
   });
 }
 function mudarEtapa(p, para){
-  var passo = para === "ajustes" ? pedirMotivo() : Promise.resolve("");
+  var passo = para === "ajustes" ? pedirMotivo(S.motivoSolto && S.motivoSolto.id === p.id ? S.motivoSolto.texto : "") : Promise.resolve("");
   return passo.then(function(motivo){
     if (motivo === null) return;
+    S.motivoSolto = motivo ? { id:p.id, texto:motivo } : null; // se não gravar, o motivo volta escrito na próxima tentativa
     return api("etapa", {id:p.id, versao:p.versao, para:para, motivo:motivo}).then(function(j){
+      if (j.ok) S.motivoSolto = null;
       if (!j.ok) { if (P && P.id === p.id) erroPainel(j.erro, j.http === 409); else { aviso(j.erro, true); if (j.http === 409) carregar(true); } return; }
       guardar(j.post); chegou(j.post.id); desenhar();
       aviso(para === "aprovado" ? "Post aprovado." : para === "ajustes" ? "Ajustes pedidos." : para === "publicado" ? "Marcado como publicado." : para === "para_aprovar" ? "Enviado para aprovação." : "Post voltou a rascunho.");
@@ -3286,13 +3461,13 @@ function acaoEtapa(para){
   }).catch(function(e){ ocupado(false); if (e.message !== "sessao") erroPainel("Sem conexão com o servidor."); });
 }
 function apagar(){
-  var p = achar(P.id);
+  var p = P.dados; // a versão que a pessoa está vendo
   confirmar("O post some das telas, mas continua guardado no histórico.").then(function(sim){
     if (!sim) return;
     api("apagar", {id:p.id, versao:p.versao}).then(function(j){
       if (!j.ok) { erroPainel(j.erro, j.http === 409); return; }
       S.posts = S.posts.filter(function(x){ return x.id !== p.id; }); fechar(); desenhar(); aviso("Post apagado.");
-    });
+    }).catch(function(e){ if (e.message !== "sessao") erroPainel("Sem conexão com o servidor."); });
   });
 }
 function duplicar(){
@@ -3976,17 +4151,26 @@ window.addEventListener("resize", (function(){ var t; return function(){ clearTi
 setInterval(function(){ if (S.eu && !S.arrastando && !document.hidden && !document.querySelector("dialog[open]")) { carregar(true); carregarPedidos(); if (S.vista === "prog") carregarProgramas(); } }, 25000);
 aplicarTema();
 
-api("eu").then(function(j){
-  if (!j.ok) { document.body.textContent = j.erro || "Não foi possível entrar."; return; }
+/** não abriu: diz o motivo e deixa tentar de novo (antes ficavam só os três blocos cinza) */
+function falhaInicio(erro){
+  S.falhou = true;
+  troca($("#principal"), h("div",{class:"vazio",role:"alert"}, h("b",{text:"Não consegui abrir o calendário"}), erro, h("div",{}, h("button",{class:"btn prim",type:"button",onclick:function(ev){ ev.currentTarget.disabled = true; iniciar(); }},"Tentar de novo"))));
+}
+function iniciar(){
+ return api("eu").then(function(j){
+  if (!j.ok) { falhaInicio(j.erro || "Não foi possível entrar."); return; }
   S.eu = { papel:j.papel, nome:j.nome }; S.visto = j.visto || 0; S.vistoAntes = S.visto;
   if (S.vista === "met" && j.papel !== "master") S.vista = "cal";
   if (S.vista === "prog") carregarProgramas();
-  return Promise.all([carregar(false), carregarPedidos()]).then(function(){
+  return Promise.all([carregar(true), carregarPedidos()]).then(function(){
+    if (S.erroPosts) { falhaInicio(S.erroPosts); return; }
     if (location.search) { abrirPorEndereco(location.search); history.replaceState(null, "", location.pathname); }
     sincronizarPush();
     setTimeout(convidarPush, 1500);
   });
-}).catch(function(){});
+ }).catch(function(e){ if (e.message !== "sessao") falhaInicio("Sem conexão com o servidor."); });
+}
+iniciar();
 })();
 </script>
 </body>
