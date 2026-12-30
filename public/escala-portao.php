@@ -29,6 +29,13 @@ function escPagina(): ?string {
 
 function escH(string $t): string { return htmlspecialchars($t, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 
+// só o que a página usa: a API daqui, fotos em data: e blob:, e a biblioteca de planilhas no endereço exato (o cdnjs inteiro
+// serviria para burlar a regra). Trocou a versão da biblioteca em escala.html, troque aqui: tests/escala/api.mjs confere
+const ESC_CSP = "default-src 'none'; connect-src 'self'; img-src 'self' data: blob:; style-src 'unsafe-inline'; "
+  . "script-src 'unsafe-inline' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; "
+  . "form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
+
+header('Content-Security-Policy: ' . ESC_CSP);
 header('X-Robots-Tag: noindex, nofollow, noarchive');
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: SAMEORIGIN');
@@ -145,12 +152,11 @@ echo <<<HTML
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#E9EDF2" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#23272E" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#E9EDF2">
 <title>Entrar · Escala da Contábil Empresarial</title>
 <link rel="icon" href="/favicon.ico">
 <script>
-(function(){var t=null;try{t=localStorage.getItem("ce-tema")}catch(e){}document.documentElement.dataset.theme=t==="dark"||t==="light"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"})();
+(function(){var t=null;try{t=localStorage.getItem("ce-tema")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"})();
 </script>
 <style>
 /* Mesma aparência do Portal do Cliente: relevos, tema claro e escuro */

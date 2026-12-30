@@ -141,13 +141,27 @@ function calPapelValido(string $papel): void {
 }
 
 function calTexto($v, int $max, string $nome): string {
+  if (is_array($v)) throw new CalErro("$nome não veio como texto.", 422);
   $v = trim((string) $v);
   if (function_exists('mb_strlen') ? mb_strlen($v, 'UTF-8') > $max : strlen($v) > $max) throw new CalErro("$nome passou de $max caracteres.", 422);
   return $v;
 }
 
+/** Lista ou objeto onde a API espera texto ou número: recusa. $listas = campos que são lista de verdade. */
+function calSemListas(array $in, array $listas = []): void {
+  foreach ($in as $k => $v) if (is_array($v) && !in_array($k, $listas, true)) throw new CalErro('Um dos campos não veio como texto. Recarregue a página e tente de novo.', 422);
+}
+
+/** Data AAAA-MM-DD que existe no calendário? */
+function calDataValida(string $v): bool {
+  if (!preg_match('/^\d{4}-\d{2}-\d{2}$/D', $v)) return false;
+  $dt = DateTime::createFromFormat('!Y-m-d', $v);
+  return $dt && $dt->format('Y-m-d') === $v;
+}
+
 /** Confere e normaliza os campos de um post (já completos). */
 function calValidar(array $d): array {
+  calSemListas(array_intersect_key($d, array_flip(CAL_CAMPOS)));
   $o = [];
   $o['titulo'] = calTexto($d['titulo'] ?? '', 160, 'O título');
   if ($o['titulo'] === '') throw new CalErro('Dê um título ao post.', 422);
@@ -159,8 +173,7 @@ function calValidar(array $d): array {
   if (!in_array($o['formato'], CAL_FORMATOS[$o['rede']], true)) throw new CalErro('Formato inválido para ' . $o['rede'] . '.', 422);
   $o['tipo'] = calTexto($d['tipo'] ?? '', 30, 'O tipo'); // livre e opcional: Campanha, Trend, Curiosidades…
   $o['data'] = (string) ($d['data'] ?? '');
-  $dt = DateTime::createFromFormat('!Y-m-d', $o['data']);
-  if (!$dt || $dt->format('Y-m-d') !== $o['data']) throw new CalErro('Data inválida.', 422);
+  if (!calDataValida($o['data'])) throw new CalErro('Data inválida.', 422);
   $o['hora'] = trim((string) ($d['hora'] ?? ''));
   if ($o['hora'] !== '' && !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $o['hora'])) throw new CalErro('Hora inválida (use HH:MM).', 422);
   $o['copy'] = calTexto($d['copy'] ?? '', 5000, 'A copy'); // texto que vai na arte ou no vídeo
@@ -239,7 +252,7 @@ function calCriarLote(PDO $db, string $papel, $lista, bool $enviar): array {
   $validos = [];
   foreach (array_values($lista) as $i => $d) {
     try { $validos[] = calValidar(is_array($d) ? $d : []); }
-    catch (CalErro $e) { $nome = is_array($d) && trim((string) ($d['titulo'] ?? '')) !== '' ? trim((string) $d['titulo']) : 'Item ' . ($i + 1); throw new CalErro($nome . ': ' . $e->getMessage(), $e->http); }
+    catch (CalErro $e) { $nome = is_array($d) && is_string($d['titulo'] ?? null) && trim($d['titulo']) !== '' ? trim((string) $d['titulo']) : 'Item ' . ($i + 1); throw new CalErro($nome . ': ' . $e->getMessage(), $e->http); }
   }
   return calTransacao($db, function () use ($db, $papel, $validos, $enviar) {
     $posts = [];
@@ -545,7 +558,94 @@ function calConfig(): array {
 
 function calBancoPadrao(): PDO {
   $t = calPastaTeste();
-  return calBanco($t !== null ? $t . '/calendario.sqlite' : null);
+  if ($t !== null) return calBancoEm($t);
+  // as mesmas duas pastas de pastaDados() (_comum.php): a principal, fora do site, e a alternativa, dentro dele
+  $raiz = rtrim((string) (($_SERVER['DOCUMENT_ROOT'] ?? '') ?: dirname(__DIR__)), '/\\');
+  $principal = dirname($raiz) . '/dados-site'; $pasta = pastaDados();
+  return calBancoEm($pasta, $pasta === $principal ? $raiz . '/api/_dados' : $principal);
+}
+
+const CAL_COPIAS = 14; // cópias diárias guardadas
+
+/**
+ * Abre o banco de uma pasta de dados. "calendario-existe.txt" marca que o calendário já teve dados ali: se o marcador existe e o
+ * banco sumiu ou está vazio, para com erro em vez de abrir um calendário vazio (parece que tudo foi perdido, e o que for lançado
+ * fica no lugar errado). Banco com dados e sem marcador (o que já existia antes desta regra) abre normalmente e ganha o marcador.
+ * $outra = a outra pasta de dados possível: se esta não tem banco e há sinal de que os dados ficaram lá, também para.
+ * Para voltar uma cópia: apagar calendario.sqlite, -wal e -shm e pôr no lugar um arquivo de calendario-copias/ com o nome calendario.sqlite.
+ * Para começar do zero de propósito: apagar também o marcador.
+ */
+function calBancoEm(string $pasta, ?string $outra = null): PDO {
+  $arq = $pasta . '/calendario.sqlite'; $marcador = $pasta . '/calendario-existe.txt';
+  $tem = fn(string $a): bool => is_file($a) && filesize($a) > 0;
+  clearstatcache();
+  $marcado = is_file($marcador);
+  if (!$tem($arq)) {
+    // a principal existe, mas não dá para usar (permissão): os dados estão lá, mesmo que não dê para ver
+    $presa = $outra !== null && basename($outra) === 'dados-site' && is_dir($outra);
+    if ($marcado || $presa || ($outra !== null && $tem($outra . '/calendario.sqlite'))) throw calBancoPerdido($pasta);
+  }
+  $db = calBanco($arq);
+  if (calBancoVazio($db)) {
+    if ($marcado || ($outra !== null && $tem($outra . '/calendario.sqlite'))) throw calBancoPerdido($pasta);
+    return $db;
+  }
+  if (!$marcado) @file_put_contents($marcador, "O calendário já tem dados. Este arquivo impede que o banco seja recriado vazio.\n");
+  calCopiaDiaria($db, $pasta);
+  return $db;
+}
+
+function calBancoPerdido(string $pasta): CalErro {
+  error_log('calendario: banco não encontrado (ou vazio) em ' . $pasta);
+  return new CalErro('Os dados do calendário não foram encontrados no servidor. Não foi você: avise o Hiago para conferir a pasta de dados ou voltar a última cópia.', 503);
+}
+
+/** Nenhum dado lançado (nada aqui é apagado de verdade, então um banco usado nunca volta a ficar assim). */
+function calBancoVazio(PDO $db): bool {
+  return !$db->query('SELECT EXISTS (SELECT 1 FROM posts) OR EXISTS (SELECT 1 FROM eventos) OR EXISTS (SELECT 1 FROM notas) OR EXISTS (SELECT 1 FROM pedidos)')->fetchColumn();
+}
+
+/**
+ * Uma cópia por dia do banco inteiro (posts, histórico, comentários, programas, notas e pedidos), na mesma pasta de dados.
+ * A primeira visita do dia faz. Falhar aqui nunca atrapalha quem está usando. Os anexos dos pedidos (pedidos-arquivos/) NÃO entram.
+ */
+function calCopiaDiaria(PDO $db, string $pasta): void {
+  $copias = $pasta . '/calendario-copias'; $tmp = '';
+  try {
+    $dia = $copias . '/calendario-' . agoraBrasilia()->format('Y-m-d') . '.sqlite';
+    if (is_file($dia)) return;
+    // só um pedido faz a cópia; se falhar, tenta de novo depois de uma hora
+    $ult = $db->query("SELECT em FROM migracoes WHERE nome = 'copia-tentada'")->fetchColumn();
+    if ($ult !== false && (int) $ult > time() - 3600) return;
+    if ($ult === false) $db->exec("INSERT OR IGNORE INTO migracoes (nome, em) VALUES ('copia-tentada', 0)");
+    $st = $db->prepare("UPDATE migracoes SET em = ? WHERE nome = 'copia-tentada' AND em <= ?");
+    $st->execute([time(), time() - 3600]);
+    if ($st->rowCount() !== 1) return;
+    if (!is_dir($copias) && !@mkdir($copias, 0750, true)) throw new RuntimeException('não consegui criar a pasta das cópias');
+    foreach (glob($copias . '/tmp-*') ?: [] as $resto) if (filemtime($resto) < time() - 86400) @unlink($resto); // cópia interrompida
+    $tmp = $copias . '/tmp-' . bin2hex(random_bytes(6));
+    try { $db->exec('VACUUM INTO ' . $db->quote($tmp)); }
+    catch (Throwable $e) { @unlink($tmp); calCopiarArquivos($db, $pasta . '/calendario.sqlite', $tmp); }
+    @chmod($tmp, 0600);
+    if (!@rename($tmp, $dia)) throw new RuntimeException('cópia não renomeada');
+    $todas = glob($copias . '/calendario-????-??-??.sqlite') ?: [];
+    rsort($todas, SORT_STRING);
+    foreach (array_slice($todas, CAL_COPIAS) as $velha) @unlink($velha);
+  } catch (Throwable $e) {
+    if ($tmp !== '') foreach (['', '-wal', '-shm'] as $s) @unlink($tmp . $s);
+    error_log('calendario, cópia diária: ' . $e->getMessage());
+  }
+}
+
+/** Cópia para servidor com SQLite antigo (sem VACUUM INTO, antes do 3.27): trava as gravações, copia o banco e o -wal e junta os dois. */
+function calCopiarArquivos(PDO $db, string $de, string $para): void {
+  calTransacao($db, function () use ($de, $para) {
+    if (!@copy($de, $para)) throw new RuntimeException('cópia não gravada');
+    if (is_file($de . '-wal') && !@copy($de . '-wal', $para . '-wal')) throw new RuntimeException('cópia do -wal não gravada');
+  });
+  $c = new PDO('sqlite:' . $para, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+  $c->query('PRAGMA journal_mode=DELETE')->fetchAll();
+  if ($c->query('PRAGMA quick_check')->fetchColumn() !== 'ok') throw new RuntimeException('cópia com defeito');
 }
 
 /** Papel dono da senha. Com $escolhido (quem a pessoa disse ser na tela de acesso), só confere nesse papel: assim a mesma senha pode servir aos dois. */

@@ -45,6 +45,7 @@ if ($metodo === 'POST' && $multipart) {
 }
 
 try {
+  calSemListas($in, ['inscricao']);
   $db = calBancoPadrao();
   switch ($acao) {
     case 'lembretes':

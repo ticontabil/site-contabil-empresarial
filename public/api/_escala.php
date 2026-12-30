@@ -35,6 +35,7 @@ const ESC_CORPO_MAX = 4194304;         // 4 MB por gravação
 const ESC_CORPO_SEMEAR = 12582912;     // 12 MB na carga inicial (tem as fotos)
 const ESC_FOTO_MAX = 204800;           // 200 KB, já em data URL
 const ESC_EFEITOS_MAX = 200;
+const ESC_AUSENCIAS = ['Férias', 'Atestado', 'Falta', 'Outro', 'entrou', 'saiu']; // as da tela; entrou e saiu marcam os dias fora da empresa
 const ESC_JSON = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION;
 const ESC_REGRAS = ['folgas' => [1, 3], 'maxSeguidos' => [1, 6], 'domingoCada' => [1, 3], 'domingoCadaArt386' => [1, 2]];
 const ESC_EMPRESA_NUM = ['rat' => [1, 3], 'fap' => [0.5, 2], 'terceiros' => [0, 6]];
@@ -240,6 +241,12 @@ function escUsuarioAtual(PDO $db): ?array {
   if (!$u) return null;
   $selo = escSelo($u);
   return $selo !== '' && hash_equals($selo, (string) $u['selo']) ? $u : null;
+}
+
+/** Muda quando sobe uma página nova: a tela compara com a primeira que recebeu e avisa para atualizar. Só data e tamanho, embaralhados. */
+function escVersao(PDO $db): string {
+  $f = dirname(__DIR__) . '/escala.html';
+  return substr(hash_hmac('sha256', @filemtime($f) . '|' . @filesize($f), escMeta($db, 'sal')), 0, 12);
 }
 
 function escSair(PDO $db): void {
@@ -567,9 +574,11 @@ function escFoto($v): string {
 function escValor(array $c, $v, ?array $atual, array $cargosVivos, int $ordemNova) {
   switch ($c['tipo']) {
     case 'equipe':
-      $v = escCampos($v, ['nome', 'cargo', 'salario', 'carga', 'art386', 'gestor', 'ordem']);
-      $setor = $v['cargo'] ?? null;
+      $v = escCampos($v, ['nome', 'cargo', 'salario', 'carga', 'art386', 'gestor', 'ordem', 'funcao']);
+      $setor = $v['cargo'] ?? null; // "cargo" é o SETOR (nome antigo); o cargo da pessoa, como "Analista Fiscal", é "funcao"
       if (!is_string($setor) || !isset($cargosVivos[$setor])) throw new EscErro('O setor escolhido não existe mais.', 422);
+      // sem o campo (página antiga aberta), fica a que já existe; vazio apaga
+      $funcao = escTexto($v['funcao'] ?? $atual['funcao'] ?? '', 0, 60, 'O cargo da pessoa');
       return [
         'nome' => escTexto($v['nome'] ?? null, 1, 80, 'O nome da pessoa'), 'cargo' => $setor,
         'salario' => escNumero($v['salario'] ?? $atual['salario'] ?? $cargosVivos[$setor]['piso'] ?? 0, 0, 1000000, 'O salário'),
@@ -578,7 +587,7 @@ function escValor(array $c, $v, ?array $atual, array $cargosVivos, int $ordemNov
         'gestor' => escBool($v['gestor'] ?? $atual['gestor'] ?? false, 'O campo responsável'),
         // posição fixa da pessoa no cálculo da escala: nunca muda depois de criada, nem ao trocar de setor
         'ordem' => $atual !== null && isset($atual['ordem']) ? $atual['ordem'] : $ordemNova,
-      ];
+      ] + ($funcao === '' ? [] : ['funcao' => $funcao]); // só quando tem: o texto dos itens antigos não muda
     case 'fotos': return escFoto($v);
     case 'cargos':
       $v = escCampos($v, ['nome', 'piso', 'ordem']);
@@ -598,7 +607,8 @@ function escValor(array $c, $v, ?array $atual, array $cargosVivos, int $ordemNov
     case 'ajustes': if (!in_array($v, ['T', 'F', 't', 'f'], true)) throw new EscErro('O dia precisa ser trabalho ou folga.', 422); return $v;
     case 'ausencias':
       $v = escCampos($v, ['e', 'de', 'ate', 'tipo']);
-      $r = ['e' => (string) $v['e'], 'de' => escData($v['de'] ?? null), 'ate' => escData($v['ate'] ?? null), 'tipo' => escTexto($v['tipo'] ?? 'Férias', 1, 40, 'O motivo')];
+      $r = ['e' => (string) $v['e'], 'de' => escData($v['de'] ?? null), 'ate' => escData($v['ate'] ?? null), 'tipo' => $v['tipo'] ?? 'Férias'];
+      if (!in_array($r['tipo'], ESC_AUSENCIAS, true)) throw new EscErro('O motivo da ausência não existe. Escolha um da lista.', 422);
       if ($r['ate'] < $r['de']) throw new EscErro('O último dia precisa ser depois do primeiro.', 422);
       return $r;
     case 'feriadoAbre': return escBool($v, 'A abertura no feriado');
@@ -658,7 +668,11 @@ function escSemValores(string $tipo, $v) {
   if (is_array($v)) { if ($tipo === 'equipe') unset($v['salario']); if ($tipo === 'cargos') unset($v['piso']); }
   return $v;
 }
-function escLimpar(array $u, string $tipo, $v) { return $u['papel'] === 'gestor' ? escSemValores($tipo, $v) : $v; }
+/** O valor do jeito que sai para a tela. Motivo antigo fora da lista (já foi texto livre) sai como "Outro". */
+function escLimpar(array $u, string $tipo, $v) {
+  if ($tipo === 'ausencias' && is_array($v) && !in_array($v['tipo'] ?? null, ESC_AUSENCIAS, true)) $v['tipo'] = 'Outro';
+  return $u['papel'] === 'gestor' ? escSemValores($tipo, $v) : $v;
+}
 /** Os dois valores (JSON) são iguais para o gestor? */
 function escIgualGestor(string $tipo, ?string $a, ?string $b): bool {
   return $a === $b || ($a !== null && $b !== null && in_array($tipo, ['equipe', 'cargos'], true) && escSemValores($tipo, json_decode($a, true)) === escSemValores($tipo, json_decode($b, true)));
@@ -1029,6 +1043,22 @@ function escEventos(PDO $db, array $u, array $f): array {
     }
     return false;
   };
+  // quem foi para um setor que o gestor não vê: vale o nome que ele conhecia, não o que a pessoa ganhou na mesma gravação
+  $stNome = $db->prepare('SELECT de, setor_para FROM mudancas WHERE evento_id = ? AND chave = ?');
+  $pessoas = $gestor ? escPessoas($db) : []; $eras = [];
+  $nomeConhecido = function (array $m, $de) use ($stNome, $pessoas, $al, &$eras): string {
+    $dona = (string) $m['pessoa']; $id = is_array($de) && isset($de['e']) ? (string) $de['e'] : $dona; // ausência passada para outra pessoa: a de antes
+    if ($id === '') return $m['nome'];
+    $c = $m['evento_id'] . '/' . $id;
+    if (!array_key_exists($c, $eras)) {
+      $stNome->execute([$m['evento_id'], 'equipe/' . $id]);
+      $l = $stNome->fetchAll()[0] ?? null;
+      $eras[$c] = $l && $l['setor_para'] !== '' && !isset($al[$l['setor_para']]) ? (json_decode((string) $l['de'], true)['nome'] ?? null) : null;
+    }
+    if ($eras[$c] !== null) return $eras[$c];
+    if ($id === $dona) return $m['nome'];
+    return isset($pessoas[$id], $al[$pessoas[$id]['setor']]) ? $pessoas[$id]['nome'] : '';
+  };
   $stE = $db->prepare('SELECT pessoa, nome, setor, de, para FROM efeitos WHERE evento_id = ?' . ($gestor ? " AND setor IN ($x)" : '') . ' ORDER BY id');
   $eventos = [];
   do {
@@ -1044,16 +1074,17 @@ function escEventos(PDO $db, array $u, array $f): array {
       foreach ($stM->fetchAll() as $m) {
         $tipo = explode('/', $m['chave'])[0];
         $de = $m['de'] === null ? null : json_decode($m['de'], true); $para = $m['para'] === null ? null : json_decode($m['para'], true);
+        $nome = $gestor && !isset($al[$m['setor_para']]) ? $nomeConhecido($m, $de) : $m['nome'];
         if ($gestor) {
           if ($de !== null && !isset($al[$m['setor_de']])) $de = null;
           if ($para !== null && !isset($al[$m['setor_para']])) $para = null;
-          $de = escLimpar($u, $tipo, $de); $para = escLimpar($u, $tipo, $para);
-          if ($de === $para) continue; // só mudou o que ele não vê
         }
+        $de = escLimpar($u, $tipo, $de); $para = escLimpar($u, $tipo, $para);
+        if ($gestor && $de === $para) continue; // só mudou o que ele não vê
         $total++;
         $s = $m['setor_para'] !== '' && (!$gestor || isset($al[$m['setor_para']])) ? $m['setor_para'] : $m['setor_de'];
         if ($gestor && $s !== '' && !isset($al[$s])) $s = '';
-        if (count($mud) < ESC_MUDANCAS_MAX) $mud[] = ['k' => $m['chave'], 'de' => $de, 'para' => $para, 'nome' => $m['nome'], 'setor' => $s] + ($m['auto'] ? ['auto' => true] : []);
+        if (count($mud) < ESC_MUDANCAS_MAX) $mud[] = ['k' => $m['chave'], 'de' => $de, 'para' => $para, 'nome' => $nome, 'setor' => $s] + ($m['auto'] ? ['auto' => true] : []);
       }
       $stF->execute(array_merge([$e['id']], $pm)); $fixados = (int) $stF->fetchColumn();
       if ($gestor && !$mud) continue;

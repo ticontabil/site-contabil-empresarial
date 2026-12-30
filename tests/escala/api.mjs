@@ -1,8 +1,8 @@
 // Testa a entrada, a API e o histórico da escala: PHP_WASM=<pasta> node tests/escala/api.mjs [7.4|8.3]
-import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync, rmSync, existsSync, readdirSync, statSync } from "node:fs";
+import { mkdtempSync, mkdirSync, copyFileSync, readFileSync, writeFileSync, rmSync, existsSync, readdirSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { createHmac } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 import { abrirPhp, gravarConfig, RAIZ } from "./php.mjs";
 
 const versao = process.argv[2] || "7.4";
@@ -88,7 +88,7 @@ const FOTO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJ
 const pes = (nome, cargo, salario, ordem, x = {}) => ({ nome, cargo, salario, carga: 40, art386: false, gestor: false, ordem, ...x });
 const inicial = {
   "cargos/atd": { nome: "Atendimento", piso: 2300, ordem: 0 }, "cargos/fis": { nome: "Fiscal", piso: 3200, ordem: 1 }, "cargos/com": { nome: "Comercial", piso: 3000, ordem: 2 },
-  "equipe/ana": pes("Ana", "atd", 2501, 0, { gestor: true }), "equipe/bia": pes("Bia", "atd", 2502, 1), "equipe/caio": pes("Caio", "fis", 3503, 2), "equipe/duda": pes("Duda", "fis", 3504, 3), "equipe/edu": pes("Édu", "atd", 2505, 4),
+  "equipe/ana": pes("Ana", "atd", 2501, 0, { gestor: true }), "equipe/bia": pes("Bia", "atd", 2502, 1), "equipe/caio": pes("Caio", "fis", 3503, 2), "equipe/duda": pes("Duda", "fis", 3504, 3, { funcao: "Analista Fiscal" }), "equipe/edu": pes("Édu", "atd", 2505, 4, { funcao: "" }),
   "fotos/bia": FOTO, "fotos/caio": FOTO, "empresa/nome": "Empresa Teste", "empresa/regime": "simples", "empresa/rat": 2, "empresa/fap": 1, "empresa/terceiros": 5.8,
   "regras/folgas": 2, "regras/maxSeguidos": 6, "regras/domingoCada": 3, "regras/domingoCadaArt386": 2, "regras/compensacao": false,
   "ajustes/bia|2027-01-05": "F", "ajustes/caio|2027-01-05": "F", "ausencias/a1": { e: "caio", de: "2027-01-10", ate: "2027-01-20", tipo: "Férias" }, "feriadoAbre/2027-01-01": true,
@@ -101,6 +101,7 @@ r = await api(M, "POST", "semear", { itens: inicial }); ok(r.c === 409, "segunda
 let t = await ler(M);
 ok(Object.keys(t.itens).length === Object.keys(inicial).length && t.completo === true, "master recebe tudo");
 ok(t.itens["equipe/edu"].v.ordem === 4 && t.itens["empresa/terceiros"].v === 5.8 && t.itens["fotos/bia"].v === FOTO, "a carga respeita a ordem enviada, os números e as fotos", t.itens["equipe/edu"]);
+ok(t.itens["equipe/duda"].v.funcao === "Analista Fiscal" && !("funcao" in t.itens["equipe/ana"].v) && !("funcao" in t.itens["equipe/edu"].v), "a carga leva o cargo da pessoa, e só quando tem", t.itens["equipe/duda"]);
 
 // ---------- acessos e código ----------
 r = await api(M, "POST", "acesso_criar", { nome: "José  Ângelo", papel: "gestor", setores: ["atd"] });
@@ -392,6 +393,95 @@ await srv.codigo(`$db->prepare("UPDATE meta SET valor = ? WHERE chave = 'hash_fa
 await entrar("Ninguém", "qualquer coisa"); r = await entrar("Rita", "segunda feira"); ok(r.ck && (await api(ckR2, "GET", "eu")).c === 200, "senha com hash antigo entra e não derruba as outras sessões");
 ok((await srv.codigo("echo password_needs_rehash(escMeta($db, 'hash_falso'), PASSWORD_DEFAULT) ? 'velho' : 'novo', ' ', password_needs_rehash($db->query(\"SELECT senha FROM usuarios WHERE nome = 'Rita'\")->fetchColumn(), PASSWORD_DEFAULT) ? 'velho' : 'novo';")) === "novo novo", "o hash falso e o da pessoa são refeitos");
 await soltar();
+
+// ---------- cargo da pessoa ("funcao"; "cargo" é o setor) ----------
+const txtBanco = (k) => srv.codigo(`$s = $db->prepare('SELECT valor FROM itens WHERE chave = ?'); $s->execute(['${k}']); echo $s->fetchColumn();`);
+const daBase = async (ck, k) => (await ler(ck)).itens[k]?.v;
+rev = await revM(); r = await gravar(R, rev, [["equipe/k1", { nome: "Kiko", cargo: "atd", salario: 2600 }], ["equipe/k2", { nome: "Lia", cargo: "fis", funcao: "  Analista Fiscal " }], ["equipe/k3", { nome: "Leo", cargo: "atd", funcao: "" }]], "Entraram");
+ok(r.c === 200 && r.j.itens["equipe/k2"].v.funcao === "Analista Fiscal" && !("funcao" in r.j.itens["equipe/k1"].v) && !("funcao" in r.j.itens["equipe/k3"].v), "o cargo entra aparado, e só quando não é vazio", r.j);
+ok(!/funcao/.test((await txtBanco("equipe/k1")) + (await txtBanco("equipe/k3"))), "sem cargo, o texto guardado é o de antes", await txtBanco("equipe/k3"));
+rev = r.j.rev; r = await gravar(R, rev, [["equipe/k1", { ...(await daBase(R, "equipe/k1")), funcao: "" }], ["equipe/k2", await daBase(R, "equipe/k2")]]); ok(r.c === 200 && r.j.rev === rev, "vazio em quem não tem, ou o mesmo cargo, não é mudança", r.j);
+const kiko = { nome: "Kiko", cargo: "atd", carga: 40, art386: false };
+r = await gravar(A, rev, [["equipe/k1", { ...kiko, funcao: "Assistente" }]], "Cargo do Kiko"); ok(r.c === 200 && r.j.itens["equipe/k1"].v.funcao === "Assistente" && !("salario" in r.j.itens["equipe/k1"].v), "gestor muda o cargo de quem é do setor dele", r.j);
+ok((await daBase(M, "equipe/k1")).salario === 2600, "e o salário fica");
+h = await hist(A); ok(h.eventos[0].msg === "Cargo do Kiko" && !("funcao" in h.eventos[0].mudancas[0].de) && h.eventos[0].mudancas[0].para.funcao === "Assistente", "o cargo aparece no histórico, com o antes e o depois", h.eventos[0]);
+r = await gravar(R, rev, [["equipe/k1", { ...kiko, funcao: "Auxiliar" }]]); ok(r.c === 409 && r.j.quem === "José Ângelo" && r.j.itens["equipe/k1"].v.funcao === "Assistente", "dois mudando o cargo: conflito, com o valor de agora", r.j);
+rev = await revM(); await gravar(R, rev, [["equipe/k1", { ...kiko, funcao: "Auxiliar" }]], "RH trocou o cargo"); t = await ler(A, rev); ok(t.itens["equipe/k1"]?.v.funcao === "Auxiliar", "a troca do RH chega ao gestor", t);
+ok((await hist(A)).eventos[0].msg === "RH trocou o cargo", "com a frase, porque nada foi escondido");
+r = await gravar(A, rev, [["equipe/k1", { ...kiko, nome: "Kiko Reis" }]]); ok(r.c === 409, "e é conflito para o gestor que ainda não viu");
+rev = await revM(); r = await gravar(A, rev, [["equipe/k1", { ...kiko, nome: "Kiko Reis" }]]); ok(r.c === 200 && r.j.itens["equipe/k1"].v.funcao === "Auxiliar", "página antiga, sem o campo, não apaga o cargo", r.j);
+rev = await revM(); await gravar(R, rev, [["equipe/k1", { ...(await daBase(R, "equipe/k1")), salario: 2700 }]]); t = await ler(A, rev); ok(Object.keys(t.itens).length === 0, "com cargo, mudar só o salário continua sem aparecer para o gestor", t);
+await gravar(A, rev + 1, [["equipe/k1", null]]); r = await gravar(A, rev + 2, [["equipe/k1", { ...kiko, nome: "Kiko Reis" }]]); ok(r.j.itens?.["equipe/k1"]?.v?.funcao === "Auxiliar" && (await daBase(M, "equipe/k1")).salario === 2700, "desfazer a retirada devolve o cargo, mesmo sem mandar", r.j);
+r = await gravar(A, await revM(), [["equipe/k1", { ...kiko, nome: "Kiko Reis", funcao: "" }]]); ok(r.c === 200 && !("funcao" in r.j.itens["equipe/k1"].v) && !/funcao/.test(await txtBanco("equipe/k1")), "vazio apaga o cargo", r.j);
+h = await hist(M); ok(h.eventos[0].mudancas[0].de.funcao === "Auxiliar" && !("funcao" in h.eventos[0].mudancas[0].para), "apagar o cargo fica no histórico", h.eventos[0]);
+rev = await revM(); r = await gravar(A, rev, [["equipe/k2", { nome: "Lia", cargo: "fis", funcao: "Outra" }]]); ok(r.c === 403 && !/Lia|Analista/.test(r.t), "gestor não muda o cargo de outro setor, nem fica sabendo dele", r.j); ok(!/Analista Fiscal/.test(JSON.stringify(await ler(A)) + JSON.stringify(await hist(A))), "nem vê");
+for (const [n, f] of [["com HTML", "<b>Chefe"], ["com quebra de linha", "Analista\nFiscal"], ["que não é texto", ["a"]], ["em número", 5], ["com 61 letras", "é".repeat(61)]]) { r = await gravar(M, rev, [["equipe/k2", { nome: "Lia", cargo: "fis", funcao: f }]]); ok(r.c === 422, "cargo recusado: " + n, r.j); }
+r = await gravar(M, rev, [["equipe/k2", { nome: "Lia", cargo: "fis", funcao: "é".repeat(60) }]]); ok(r.c === 200, "60 letras com acento cabem", r.j);
+
+// ---------- muitas fotos de uma vez ----------
+// PNG de verdade com enchimento depois do fim: cada uma diferente e do tamanho pedido
+const fotoDe = (kb) => "data:image/png;base64," + Buffer.concat([Buffer.from(FOTO.split(",")[1], "base64"), randomBytes(Math.floor(kb * 768) - 90)]).toString("base64");
+const gente = Array.from({ length: 60 }, (_, i) => "g" + i); await gravar(R, await revM(), gente.map((g, i) => ["equipe/" + g, { nome: "Pessoa " + i, cargo: i % 2 ? "fis" : "atd" }]));
+const lote = (kb) => gente.map((g) => ["fotos/" + g, fotoDe(kb)]), nFotos = async () => Object.keys((await ler(M)).itens).filter((k) => /^fotos\/g\d/.test(k)).length;
+let L = lote(40); rev = await revM(); const maxEv = (await hist(M)).eventos[0].id;
+r = await gravar(A, rev, L); ok(r.c === 403, "gestor não manda fotos", r.j.erro); r = await gravar(A, rev, [L[0]]); ok(r.c === 403, "nem uma só, do setor dele", r.j.erro);
+r = await gravar(R, rev, [...L.slice(0, 59), ["fotos/ninguem", L[59][1]]]); ok(r.c === 422 && /não está na equipe/.test(r.j.erro), "uma pessoa inexistente recusa o lote", r.j.erro);
+r = await gravar(R, rev, [...L.slice(0, 59), ["fotos/g59", FOTO.replace("png", "jpeg")]]); ok(r.c === 422 && /foto/.test(r.j.erro), "uma foto inválida também", r.j.erro);
+r = await gravar(R, rev, [...L.slice(0, 59), ["fotos/g59", fotoDe(201)]]); ok(r.c === 422 && /200 KB/.test(r.j.erro), "e uma grande demais", r.j.erro);
+r = await gravar(R, rev, lote(70)); ok(r.c === 413, "lote acima de 4 MB: 413", r.j.erro);
+ok((await nFotos()) === 0 && (await revM()) === rev && (await hist(M, "&auto=1")).eventos[0].id === maxEv, "nenhum lote recusado gravou parte, nem no histórico");
+let tf = performance.now(); r = await gravar(R, rev, L, "Enviou 60 fotos"); const msF = Math.round(performance.now() - tf);
+t = await ler(M); ok(r.c === 200 && r.j.rev === rev + 1 && L.every(([k, v]) => t.itens[k]?.v === v), "RH grava 60 fotos de uma vez, sem mudar nenhuma", r.j.erro); ok(msF < 5000, "60 fotos em tempo razoável", msF);
+h = await hist(M); e = h.eventos[0]; ok(h.eventos[1].id === maxEv && e.msg === "Enviou 60 fotos" && e.total === 60 && e.mudancas.length === 60 && e.mudancas.every((m) => m.de === null && m.para === true && /^Pessoa \d+$/.test(m.nome)), "um registro só no histórico, com o nome de cada pessoa", [e.msg, e.total]);
+ok(!JSON.stringify(h).includes("base64") && +(await srv.codigo("echo $db->query(\"SELECT MAX(LENGTH(COALESCE(de, '')) + LENGTH(COALESCE(para, ''))) FROM mudancas WHERE chave LIKE 'fotos/%'\")->fetchColumn();")) <= 8, "sem as imagens, nem no banco");
+t = await ler(A, rev); ok(Object.keys(t.itens).length === 30 && t.itens["fotos/g0"].v === L[0][1] && !t.itens["fotos/g1"], "o gestor recebe só as do setor dele", Object.keys(t.itens).length);
+r = await gravar(R, rev, L, "De novo"); ok(r.c === 200 && r.j.rev === rev + 1, "mandar o mesmo lote de novo (rede que caiu) não vira outra mudança", r.j.erro);
+L = lote(50); r = await gravar(M, rev, L, "Trocou as fotos"); ok(r.c === 409 && r.j.quem === "Rita", "trocar fotos sem ter visto as do RH é conflito", r.j.erro);
+r = await gravar(M, rev + 1, L, "Trocou as fotos"); e = (await hist(M)).eventos[0]; ok(r.c === 200 && e.total === 60 && e.mudancas.every((m) => m.de === true && m.para === true), "master troca as 60 (3 MB)", r.j.erro);
+// memória do pedido inteiro no pior caso: corpo de quase 4 MB, trocando fotos que já existem
+const mem = +(await srv.codigo(`$ops = []; for ($i = 0; $i < 60; $i++) $ops[] = ['k' => 'fotos/g' . $i, 'v' => 'data:image/png;base64,' . base64_encode(base64_decode('${FOTO.split(",")[1]}') . random_bytes(48000))]; $t = json_encode(['ops' => $ops], ESC_JSON); unset($ops); $in = json_decode($t, true, 12); $r = json_encode(escGravar($db, escUsuario($db, 1), escRev($db), $in['ops'], 'Memória')); echo round(memory_get_peak_usage(true) / 1048576);`));
+ok(mem > 0 && mem < 64, "memória do pedido bem abaixo dos 128 MB comuns em hospedagem", mem);
+console.log(`60 fotos de 40 KB (WebAssembly): ${msF} ms; pico de memória com 3,8 MB: ${mem} MB`);
+r = await gravar(R, await revM(), gente.map((g) => ["equipe/" + g, null]), "Tirou"); ok(r.c === 200 && (await nFotos()) === 0, "tirar as pessoas leva as fotos", r.j.erro);
+
+// ---------- segunda revisão ----------
+// ausências: só os motivos da tela
+rev = await revM(); const aus = (tipo, x = {}) => ({ e: "edu", de: "2027-09-01", ate: "2027-09-02", ...(tipo === undefined ? {} : { tipo }), ...x });
+r = await gravar(A, rev, ["Férias", "Atestado", "Falta", "Outro", "entrou", "saiu", undefined].map((x, i) => ["ausencias/m" + i, aus(x)])); ok(r.c === 200 && r.j.itens["ausencias/m6"].v.tipo === "Férias", "todos os motivos da tela valem", r.j); rev = r.j.rev;
+for (const x of ['F"onpointermove="alert(1)', "férias", "Férias ", "", 0, true, ["Férias"], "Folga"]) { r = await gravar(M, rev, [["ausencias/m0", aus(x)]]); ok(r.c === 422, "motivo recusado: " + JSON.stringify(x), r.j); }
+await srv.codigo(`$db->prepare("UPDATE itens SET valor = ?, ultimo = ? WHERE chave = 'ausencias/m1'")->execute(array_fill(0, 2, '{"e":"edu","de":"2027-09-01","ate":"2027-09-02","tipo":"x\\"onclick=\\"y"}'));`);
+for (const [n, ck] of [["master", M], ["gestor", A]]) { t = await ler(ck); ok(t.itens["ausencias/m1"].v.tipo === "Outro" && !/onclick/.test(JSON.stringify(t)), "motivo antigo fora da lista sai como Outro: " + n, t.itens["ausencias/m1"]); }
+r = await gravar(A, rev, [["ausencias/m0", aus("Falta")], ["ajustes/edu|2027-09-05", "F"]]); ok(r.c === 200, "e não impede gravar o resto", r.j);
+r = await gravar(A, r.j.rev, [["ausencias/m1", aus("Outro", { ate: "2027-09-09" })]]); ok(r.c === 200 && !/onclick/.test(JSON.stringify([await hist(M), await hist(A)])), "nem mudar as datas dela; o texto antigo não sai no histórico", r.j);
+
+// outra conta entrou no mesmo navegador
+const comQuem = (ck, id, m, q, b) => api(ck, m, q, b, { cab: { "x-escala-quem": String(id) } }); rev = await revM(); const evs = async () => +(await srv.codigo("echo $db->query('SELECT COUNT(*) FROM eventos')->fetchColumn(), 0;"));
+const nEvs = await evs();
+for (const [m, q, b] of [["GET", "eu"], ["GET", "itens&desde=0"], ["GET", "historico"], ["GET", "acessos"], ["GET", "nada"], ["POST", "gravar", { base: rev, msg: "x", ops: [{ k: "dpCompensacao", v: "nao" }] }], ["POST", "semear", { itens: inicial }], ["POST", "historico_visto", { id: 1 }], ["POST", "acesso_criar", { nome: "Intrusa", papel: "rh" }], ["POST", "acesso_codigo", { id: idA }], ["POST", "acesso_mudar", { id: idA, ativo: false }], ["POST", "sair", {}]]) {
+  r = await comQuem(M, idA, m, q, b); ok(r.c === 409 && r.j.trocou === true && r.j.ok === false && r.j.erro === "Outra conta entrou neste navegador. Atualize a página." && Object.keys(r.j).sort().join() === "erro,ok,trocou,versao", "conta trocada: nada em " + q, [r.c, r.j]);
+}
+ok((await evs()) === nEvs && (await revM()) === rev, "conta trocada: nada foi gravado, e a sessão continua");
+for (const x of ["", "01", "1 OR 1=1", "abc"]) { r = await comQuem(M, x, "GET", "eu"); ok(r.c === 409, "id estranho também: " + x, r.c); }
+r = await comQuem(M, 1, "GET", "eu"); ok(r.c === 200 && r.j.eu.id === 1, "a mesma conta passa", r.j); r = await comQuem(M, 1, "POST", "gravar", { base: rev, msg: "x", ops: [{ k: "minimo/5/atd", v: 4 }] }); ok(r.c === 200, "e grava", r.j);
+r = await comQuem("0".repeat(64), 1, "GET", "eu"); ok(r.c === 401 && !r.j.trocou, "sem sessão continua 401", r.j);
+
+// versão da página
+const v0 = (await api(M, "GET", "eu")).j.versao; ok(/^[0-9a-f]{12}$/.test(v0), "versao curta, sem data nem tamanho à vista", v0);
+for (const [n, p] of [["itens", api(A, "GET", "itens")], ["historico", api(R, "GET", "historico")], ["gravar", gravar(M, await revM(), [["minimo/5/atd", 5]])], ["403", api(R, "GET", "acessos")], ["404", api(M, "GET", "nada")], ["405", api(M, "GET", "gravar")], ["409", gravar(M, 99999, [["minimo/5/atd", 6]])], ["413", api(M, "POST", "gravar", "x".repeat(4194305))], ["422", api(M, "POST", "gravar", "{")]]) { const x = await p; ok(x.j.versao === v0 && (!+n || x.c === +n), "versao em " + n, [x.c, x.j.versao]); }
+r = await api(null, "GET", "eu"); ok(r.c === 401 && !("versao" in r.j), "sem sessão não sai versao", r.j);
+pagina(PAGINA + "<!-- nova -->"); const v1 = (await api(M, "GET", "eu")).j.versao; ok(v1 !== v0 && /^[0-9a-f]{12}$/.test(v1), "página nova: outra versao", [v0, v1]); pagina(PAGINA);
+
+// nome novo de quem foi para outro setor na mesma gravação
+await gravar(R, await revM(), [["equipe/t1", { nome: "Tina", cargo: "atd" }], ["equipe/t2", { nome: "Vera Oculta", cargo: "fis" }], ["fotos/t1", FOTO], ["ausencias/t1", aus("Férias", { e: "t1" })], ["ausencias/t2", aus("Férias", { e: "t1" })]]);
+await gravar(R, await revM(), [["equipe/t1", { nome: "Tina Renomeada", cargo: "fis" }], ["fotos/t1", null], ["ausencias/t1", aus("Atestado", { e: "t1" })], ["ausencias/t2", aus("Férias", { e: "t2" })]], "Tina Renomeada foi para o Fiscal");
+h = await hist(A); e = h.eventos[0]; ok(e.mudancas.length === 4 && e.mudancas.every((m) => m.nome === "Tina") && !/Renomeada|Oculta|fis/.test(JSON.stringify(e)), "o gestor do setor antigo vê o nome que conhecia, em todas as linhas", e);
+ok(!/Renomeada|Oculta/.test(JSON.stringify([await hist(A, "&pessoa=t1"), await hist(A, "&auto=1"), await ler(A)])), "com filtro também");
+await api(M, "POST", "acesso_mudar", { id: idF, setores: ["fis"] }); h = await hist(F); ok(h.eventos[0].mudancas.some((m) => m.k === "equipe/t1" && m.nome === "Tina Renomeada" && m.de === null) && !/"Tina"/.test(JSON.stringify(h.eventos[0])), "o do setor novo vê o nome novo", h.eventos[0]); await api(M, "POST", "acesso_mudar", { id: idF, setores: ["atd", "fis"] });
+e = (await hist(M)).eventos.find((x) => x.tipo === "escala"); ok(e.msg.includes("Renomeada") && e.mudancas.find((m) => m.k === "equipe/t1").nome === "Tina Renomeada", "o master vê tudo como foi gravado", e);
+
+// política de conteúdo (o navegador de verdade confere em tests/escala/csp.mjs)
+const csps = []; for (const [n, p] of [["entrada", srv.pedir("GET", "/")], ["código", srv.pedir("GET", "/?codigo")], ["senha errada", entrar("Rita", "errada", { ip: "10.77.0.1" })], ["programa", srv.pedir("GET", "/", { cab: { cookie: "ce_escala=" + M } })]]) { const x = await p, c = [x.h["content-security-policy"]].flat(); csps.push(c[0]); ok(c.length === 1 && /default-src 'none'/.test(c[0]) && /frame-ancestors 'none'/.test(c[0]) && /base-uri 'none'/.test(c[0]) && !/unsafe-eval|\*/.test(c[0]), "CSP: " + n, c); ok(/SAMEORIGIN/.test(x.h["x-frame-options"]) && /nosniff/.test(x.h["x-content-type-options"]) && /same-origin/.test(x.h["referrer-policy"]), "e os cabeçalhos de antes: " + n); }
+const deFora = [...readFileSync(path.join(RAIZ, "public/escala.html"), "utf8").matchAll(/\.src\s*=\s*"(https?:[^"]+)"/g)].map((m) => m[1]); ok(deFora.length > 0 && deFora.every((u) => csps[0].includes(" " + u + ";")), "todo script de fora da página real está liberado na CSP, pelo endereço exato", deFora);
 
 // ---------- sair e desligar ----------
 r = await api(R, "POST", "sair", {}); ok(r.c === 200 && (await api(R, "GET", "eu")).c === 401, "sair encerra a sessão no servidor");
