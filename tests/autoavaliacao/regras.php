@@ -78,6 +78,52 @@ aaRodadaSalvar($r['id'], ['prazo' => '2027-01-25']); ok(aaAbrir($t)['fechada'] =
 aaRodadaSalvar($r['id'], ['encerrada' => true]); ok(aaAbrir($t)['fechada'] === true, 'encerrada à mão');
 aaTirar($r2['envios'][1]['id']); ok(count(aaRodada($r2['id'])['envios']) === 1, 'tira quem não respondeu');
 
+// ---------- central: aniversários, férias e anotações ----------
+putenv('AUTOAVALIACAO_HOJE=2027-01-10');
+ok(aaPessoaSalvar(['id' => $ana['id'], 'aniversario' => '29/02'])['aniversario'] === '02-29', 'aniversário em 29/02');
+ok(aaPessoaSalvar(['id' => $ana['id'], 'cargo' => 'X'])['aniversario'] === '02-29', 'mudar o cargo mantém o aniversário');
+ok(aaPessoaSalvar(['id' => $beto['id'], 'aniversario' => '5/1'])['aniversario'] === '01-05', 'dia e mês sem zero');
+foreach (['31/04', '00/10', 'abc'] as $x) erro(fn() => aaPessoaSalvar(['id' => $beto['id'], 'aniversario' => $x]), 'InvalidArgumentException', "aniversário $x");
+$fe = aaFeriasSalvar(['pessoa_id' => $ana['id'], 'inicio' => '2027-02-20', 'dias' => 20]);
+ok($fe['fim'] === '2027-03-11' && $fe['confirmada'] === false, 'fim calculado, conta o primeiro dia');
+erro(fn() => aaFeriasSalvar(['pessoa_id' => $ana['id'], 'inicio' => '2027-03-11', 'dias' => 5]), 'InvalidArgumentException', 'mesma pessoa, datas cruzadas');
+ok(aaFeriasSalvar(['pessoa_id' => $ana['id'], 'inicio' => '2027-03-12', 'dias' => 5])['id'] > 0, 'período seguinte encostado');
+ok(aaFeriasSalvar(['pessoa_id' => $beto['id'], 'inicio' => '2027-02-25', 'dias' => 10])['id'] > 0, 'outra pessoa nas mesmas datas é permitido');
+ok(aaFeriasSalvar(['id' => $fe['id'], 'confirmada' => true])['fim'] === '2027-03-11', 'confirmar não muda as datas');
+erro(fn() => aaFeriasSalvar(['id' => $fe['id'], 'inicio' => '2027-02-21']), 'InvalidArgumentException', 'mover para cima do outro período');
+foreach ([0, 61, '10'] as $x) erro(fn() => aaFeriasSalvar(['pessoa_id' => $beto['id'], 'inicio' => '2027-06-01', 'dias' => $x]), 'InvalidArgumentException', 'dias inválidos');
+erro(fn() => aaFeriasSalvar(['pessoa_id' => 999, 'inicio' => '2027-06-01', 'dias' => 10]), 'AaNaoAchei', 'férias de ninguém');
+$an = aaAnotacaoSalvar(['texto' => "Comprar bolo <b>\n2ª linha", 'pessoa_id' => $ana['id'], 'dia' => '2027-02-28']);
+ok($an['texto'] === "Comprar bolo <b>\n2ª linha" && $an['pessoa_id'] === $ana['id'] && !$an['feita'], 'anotação');
+ok(aaAnotacaoSalvar(['id' => $an['id'], 'feita' => true])['dia'] === '2027-02-28', 'concluir mantém a data');
+ok(aaAnotacaoSalvar(['id' => $an['id'], 'pessoa_id' => null, 'dia' => ''])['pessoa_id'] === null, 'tirar a pessoa');
+erro(fn() => aaAnotacaoSalvar(['texto' => " \n "]), 'InvalidArgumentException', 'anotação vazia');
+$ce = aaCentral(); ok(count($ce['ferias']) === 3 && count($ce['anotacoes']) === 1 && $ce['conversas'][0]['dia'] === '2027-01-14' && count($ce['prazos']) === 1, 'central junta tudo');
+aaFeriasExcluir($fe['id']); aaAnotacaoExcluir($an['id']); $ce = aaCentral(); ok(count($ce['ferias']) === 2 && !$ce['anotacoes'], 'excluir');
+$j = json_encode(aaAbrir($r2['envios'][0]['token'])); ok(strpos($j, 'ferias') === false && strpos($j, 'aniversario') === false, 'nada da central no link do colaborador');
+
+// ---------- marcações e avisos ----------
+$do = aaEventoSalvar(['tipo' => 'dayoff', 'pessoa_id' => $beto['id'], 'dia' => '2027-05-10', 'titulo' => 'ignorado', 'aviso_dias' => 3, 'aviso_hora' => '14:30']);
+ok($do['titulo'] === '' && $do['aviso_dias'] === 3, 'day off');
+erro(fn() => aaEventoSalvar(['tipo' => 'dayoff', 'dia' => '2027-05-11']), 'InvalidArgumentException', 'day off sem pessoa');
+erro(fn() => aaEventoSalvar(['tipo' => 'dayoff', 'pessoa_id' => $beto['id'], 'dia' => '2027-05-10']), 'InvalidArgumentException', 'day off repetido');
+erro(fn() => aaEventoSalvar(['tipo' => 'dayoff', 'pessoa_id' => $beto['id'], 'dia' => '2027-02-26']), 'InvalidArgumentException', 'day off nas férias');
+erro(fn() => aaEventoSalvar(['tipo' => 'reuniao', 'dia' => '2027-05-11']), 'InvalidArgumentException', 'reunião sem nome');
+erro(fn() => aaEventoSalvar(['tipo' => 'xx', 'titulo' => 'a', 'dia' => '2027-05-11']), 'InvalidArgumentException', 'tipo desconhecido');
+$reu = aaEventoSalvar(['tipo' => 'reuniao', 'titulo' => 'Reunião geral', 'dia' => '2027-05-12', 'hora' => '09:00', 'aviso_dias' => -1]);
+$av = fn(string $q) => array_values(array_filter(aaAvisos($q), fn($a) => in_array($a['tipo'], ['dayoff', 'evento'], true)));
+ok(!$av('2027-05-07 14:29') && count($av('2027-05-07 14:30')) === 1, 'avisa na hora programada');
+ok(count($av('2027-05-12 10:00')) === 1, 'sem aviso não avisa');
+aaEventoSalvar(['id' => $reu['id'], 'aviso_dias' => null]); ok(count($av('2027-05-11 08:00')) === 2, 'volta ao padrão: 1 dia antes às 8h');
+aaAvisoVisto([$av('2027-05-11 08:00')[0]['chave'], 'lixo']); ok(count($av('2027-05-11 08:00')) === 1, 'dispensado some');
+aaEventoSalvar(['id' => $do['id'], 'dia' => '2027-05-13']); ok(count($av('2027-05-11 08:00')) === 2, 'mudou a data, avisa de novo');
+ok(!$av('2027-05-25 08:00'), 'aviso velho some');
+$ani = fn(string $q) => array_values(array_filter(aaAvisos($q), fn($a) => $a['tipo'] === 'aniversario'));
+ok(($ani('2027-02-27 08:00')[0]['dia'] ?? '') === '2027-02-28' && ($ani('2028-02-28 08:00')[0]['dia'] ?? '') === '2028-02-29', 'aniversário 29/02');
+aaAvisosPadraoSalvar(['aniversario' => ['dias' => 10, 'hora' => '09:00']]); ok(($ani('2027-12-26 09:00')[0]['dia'] ?? '') === '2028-01-05', 'aviso atravessa o ano');
+erro(fn() => aaAvisosPadraoSalvar(['aniversario' => ['dias' => 91, 'hora' => '09:00']]), 'InvalidArgumentException', 'antecedência demais');
+erro(fn() => aaAvisosPadraoSalvar(['ferias' => ['dias' => 1, 'hora' => '25:00']]), 'InvalidArgumentException', 'hora inválida');
+
 $_SERVER = ['REMOTE_ADDR' => '127.0.0.1', 'HTTP_HOST' => 'localhost:8795']; ok(aaLiberado(), 'local liberado');
 $_SERVER['REMOTE_ADDR'] = '10.0.0.5'; ok(!aaLiberado(), 'outro aparelho bloqueado');
 $_SERVER = ['REMOTE_ADDR' => '127.0.0.1', 'HTTP_HOST' => 'autoavaliacao.contabilempresarial.com.br']; ok(!aaLiberado(), 'endereço público bloqueado');

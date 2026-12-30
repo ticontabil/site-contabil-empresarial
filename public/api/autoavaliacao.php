@@ -24,12 +24,21 @@ try {
       case 'reabrir': aaReabrir($id); $r = aaFicha($id); break;
       case 'combinado': $r = aaCombinadoSalvar($d); break;
       case 'combinado-excluir': aaCombinadoExcluir($id); $r = ['ok' => true]; break;
+      case 'ferias': $r = aaFeriasSalvar($d); break;
+      case 'ferias-excluir': aaFeriasExcluir($id); $r = ['ok' => true]; break;
+      case 'evento': $r = aaEventoSalvar($d); break;
+      case 'evento-excluir': aaEventoExcluir($id); $r = ['ok' => true]; break;
+      case 'avisos-padrao': $r = aaAvisosPadraoSalvar($d); break;
+      case 'aviso-visto': aaAvisoVisto(is_array($d['chaves'] ?? null) ? $d['chaves'] : []); $r = ['ok' => true]; break;
+      case 'anotacao': $r = aaAnotacaoSalvar($d); break;
+      case 'anotacao-excluir': aaAnotacaoExcluir($id); $r = ['ok' => true]; break;
       default: throw new AaNaoAchei('Não encontrado.');
     }
   } else {
     switch ($acao) {
       case 'responder': $r = aaAbrir((string) ($_GET['c'] ?? '')); break;
-      case 'inicio': $r = ['pessoas' => aaPessoas(), 'rodadas' => aaRodadas(), 'modelo' => aaModelo(), 'hoje' => aaHoje(), 'gestora' => AA_GESTORA]; break;
+      case 'inicio': $r = ['pessoas' => aaPessoas(), 'rodadas' => aaRodadas(), 'modelo' => aaModelo(), 'hoje' => aaHoje(), 'gestora' => AA_GESTORA] + aaCentral(); break;
+      case 'avisos': $r = aaAvisos(substr(aaAgora(), 0, 16)); break;
       case 'rodada': $r = aaRodada($id); break;
       case 'ficha': $r = aaFicha($id); break;
       default: throw new AaNaoAchei('Não encontrado.');

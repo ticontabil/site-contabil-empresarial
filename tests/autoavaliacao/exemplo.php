@@ -14,4 +14,10 @@ aaResponder($a['envios'][0]['token'], $resp([3, 4, 3, 2, 5, 3]), true); aaCombin
 $b = aaRodadaCriar(['titulo' => 'Exemplo atual'] + $d); $e = $b['envios'];
 aaResponder($e[0]['token'], $resp([4, 5, 4, 4, 5, 3]), true); aaResponder($e[2]['token'], $resp([5, 4, 3, 5, 4, 4]), true); aaResponder($e[3]['token'], $resp([3, 4, 2, 3, 4, 5]), true);
 aaAbrir($e[1]['token']); aaResponder($e[4]['token'], ['prazos' => 4], false); aaFichaSalvar($e[2]['id'], ['conversa_em' => (new DateTime('+15 days'))->format('Y-m-d')]);
+$h = new DateTime(aaHoje()); $em = function (int $n) use ($h): string { return (clone $h)->modify("$n days")->format('Y-m-d'); };
+foreach ([0, 4, 19, 70, 130] as $i => $n) aaPessoaSalvar(['id' => $ids[$i], 'aniversario' => (new DateTime($em($n)))->format('d/m')]);
+aaFeriasSalvar(['pessoa_id' => $ids[5], 'inicio' => $em(-5), 'dias' => 15, 'confirmada' => true]); aaFeriasSalvar(['pessoa_id' => $ids[2], 'inicio' => $em(20), 'dias' => 20, 'confirmada' => true, 'obs' => 'Alice cobre os pagamentos']);
+aaFeriasSalvar(['pessoa_id' => $ids[3], 'inicio' => $em(33), 'dias' => 15]); aaFeriasSalvar(['pessoa_id' => $ids[0], 'inicio' => $em(150), 'dias' => 30]);
+aaAnotacaoSalvar(['texto' => "Conferir o estoque de material de escritório\nPedir orçamento se faltar papel", 'dia' => $em(0)]); aaAnotacaoSalvar(['texto' => 'Combinar quem abre a recepção na semana que vem', 'pessoa_id' => $ids[0], 'dia' => $em(3)]); aaAnotacaoSalvar(['texto' => 'Ideias para a reunião do setor', 'fixa' => true]);
+aaEventoSalvar(['tipo' => 'dayoff', 'pessoa_id' => $ids[4], 'dia' => $em(6)]); aaEventoSalvar(['tipo' => 'reuniao', 'titulo' => 'Reunião do setor', 'dia' => $em(1), 'hora' => '09:00']);
 echo "Exemplo pronto\n";

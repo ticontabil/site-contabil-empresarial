@@ -64,3 +64,11 @@ Celular primeiro no questionário; computador primeiro no painel.
 ## Publicação (depois)
 `autoavaliacao.contabilempresarial.com.br`, criado pelo Renan, com raiz em `/home/hiago/public_html`; regras no `.htaccess`,
 `noindex` e `robots.txt`. Compatível com PHP 7.4.
+
+## Ampliação: Central da gestora (30/12/2026)
+A página virou uma central, a pedido do Hiago: Início, Calendário, Férias, Anotações, Avaliações e Equipe.
+- Aniversário guarda só dia e mês. 29/02 é lembrado em 28/02 nos anos comuns.
+- Férias em dias corridos, contando o primeiro; avisa quem fica fora ao mesmo tempo, sem impedir. Não calcula direito a férias nem regras da CLT.
+- Marcações: day off (exige pessoa; não repete nem cai nas férias dela), reunião, treinamento e outro.
+- Avisos: padrão por tipo e, em férias, marcações e anotações, um aviso próprio (dias antes e horário). Aparecem no sino e, se ela permitir, como notificação do navegador com a central aberta.
+- Aviso com a página fechada (push) depende de publicar com HTTPS e senha: ainda não existe.

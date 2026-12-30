@@ -2,9 +2,9 @@
 <html lang="pt-BR" data-theme="light">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow"><title>Autoavaliação da equipe | Contábil Empresarial</title><link rel="icon" href="/favicon.ico">
+<meta name="robots" content="noindex, nofollow"><title>Central da Vanessa | Contábil Empresarial</title><link rel="icon" href="/favicon.ico">
 <script>try{var t=localStorage.getItem("aa-tema")}catch(e){}document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")</script>
-<link rel="stylesheet" href="/aa/base.css">
+<link rel="stylesheet" href="/aa/base.css"><link rel="stylesheet" href="/aa/central.css">
 <style>
   .cab{position:sticky;top:0;z-index:40;background:var(--acr);backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border-bottom:1px solid var(--acr-borda)}
   .cab>div,main{max-width:1200px;margin:0 auto;padding-inline:24px}.cab>div{display:flex;align-items:center;gap:14px;padding-block:12px}
@@ -46,16 +46,16 @@
   .lista{display:grid}.lista .item{display:flex;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--linha)}.lista .item:last-child{border:0}.lista .item>div{flex:1;min-width:0}.lista .fora{opacity:.6}
   dialog{border:0;padding:0;background:none;color:inherit;width:min(480px,calc(100vw - 32px));margin:auto}dialog::backdrop{background:rgba(10,14,20,.4);backdrop-filter:blur(6px)}dialog[open]>form{animation:dialogoEntra var(--t-lento) var(--ease-suave)}dialog form{display:grid;gap:16px;padding:26px;border-radius:24px;background:var(--bg)}
   #impresso{display:none}
-  @media (max-width:960px){.ficha{grid-template-columns:minmax(0,1fr)}}
-  @media (max-width:640px){.cab>div,main{padding-inline:16px}.cab>div{gap:10px;flex-wrap:wrap}.cab .logo-ce{height:40px;padding:6px 10px}.cab nav{order:3;width:100%;margin:0}.cab nav .chip{flex:1;justify-content:center}.cab .interruptor{margin-left:auto}main{padding-block:24px 70px}h1{font-size:25px}.bloco{padding:18px}.gente{grid-template-columns:minmax(0,1fr);gap:18px}.comp{grid-template-columns:minmax(0,1fr)}.dois,.novo-comb{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:960px){.ficha{grid-template-columns:minmax(0,1fr)}.cab>div{flex-wrap:wrap}.cab nav{order:3;width:calc(100% + 32px);margin:0 -16px;padding:4px 16px 8px;overflow-x:auto}.cab nav .chip{flex:none}.cab #sino{margin-left:auto}}
+  @media (max-width:640px){.cab>div,main{padding-inline:16px}.cab>div{gap:10px;flex-wrap:wrap}.cab .logo-ce{height:40px;padding:6px 10px}main{padding-block:24px 70px}h1{font-size:25px}.bloco{padding:18px}.gente{grid-template-columns:minmax(0,1fr);gap:18px}.comp{grid-template-columns:minmax(0,1fr)}.dois,.novo-comb{grid-template-columns:minmax(0,1fr)}}
   @media print{@page{margin:16mm}body{background:#fff!important;color:#000}body>:not(#impresso){display:none!important}#impresso{display:block;font-size:11.5pt}#impresso h1{font-size:20pt}#impresso h2{font-size:13pt;margin:16pt 0 5pt;border-bottom:1.5pt solid #FB5D02;padding-bottom:3pt;break-after:avoid}#impresso p{white-space:pre-wrap}#impresso table{width:100%;border-collapse:collapse}#impresso td,#impresso th{text-align:left;padding:4pt 6pt 4pt 0;border-bottom:.5pt solid #bbb}#impresso li{margin:3pt 0}#impresso .ass{display:flex;gap:30pt;margin-top:44pt;break-inside:avoid}#impresso .ass span{flex:1;border-top:1pt solid #000;padding-top:4pt}}
 </style>
 </head>
 <body>
-<header class="cab"><div><span class="logo-ce"><img src="/aa/logo.png" alt="Contábil Empresarial"></span><nav aria-label="Páginas"><a class="chip" href="#/">Avaliações</a><a class="chip" href="#/equipe">Equipe</a></nav><button class="interruptor" id="tema" role="switch" aria-label="Tema escuro"></button></div></header>
+<header class="cab"><div><span class="logo-ce"><img src="/aa/logo.png" alt="Contábil Empresarial"></span><nav aria-label="Páginas"><a class="chip" href="#/">Início</a><a class="chip" href="#/calendario">Calendário</a><a class="chip" href="#/ferias">Férias</a><a class="chip" href="#/anotacoes">Anotações</a><a class="chip" href="#/avaliacoes">Avaliações</a><a class="chip" href="#/equipe">Equipe</a></nav><button class="btn fantasma icone" id="sino" aria-label="Avisos"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.500V11a6 6 0 0112 0v5.500l1.500 1.500h-15zM10 20.500h4"/></svg><i hidden></i></button><button class="interruptor" id="tema" role="switch" aria-label="Tema escuro"></button></div></header>
 <main id="tela"></main>
 <dialog id="dlg"></dialog><div id="impresso"></div>
-<script src="/aa/base.js"></script>
+<script src="/aa/base.js"></script><script src="/aa/central.js"></script>
 <script>
 ligarTema($("#tema"));
 const tela = $("#tela"); let I, vez = 0, guardar = null;
@@ -167,7 +167,7 @@ async function verForm(id) {
   const perg = (p, i) => `<div class="perg" data-i="${i}"><div class="linha"><span class="peq suave">${p.tipo === "nota" ? "Nota de 1 a 5" : "Resposta escrita"}</span><span class="fim linha"><button type="button" class="btn fantasma icone pequeno" data-m="-1" ${i ? "" : "disabled"} aria-label="Subir pergunta">${ico("sobe")}</button><button type="button" class="btn fantasma icone pequeno" data-m="1" ${i < P.length - 1 ? "" : "disabled"} aria-label="Descer pergunta">${ico("desce")}</button><button type="button" class="btn fantasma icone pequeno" data-x aria-label="Tirar pergunta">${ico("x")}</button></span></div>
     <input data-c="texto" maxlength="160" value="${esc(p.texto)}" placeholder="Pergunta" aria-label="Pergunta"><input data-c="ajuda" maxlength="240" value="${esc(p.ajuda)}" placeholder="Explicação curta (opcional)" aria-label="Explicação">${p.tipo === "texto" ? `<textarea data-c="opcoes" placeholder="Opções para marcar, uma por linha (opcional)" aria-label="Opções, uma por linha">${esc(p.opcoes.join("\n"))}</textarea>` : ""}<label class="linha"><input type="checkbox" data-c="obrigatoria" ${p.obrigatoria ? "checked" : ""}>Precisa responder</label></div>`;
   return () => {
-    tela.innerHTML = `<div class="titulo"><a class="btn fantasma icone" href="#/${r ? "rodada/" + r.id : ""}" aria-label="Voltar">${ico("voltar")}</a><div><h1 tabindex="-1">${r ? "Editar autoavaliação" : "Nova autoavaliação"}</h1></div></div>
+    tela.innerHTML = `<div class="titulo"><a class="btn fantasma icone" href="#/${r ? "rodada/" + r.id : "avaliacoes"}" aria-label="Voltar">${ico("voltar")}</a><div><h1 tabindex="-1">${r ? "Editar autoavaliação" : "Nova autoavaliação"}</h1></div></div>
       <form class="col" id="form" novalidate><section class="bloco dois"><div class="campo"><label for="ti">Nome</label><input id="ti" maxlength="80" value="${esc(r ? r.titulo : mes[0].toUpperCase() + mes.slice(1))}"></div><div class="campo"><label for="pz">Responder até</label><input id="pz" type="date" min="${I.hoje}" value="${r ? r.prazo : em15.toISOString().slice(0, 10)}"></div></section>
       <section class="bloco col"><div class="linha"><h2>Quem responde</h2><span class="suave" id="qt"></span></div>${gente.length ? `<div class="selec">${gente.map((p) => `<button type="button" class="chip" data-p="${p.id}" aria-pressed="${marc.has(p.id)}">${foto(p)}${esc(p.nome)}</button>`).join("")}</div>` : `<p class="suave">Cadastre a equipe primeiro, na página <a href="#/equipe">Equipe</a>.</p>`}</section>
       <section class="bloco"><h2>Perguntas</h2>${trava ? `<p class="suave" style="margin-top:8px">Já há respostas ou notas nesta autoavaliação, então as perguntas não mudam mais.</p><ul class="conv" style="margin-top:14px">${P.map((p) => `<li>${esc(p.texto)}</li>`).join("")}</ul>` : `<div id="pgs"></div><div class="linha" style="margin-top:20px"><button type="button" class="btn fantasma pequeno" data-n="nota">${ico("mais")}Pergunta de nota</button><button type="button" class="btn fantasma pequeno" data-n="texto">${ico("mais")}Pergunta escrita</button></div>`}</section>
@@ -199,12 +199,12 @@ async function verForm(id) {
 async function verEquipe() {
   return () => {
     const fone = (w) => w ? `(${w.slice(0, 2)}) ${w.slice(2, -4)}-${w.slice(-4)}` : "Sem WhatsApp";
-    tela.innerHTML = `<div class="titulo"><div><h1 tabindex="-1">Equipe</h1><p>Com o WhatsApp cadastrado, o link já abre na conversa certa.</p></div><button class="btn" id="add">${ico("mais")}Incluir pessoa</button></div><section class="bloco lista">${I.pessoas.map((p) => `<div class="item ${p.ativo ? "" : "fora"}">${foto(p)}<div><b>${esc(p.nome)}</b><br><span class="peq suave">${esc([p.cargo, p.setor].filter(Boolean).join(", "))}${p.ativo ? "" : " (fora das próximas)"}</span></div><span class="peq suave">${fone(p.whatsapp)}</span><button class="btn fantasma icone pequeno" data-e="${p.id}" aria-label="Editar ${esc(p.nome)}">${ico("lapis")}</button></div>`).join("") || `<p class="suave">Ninguém cadastrado ainda.</p>`}</section>`;
-    const abre = (p = { nome: "", cargo: "", setor: "Geral", whatsapp: "", ativo: true }) => {
+    tela.innerHTML = `<div class="titulo"><div><h1 tabindex="-1">Equipe</h1><p>O aniversário entra no calendário. O WhatsApp já abre na conversa certa.</p></div><button class="btn" id="add">${ico("mais")}Incluir pessoa</button></div><section class="bloco lista">${I.pessoas.map((p) => `<div class="item ${p.ativo ? "" : "fora"}">${foto(p)}<div><b>${esc(p.nome)}</b><br><span class="peq suave">${esc([p.cargo, p.setor].filter(Boolean).join(", "))}${p.ativo ? "" : " (fora das próximas)"}</span></div><span class="peq suave" style="text-align:right">${p.aniversario ? p.aniversario.split("-").reverse().join("/") : "Sem aniversário"}<br>${fone(p.whatsapp)}</span><button class="btn fantasma icone pequeno" data-e="${p.id}" aria-label="Editar ${esc(p.nome)}">${ico("lapis")}</button></div>`).join("") || `<p class="suave">Ninguém cadastrado ainda.</p>`}</section>`;
+    const abre = (p = { nome: "", cargo: "", setor: "Geral", whatsapp: "", aniversario: "", ativo: true }) => {
       const d = $("#dlg"), c = (k, t, x = "") => `<div class="campo"><label for="d-${k}">${t}</label><input id="d-${k}" name="${k}" value="${esc(p[k])}" ${x}></div>`;
-      d.innerHTML = `<form novalidate><h2>${p.id ? "Editar pessoa" : "Incluir pessoa"}</h2>${c("nome", "Nome", 'maxlength="80"')}${c("cargo", "Cargo", 'maxlength="80"')}${c("setor", "Setor", 'maxlength="60"')}${c("whatsapp", "WhatsApp com DDD", 'inputmode="tel" maxlength="20"')}${p.id ? `<label class="linha"><input type="checkbox" name="ativo" ${p.ativo ? "checked" : ""}>Participa das próximas autoavaliações</label>` : ""}<div class="pe-form"><button type="button" class="btn fantasma">Cancelar</button><button class="btn">Salvar</button></div></form>`;
-      $(".fantasma", d).onclick = () => d.close();
-      $("form", d).onsubmit = async (e) => { e.preventDefault(); const F = e.target, b = $(".btn:last-child", F); if (b.disabled) return; b.disabled = true; try { await api("pessoa", { ...(p.id ? { id: p.id, ativo: F.ativo.checked } : {}), nome: F.nome.value, cargo: F.cargo.value, setor: F.setor.value, whatsapp: F.whatsapp.value }); d.close(); aviso("Salvo"); rota(); } catch (x) { b.disabled = false; aviso(x.message, true); d.append($("#aviso")); } };
+      d.innerHTML = `<form novalidate><h2>${p.id ? "Editar pessoa" : "Incluir pessoa"}</h2>${c("nome", "Nome", 'maxlength="80"')}${c("cargo", "Cargo", 'maxlength="80"')}${c("setor", "Setor", 'maxlength="60"')}${c("whatsapp", "WhatsApp com DDD", 'inputmode="tel" maxlength="20"')}<div class="campo"><label for="d-an">Aniversário (dia/mês)</label><input id="d-an" name="aniversario" inputmode="numeric" maxlength="5" placeholder="05/09" value="${p.aniversario ? p.aniversario.split("-").reverse().join("/") : ""}"></div>${p.id ? `<label class="linha"><input type="checkbox" name="ativo" ${p.ativo ? "checked" : ""}>Participa das próximas autoavaliações</label>` : ""}<div class="pe-form"><button type="button" class="btn fantasma">Cancelar</button><button class="btn">Salvar</button></div></form>`;
+      $(".fantasma", d).onclick = () => d.close(); $("#d-an").oninput = (e) => { const x = e.target; if (/^\d{4}$/.test(x.value)) x.value = x.value.slice(0, 2) + "/" + x.value.slice(2); };
+      $("form", d).onsubmit = async (e) => { e.preventDefault(); const F = e.target, b = $(".btn:last-child", F); if (b.disabled) return; b.disabled = true; try { await api("pessoa", { ...(p.id ? { id: p.id, ativo: F.ativo.checked } : {}), nome: F.nome.value, cargo: F.cargo.value, setor: F.setor.value, whatsapp: F.whatsapp.value, aniversario: F.aniversario.value }); d.close(); aviso("Salvo"); rota(); } catch (x) { b.disabled = false; aviso(x.message, true); d.append($("#aviso")); } };
       d.showModal();
     };
     $("#add").onclick = () => abre(); $$("[data-e]").forEach((b) => b.onclick = () => abre(I.pessoas.find((p) => p.id === +b.dataset.e))); emergir($$(".bloco"));
@@ -212,19 +212,19 @@ async function verEquipe() {
 }
 
 /* ---------- caminho ---------- */
-async function rota() {
-  const eu = ++vez, [, pg = "", id] = location.hash.split("/"); if (guardar) { const g = guardar; guardar = null; await g(); }
+async function rota(fica) {
+  fica = fica === true; const eu = ++vez, y = scrollY, [, pg = "", id] = location.hash.split("/"); if (guardar) { const g = guardar; guardar = null; await g(); }
   if ($("#dlg").open) $("#dlg").close();
-  $$("nav a").forEach((a) => a.toggleAttribute("aria-current", false)); $(`nav a[href="${pg === "equipe" ? "#/equipe" : "#/"}"]`).setAttribute("aria-current", "page");
+  $$("nav a").forEach((a) => a.toggleAttribute("aria-current", false)); { const a = $(`nav a[href="#/${!pg || ["calendario", "ferias", "anotacoes", "equipe"].includes(pg) ? pg : "avaliacoes"}"]`), n = a.parentElement; a.setAttribute("aria-current", "page"); n.scrollLeft = a.offsetLeft - n.offsetLeft - (n.clientWidth - a.offsetWidth) / 2; }
   try {
-    I = await api("inicio"); const f = await ({ ficha: verFicha, equipe: verEquipe, nova: () => verForm(), editar: verForm }[pg] || verLista)(+id || 0);
-    if (eu !== vez) return; if (f) { await afundar($$(".bloco,.pessoa", tela).slice(0, 12)); if (eu !== vez) return; f(); }
-  } catch (e) { if (eu !== vez) return; tela.innerHTML = `<section class="bloco vazio"><h1 tabindex="-1">Não deu para abrir</h1><p>${esc(e.message)}</p><a class="btn" href="#/">Ver avaliações</a></section>`; }
-  scrollTo(0, 0); $("h1", tela)?.focus({ preventScroll: true });
+    I = await api("inicio"); pintaSino(); tocar(); $("#sino").onclick = abrirAvisos; const f = await ({ "": verInicio, calendario: verCalendario, ferias: verFerias, anotacoes: verAnotacoes, ficha: verFicha, equipe: verEquipe, nova: () => verForm(), editar: verForm }[pg] || verLista)(+id || 0, id);
+    if (eu !== vez) return; if (f) { if (!fica) await afundar($$(".bloco,.pessoa,.pap", tela).slice(0, 12)); if (eu !== vez) return; f(); }
+  } catch (e) { if (eu !== vez) return; tela.innerHTML = `<section class="bloco vazio"><h1 tabindex="-1">Não deu para abrir</h1><p>${esc(e.message)}</p><a class="btn" href="#/">Ir para o início</a></section>`; }
+  if (fica) return scrollTo(0, y); scrollTo(0, 0); $("h1", tela)?.focus({ preventScroll: true });
 }
-addEventListener("hashchange", rota); addEventListener("pagehide", () => guardar?.()); rota();
+addEventListener("hashchange", () => rota()); addEventListener("pagehide", () => guardar?.()); rota();
 /* a lista se atualiza quando a gestora volta para a aba */
-document.addEventListener("visibilitychange", () => { if (!document.hidden && /^#?\/?(rodada\/\d+)?$/.test(location.hash) && !$("#dlg").open) rota(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && /^(#\/?(avaliacoes|rodada\/\d+)?)?$/.test(location.hash) && !$("#dlg").open) rota(); });
 </script>
 </body>
 </html>
