@@ -64,7 +64,7 @@ try {
       pushDepoisDeResponder($db, pushMensagemEtapa($papel, $para, $posts, $motivo));
       calResponder(['ok' => true, 'posts' => $posts]);
     case 'listar': calResponder(['ok' => true, 'posts' => calListar($db, $papel)]);
-    case 'os_listar': osLimpezaDiaria($db); osEnviarLembretes($db, true); calResponder(['ok' => true, 'pedidos' => osListar($db, $papel), 'servicos' => OS_SERVICOS, 'projetos' => OS_PROJETOS]);
+    case 'os_listar': osLimpezaDiaria($db); osEnviarLembretes($db, true); pushEnviarLembretesPublicar($db, true); calResponder(['ok' => true, 'pedidos' => osListar($db, $papel), 'servicos' => OS_SERVICOS, 'projetos' => OS_PROJETOS]);
     case 'os_arquivo':
       $a = osArquivo($db, $papel, $id);
       header('Content-Type: ' . ($a['imagem'] ? $a['tipo'] : 'application/octet-stream'));
@@ -115,8 +115,9 @@ try {
       calResponder(['ok' => true, 'post' => $post]);
     case 'etapa':
       $para = (string) ($in['para'] ?? ''); $motivo = (string) ($in['motivo'] ?? '');
+      $de = (string) calPostDe($db, $papel, $id)['estado'];
       $post = calMudarEtapa($db, $papel, $id, $versao, $para, $motivo);
-      pushDepoisDeResponder($db, pushMensagemEtapa($papel, $para, [$post], $motivo));
+      pushDepoisDeResponder($db, pushMensagemEtapa($papel, $para, [$post], $motivo, $de));
       calResponder(['ok' => true, 'post' => $post]);
     case 'apagar': calApagar($db, $papel, $id, $versao); calResponder(['ok' => true]);
     case 'duplicar': calResponder(['ok' => true, 'post' => calDuplicar($db, $papel, $id, (string) ($in['rede'] ?? ''))]);

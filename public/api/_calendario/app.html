@@ -1112,7 +1112,7 @@
   .vista.anima.prox{animation:ceSlideIn var(--t-slow) var(--ease-soft) both}
   .vista.anima.ant{animation:ceSlideVolta var(--t-slow) var(--ease-soft) both}
   /* sempre presas a .anima: a tela se redesenha sozinha a cada 25 s e não pode piscar */
-  .vista.anima .cartao,.vista.anima .sd,.vista.anima .ag-card,.vista.anima .hora-rot,.vista.anima .fz-card,.lateral.anima .ag-card,.lateral.anima .hora-rot,.lateral.anima .fz-card,.vista.anima.fade .dia{animation:ceRise var(--t-slow) var(--ease-soft) backwards}
+  .vista.anima .cartao,.vista.anima .sd,.vista.anima .sl-dia,.vista.anima .ag-card,.vista.anima .hora-rot,.vista.anima .fz-card,.lateral.anima .ag-card,.lateral.anima .hora-rot,.lateral.anima .fz-card,.vista.anima.fade .dia{animation:ceRise var(--t-slow) var(--ease-soft) backwards}
   .vista.anima .dia:nth-child(7n+9){animation-delay:.01s} .vista.anima .dia:nth-child(7n+10){animation-delay:.02s} .vista.anima .dia:nth-child(7n+11){animation-delay:.03s}
   .vista.anima .dia:nth-child(7n+12){animation-delay:.04s} .vista.anima .dia:nth-child(7n+13){animation-delay:.05s} .vista.anima .dia:nth-child(7n+14){animation-delay:.06s}
   dialog[open]{animation:ceSlideIn var(--t-med) var(--ease-soft) both}
@@ -1132,6 +1132,37 @@
   .vt-tema::view-transition-new(root){animation:vtTema 350ms var(--ease-soft) both}
   .vt-tema::view-transition-old(root){animation:none}
 
+  /* ---------- atrasado, copiar, revisão em sequência, programa do dia e Semana no celular (30/12/2026) ---------- */
+  .chip .atr{flex:none;order:3;margin-left:auto;color:var(--perigo-t)} .dia.hoje .chip svg.atr{color:#C3271D}
+  .sc .atraso{align-self:center} .cartao .atraso{align-self:flex-start;margin-top:.15rem} .av-txt .atraso{display:inline-block;margin-left:.45rem;vertical-align:1px}
+  .rot-linha{display:flex;align-items:center;justify-content:space-between;gap:.6rem;min-height:1.9rem}
+  .rot-linha label{font-size:.7rem;font-weight:700;color:var(--mudo);letter-spacing:.06em;text-transform:uppercase}
+  .btn.copiar{min-height:1.9rem;padding-block:.1rem;flex:none}
+  .av-item.com-texto{flex-wrap:wrap;align-items:flex-start} .com-texto .av-bola{margin-top:.35rem} .com-texto .av-acoes{margin-left:auto}
+  .av-ler{flex:1 0 100%;min-width:0;display:flex;flex-direction:column;gap:.55rem}
+  .av-ler b{display:block;font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mudo);margin-bottom:.1rem}
+  .av-ler p{font-size:.88rem;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .av-ler.aberto p{display:block} .av-ler p.falta{color:var(--mudo)}
+  .ler-mais{align-self:flex-start;border:0;background:none;color:var(--acc-t);font:inherit;font-weight:700;font-size:.82rem;padding:.2rem 0;min-height:2rem;cursor:pointer}
+  .ler-mais[hidden],.falta[hidden],.prog-dica[hidden]{display:none}
+  .av-sec>h3{flex-wrap:wrap} .av-sec>h3 .btn{margin-left:auto;text-transform:none;letter-spacing:0}
+  .rev-faixa{display:flex;align-items:center;gap:.6rem;min-height:2.9rem;padding:.2rem 1.6rem;background:var(--acc-fundo);color:var(--acc-t);font-weight:700;font-size:.86rem} .rev-faixa span{flex:1}
+  .rodape .falta{flex:1 0 100%;color:var(--mudo);font-size:.8rem;font-weight:500}
+  .prog-dica{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .8rem;background:var(--neu-bg);box-shadow:var(--neu-in-sm);border-radius:14px;padding:.6rem .8rem;font-size:.88rem} .prog-dica>span{flex:1;min-width:12rem}
+  .sd-prog{min-height:1.8rem}
+  .prog-dia{max-width:100%;min-width:0;border:0;border-radius:99px;background:var(--acc-fundo);color:var(--acc-t);font:inherit;font-weight:700;font-size:.76rem;padding:.3rem .75rem;cursor:pointer} .prog-dia span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .semana-cel{display:flex;flex-direction:column;gap:.75rem}
+  .sl-dia{background:var(--neu-bg);box-shadow:var(--neu-out-sm);border-radius:18px;padding:.35rem .5rem .35rem .85rem}
+  .sl-dia.hoje{box-shadow:var(--neu-out-sm),inset 0 0 0 2px var(--acc)} .sl-dia.sobre{box-shadow:var(--neu-in),inset 0 0 0 2px var(--acc)}
+  .sl-cab{display:flex;align-items:center;gap:.5rem;min-height:2.6rem} .sl-cab b{font-size:.95rem;font-weight:700;white-space:nowrap} .sl-cab small{color:var(--mudo);font-size:.8rem}
+  .sl-hoje{flex:none;border-radius:99px;background:var(--acc-grad);color:var(--sobre-acc);font-size:.7rem;font-weight:700;padding:.16rem .55rem}
+  .sl-mais{flex:none;margin-left:auto;width:2.6rem;height:2.6rem;border:0;border-radius:50%;background:transparent;color:var(--acc-t);font-size:1.4rem;line-height:1;cursor:pointer} .sl-mais:hover{background:var(--acc-fundo)}
+  .sl{display:flex;align-items:center;gap:.6rem;min-height:3.1rem;padding:.4rem .35rem .4rem 0;border-top:1px solid var(--linha);cursor:pointer}
+  .sl-g{flex:none;width:1.6rem;display:grid;place-items:center;color:var(--mudo)} .sl .mp{flex:none}
+  .sl-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:.1rem} .sl-t b,.sl-t small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .sl-t b{font-size:.92rem;font-weight:600} .sl-t small{font-size:.76rem;color:var(--mudo)}
+  .sl-t small i{display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:var(--ec);margin-right:.35rem}
+  .sl.arrastando{opacity:.4}
+
   /* celular: o bloco acima vem depois das regras de celular e as atropelava; aqui elas voltam, já no visual novo */
   @media (max-width:760px){
     .painel-mes{box-shadow:var(--neu-out)}
@@ -1143,6 +1174,8 @@
     /* folga para a sombra dos filtros não ser cortada pela rolagem lateral */
     .filtros{width:calc(100% + 2rem);margin:-.5rem -1rem;padding:.5rem 1rem .7rem}
     .fab{box-shadow:0 10px 24px -4px rgba(15,23,42,.4)}
+    .rev-faixa{padding-inline:1.1rem}
+    .rodape:has(#btnCriarEnviar) .espaco{display:none} .rodape:has(#btnCriarEnviar) .btn{flex:1 1 auto} #btnCriarEnviar{order:9;flex-basis:100%!important}
     /* a janela do post é uma folha que sobe de baixo */
     #dlg .painel{border-radius:20px 20px 0 0}
     #dlg[open]{animation:sobe .32s cubic-bezier(.32,.72,0,1) both}
@@ -1257,7 +1290,7 @@ var FORMATOS = { instagram:["Feed","Reels","Stories","Carrossel"], tiktok:["Vide
 var ETAPAS = { rascunho:"Rascunho", para_aprovar:"Para aprovar", ajustes:"Ajustes pedidos", aprovado:"Aprovado", publicado:"Publicado" };
 var ORDEM = ["rascunho","para_aprovar","ajustes","aprovado","publicado"];
 var TRANS = {
-  equipe:{ rascunho:["para_aprovar"], ajustes:["para_aprovar"], para_aprovar:["rascunho"], aprovado:["publicado"] },
+  equipe:{ rascunho:["para_aprovar"], ajustes:["para_aprovar"], para_aprovar:["rascunho"], aprovado:["publicado","rascunho"] },
   master:{ rascunho:["para_aprovar","aprovado"], ajustes:["para_aprovar","aprovado","rascunho"], para_aprovar:["aprovado","ajustes","rascunho"], aprovado:["publicado","para_aprovar","rascunho"], publicado:["aprovado","rascunho"] }
 };
 var NOMES = { master:"Hiago", equipe:"Yasmin" };
@@ -1369,7 +1402,7 @@ var S = {
   eu:null, posts:[], vista:(VISTAS.indexOf(guardado("cal-vista","cal")) >= 0 ? guardado("cal-vista","cal") : "cal"),
   mes:new Date(hoje0.getFullYear(), hoje0.getMonth(), 1), semana:segundaDe(hoje0), fds:false,
   rede:{instagram:true,tiktok:true,linkedin:true}, etapa:"", projetos:lerProjetosGuardados(), menuProj:false, menuEtapa:false, menuBaixar:false, menuRede:false, menuMais:false, aberto:"", arrastando:0, arrastoData:"", chegou:0, desfazer:null, busca:"", diaSel:"", dono:lerDono(), menuDono:false,
-  visto:0, vistoAntes:0, lista:null, pushOn:false, os:{ itens:[], servicos:[], projetos:[], pronto:false, hist:{}, pendentes:{} },
+  visto:0, vistoAntes:0, lista:null, rev:null, lerTudo:{}, progMes:{}, pushOn:false, os:{ itens:[], servicos:[], projetos:[], pronto:false, hist:{}, pendentes:{} },
   prog:{ mes:hoje0.getFullYear() + "-" + String(hoje0.getMonth()+1).padStart(2,"0"), itens:[], pronto:false }
 };
 var P = null; // painel aberto: { id|0, dados, historico, dataNova, pre }
@@ -1486,6 +1519,46 @@ function papel(){ return S.eu ? S.eu.papel : "equipe"; }
 function podeEditar(p){ if (p.estado === "publicado") return false; return papel() === "master" ? true : (p.estado === "rascunho" || p.estado === "ajustes"); }
 function podeApagar(p){ return papel() === "master" || p.estado === "rascunho"; }
 function destinos(p){ return (TRANS[papel()][p.estado] || []); }
+/** aprovado que já devia ter saído: o dia passou, ou a hora marcada para hoje passou há mais de uma hora */
+function atrasado(p){
+  if (p.estado !== "aprovado") return false;
+  var ag = new Date(), hoje = iso(ag);
+  if (p.data !== hoje) return p.data < hoje;
+  return !!p.hora && +p.hora.slice(0, 2) * 60 + +p.hora.slice(3, 5) + 60 < ag.getHours() * 60 + ag.getMinutes();
+}
+function meu(p){ return papel() !== "master" || p.criado_por === "master"; } // quem publica é quem criou; a Yasmin só recebe os dela
+function seloAtraso(p){ return atrasado(p) ? h("span",{class:"os-selo vence atraso",title:"Aprovado para " + fmtData(p.data) + " e ainda não marcado como publicado",text:"Atrasado"}) : null; }
+/** o que ainda está em branco e costuma fazer falta na hora de aprovar ou publicar (só avisa, nunca impede) */
+function emBranco(p){
+  var f = [], texto = p.rede === "linkedin" && p.formato === "Texto";
+  if (ehStory(p)) { if (!p.copy) f.push("texto do story"); if (!p.arte) f.push("link da arte"); return f; }
+  if (!p.copy && !texto) f.push("copy"); if (!p.legenda) f.push("legenda"); if (!p.arte && !texto) f.push("link da arte");
+  return f;
+}
+function soTitulo(p){ return !p.copy && !p.legenda && !p.arte; }
+/** Yasmin, antes de mandar para aprovação: só pergunta se houver post sem nada além do título */
+function conferirEnvio(lista){
+  var v = papel() === "equipe" ? lista.filter(soTitulo) : []; if (!v.length) return Promise.resolve(true);
+  var texto = lista.length === 1 ? "Ele está sem texto e sem link da arte: o Hiago só vai ver o título." : (v.length === lista.length ? "Todos estão" : v.length === 1 ? "1 dos " + lista.length + " está" : v.length + " dos " + lista.length + " estão") + " sem texto e sem link da arte: o Hiago só vai ver o título.";
+  return confirmar(texto, lista.length === 1 ? "Enviar só com o título?" : "Enviar mesmo assim?", "Enviar assim mesmo", "prim");
+}
+/** copia um texto (com reserva para navegador que não deixa usar a área de transferência) */
+function copiarTexto(t, feito){
+  if (!String(t || "").trim()) { aviso("Não há texto para copiar.", true); return; }
+  var ok = function(){ aviso(feito); };
+  (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t) : Promise.reject()).then(ok, function(){
+    var foi = false, ta = h("textarea",{readonly:"",style:"position:fixed;left:0;top:0;width:1px;height:1px;opacity:0"}), abertas = document.querySelectorAll("dialog[open]"), volta = document.activeElement;
+    ta.value = t; (abertas.length ? abertas[abertas.length - 1] : document.body).append(ta); ta.select();
+    try { foi = document.execCommand("copy"); } catch (e) {}
+    ta.remove(); if (volta && volta.focus) volta.focus({ preventScroll:true });
+    if (foi) ok(); else aviso("Não consegui copiar. Segure o dedo no texto e copie.", true);
+  });
+}
+/** botão para a hora de publicar: leva a legenda; sem legenda, leva a copy */
+function botaoCopiar(p, cls){
+  var t = p.legenda || p.copy; if (!t) return null;
+  return botao(p.legenda ? "Copiar legenda" : "Copiar copy", cls, function(){ copiarTexto(t, p.legenda ? "Legenda copiada." : "Copy copiada."); }, "Copia o texto para colar na rede");
+}
 function projetoMarcado(nome){ return !S.projetos.length || S.projetos.some(function(x){ return normTipo(x) === normTipo(nome); }); }
 function casaBusca(p){
   if (!S.busca) return true;
@@ -1818,7 +1891,7 @@ function carregarProgramas(){
   return api("programas&mes=" + mes).then(function(j){
     if (!j.ok) { aviso(j.erro || "Não consegui carregar os programas.", true); return; }
     if (mes !== S.prog.mes) return;
-    S.prog.itens = j.itens; S.prog.pronto = true; if (S.vista === "prog") desenhar();
+    S.prog.itens = j.itens; S.progMes[mes] = j.itens; S.prog.pronto = true; if (S.vista === "prog") desenhar();
   }).catch(function(e){ if (e.message !== "sessao") aviso("Sem conexão com o servidor.", true); });
 }
 
@@ -1831,7 +1904,8 @@ function desenharTopo(){
   troca($("#euNome"), h("span",{class:"papel",text: papel()==="master" ? "Master · " : "Equipe · "}), h("b",{text:S.eu.nome}));
   $("#saudacao").textContent = saudacao() + ", " + S.eu.nome + "!";
   var hojeN = S.posts.filter(function(p){ return p.data === iso(new Date()); }).length;
-  $("#saudSub").textContent = hojeN ? (hojeN === 1 ? "Você tem 1 post para hoje." : "Você tem " + hojeN + " posts para hoje.") : "Veja o que está na agenda de hoje.";
+  var nAtr = S.posts.filter(function(p){ return meu(p) && atrasado(p); }).length;
+  $("#saudSub").textContent = (hojeN ? (hojeN === 1 ? "Você tem 1 post para hoje." : "Você tem " + hojeN + " posts para hoje.") : nAtr ? "Nenhum post para hoje." : "Veja o que está na agenda de hoje.") + (nAtr ? " " + plural(nAtr, "atrasado.", "atrasados.") : "");
   var a = $("#aviso"), s = resumoSino();
   a.className = "aviso sino" + (s.n ? " on" : "") + (papel()==="master" ? "" : " aj");
   a.setAttribute("aria-label", s.msg); a.title = s.msg;
@@ -2522,10 +2596,13 @@ function baixarImagem(tipo){
 }
 
 /* ---------- mês ---------- */
+var SVG_ATRASO = '<svg class="atr" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+/** ponto da etapa; post atrasado troca o ponto por um relógio vermelho */
+function marcaEtapa(atras){ return atras ? svgFixo(SVG_ATRASO) : h("span",{class:"ponto"}); }
 function chip(p){
-  var tip = p.titulo + " · " + p.projeto + " · " + REDES[p.rede].nome + " · " + fmtFormato(p.formato) + " · " + ETAPAS[p.estado] + (papel() === "master" && !S.dono && NOMES[p.criado_por] ? " · criado por " + NOMES[p.criado_por] : "");
+  var tip = p.titulo + " · " + p.projeto + " · " + REDES[p.rede].nome + " · " + fmtFormato(p.formato) + " · " + ETAPAS[p.estado] + (atrasado(p) ? " · Atrasado" : "") + (papel() === "master" && !S.dono && NOMES[p.criado_por] ? " · criado por " + NOMES[p.criado_por] : "");
   return arrastavel(h("div",{class:"chip e-"+p.estado+(S.chegou === p.id ? " chegou" : ""),role:"button",tabindex:"0",style:"--cor:"+REDES[p.rede].cor,title:tip,"aria-label":tip,onclick:function(ev){ ev.stopPropagation(); abrir(p.id); },onkeydown:teclaBotao},
-    p.hora ? h("span",{class:"hr",text:p.hora}) : null, inicialDono(p), etiquetaProjeto(p), h("span",{class:"tt",text:p.titulo}), selaObs(p), h("span",{class:"ponto"})), p);
+    p.hora ? h("span",{class:"hr",text:p.hora}) : null, inicialDono(p), etiquetaProjeto(p), h("span",{class:"tt",text:p.titulo}), selaObs(p), marcaEtapa(atrasado(p))), p);
 }
 /* ---------- stories: vários no mesmo dia viram um item só ("5 stories") ---------- */
 var SVG_PILHA = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3.5 6v12M20.5 6v12"/></svg>';
@@ -2553,7 +2630,7 @@ function resumoEtapas(itens){
 function chipGrupo(g){
   var tip = rotuloGrupo(g) + " · " + resumoEtapas(g.itens);
   return h("div",{class:"chip grupo e-"+g.estado,role:"button",tabindex:"0",style:"--cor:"+corGrupo(g),title:tip,"aria-label":tip,onclick:function(ev){ ev.stopPropagation(); abrirGrupo(g.data); },onkeydown:teclaBotao},
-    g.hora ? h("span",{class:"hr",text:g.hora}) : null, svgFixo(SVG_PILHA), h("span",{class:"tt",text:rotuloGrupo(g)}), h("span",{class:"ponto"}));
+    g.hora ? h("span",{class:"hr",text:g.hora}) : null, svgFixo(SVG_PILHA), h("span",{class:"tt",text:rotuloGrupo(g)}), marcaEtapa(g.itens.some(atrasado)));
 }
 function chipItem(x){ return x.grupo ? chipGrupo(x) : chip(x); }
 function cartaoLateralGrupo(g){
@@ -2561,14 +2638,14 @@ function cartaoLateralGrupo(g){
   return h("div",{class:"ag-card grupo e-"+g.estado,role:"button",tabindex:"0",style:"--cor:"+corGrupo(g),title:tip,"aria-label":tip,onclick:function(){ abrirGrupo(g.data); },onkeydown:teclaBotao},
     h("b",{class:"ag-tt"}, svgFixo(SVG_PILHA), " " + rotuloGrupo(g)),
     h("span",{class:"ag-sub",text:"Stories · " + redesDoGrupo(g)}),
-    h("div",{class:"ag-meta"}, h("span",{class:"estado"}, h("i"), resumoEtapas(g.itens))));
+    h("div",{class:"ag-meta"}, h("span",{class:"estado"}, h("i"), resumoEtapas(g.itens)), seloAtraso(g.itens.filter(atrasado)[0] || g.itens[0])));
 }
 function cartaoSemanaGrupo(g){
   return h("div",{class:"sc grupo e-"+g.estado,role:"button",tabindex:"0",style:"--tc:#8e8e93;--cor:"+corGrupo(g),title:rotuloGrupo(g) + " · " + resumoEtapas(g.itens),onclick:function(ev){ ev.stopPropagation(); abrirGrupo(g.data); },onkeydown:teclaBotao},
     h("span",{class:"sc-f",text:"Stories"}),
     h("span",{class:"sc-t",text:rotuloGrupo(g)}),
     h("span",{class:"sc-r"}, h("i"), redesDoGrupo(g) + (g.hora ? " · desde " + g.hora : "")),
-    h("span",{class:"sc-e"}, h("i"), resumoEtapas(g.itens)));
+    h("span",{class:"sc-e"}, h("i"), resumoEtapas(g.itens)), seloAtraso(g.itens.filter(atrasado)[0] || g.itens[0]));
 }
 
 function porDia(){
@@ -2599,7 +2676,7 @@ function cartaoLateral(p){
   return arrastavel(h("div",{class:"ag-card e-"+p.estado+(S.chegou === p.id ? " chegou" : ""),role:"button",tabindex:"0",style:"--cor:"+REDES[p.rede].cor,title:tip,"aria-label":tip,onclick:function(){ abrir(p.id); },onkeydown:teclaBotao},
     h("b",{class:"ag-tt",text:p.titulo}),
     h("span",{class:"ag-sub",text:fmtFormato(p.formato) + " · " + REDES[p.rede].nome + (p.projeto ? " · " + p.projeto : "")}),
-    h("div",{class:"ag-meta"}, h("span",{class:"estado"}, h("i"), ETAPAS[p.estado]), inicialDono(p), p.projeto ? marcaProjeto(p.projeto) : null)), p);
+    h("div",{class:"ag-meta"}, h("span",{class:"estado"}, h("i"), ETAPAS[p.estado]), seloAtraso(p), inicialDono(p), p.projeto ? marcaProjeto(p.projeto) : null)), p);
 }
 function lateralDia(k, mapa){
   if (papel() === "master" && !estreito()) return h("aside",{class:"lateral so-os","aria-label":"Minhas O.S."}, blocoFazer()); // no celular fica a lista do dia (a grade só tem pontinhos)
@@ -2763,7 +2840,7 @@ function cartaoSemana(p){
     etiquetaProjeto(p, true),
     h("span",{class:"sc-t",text:p.titulo}),
     h("span",{class:"sc-r"}, h("i"), REDES[p.rede].nome + (p.hora ? " · " + p.hora : "")),
-    h("span",{class:"sc-e"}, h("i"), ETAPAS[p.estado])), p);
+    h("span",{class:"sc-e"}, h("i"), ETAPAS[p.estado]), seloAtraso(p)), p);
 }
 function fdsToggle(ativo){
   return h("button",{class:"ch",type:"button","aria-pressed":ativo ? "true" : "false",style:"--cor:#f25a00",onclick:function(){ S.fds = !S.fds; desenhar(); }}, h("i"), "Fim de semana");
@@ -2780,7 +2857,10 @@ function desenharSemana(){
     h("button",{class:"btn peq",type:"button",title:"Ir para esta semana (tecla T)",onclick:function(){ S.semana = segundaDe(new Date()); desenhar(); }},"Hoje"),
     btnNav("Próxima semana (seta →)", "›", function(){ S.semana = new Date(seg.getFullYear(), seg.getMonth(), seg.getDate()+7); desenhar(); }),
     h("span",{class:"espaco"}), fdsToggle(S.fds || temFds));
+  dias.forEach(function(d){ carregarProgMes(iso(d).slice(0, 7)); });
+  var comProg = dias.some(function(d){ return programaDe(iso(d)); });
   var sub = h("div",{class:"sem-sub",text:ORDINAIS[Math.floor((seg.getDate()-1)/7)] + " Semana"});
+  if (estreito()) { troca($("#principal"), h("div",{class:"vista"}, topo, sub, semanaCompacta(dias, mapa, hoje), legendaEtapas(""))); return; }
   var grade = h("div",{class:"semana",style:"--n:"+n});
   dias.forEach(function(d){
     var k = iso(d), lista = mapa[k] || [], tipos = [];
@@ -2795,10 +2875,72 @@ function desenharSemana(){
       h("div",{class:"sd-tipo",style:"--tc:"+corTipo(tipos[0]),text:tipos.join(" · ")}),
       h("div",{class:"sd-data",text:String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear()}),
       h("div",{class:"sd-dia",text:DIAS_LONGO[d.getDay()]}),
+      comProg ? h("div",{class:"sd-prog"}, tagPrograma(k)) : null,
       celula(feed, {}, "", "Feed / Reels / Vídeo"),
       celula(stories, {modo:"story"}, "story", "Stories")));
   });
   troca($("#principal"), h("div",{class:"vista"}, topo, sub, grade, legendaEtapas("")));
+}
+
+/* ---------- programa do dia na Semana e no post novo (os programas valem por mês e dia da semana) ---------- */
+function programaDe(k){
+  var l = S.progMes[k.slice(0, 7)], n = dePartes(k).getDay() || 7;
+  return Array.isArray(l) ? l.filter(function(x){ return x.dia === n && progCheio(x); })[0] || null : null;
+}
+function carregarProgMes(mes, denovo){
+  if (S.progMes[mes] && !denovo) return;
+  var antes = JSON.stringify(S.progMes[mes] || null); if (!S.progMes[mes]) S.progMes[mes] = "indo";
+  api("programas&mes=" + mes).then(function(j){
+    if (!j.ok) throw new Error("erro");
+    S.progMes[mes] = j.itens; if (JSON.stringify(j.itens) === antes) return;
+    if (S.vista === "semana" && !S.arrastando) desenhar();
+    atualizarDicaProg();
+  }).catch(function(){ if (S.progMes[mes] === "indo") delete S.progMes[mes]; }); // sem aviso: é só um complemento; tenta de novo no próximo desenho
+}
+function textoPrograma(r){ return [r.nome || r.tema, r.nome && r.tema ? r.tema : "", r.responsavel ? "com " + r.responsavel : ""].filter(Boolean).join(" · "); }
+function tagPrograma(k){
+  var r = programaDe(k); if (!r) return null;
+  return h("button",{class:"prog-dia",type:"button",title:"Programa do dia: " + textoPrograma(r) + " (abrir Programas)",onclick:function(ev){
+    ev.stopPropagation(); S.prog.mes = k.slice(0, 7); S.prog.itens = []; S.prog.pronto = false; irVista("prog");
+  }}, h("span",{text:r.nome || r.tema}));
+}
+/** post novo: lembra o programa daquele dia e oferece o nome para o título */
+function atualizarDicaProg(){
+  var el = $("#progDica"), d = $("#fData"); if (!el || !d || !P || P.id) return;
+  var k = d.value, r = null; if (k) { carregarProgMes(k.slice(0, 7)); r = programaDe(k); }
+  if (!r) { el.hidden = true; el.replaceChildren(); return; }
+  el.hidden = false;
+  troca(el, h("span",{}, "Programa de " + DIAS_LONGO[dePartes(k).getDay()].toLowerCase() + ": ", h("b",{text:textoPrograma(r)})), botao("Usar no título", "", function(){
+    var t = $("#fTitulo"), nome = r.nome || r.tema; if (normTipo(t.value).indexOf(normTipo(nome)) < 0) t.value = (nome + (t.value.trim() ? ": " + t.value.trim() : "")).slice(0, 160);
+    t.focus(); atualizarFalta();
+  }));
+}
+
+/* ---------- Semana no celular: um cartão por dia, uma linha por post ---------- */
+function linhaSemana(x){
+  var g = x.grupo, tit = g ? rotuloGrupo(x) : x.titulo, atr = g ? x.itens.filter(atrasado)[0] : x;
+  var sub = g ? [resumoEtapas(x.itens), redesDoGrupo(x)] : [ETAPAS[x.estado], x.hora, fmtFormato(x.formato), REDES[x.rede].nome];
+  var el = h("div",{class:"sl e-" + x.estado + (!g && S.chegou === x.id ? " chegou" : ""),role:"button",tabindex:"0",title:tit,onclick:function(){ if (g) abrirGrupo(x.data); else abrir(x.id); },onkeydown:teclaBotao},
+    g ? h("span",{class:"sl-g"}, svgFixo(SVG_PILHA)) : x.projeto ? marcaProjeto(x.projeto) : h("span",{class:"sl-g"}),
+    h("span",{class:"sl-t"}, h("b",{text:tit}), h("small",{}, h("i"), sub.filter(Boolean).join(" · "))),
+    g ? null : inicialDono(x), g ? null : selaObs(x), atr ? seloAtraso(atr) : null);
+  return g ? el : arrastavel(el, x);
+}
+function semanaCompacta(dias, mapa, hoje){
+  return h("div",{class:"semana-cel"}, dias.map(function(d){
+    var k = iso(d), l = mapa[k] || [];
+    return alvoData(h("section",{class:"sl-dia" + (k === hoje ? " hoje" : "") + (l.length ? "" : " livre"),"data-k":k,"aria-label":nomeDiaLongo(k)},
+      h("div",{class:"sl-cab"}, h("b",{text:DIAS_LONGO[d.getDay()].split("-")[0] + ", " + d.getDate()}), k === hoje ? h("span",{class:"sl-hoje",text:"Hoje"}) : null, l.length ? null : h("small",{text:"livre"}), tagPrograma(k),
+        h("button",{class:"sl-mais",type:"button","aria-label":"Novo post em " + fmtData(k),title:"Novo post em " + fmtData(k),onclick:function(){ abrir(0, k, {}); }},"+")),
+      agrupar(l).map(linhaSemana)), k);
+  }));
+}
+/** ao entrar na Semana pelo celular, hoje já aparece (só rola se estiver fora da tela) */
+function mostrarHoje(){
+  var el = $(".sl-dia.hoje"); if (!el) return;
+  // offsetTop e não a posição na tela: o cartão ainda está subindo na animação de entrada
+  var y = 0, x = el, topo = $("header.topo").offsetHeight; while (x) { y += x.offsetTop; x = x.offsetParent; }
+  if (y + Math.min(el.offsetHeight, innerHeight / 2) - scrollY > innerHeight - 90 || y - scrollY < topo) scrollTo({ top:Math.max(0, y - topo - 12), behavior:"auto" });
 }
 
 /* ---------- programas da semana ---------- */
@@ -2854,6 +2996,7 @@ function copiarProgramas(de){
   var para = S.prog.mes;
   api("programas_copiar", {de:de, para:para}).then(function(j){
     if (!j.ok) { aviso(j.erro, true); if (j.http === 409) carregarProgramas(); return; }
+    delete S.progMes[para];
     if (para === S.prog.mes) { S.prog.itens = j.itens; S.prog.pronto = true; desenhar(); }
     aviso("Programação copiada de " + nomeMes(de) + ".");
   }).catch(function(e){ if (e.message !== "sessao") aviso("Sem conexão com o servidor.", true); });
@@ -2881,7 +3024,7 @@ $("#formProg").addEventListener("submit", function(ev){
       troca($("#erroProg"), h("div",{class:"nota erro",role:"alert"}, j.erro + " ", j.http === 409 ? h("button",{class:"btn peq",type:"button",onclick:function(){ d.close(); carregarProgramas(); }},"Recarregar") : null));
       return;
     }
-    d.close(); aviso("Programa salvo.");
+    d.close(); aviso("Programa salvo."); delete S.progMes[a.mes]; // a Semana busca de novo
     if (a.mes === S.prog.mes) { var i, achou = false; for (i = 0; i < S.prog.itens.length; i++) if (S.prog.itens[i].dia === a.dia) { S.prog.itens[i] = j.programa; achou = true; } if (!achou) S.prog.itens.push(j.programa); desenhar(); }
   }).catch(function(e){ $("#progOk").disabled = false; if (e.message !== "sessao") aviso("Sem conexão com o servidor.", true); });
 });
@@ -2912,7 +3055,7 @@ function desenharQuadro(){
           document.body.classList.add("movendo");
         },
         ondragend:function(ev){ ev.currentTarget.classList.remove("arrastando"); S.arrastando = 0; fimArraste(); }},
-        h("b",{}, p.titulo, selaObs(p)), etiquetaProjeto(p, true), p.tipo ? h("small",{class:"tipo-tag",text:p.tipo}) : null, h("small",{text:REDES[p.rede].nome + " · " + fmtFormato(p.formato)}), h("small",{text:fmtData(p.data) + (p.hora ? " · " + p.hora : "")})));
+        h("b",{}, p.titulo, selaObs(p)), etiquetaProjeto(p, true), p.tipo ? h("small",{class:"tipo-tag",text:p.tipo}) : null, h("small",{text:REDES[p.rede].nome + " · " + fmtFormato(p.formato)}), h("small",{text:fmtData(p.data) + (p.hora ? " · " + p.hora : "")}), seloAtraso(p)));
     });
     if (!itens.length) col.append(h("div",{class:"vz",text:"—"}));
     q.append(col);
@@ -2933,6 +3076,7 @@ function desenhar(){
   if (v && k !== ultimaChave) {
     var mesma = ultimaChave.split("|")[0] === k.split("|")[0];
     v.classList.add("anima", !mesma || !ultimaChave ? "fade" : (k > ultimaChave ? "prox" : "ant"));
+    if (S.vista === "semana" && estreito()) mostrarHoje();
   }
   ultimaChave = k;
 }
@@ -3020,17 +3164,26 @@ var primeiraPilula = true;
 function irVista(v){
   S.vista = v; guardar_("cal-vista", v);
   if (v === "prog" && !S.prog.pronto) carregarProgramas();
+  if (v === "semana") Object.keys(S.progMes).forEach(function(m){ carregarProgMes(m, true); }); // pode ter mudado em outro aparelho
   if (v === "notas") carregarNotas(); // sempre: pode ter mudado em outro aparelho
   desenhar();
 }
 
 /* ---------- painel do post ---------- */
+/** campo com "Copiar" ao lado do nome: funciona também no post travado e leva o que está na tela */
+function campoCopia(rotulo, el, id, feito){
+  var c = campo(rotulo, el, id), rot = c.querySelector("label");
+  var linha = h("div",{class:"rot-linha"}, botao("Copiar", "plano copiar", function(){ copiarTexto($("#" + id).value, feito); }, "Copiar este texto"));
+  rot.replaceWith(linha); linha.prepend(rot);
+  return c;
+}
 function campo(rotulo, el, id){ return h("div",{class:"campo"}, h("label",{for:id,text:rotulo}), el); }
 
 function abrir(id, dataNova, pre){
   var p = id ? achar(id) : null;
   if (id && !p) { aviso("Esse post não existe mais.", true); carregar(true); return; }
   pre = pre || {};
+  if (S.rev && S.rev.ids.indexOf(id) < 0) S.rev = null; // abriu outro post: a revisão em sequência acabou
   var recado = P && id && P.id === id ? recadoDigitado() : ""; // reabrir o mesmo post não joga fora o recado pela metade
   P = { id:id, dados:p ? copia(p) : null, historico:null, dataNova:dataNova || iso(new Date()), pre:pre,
     modo: p ? (ehStory(p) ? "story" : "post") : (pre.modo === "story" || pre.formato === "Stories" ? "story" : "post") };
@@ -3044,7 +3197,7 @@ function porRecado(t){ if (t && $("#novoCom")) $("#novoCom").value = t; }
 function fechar(){ var d = $("#dlg"); if (d.open) d.close(); P = null; }
 /* setas nas laterais da janela do post: anterior e próximo na ordem de data e hora, só entre os que os filtros mostram */
 function vizinhosPost(id){
-  var l = visiveis().slice().sort(porDataHora), i = l.findIndex(function(p){ return p.id === id; });
+  var l = S.rev ? S.rev.ids.map(achar).filter(function(p){ return p && (p.id === id || p.estado === "para_aprovar"); }) : visiveis().slice().sort(porDataHora), i = l.findIndex(function(p){ return p.id === id; });
   return i < 0 ? [null, null] : [l[i - 1] || null, l[i + 1] || null];
 }
 function navPainel(){
@@ -3247,8 +3400,9 @@ function lerStories(){
       copy:it.querySelector(".st-copy").value.trim(), legenda:"", arte:it.querySelector(".st-arte").value.trim(), obs:it.querySelector(".st-obs").value.trim() };
   });
 }
-function criarStories(enviar){
+function criarStories(enviar, conferido){
   var lista = lerStories(); if (!lista.length) return;
+  if (enviar && !conferido && lista.some(soTitulo)) { conferirEnvio(lista).then(function(sim){ if (sim) criarStories(true, true); }); return; }
   ocupado(true);
   api("criar_lote", {posts:lista, enviar:enviar}).then(function(j){
     ocupado(false);
@@ -3274,14 +3428,15 @@ function desenharPainel(){
     projetoCampo(p),
     h("div",{class:"linha2"}, campo("Rede", selRede, "fRede"), campo("Formato", selFormato, "fFormato")),
     campo("Tipo do post (opcional)", h("div",{}, h("input",{type:"text",id:"fTipo",maxlength:"30",list:"listaTipos",value:p ? p.tipo : "",placeholder:"Ex.: Campanha, Trend, Curiosidades",autocomplete:"off"}), tiposDatalist()), "fTipo"),
-    h("div",{class:"linha2"}, campo("Data", h("input",{type:"date",id:"fData",value:p ? p.data : P.dataNova}), "fData"), campo("Hora (opcional)", h("input",{type:"time",id:"fHora",value:p ? p.hora : ""}), "fHora")),
-    h("div",{class:"campo destaque"}, h("label",{for:"fCopy",text:story ? "Texto do story" : "Copy (texto da arte ou do vídeo)"}),
+    h("div",{class:"linha2"}, campo("Data", h("input",{type:"date",id:"fData",value:p ? p.data : P.dataNova,onchange:atualizarDicaProg}), "fData"), campo("Hora (opcional)", h("input",{type:"time",id:"fHora",value:p ? p.hora : ""}), "fHora")),
+    h("div",{class:"campo destaque"}, h("div",{class:"rot-linha"}, h("label",{for:"fCopy",text:story ? "Texto do story" : "Copy (texto da arte ou do vídeo)"}), novo ? null : botao("Copiar", "plano copiar", function(){ copiarTexto($("#fCopy").value, story ? "Texto copiado." : "Copy copiada."); }, "Copiar este texto")),
       h("small",{class:"dica-campo",text:story ? "O que aparece escrito na tela: texto, enquete, caixinha, link." : "O que aparece escrito na arte, nos slides ou na tela do vídeo, e a fala."}),
       h("textarea",{id:"fCopy",spellcheck:"true",lang:"pt-BR",autocapitalize:"sentences",maxlength:"5000",rows:story ? "4" : "7",placeholder:story ? "Ex.: Você sabia que o MEI tem prazo em janeiro? (enquete: sim / não)" : "Ex.: título da arte, texto de cada slide, roteiro ou texto na tela do vídeo",text:p ? p.copy : ""})),
-    campo("Legenda (texto que acompanha a publicação)", h("div",{class:"campo"}, h("textarea",{id:"fLegenda",spellcheck:"true",lang:"pt-BR",autocapitalize:"sentences",maxlength:"5000",rows:"5",text:p ? p.legenda : "",oninput:atualizaContador}), h("small",{class:"contador",id:"cntLegenda","aria-live":"off"})), "fLegenda"),
+    (novo ? campo : campoCopia)("Legenda (texto que acompanha a publicação)", h("div",{class:"campo"}, h("textarea",{id:"fLegenda",spellcheck:"true",lang:"pt-BR",autocapitalize:"sentences",maxlength:"5000",rows:"5",text:p ? p.legenda : "",oninput:atualizaContador}), h("small",{class:"contador",id:"cntLegenda","aria-live":"off"})), "fLegenda", "Legenda copiada."),
     ];
   // story não tem legenda nem tipo: os campos ficam escondidos (o que já estiver neles é mantido)
   if (story && !(p && (p.legenda || p.tipo))) { campos[3].hidden = true; campos[6].hidden = true; }
+  if (novo) campos.unshift(h("div",{class:"prog-dica",id:"progDica",hidden:""}));
   var lado = [
     campo("Link da arte ou referência (Drive, Canva, YouTube, TikTok…)", h("input",{type:"url",id:"fArte",maxlength:"500",value:p ? p.arte : "",placeholder:"https://",oninput:agendarReferencia}), "fArte"),
     h("div",{id:"refCx",class:"ref-cx","aria-live":"polite"}),
@@ -3289,7 +3444,9 @@ function desenharPainel(){
     campo("Observações", h("textarea",{id:"fObs",spellcheck:"true",lang:"pt-BR",autocapitalize:"sentences",maxlength:"2000",rows:"3",text:p ? p.obs : ""}), "fObs")
   ];
   var notas = [];
-  if (!novo && !edit) notas.push(h("div",{class:"nota"}, p.estado === "publicado" ? "Post publicado: está travado. " + (papel()==="master" ? "Reabra para editar." : "Só o Hiago reabre.") : "Este post está em aprovação. Para editar, retire-o da aprovação."));
+  if (!novo && !edit) notas.push(h("div",{class:"nota"}, p.estado === "publicado" ? "Post publicado: está travado. " + (papel()==="master" ? "Reabra para editar." : "Só o Hiago reabre.") : p.estado === "aprovado" ? "Este post já foi aprovado. Para mudar algo, clique em “Corrigir”: a aprovação cai e o Hiago é avisado." : "Este post está em aprovação. Para editar, retire-o da aprovação."));
+  if (!novo && atrasado(p)) notas.unshift(h("div",{class:"nota erro"}, "Este post era para " + fmtData(p.data) + (p.hora ? " às " + p.hora : "") + ". Se já foi ao ar, marque como publicado."));
+  if (!novo && p.corrigindo && papel() === "master") notas.unshift(h("div",{class:"nota"}, "A Yasmin tirou este post da aprovação para corrigir. Ele volta para você quando ela enviar de novo."));
   if (!novo && edit && papel()==="master" && (p.estado === "para_aprovar" || p.estado === "aprovado")) notas.push(h("div",{class:"nota alerta"}, "Se você mudar o conteúdo, a aprovação cai e o post volta a rascunho."));
   var colA = h("div",{class:"col-a"}, campos), colB = h("div",{class:"col-b"}, lado);
   var corpo = h("div",{class:"corpo"}, h("div",{id:"erroPainel"}), notas, h("div",{class:"duas"}, colA, colB));
@@ -3298,6 +3455,8 @@ function desenharPainel(){
   if (!novo && podeApagar(p)) rodape.append(h("button",{class:"btn perigo",type:"button",onclick:apagar},"Apagar"));
   rodape.append(h("span",{class:"espaco"}));
   rodape.append(h("button",{class:"btn",type:"button",onclick:pedirFechar},"Fechar"));
+  if (novo && papel() === "equipe") rodape.append(h("button",{class:"btn dest",type:"button",id:"btnCriarEnviar",onclick:criarEEnviar},"Criar e enviar para aprovação"));
+  if (edit && (novo || p.estado === "rascunho" || p.estado === "ajustes")) { rodape.prepend(h("small",{class:"falta",id:"falta","aria-live":"polite"})); corpo.addEventListener("input", atualizarFalta); corpo.addEventListener("change", atualizarFalta); }
   if (edit) rodape.append(h("button",{class:"btn prim",type:"button",id:"btnSalvar",onclick:salvar},novo ? "Criar post" : "Salvar"));
   // etapa: andamento + botões que mudam a etapa (ficam no alto, longe do "Salvar")
   var fluxo = null;
@@ -3310,9 +3469,10 @@ function desenharPainel(){
     var acoesEtapa = h("div",{class:"acoes"});
     destinos(p).forEach(function(para){
       var rot = para === "aprovado" ? "Aprovar" : para === "ajustes" ? "Pedir ajustes" : para === "publicado" ? "Marcar como publicado" :
-        para === "para_aprovar" ? "Enviar para aprovação" : (p.estado === "para_aprovar" ? "Retirar da aprovação" : "Reabrir (volta a rascunho)");
+        para === "para_aprovar" ? "Enviar para aprovação" : (p.estado === "para_aprovar" ? "Retirar da aprovação" : papel() === "equipe" ? "Corrigir" : "Reabrir (volta a rascunho)");
       acoesEtapa.append(h("button",{class:"btn peq" + (para==="ajustes" ? " perigo" : para==="aprovado" ? " ok" : (para==="para_aprovar"||para==="publicado") ? " dest" : ""),type:"button",onclick:function(){ acaoEtapa(para); }}, rot));
     });
+    if (p.estado === "aprovado") add(acoesEtapa, botaoCopiar(p, ""));
     fluxo = h("div",{class:"fluxo"}, passos, acoesEtapa.children.length ? acoesEtapa : null);
   }
 
@@ -3330,8 +3490,8 @@ function desenharPainel(){
   var cab = h("header",{}, novo ? null : marcaProjeto(p.projeto, "g"), h("h2",{id:"dlgTitulo",text: novo ? "Novo post" : p.titulo}), novo ? seletorModo() : null,
     h("button",{class:"cheia-btn",id:"btnCheia",type:"button",onclick:alternarCheia}),
     h("button",{class:"x",type:"button","aria-label":"Fechar",title:"Fechar (Esc)",onclick:pedirFechar},"✕"));
-  troca(painel, cab, fluxo, corpo, rodape);
-  navPainel();
+  troca(painel, cab, faixaRevisao(), fluxo, corpo, rodape);
+  navPainel(); atualizarFalta(); atualizarDicaProg();
   atualizaContador();
   aplicarCheia();
   atualizarReferencia();
@@ -3456,6 +3616,30 @@ function salvar(){
   }).catch(function(e){ ocupado(false); if (e.message !== "sessao") erroPainel("Sem conexão com o servidor."); });
 }
 
+/** linha discreta no rodapé: o que ainda está em branco (não impede nada) */
+function atualizarFalta(){
+  var el = $("#falta"); if (!el || !P) return;
+  var f = lerForm(), vazios = f.titulo || P.id ? emBranco(f) : [];
+  el.textContent = vazios.length ? "Em branco: " + vazios.join(", ") : ""; el.hidden = !vazios.length;
+}
+/** Yasmin: cria o post e já manda para o Hiago, tudo de uma vez (ou nada) */
+function criarEEnviar(){
+  var f = lerForm();
+  if (!f.titulo) { erroPainel("Dê um título ao post."); $("#fTitulo").focus(); return; }
+  conferirEnvio([f]).then(function(sim){
+    if (!sim) return;
+    ocupado(true);
+    return api("criar_lote", { posts:[f], enviar:true }).then(function(j){
+      ocupado(false);
+      if (!j.ok) { erroPainel(j.erro); return; }
+      var p = j.posts[0], d = dePartes(p.data); guardar(p); guardar_("cal-projeto-ultimo", p.projeto);
+      fechar();
+      S.diaSel = p.data; S.mes = new Date(d.getFullYear(), d.getMonth(), 1); S.semana = segundaDe(d);
+      chegou(p.id); desenhar(); aviso("Post criado e enviado para aprovação.");
+    });
+  }).catch(function(e){ ocupado(false); if (e.message !== "sessao") erroPainel("Sem conexão com o servidor."); });
+}
+
 function pedirMotivo(texto){
   return new Promise(function(res){
     var d = $("#dlgMotivo"), t = $("#motivoTexto"); t.value = texto || ""; $("#erroMotivo").replaceChildren();
@@ -3465,17 +3649,21 @@ function pedirMotivo(texto){
     d.showModal(); t.focus();
   });
 }
-function confirmar(texto, titulo, rotulo){
+function confirmar(texto, titulo, rotulo, cls){
   return new Promise(function(res){
     var d = $("#dlgConfirma"); $("#confTexto").textContent = texto;
-    $("#confTitulo").textContent = titulo || "Apagar este post?"; $("#confOk").textContent = rotulo || "Apagar";
+    $("#confTitulo").textContent = titulo || "Apagar este post?"; $("#confOk").textContent = rotulo || "Apagar"; $("#confOk").className = "btn " + (cls || "perigo");
     $("#confCancela").onclick = function(){ d.close(); };
     d.onclose = function(){ if (d.open) return; /* evento atrasado de um fechamento anterior */ var v = d.returnValue === "ok"; d.returnValue = ""; d.onclose = null; res(v); };
     d.showModal(); $("#confCancela").focus();
   });
 }
 function mudarEtapa(p, para){
-  var passo = para === "ajustes" ? pedirMotivo(S.motivoSolto && S.motivoSolto.id === p.id ? S.motivoSolto.texto : "") : Promise.resolve("");
+  var simOuDesiste = function(sim){ return sim ? "" : null; };
+  var passo = para === "ajustes" ? pedirMotivo(S.motivoSolto && S.motivoSolto.id === p.id ? S.motivoSolto.texto : "")
+    : para === "para_aprovar" ? conferirEnvio([p]).then(simOuDesiste)
+    : para === "rascunho" && p.estado === "aprovado" && papel() === "equipe" ? confirmar("A aprovação cai e o Hiago é avisado. Depois de corrigir, envie de novo para aprovação.", "Corrigir este post?", "Corrigir", "prim").then(simOuDesiste)
+    : Promise.resolve("");
   return passo.then(function(motivo){
     if (motivo === null) return;
     S.motivoSolto = motivo ? { id:p.id, texto:motivo } : null; // se não gravar, o motivo volta escrito na próxima tentativa
@@ -3485,9 +3673,11 @@ function mudarEtapa(p, para){
     })).then(function(j){
       if (!j.ok) { if (P && P.id === p.id) erroPainel(j.erro, j.http === 409); else { aviso(j.erro, true); if (j.http === 409) carregar(true); } return; }
       chegou(j.post.id); desenhar();
-      aviso(para === "aprovado" ? "Post aprovado." : para === "ajustes" ? "Ajustes pedidos." : para === "publicado" ? "Marcado como publicado." : para === "para_aprovar" ? "Enviado para aprovação." : "Post voltou a rascunho.");
+      aviso(para === "aprovado" ? "Post aprovado." : para === "ajustes" ? "Ajustes pedidos." : para === "publicado" ? "Marcado como publicado." : para === "para_aprovar" ? "Enviado para aprovação." : p.estado === "aprovado" && papel() === "equipe" ? "Pode corrigir. O Hiago foi avisado." : "Post voltou a rascunho.");
       // recarrega a lista: o motivo dos ajustes entra como comentário no servidor
-      return carregar(true).then(function(){ reabrir(p.id); });
+      return carregar(true).then(function(){
+        if (S.rev && P && P.id === p.id && (para === "aprovado" || para === "ajustes") && !sujo()) avancarRevisao(p.id); else reabrir(p.id);
+      });
     });
   }).catch(function(e){ if (e.message !== "sessao") aviso("Sem conexão com o servidor.", true); });
 }
@@ -3541,13 +3731,15 @@ function resumoSino(){
   var nObs = postsComObs().length, tObs = textoObsSino();
   if (papel() === "master") {
     var n = S.posts.filter(function(p){ return p.estado === "para_aprovar"; }).length;
-    var ms = []; if (n) ms.push(plural(n, "post esperando sua aprovação", "posts esperando sua aprovação")); if (tObs) ms.push(tObs);
-    return { n:n + nObs, msg: ms.length ? ms.join(" · ") : "Nada esperando aprovação" };
+    var at = S.posts.filter(function(p){ return meu(p) && atrasado(p); }).length;
+    var ms = []; if (n) ms.push(plural(n, "post esperando sua aprovação", "posts esperando sua aprovação")); if (at) ms.push(plural(at, "post seu atrasado", "posts seus atrasados")); if (tObs) ms.push(tObs);
+    return { n:n + at + nObs, msg: ms.length ? ms.join(" · ") : "Nada esperando aprovação" };
   }
-  var apr = S.posts.filter(function(p){ return p.estado === "aprovado" && novoDesde(p, S.visto); }).length;
+  var atr = S.posts.filter(atrasado).length;
+  var apr = S.posts.filter(function(p){ return p.estado === "aprovado" && !atrasado(p) && novoDesde(p, S.visto); }).length;
   var aj = S.posts.filter(function(p){ return p.estado === "ajustes" && novoDesde(p, S.visto); }).length;
-  var partes = []; if (apr) partes.push(plural(apr, "aprovado", "aprovados")); if (aj) partes.push(plural(aj, "com ajuste", "com ajuste")); if (tObs) partes.push(tObs);
-  return { n: apr + aj + nObs, msg: partes.length ? partes.join(" · ") : "Nenhum aviso novo" };
+  var partes = []; if (atr) partes.push(plural(atr, "atrasado para publicar", "atrasados para publicar")); if (apr) partes.push(plural(apr, "aprovado", "aprovados")); if (aj) partes.push(plural(aj, "com ajuste", "com ajuste")); if (tObs) partes.push(tObs);
+  return { n: atr + apr + aj + nObs, msg: partes.length ? partes.join(" · ") : "Nenhum aviso novo" };
 }
 
 /* ---------- janela de lista (avisos ou stories de um dia) ---------- */
@@ -3555,12 +3747,32 @@ function abrirLista(tipo, data){
   S.lista = { tipo:tipo, data:data || "" };
   redesenharLista(true);
   var d = $("#dlgLista"); d.classList.remove("saindo"); if (!d.open) d.showModal();
+  medirLeitura();
+}
+/** "Ver tudo" só aparece onde o texto foi mesmo cortado */
+function medirLeitura(){
+  document.querySelectorAll("#painelLista .av-ler:not(.aberto)").forEach(function(cx){
+    var cortou = Array.prototype.some.call(cx.querySelectorAll("p"), function(x){ return x.scrollHeight > x.clientHeight + 2; }), b = cx.querySelector(".ler-mais"); if (b) b.hidden = !cortou;
+  });
+}
+/** o que vai ser publicado, para ler sem abrir o post */
+function textosDoPost(p){
+  var partes = [[ehStory(p) ? "Texto do story" : "Copy", p.copy], ["Legenda", p.legenda], ["Observações", p.obs]].filter(function(x){ return x[1]; });
+  if (!p.copy && !p.legenda) partes.unshift(["", p.arte ? "Sem copy e sem legenda: confira a arte." : "Só tem o título: sem copy, sem legenda e sem link da arte."]);
+  var cx = h("div",{class:"av-ler" + (S.lerTudo[p.id] ? " aberto" : "")}, partes.map(function(x){ return h("div",{}, x[0] ? h("b",{text:x[0]}) : null, h("p",{class:x[0] ? null : "falta",text:x[1]})); }));
+  cx.append(h("button",{class:"ler-mais",type:"button","aria-expanded":S.lerTudo[p.id] ? "true" : "false",onclick:function(ev){
+    var abriu = cx.classList.toggle("aberto"); S.lerTudo[p.id] = abriu; ev.currentTarget.textContent = abriu ? "Ver menos" : "Ver tudo"; ev.currentTarget.setAttribute("aria-expanded", String(abriu));
+  }}, S.lerTudo[p.id] ? "Ver menos" : "Ver tudo"));
+  return cx;
 }
 function redesenharLista(forcar){
   var d = $("#dlgLista"); if (!S.lista || (!forcar && !d.open)) return;
   var c = S.lista.tipo === "grupo" ? conteudoGrupo(S.lista.data) : S.lista.tipo === "os" ? conteudoOS(S.lista.data) : S.lista.tipo === "os_nova" ? conteudoOSNova() : conteudoAvisos();
   var cab = h("header",{}, h("h2",{id:"listaTitulo",text:c.titulo}), h("button",{class:"x",type:"button","data-fecha":"","aria-label":"Fechar",title:"Fechar (Esc)"},"✕"));
+  var antes = $("#painelLista .corpo"), rol = antes && !forcar ? antes.scrollTop : 0; // aprovar um não devolve a lista ao começo
   troca($("#painelLista"), cab, h("div",{class:"corpo"}, c.corpo), c.rodape);
+  if (rol) $("#painelLista .corpo").scrollTop = rol;
+  if (d.open) medirLeitura();
 }
 function abrirGrupo(data){ abrirLista("grupo", data); }
 function abrirAvisos(){
@@ -3579,20 +3791,21 @@ function linhaPost(p, op){
   op = op || {};
   var acoes = h("div",{class:"av-acoes"}), m = papel();
   if (m === "master" && p.estado === "para_aprovar") acoes.append(botao("Pedir ajustes", "perigo", function(){ etapaLote([p], "ajustes"); }), botao("Aprovar", "ok", function(){ etapaLote([p], "aprovado"); }));
-  else if (m === "equipe" && p.estado === "aprovado") acoes.append(botao("Marcar como publicado", "dest", function(){ etapaLote([p], "publicado"); }));
+  else if (p.estado === "aprovado") add(acoes, [botaoCopiar(p, ""), botao("Marcar como publicado", "dest", function(){ etapaLote([p], "publicado"); })]);
   else if (m === "equipe" && p.estado === "ajustes") acoes.append(botao("Ajustar", "dest", function(){ abrirDaLista(p.id); }));
   else if (m === "equipe" && p.estado === "rascunho" && op.enviar) acoes.append(botao("Enviar para aprovação", "dest", function(){ etapaLote([p], "para_aprovar"); }));
   var sub = [REDES[p.rede].nome, fmtFormato(p.formato), fmtData(p.data) + (p.hora ? " · " + p.hora : "")];
   if (p.projeto && mostrarProjeto()) sub.push(p.projeto);
-  var txt = h("div",{class:"av-txt",role:"button",tabindex:"0",title:"Abrir o post",onclick:function(){ abrirDaLista(p.id); },onkeydown:teclaBotao},
-    h("b",{}, p.titulo, op.novo ? h("span",{class:"av-novo",text:"novo"}) : null),
+  var txt = h("div",{class:"av-txt",role:"button",tabindex:"0",title:op.ler ? "Abrir e revisar um atrás do outro" : "Abrir o post",onclick:function(){ if (op.ler) revisar(p.id); else abrirDaLista(p.id); },onkeydown:teclaBotao},
+    h("b",{}, p.titulo, op.novo ? h("span",{class:"av-novo",text:"novo"}) : null, op.semSelo ? null : seloAtraso(p)),
     h("small",{class:"av-sub"}, p.projeto && mostrarProjeto() ? marcaProjeto(p.projeto) : null, sub.join(" · ")),
     op.motivo ? h("span",{class:"av-motivo",text:"Hiago: " + op.motivo}) : null,
     op.obs ? h("span",{class:"av-obs",text:op.obs}) : null);
-  return h("div",{class:"av-item e-"+p.estado,style:"--cor:"+REDES[p.rede].cor},
+  return h("div",{class:"av-item e-"+p.estado + (op.ler ? " com-texto" : ""),style:"--cor:"+REDES[p.rede].cor},
     h("span",{class:"av-bola","aria-hidden":"true"}), txt,
     op.etapa ? h("span",{class:"estado"}, h("i"), ETAPAS[p.estado]) : null,
     seguro(p.arte) ? h("a",{class:"btn peq plano",href:p.arte,target:"_blank",rel:"noopener noreferrer",title:"Abrir a arte em outra aba"},"Arte ↗") : null,
+    op.ler ? textosDoPost(p) : null,
     acoes.children.length ? acoes : null);
 }
 /** posts separados por dia; os stories do mesmo dia num bloco com ação para todos */
@@ -3623,31 +3836,83 @@ function secaoObs(){
       return linhaPost(p, { novo:true, obs: quem + (t ? ": " + (t.length > 140 ? t.slice(0, 139) + "…" : t) : " escreveu uma observação") });
     })));
 }
+/** aprovados que falta publicar, em três partes: atrasados, de hoje e dos próximos dias */
+function secoesPublicar(lista, opLinha, antes){
+  var hoje = iso(new Date()), apr = lista.filter(function(p){ return p.estado === "aprovado"; }), out = [];
+  var grupo = function(g){ return botao("Marcar os " + g.itens.length + " como publicados", "dest", function(){ etapaLote(g.itens, "publicado"); }); };
+  [["Atrasados", "ajustes", atrasado], ["Para publicar hoje", "aprovado", function(p){ return p.data === hoje && !atrasado(p); }], ["Aprovados para os próximos dias", "aprovado", function(p){ return p.data > hoje; }]].forEach(function(x, i){
+    var l = apr.filter(x[2]); if (!l.length) return;
+    out.push(h("div",{class:"av-sec e-" + x[1]}, h("h3",{}, h("i"), antes ? antes + x[0].toLowerCase() : x[0], i === 0 && l.length > 1 ? botao("Marcar todos como publicados (" + l.length + ")", "", function(){
+      confirmar("Use se eles já foram ao ar. Os " + l.length + " posts atrasados passam para Publicado.", "Marcar todos como publicados?", "Marcar todos", "prim").then(function(sim){ if (sim) etapaLote(l, "publicado"); });
+    }) : null), blocosPorDia(l, grupo, function(p){ var op = opLinha(p) || {}; op.semSelo = i === 0; return op; })));
+  });
+  return out;
+}
+
+/* ---------- revisar em sequência (Hiago): aprovou ou pediu ajustes, já abre o próximo ---------- */
+function revisar(id){
+  var ids = S.posts.filter(function(p){ return p.estado === "para_aprovar"; }).sort(porDataHora).map(function(p){ return p.id; });
+  if (!ids.length) return;
+  S.rev = { ids:ids }; abrirDaLista(id || ids[0]);
+}
+function proximoDaRevisao(id){
+  var ids = S.rev.ids, i = ids.indexOf(id), n, p;
+  for (n = 1; n < ids.length; n++) { p = achar(ids[(i + n) % ids.length]); if (p && p.estado === "para_aprovar") return p; }
+  return null;
+}
+function faixaRevisao(){
+  if (!S.rev || !P.id) return null;
+  var falta = S.rev.ids.filter(function(id){ var p = achar(id); return p && p.estado === "para_aprovar"; }).length;
+  return h("div",{class:"rev-faixa"}, h("span",{text: falta > 1 ? "Revisando · faltam " + falta : "Revisando · este é o último"}),
+    proximoDaRevisao(P.id) ? botao("Pular ›", "plano", pularRevisao, "Deixar este para depois e abrir o próximo") : null);
+}
+function pularRevisao(){
+  var prox = S.rev && P ? proximoDaRevisao(P.id) : null; if (!prox) return;
+  if (!sujo()) { abrir(prox.id); return; }
+  confirmar("O que você escreveu neste post ainda não foi salvo.", "Descartar alterações?", "Descartar").then(function(sim){ if (sim) abrir(prox.id); });
+}
+function avancarRevisao(id){
+  var prox = proximoDaRevisao(id);
+  if (!prox) {
+    S.rev = null; fechar();
+    if (S.posts.some(function(p){ return p.estado === "para_aprovar"; })) abrirAvisos(); else aviso("Tudo revisado. Nada mais esperando sua aprovação.");
+    return;
+  }
+  abrir(prox.id);
+  // o "Aprovar" do próximo nasce no mesmo lugar: um clique duplo não pode aprovar o que ainda não foi lido
+  var bs = document.querySelectorAll("#painel .fluxo .btn"); bs.forEach(function(b){ b.disabled = true; });
+  setTimeout(function(){ bs.forEach(function(b){ b.disabled = false; }); }, 700);
+}
 function conteudoAvisos(){
   var rodape = h("div",{class:"rodape"}, linhaPush());
   var obsSec = secaoObs();
   if (papel() === "master") {
-    var pend = S.posts.filter(function(p){ return p.estado === "para_aprovar"; });
-    if (!pend.length) return { titulo: obsSec ? "Avisos" : "Para aprovar", corpo:[obsSec, vazio("Nada esperando sua aprovação.", "Quando a Yasmin enviar um post ou stories, eles aparecem aqui.")], rodape:rodape };
+    var pend = S.posts.filter(function(p){ return p.estado === "para_aprovar"; }), meus = secoesPublicar(S.posts.filter(meu), function(){ return {}; }, "Seus posts · ");
+    var dela = S.posts.filter(function(p){ return !meu(p) && atrasado(p); }), corrige = S.posts.filter(function(p){ return p.corrigindo; });
+    var outras = [obsSec].concat(meus);
+    if (dela.length) outras.push(h("div",{class:"av-sec e-ajustes"}, h("h3",{}, h("i"), "Atrasados da Yasmin · falta publicar"), blocosPorDia(dela, function(){ return null; }, function(){ return { semSelo:true }; })));
+    if (corrige.length) outras.push(h("div",{class:"av-sec e-rascunho"}, h("h3",{}, h("i"), "A Yasmin está corrigindo"), h("div",{class:"av-lista"}, corrige.sort(porDataHora).map(function(p){ return linhaPost(p, {}); }))));
+    outras = outras.filter(Boolean);
+    var tit = outras.length ? "Avisos" : "Para aprovar";
+    if (!pend.length) return { titulo:tit, corpo:[obsSec, vazio("Nada esperando sua aprovação.", "Quando a Yasmin enviar um post ou stories, eles aparecem aqui.")].concat(outras.filter(function(x){ return x !== obsSec; })), rodape:rodape };
     var topo = h("div",{class:"av-resumo"}, h("span",{text: plural(pend.length, "post esperando sua aprovação", "posts esperando sua aprovação")}),
-      pend.length > 1 ? botao("Aprovar todos (" + pend.length + ")", "ok", function(){
-        confirmar("Os " + pend.length + " posts passam para Aprovado e a Yasmin é avisada.", "Aprovar todos?", "Aprovar todos").then(function(sim){ if (sim) etapaLote(pend, "aprovado"); });
-      }) : null);
-    return { titulo: obsSec ? "Avisos" : "Para aprovar", rodape:rodape, corpo:[obsSec, topo, blocosPorDia(pend,
+      pend.length > 1 ? botao("Aprovar todos (" + pend.length + ")", "", function(){
+        confirmar("Os " + pend.length + " posts passam para Aprovado e a Yasmin é avisada.", "Aprovar todos?", "Aprovar todos", "ok").then(function(sim){ if (sim) etapaLote(pend, "aprovado"); });
+      }) : null,
+      botao(pend.length > 1 ? "Revisar um por um" : "Abrir e revisar", "dest", function(){ revisar(0); }));
+    return { titulo:tit, rodape:rodape, corpo:[obsSec, topo, blocosPorDia(pend,
       function(g){ return [botao("Pedir ajustes", "perigo", function(){ etapaLote(g.itens, "ajustes"); }, "O mesmo recado vai para os " + g.itens.length), botao("Aprovar os " + g.itens.length, "ok", function(){ etapaLote(g.itens, "aprovado"); })]; },
-      function(){ return {}; })] };
+      function(){ return { ler:true }; })].concat(outras.filter(function(x){ return x !== obsSec; })) };
   }
   var antes = S.vistoAntes;
   var aj = S.posts.filter(function(p){ return p.estado === "ajustes"; }), apr = S.posts.filter(function(p){ return p.estado === "aprovado"; });
   var esperando = S.posts.filter(function(p){ return p.estado === "para_aprovar"; }).length;
   var nApr = apr.filter(function(p){ return novoDesde(p, antes); }).length, nAj = aj.filter(function(p){ return novoDesde(p, antes); }).length;
   var partes = []; if (nApr) partes.push(plural(nApr, "aprovado", "aprovados")); if (nAj) partes.push(plural(nAj, "com ajuste", "com ajuste"));
-  var corpo = [h("div",{class:"av-resumo"}, h("span",{text: (partes.length ? "Novidades: " + partes.join(" · ") : "Nada novo desde a última vez.") + (esperando ? " " + plural(esperando, "post esperando o Hiago.", "posts esperando o Hiago.") : "")}))];
+  var corpo = [h("div",{class:"av-resumo"}, h("span",{text: (partes.length ? "Novidades: " + partes.join(" · ") : "Nada novo desde a última vez.") + (esperando ? (partes.length ? " · " : " ") + plural(esperando, "post esperando o Hiago.", "posts esperando o Hiago.") : "")}))];
   if (aj.length) corpo.push(h("div",{class:"av-sec e-ajustes"}, h("h3",{}, h("i"), "Ajustes pedidos"),
     h("div",{class:"av-lista"}, aj.slice().sort(porDataHora).map(function(p){ return linhaPost(p, { novo:novoDesde(p, antes), motivo:ultimoMotivo(p) }); }))));
-  if (apr.length) corpo.push(h("div",{class:"av-sec e-aprovado"}, h("h3",{}, h("i"), "Aprovados · falta publicar"),
-    blocosPorDia(apr, function(g){ return botao("Marcar os " + g.itens.length + " como publicados", "dest", function(){ etapaLote(g.itens, "publicado"); }); },
-      function(p){ return { novo:novoDesde(p, antes) }; })));
+  corpo = corpo.concat(secoesPublicar(apr, function(p){ return { novo:novoDesde(p, antes) }; }, ""));
   if (obsSec) corpo.splice(1, 0, obsSec);
   if (!aj.length && !apr.length && !obsSec) corpo.push(vazio("Nenhum aviso por enquanto.", "Quando o Hiago aprovar, pedir ajustes ou escrever uma observação, aparece aqui."));
   return { titulo:"Avisos", corpo:corpo, rodape:rodape };
@@ -3673,7 +3938,7 @@ function conteudoGrupo(data){
 
 /** muda a etapa de um ou vários posts de uma vez (aprovar, pedir ajustes, enviar, publicar) */
 function etapaLote(lista, para){
-  var passo = para === "ajustes" ? pedirMotivo() : Promise.resolve("");
+  var passo = para === "ajustes" ? pedirMotivo() : para === "para_aprovar" ? conferirEnvio(lista).then(function(sim){ return sim ? "" : null; }) : Promise.resolve("");
   return passo.then(function(motivo){
     if (motivo === null) return;
     document.querySelectorAll("#painelLista .btn").forEach(function(b){ b.disabled = true; });
@@ -3837,6 +4102,7 @@ function linhaOS(o){
     o.prioridade === "alta" ? h("span",{class:"os-selo alta",text:"Urgente"}) : null,
     papel() === "master" && o.urgencia === "pedida" && OS_ATIVOS.indexOf(o.estado) >= 0 ? h("span",{class:"os-selo urg",text:"Pediu urgência"}) : null,
     papel() === "master" && o.responsavel && OS_ATIVOS.indexOf(o.estado) >= 0 ? h("span",{class:"os-selo",text:NOMES[o.responsavel]}) : null,
+    OS_ATIVOS.indexOf(o.estado) >= 0 && venceJa(prazo) ? seloPrazo(prazo) : null,
     o.projeto ? marcaProjeto(o.projeto) : null,
     h("span",{class:"estado"}, h("i"), OS_ETAPAS[o.estado]));
 }
@@ -4131,7 +4397,7 @@ $("#abaProg").onclick = function(){ irVista("prog"); };
 $("#abaMet").onclick = function(){ irVista("met"); };
 $("#abaPed").onclick = function(){ irVista("ped"); };
 $("#abaNotas").onclick = function(){ irVista("notas"); };
-$("#dlg").addEventListener("close", function(){ if (!$("#dlg").open) P = null; });
+$("#dlg").addEventListener("close", function(){ if (!$("#dlg").open) { P = null; S.rev = null; } });
 
 /* ---------- janelas: mesma saída animada em todas ---------- */
 // close() passa a esperar a animação de saída (150 ms); com "reduzir movimento" fecha na hora
