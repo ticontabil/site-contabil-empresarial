@@ -25,6 +25,11 @@ erro(fn() => calCriar($db, 'equipe', ['titulo' => 'x', 'rede' => 'tiktok', 'form
 erro(fn() => calCriar($db, 'equipe', ['titulo' => 'x', 'rede' => 'instagram', 'formato' => 'Feed', 'data' => '2026-13-45']), 422, 'data invalida');
 erro(fn() => calCriar($db, 'equipe', ['titulo' => 'x', 'rede' => 'instagram', 'formato' => 'Feed', 'data' => '2026-12-20', 'hora' => '25:99']), 422, 'hora invalida');
 erro(fn() => calCriar($db, 'equipe', ['titulo' => 'x', 'rede' => 'instagram', 'formato' => 'Feed', 'data' => '2026-12-20', 'arte' => 'javascript:alert(1)']), 422, 'link da arte so http(s)');
+// lista no lugar de texto e caractere nulo na data: recusados, em vez de virar "Array" ou erro 500
+$bom = ['titulo' => 'x', 'rede' => 'instagram', 'formato' => 'Feed', 'data' => '2026-12-20'];
+foreach (['titulo', 'projeto', 'rede', 'formato', 'tipo', 'data', 'hora', 'copy', 'legenda', 'arte', 'obs'] as $k) erro(fn() => calCriar($db, 'equipe', [$k => ['a']] + $bom), 422, "lista no campo $k");
+foreach (["\0", "\x002026-12-20", "2026-12-20\0", "2026-12-20\n"] as $v) erro(fn() => calCriar($db, 'equipe', ['data' => $v] + $bom), 422, 'data com caractere estranho: ' . json_encode($v));
+erro(fn() => calCriarLote($db, 'equipe', [['titulo' => ['a']] + $bom], false), 422, 'lista no título de um item do lote');
 erro(fn() => calCriar($db, 'estranho', ['titulo' => 'x', 'rede' => 'instagram', 'formato' => 'Feed', 'data' => '2026-12-20']), 403, 'papel desconhecido');
 
 $tk = calCriar($db, 'equipe', ['titulo' => 'Story TikTok', 'rede' => 'tiktok', 'formato' => 'Stories', 'data' => '2026-12-20']);

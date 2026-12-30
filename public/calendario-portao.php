@@ -9,6 +9,16 @@ require __DIR__ . '/api/_calendario.php';
 
 const CAL_TENTATIVAS = 5;  // erros permitidos...
 const CAL_JANELA = 900;    // ...a cada 15 minutos, por endereço IP
+const CAL_COOKIE_QUEM = 'ce_calendario_quem'; // quem entrou por último neste aparelho ("master" ou "equipe"): só deixa a escolha pronta, não dá acesso
+
+function calLembrarQuem(string $papel): void {
+  if (($_COOKIE[CAL_COOKIE_QUEM] ?? '') !== $papel) setcookie(CAL_COOKIE_QUEM, $papel, ['expires' => time() + 31536000, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax']);
+}
+/** O que o aviso do celular pediu para abrir (?post=12, ?os=7 ou ?avisos=1). Só número: nada mais do endereço passa. */
+function calAbrirDepois(): string {
+  foreach (['post', 'os'] as $k) if (is_string($_GET[$k] ?? null) && preg_match('/^[1-9]\d{0,8}$/D', $_GET[$k])) return "?$k=" . $_GET[$k];
+  return ($_GET['avisos'] ?? '') === '1' ? '?avisos=1' : '';
+}
 
 header('X-Robots-Tag: noindex, nofollow, noarchive');
 header('X-Content-Type-Options: nosniff');
@@ -29,7 +39,8 @@ if (!$cfg['ok']) {
   } elseif (($papel = calPapelPorSenha((string) $_POST['pin'], in_array($_POST['papel'] ?? '', CAL_PAPEIS, true) ? (string) $_POST['papel'] : null)) !== null) {
     @unlink($arqTent);
     calEntrar($papel);
-    header('Location: ' . (preg_match('#^/(?![/\\\\])[A-Za-z0-9/_.\-]*$#', $c = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH)) ? $c : '/'), true, 303); // volta para o mesmo endereço (calendario.contabilempresarial.com.br/ ou /calendario)
+    calLembrarQuem($papel);
+    header('Location: ' . (preg_match('#^/(?![/\\\\])[A-Za-z0-9/_.\-]*$#', $c = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH)) ? $c : '/') . calAbrirDepois(), true, 303); // volta para o mesmo endereço (calendario.contabilempresarial.com.br/ ou /calendario)
     exit;
   } else {
     usleep(400000);
@@ -47,7 +58,8 @@ if (calPapelAtual() === null) {
   // quem ainda não tem senha cadastrada aparece apagado (não dá para escolher) até a senha subir pelo GitHub
   $semMaster = !$cfg['master'];
   $semEquipe = !$cfg['equipe'];
-  $escolha = in_array($_POST['papel'] ?? '', CAL_PAPEIS, true) ? $_POST['papel'] : 'equipe'; // lembra a escolha após erro; padrão: equipe
+  $escolha = $_POST['papel'] ?? $_COOKIE[CAL_COOKIE_QUEM] ?? ''; // a escolha de agora (após erro) ou quem entrou por último aqui
+  if (!in_array($escolha, CAL_PAPEIS, true)) $escolha = 'equipe';
   if ($escolha === 'equipe' && $semEquipe) $escolha = 'master';
   if ($escolha === 'master' && $semMaster) $escolha = 'equipe';
   $marcaMaster = ($escolha === 'master' ? 'checked' : '') . ($semMaster ? ' disabled' : '');
@@ -134,11 +146,33 @@ HTML;
 }
 
 // ---------- liberado: entrega o app ----------
-$app = __DIR__ . '/api/_calendario/app.html';
-if (is_file($app)) {
-  header('Content-Type: text/html; charset=utf-8');
+calLembrarQuem((string) calPapelAtual());
+header('Content-Type: text/html; charset=utf-8');
+// durante a publicação o arquivo pode estar pela metade (ou fora do lugar) por alguns segundos: só entrega se chegou até o fim
+$app = (string) @file_get_contents(__DIR__ . '/api/_calendario/app.html');
+if (strcasecmp((string) substr(rtrim($app), -7), '</html>') === 0) {
   header('Cache-Control: private, no-cache');
-  readfile($app);
+  echo $app;
   exit;
 }
-http_response_code(404);
+http_response_code(503);
+header('Retry-After: 5');
+echo <<<HTML
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="5">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Atualizando · Calendário de posts</title>
+<style>
+  body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box;text-align:center;background:#f2f2f7;color:#1c1c1e;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif}
+  h1{font-size:1.35rem;margin:0 0 8px} p{margin:0;color:#636366;line-height:1.5}
+  @media (prefers-color-scheme:dark){body{background:#000;color:#f5f5f7} p{color:#aeaeb2}}
+</style>
+</head>
+<body><main role="status"><h1>Atualizando, tente em instantes</h1><p>O calendário está recebendo uma versão nova. Seus dados não mudam.<br>Esta página tenta de novo sozinha.</p></main></body>
+</html>
+HTML;
