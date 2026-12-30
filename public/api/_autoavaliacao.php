@@ -154,6 +154,25 @@ function aaUm(string $sql, array $v = []): array {
   return $l;
 }
 
+/** Cadastro da equipe que já está no servidor (enviado à mão, fora do git): nome => [nome, cargo, setor, foto]. */
+function aaCadastro(): array {
+  $t = getenv('AUTOAVALIACAO_TESTE');
+  $a = ($t !== false && $t !== '') ? $t . '/colaboradores.json' : dirname(__DIR__) . '/equipe/colaboradores.json';
+  $o = [];
+  foreach ((is_file($a) ? json_decode((string) file_get_contents($a), true) : null) ?: [] as $c) if (is_array($c) && is_string($c['nome'] ?? null)) $o[$c['nome']] = ['nome' => $c['nome'], 'cargo' => (string) ($c['cargo'] ?? ''), 'setor' => (string) ($c['setor'] ?? ''), 'foto' => basename((string) ($c['foto'] ?? ''))];
+  return $o;
+}
+/** Primeiro acesso: traz os setores da gestora, com foto. Só uma vez: quem ela tirar ou mudar depois não volta. */
+const AA_SETORES = ['Geral', 'TI', 'Marketing'];
+function aaSemear(): void {
+  if (aaConfig('equipe_trazida') !== '' || !($c = aaCadastro())) return;
+  aaJunto(function () use ($c): void {
+    if (aaConfig('equipe_trazida') !== '') return;
+    if (!aaSql('SELECT 1 FROM pessoas LIMIT 1')->fetchColumn()) foreach ($c as $p) if (in_array($p['setor'], AA_SETORES, true) && $p['nome'] !== AA_GESTORA) aaPessoaSalvar($p);
+    aaConfigGravar('equipe_trazida', aaAgora());
+  });
+}
+
 function aaCortar(string $s, int $max): string { return preg_match('/^.{0,' . $max . '}/us', $s, $m) ? $m[0] : ''; }
 /** uma linha só */
 function aaLinha($s, int $max): string {
@@ -224,6 +243,7 @@ function aaPessoaSalvar(array $d): array {
   }
   if (array_key_exists('foto', $d)) $p['foto'] = is_string($d['foto']) && preg_match('/^[a-z0-9-]+\.webp$/', $d['foto']) ? $d['foto'] : '';
   if (array_key_exists('ativo', $d)) $p['ativo'] = $d['ativo'] ? 1 : 0;
+  if (!$id && $p['foto'] === '') $p['foto'] = aaCadastro()[$p['nome']]['foto'] ?? ''; // pessoa incluída à mão: usa a foto do cadastro, se houver
   if (array_key_exists('aniversario', $d)) {
     $a = aaLinha($d['aniversario'], 10);
     if ($a !== '' && (!preg_match('#^(\d{1,2})/(\d{1,2})$#', $a, $m) || !checkdate((int) $m[2], (int) $m[1], 2028))) throw new InvalidArgumentException('Escreva o aniversário com dia e mês, como 05/09.');

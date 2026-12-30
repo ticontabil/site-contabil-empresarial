@@ -102,6 +102,12 @@ $ce = aaCentral(); ok(count($ce['ferias']) === 3 && count($ce['anotacoes']) === 
 aaFeriasExcluir($fe['id']); aaAnotacaoExcluir($an['id']); $ce = aaCentral(); ok(count($ce['ferias']) === 2 && !$ce['anotacoes'], 'excluir');
 $j = json_encode(aaAbrir($r2['envios'][0]['token'])); ok(strpos($j, 'ferias') === false && strpos($j, 'aniversario') === false, 'nada da central no link do colaborador');
 
+// ---------- equipe do cadastro ----------
+file_put_contents(getenv('AUTOAVALIACAO_TESTE') . '/colaboradores.json', json_encode([['nome' => 'Zé Foto', 'setor' => 'Fiscal', 'cargo' => 'X', 'foto' => 'ze-foto.webp']]));
+$nq = count(aaPessoas()); aaSemear(); ok(count(aaPessoas()) === $nq, 'quem já tem equipe não recebe outra');
+$ze = aaPessoaSalvar(['nome' => 'Zé Foto']); ok($ze['foto'] === 'ze-foto.webp', 'incluída à mão ganha a foto do cadastro'); aaPessoaSalvar(['id' => $ze['id'], 'ativo' => false]);
+unlink(getenv('AUTOAVALIACAO_TESTE') . '/colaboradores.json');
+
 // ---------- marcações e avisos ----------
 $do = aaEventoSalvar(['tipo' => 'dayoff', 'pessoa_id' => $beto['id'], 'dia' => '2027-05-10', 'titulo' => 'ignorado', 'aviso_dias' => 3, 'aviso_hora' => '14:30']);
 ok($do['titulo'] === '' && $do['aviso_dias'] === 3, 'day off');
